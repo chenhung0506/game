@@ -1183,36 +1183,135 @@ function artMachamp(c, x, y, t, pose, gmax = false) {
   c.restore();
 }
 
-// Ash Ketchum of Pallet Town: black hair under a red-and-white cap, a blue jacket with white sleeves, black fingerless
-// gloves and jeans, seen from the front (his back when he walks up; the side view is the front one turned a little).
+// Ash Ketchum of Pallet Town: black spiky hair under a red-and-white cap with the ball badge, a blue jacket with a white collar and sleeves and a grey hem, fingerless black
+// gloves, jeans and white-and-red shoes, and the yellow backpack. Drawn per view: the front, the back (the pack, the strap of the cap, the hair) and the side (facing right, a left
+// run is this one mirrored).
+const ASH = { SKIN: '#f2c9a0', SKIND: '#d9a57c', JEAN: '#3d5a99', JEAND: '#2c4373', BLUE: '#2f6fd0', BLUED: '#2253a8', WHITE: '#f4f4f4', GREY: '#c4c9d4', RED: '#d9322b', REDD: '#a8221d', BLK: '#22252b', PACK: '#e8b33a', PACKD: '#b98a1f' };
+
 function artAsh(c, x, y, t, pose) {
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 2 * mv + Math.sin(t * 3) * 0.6;
-  const SKIN = '#f2c9a0', JEAN = '#3d5a99', JEAND = '#2c4373', BLUE = '#2f6fd0', WHITE = '#f4f4f4', RED = '#d9322b', BLK = '#22252b';
-  const back = dir === 1;
   c.save(); c.translate(x, y + bob);
   if (dir === 2) c.scale(-1, 1);
-  if (dir === 2 || dir === 3) c.scale(0.86, 1);
-  ov(c, -7, 27 - Math.max(0, sw) * 4, 7, 4, '#e8e8e8'); ov(c, 7, 27 - Math.max(0, -sw) * 4, 7, 4, '#e8e8e8'); // shoes
-  ov(c, -6, 18 - Math.max(0, sw) * 2, 6, 10, JEAN); ov(c, 6, 18 - Math.max(0, -sw) * 2, 6, 10, JEAN); // legs
-  ov(c, 0, 5, 14, 15, BLUE); // the jacket
-  if (!back) { poly(c, [[-3, -4], [0, 4], [3, -4]], WHITE); c.strokeStyle = BLK; c.lineWidth = 0.9; c.beginPath(); c.moveTo(0, 4); c.lineTo(0, 17); c.stroke(); }
-  ov(c, 0, 17, 13, 3.5, JEAND); // the belt line
-  for (const m of [-1, 1]) { // arms swing against the legs; white sleeves, black gloves
-    const swing = sw * m * 4;
-    ov(c, m * 11.8, 2.3 + swing, 4.5, 10, WHITE, -m * 0.2); ov(c, m * 14.5, 13.3 + swing, 4, 4, BLK); // the shoulder is where the sleeve starts (about 10.8 out, by the neck); the arm and hand angle out from there // the shoulders sit by the neck
-  }
-  ov(c, 0, -11, 11, 10.5, SKIN); // head
-  if (back) ov(c, 0, -13, 11.5, 10.5, BLK); // the hair, all there is to see from behind
-  else {
-    for (const m of [-1, 1]) { ov(c, m * 4.2, -10, 1.8, 2.4, BLK, 0, null); ov(c, m * 4.2 - 0.5, -10.8, 0.6, 0.6, '#fff', 0, null); poly(c, [[m * 11, -10], [m * 14, -6], [m * 10, -4]], BLK); }
-    c.strokeStyle = '#8a4a3a'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, -5, 2.6, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke();
-    for (const m of [-1, 0, 1]) c.beginPath(), c.moveTo(m * 3.5 - 2, -17), c.lineTo(m * 3.5, -14), c.lineTo(m * 3.5 + 2, -17), c.fillStyle = BLK, c.fill(); // the fringe
-  }
-  c.save(); // the cap: red crown, white front panel with the ball badge, a peak toward the viewer
-  ov(c, 0, -18, 11.5, 7, RED);
-  if (!back) { ov(c, 0, -18, 6.5, 5, WHITE, 0, null); ov(c, 0, -18.5, 2.6, 2.6, RED, 0, null); ov(c, 0, -18.5, 1, 1, WHITE, 0, null); poly(c, [[-11, -13], [11, -13], [8, -10], [-8, -10]], RED); }
+  if (dir === 2 || dir === 3) ashSide(c, sw); else ashFrontBack(c, sw, dir === 1);
   c.restore();
-  c.restore();
+}
+
+// A cap's badge: a little ball, red above and white below with a button in the middle.
+function ashBall(c, x, y, r) {
+  ov(c, x, y, r, r, ASH.WHITE);
+  c.fillStyle = ASH.RED; c.beginPath(); c.arc(x, y, r, Math.PI, 0); c.closePath(); c.fill();
+  c.strokeStyle = ASH.BLK; c.lineWidth = 0.6; c.beginPath(); c.arc(x, y, r, 0, 7); c.moveTo(x - r, y); c.lineTo(x + r, y); c.stroke();
+  ov(c, x, y, r * 0.32, r * 0.32, ASH.WHITE);
+}
+
+function ashFrontBack(c, sw, back) {
+  const { SKIN, SKIND, JEAN, JEAND, BLUE, BLUED, WHITE, GREY, RED, REDD, BLK, PACK, PACKD } = ASH;
+  for (const m of [-1, 1]) { // shoes and legs: the one that steps lifts
+    const lift = Math.max(0, m < 0 ? sw : -sw);
+    ov(c, m * 4.8, 18 - lift * 2, 3.9, 10, JEAN); ov(c, m * 3.1, 18 - lift * 2, 1.1, 9, JEAND, 0, null); // the leg, shaded on the inside
+    c.strokeStyle = 'rgba(20,35,70,.7)'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(m * 6.4, 12 - lift * 2); c.lineTo(m * 6.7, 24 - lift * 2); c.stroke(); // the outer seam
+    c.beginPath(); c.moveTo(m * 3, 19 - lift * 2); c.quadraticCurveTo(m * 4.8, 20.6 - lift * 2, m * 6.5, 19 - lift * 2); c.stroke(); // the crease at the knee
+    ov(c, m * 5.4, 27 - lift * 4, 5.4, 3.7, '#ececec'); ov(c, m * 5.4, 29.3 - lift * 4, 5, 1.2, '#8d8d9a', 0, null); // the shoe and its sole
+    if (!back) { ov(c, m * 5.4, 25.4 - lift * 4, 2.9, 1.5, RED, 0, null); c.strokeStyle = '#8d8d9a'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(m * 4.2, 24.4 - lift * 4); c.lineTo(m * 6.6, 24.4 - lift * 4); c.moveTo(m * 4, 25.6 - lift * 4); c.lineTo(m * 6.8, 25.6 - lift * 4); c.stroke(); }
+  }
+  for (const m of [-1, 1]) { // arms swing against the legs: white sleeves with a grey cuff, black gloves with the fingertips out
+    const sg = sw * m * 4;
+    ov(c, m * 8.2, 4.65 + sg, 3.6, 7.65, WHITE, -m * 0.2); ov(c, m * 9.8, 9.4 + sg, 3.2, 1.4, GREY, -m * 0.2, null);
+    ov(c, m * 11, 13.3 + sg, 3.4, 3.8, BLK);
+    for (const k of [-1.5, 0, 1.5]) ov(c, m * 11 + k, 16.4 + sg, 0.9, 1, SKIN, 0, null);
+  }
+  c.beginPath(); c.moveTo(-6, -2); c.bezierCurveTo(-8.6, 1, -8.4, 9, -8.8, 14.5); c.quadraticCurveTo(0, 19, 8.8, 14.5); c.bezierCurveTo(8.4, 9, 8.6, 1, 6, -2); c.closePath(); // the jacket: narrow at the chest, wider at the waist
+  c.fillStyle = BLUE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
+  ov(c, -6.8, 8, 2.4, 8, BLUED, 0, null); ov(c, 6.8, 8, 2.4, 8, BLUED, 0, null); // its sides, in shadow
+  ov(c, -3.2, 1.5, 2.8, 8, 'rgba(255,255,255,.13)', 0, null);
+  if (!back) {
+    c.strokeStyle = BLK; c.lineWidth = 0.9; c.beginPath(); c.moveTo(0, 2); c.lineTo(0, 14); c.stroke(); // the zip
+    ov(c, 0, 7, 0.9, 1.3, GREY, 0, null);
+    c.strokeStyle = BLUED; c.lineWidth = 0.8; for (const m of [-1, 1]) { c.beginPath(); c.moveTo(m * 3, 10); c.lineTo(m * 6.6, 9.5); c.stroke(); } // the pockets
+  } else { // the backpack, yellow with a flap and a pocket, and the straps over the shoulders
+    ov(c, 0, 7, 7.8, 9.6, PACK); ov(c, 0, 3, 7.4, 3.8, PACKD, 0, null); ov(c, 0, 12.6, 5.6, 3, PACKD, 0, null);
+    c.strokeStyle = 'rgba(60,40,5,.6)'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-7, 6.6); c.quadraticCurveTo(0, 9, 7, 6.6); c.stroke();
+    ov(c, 0, 5.6, 1.6, 1.4, '#fff3b0', 0, null);
+    for (const m of [-1, 1]) poly(c, [[m * 5.2, -0.4], [m * 7.4, -0.4], [m * 7.6, 13], [m * 6, 13]], BLK, null);
+  }
+  ov(c, 0, 14.2, 8.6, 2.6, GREY); ov(c, 0, 16, 8, 1.8, JEAND, 0, null); // the hem and the waist of the jeans
+  // the head
+  ov(c, 0, -3.2, 3.4, 4.8, SKIND); // the neck, with the head lifted clear of the shoulders
+  c.translate(0, -0.7); // the head and the cap sit just above the neck
+  for (const m of [-1, 1]) ov(c, m * 10.6, -10, 2, 2.7, SKIN);
+  ov(c, 0, -11, 11, 10.5, SKIN);
+  if (back) {
+    ov(c, 0, -12, 11.5, 10.6, BLK); // all hair from behind
+    for (const m of [-1, 0, 1]) poly(c, [[m * 5 - 2.2, -4], [m * 5, -0.4], [m * 5 + 2.2, -4]], BLK, null);
+    ov(c, 0, -17.8, 11.8, 7.2, RED); ov(c, 0, -14.3, 11.2, 1.6, WHITE, 0, null); // the cap and the band at its back
+    ov(c, 0, -14.3, 3, 1.8, GREY, 0, null);
+    c.strokeStyle = REDD; c.lineWidth = 0.7; c.beginPath(); c.moveTo(0, -24.5); c.lineTo(0, -15); c.stroke();
+    ov(c, 0, -24.6, 1.3, 1.1, REDD, 0, null);
+    return;
+  }
+  for (const m of [-1, 1]) {
+    poly(c, [[m * 10.4, -13], [m * 12.6, -8.4], [m * 10.4, -4.6], [m * 9, -9]], BLK); // the hair at the sides
+    ov(c, m * 4.4, -8.8, 2.3, 2.9, '#fff', 0, null); ov(c, m * 4.5, -8.4, 1.5, 2.2, '#5a3a1c', 0, null); ov(c, m * 4.5, -8.4, 0.8, 1.4, BLK, 0, null); ov(c, m * 4.1, -9.4, 0.55, 0.55, '#fff', 0, null); // the eyes
+    c.strokeStyle = BLK; c.lineWidth = 1; c.beginPath(); c.moveTo(m * 7.4, -12.4); c.lineTo(m * 2.4, -11.8); c.stroke(); // the brows
+    c.strokeStyle = '#a5683f'; c.lineWidth = 0.6; for (const k of [0, 1.4]) { c.beginPath(); c.moveTo(m * 8.2, -6 + k); c.lineTo(m * 10.2, -5.4 + k * 1.2); c.stroke(); } // the marks on his cheeks
+  }
+  c.strokeStyle = '#a5683f'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(-0.7, -6.4); c.lineTo(0.2, -5.2); c.lineTo(1, -5.6); c.stroke(); // the nose
+  c.strokeStyle = '#8a3f32'; c.lineWidth = 0.95; c.beginPath(); c.arc(0, -4.8, 3, 0.18 * Math.PI, 0.82 * Math.PI); c.stroke(); // the smile
+  poly(c, [[-9, -14.6], [9, -14.6], [10.6, -11.8], [-10.6, -11.8]], 'rgba(60,35,20,.3)', null); // the shadow of the peak on the forehead
+  for (const m of [-3, -1, 1, 3]) poly(c, [[m * 2.6 - 1.7, -17], [m * 2.6, -13.6], [m * 2.6 + 1.7, -17]], BLK, null); // the fringe
+  // the cap: a red crown, a white panel at the front with the badge, and the peak towards the viewer
+  ov(c, 0, -18, 11.5, 7, RED); ov(c, -4, -21, 4, 2, 'rgba(255,255,255,.22)', 0, null);
+  ov(c, 0, -18, 6.8, 5.3, WHITE, 0, null); ashBall(c, 0, -18.4, 2.8);
+  c.strokeStyle = REDD; c.lineWidth = 0.7; c.beginPath(); c.moveTo(-6.8, -18); c.quadraticCurveTo(-8, -22, -2, -24.6); c.moveTo(6.8, -18); c.quadraticCurveTo(8, -22, 2, -24.6); c.stroke();
+  poly(c, [[-11, -15.6], [11, -15.6], [8.4, -12.6], [-8.4, -12.6]], RED); poly(c, [[-9.6, -14.6], [9.6, -14.6], [8.6, -13.4], [-8.6, -13.4]], REDD, null);
+}
+
+function ashSide(c, sw) {
+  const { SKIN, SKIND, JEAN, JEAND, BLUE, BLUED, WHITE, GREY, RED, REDD, BLK, PACK, PACKD } = ASH;
+  for (const m of [-1, 1]) { // the far leg first (darker), then the near one
+    const near = m > 0, lift = Math.max(0, near ? -sw : sw), sx = (near ? -sw : sw) * 4 * (near ? 1 : 1);
+    const col = near ? JEAN : JEAND, ox = (near ? 1 : -1) * sw * 4;
+    ov(c, ox, 18 - lift * 2, 3.6, 10, col);
+    ov(c, ox + 2.4, 27 - lift * 4, 7, 3.8, near ? '#ececec' : '#c9c9cf'); ov(c, ox + 2.4, 29.4 - lift * 4, 6.6, 1.2, '#8d8d9a', 0, null);
+    ov(c, ox + 6, 26.2 - lift * 4, 2.6, 1.8, RED, 0, null);
+  }
+  ov(c, -8, 5.4, 4.4, 9, PACK); ov(c, -9, 2, 3.8, 3.6, PACKD, 0, null); ov(c, -9.2, 11, 2.8, 2.6, PACKD, 0, null); // the backpack
+  ov(c, 0, 1.25, 4, 6.75, WHITE, 0.15 * (sw > 0 ? -1 : 1) - sw * 0.5, null); // the far arm
+  ov(c, 0, 2.75, 7.6, 12.75, BLUE); ov(c, -3.8, 6.5, 2.4, 8, BLUED, 0, null); ov(c, 3, 0, 2.4, 7, 'rgba(255,255,255,.13)', 0, null);
+  ov(c, 0, 14.4, 7.2, 2.4, GREY); ov(c, 0, 16, 6.8, 1.6, JEAND, 0, null);
+  c.strokeStyle = BLK; c.lineWidth = 0.8; c.beginPath(); c.moveTo(5.4, -2); c.lineTo(5.8, 13); c.stroke(); // the zip down the front
+  c.strokeStyle = BLK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-5, -2); c.lineTo(-5.4, 10); c.stroke(); // the strap
+  const ax = sw * 6; // the near arm swings against the near leg
+  ov(c, ax * 0.45, 5, 3.3, 8.4, WHITE, -ax * 0.045); ov(c, ax * 0.8, 11.6, 3.7, 1.3, GREY, 0, null);
+  ov(c, ax * 0.98, 14, 3.5, 3.6, BLK); for (const k of [-1, 0.2]) ov(c, ax * 0.98 + 1.8 + k, 16.4, 0.9, 1, SKIN, 0, null);
+  // the head in profile
+  ov(c, 0.4, -3.2, 3.2, 4.8, SKIND);
+  c.translate(0, -0.7);
+  ov(c, -6.8, -12.6, 5.2, 8.2, BLK); // the hair at the back
+  poly(c, [[-9, -9], [-14, -5.4], [-8.2, -5.4]], BLK, null); poly(c, [[-9.6, -13], [-14.6, -11.4], [-9, -8.4]], BLK, null); // spikes at the back
+  // the face in profile: a high forehead, a small nose, a soft mouth and a round chin
+  c.beginPath(); c.moveTo(-8, -17); c.bezierCurveTo(-2, -21, 6, -20, 8.4, -15); c.lineTo(8.6, -12.6); c.bezierCurveTo(8.9, -11.2, 9.6, -10.2, 10.6, -8.8);
+  c.bezierCurveTo(11.4, -7.6, 11, -6.6, 9.6, -6.5); c.lineTo(8.4, -6.4); c.bezierCurveTo(8.8, -5.6, 8.4, -4.9, 7.4, -4.9); c.bezierCurveTo(8, -4.3, 7.6, -3.4, 6.8, -3.3);
+  c.bezierCurveTo(7.2, -2.2, 6.4, -1.1, 4.6, -0.6); c.bezierCurveTo(0.5, 0.2, -5.4, -1.2, -7.6, -6.2); c.lineTo(-8, -10); c.closePath();
+  c.fillStyle = SKIN; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
+  ov(c, -6.2, -10.6, 4.6, 7.8, BLK); poly(c, [[-9.4, -6.4], [-10, -2], [-5, -4.4]], BLK, null); // the hair over the back of the head, down to the nape
+  ov(c, -1.8, -9, 1.9, 2.6, SKIN); ov(c, -1.6, -9, 0.9, 1.5, SKIND, 0, null); // the ear
+  ov(c, 3.4, -6.6, 2, 1.2, 'rgba(235,120,110,.35)', 0, null); // a blush on the cheek
+  poly(c, [[0.2, -14.6], [2.6, -13.6], [2, -8.4], [0.2, -8.2]], BLK, null); // the sideburn
+  // the eye: white, a brown iris with a dark pupil and a glint, a lid line above it and a lash
+  ov(c, 5.4, -10.4, 2, 2.6, '#fff', 0, null); ov(c, 6.1, -10.3, 1.3, 2, '#6b4423', 0, null); ov(c, 6.3, -10.3, 0.7, 1.3, BLK, 0, null); ov(c, 5.8, -11.2, 0.5, 0.5, '#fff', 0, null);
+  c.strokeStyle = BLK; c.lineWidth = 0.9; c.lineCap = 'round'; c.beginPath(); c.moveTo(3.5, -11.4); c.quadraticCurveTo(5.6, -13.4, 7.7, -11.6); c.stroke();
+  c.lineWidth = 1.1; c.beginPath(); c.moveTo(3.4, -14); c.quadraticCurveTo(5.8, -14.8, 8.2, -13.6); c.stroke(); // the brow
+  c.strokeStyle = '#8a3f32'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(5.2, -4.5); c.quadraticCurveTo(6.8, -3.9, 7.8, -4.8); c.stroke(); // the smile
+  c.strokeStyle = '#a5683f'; c.lineWidth = 0.6; for (const k of [0, 1.4]) { c.beginPath(); c.moveTo(1.4, -7.4 + k); c.lineTo(3.2, -7 + k); c.stroke(); } // the marks on his cheek
+  c.strokeStyle = '#b57a52'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(9.2, -7.6); c.quadraticCurveTo(9.9, -7.2, 9.6, -6.7); c.stroke(); // the nostril
+  poly(c, [[3.4, -16.4], [8.4, -15.6], [8.4, -13.8], [6.2, -14.6], [4.6, -14]], BLK, null); // the fringe
+  ov(c, -1, -18, 10.4, 6.8, RED); ov(c, -5, -21, 3.6, 1.8, 'rgba(255,255,255,.22)', 0, null); // the cap
+  ov(c, 4.6, -18, 4.6, 4.8, WHITE, 0, null); ashBall(c, 5.8, -18.4, 2.4);
+  ov(c, -9.6, -14.2, 1.6, 2.4, GREY, 0, null); // the strap at the back
+  c.beginPath(); c.moveTo(3.4, -16.2); c.bezierCurveTo(8, -17.4, 13.4, -16.6, 16, -13.8); c.bezierCurveTo(14, -12.4, 8, -12.6, 3.6, -13.4); c.closePath(); // the peak, curved and a little down at the tip
+  c.fillStyle = RED; c.fill(); c.strokeStyle = OUTLINE; c.stroke();
+  c.beginPath(); c.moveTo(3.6, -13.4); c.bezierCurveTo(8, -12.6, 14, -12.4, 16, -13.8); c.lineTo(15.6, -13.2); c.bezierCurveTo(13, -11.8, 8, -12, 3.8, -12.6); c.closePath(); c.fillStyle = REDD; c.fill();
 }
 
 // Magikarp: an orange-red fish with a cream belly, long whiskers and big dull eyes, seen from the side (it faces the
@@ -1235,36 +1334,160 @@ function artMagikarp(c, x, y, t, pose) {
   c.restore();
 }
 
-// Gyarados, the red one: a long coiled body in red with a cream belly and gold fins, rising behind a snarling head with
-// a crest, fangs and long gold whiskers. The coil sways. Seen from the side, facing the way it last walked.
+// Gyarados, the red one, in three views drawn after the game's own pictures of it: coral-pink with thick black outlines, a thick body made of rings with a cream belly and
+// gold spots, white-pink fan fins, a dark red crest of three bars, and a tall open mouth with cream lips. Front: the face and chest hide the coil (no tail shows). Side: facing
+// right, the neck runs back along the top and the body coils under it, the tail hanging down at the left. 45 degrees: the head turned towards you, the coil behind it. A
+// left-facing one is the right-facing drawing mirrored. During a tail whip the body is drawn without its tail (pose.whip).
+const GY = { R: '#e8666a', RL: '#f58f8a', RD: '#c24550', CRIM: '#a8202e', OUT: '#150709', CREAM: '#f2e3a6', SPOT: '#e3cf5e', FIN: '#fbe9e4', MOUTH: '#7a1022', TONGUE: '#f08a96' };
+
+// A smooth curve through pts (Catmull-Rom), n samples between each pair, each with its unit tangent.
+function gyCurve(pts, n) {
+  const out = [], m = pts.length - 1, P = (i) => pts[Math.max(0, Math.min(m, i))];
+  for (let s = 0; s < m; s++) for (let k = 0; k < n; k++) {
+    const u = k / n, a = P(s - 1), b = P(s), e = P(s + 1), d = P(s + 2);
+    const f = (i) => 0.5 * (2 * b[i] + (-a[i] + e[i]) * u + (2 * a[i] - 5 * b[i] + 4 * e[i] - d[i]) * u * u + (-a[i] + 3 * b[i] - 3 * e[i] + d[i]) * u * u * u);
+    out.push([f(0), f(1)]);
+  }
+  out.push(pts[m]);
+  return out.map((p, i, A) => {
+    const q = A[Math.min(A.length - 1, i + 1)], r = A[Math.max(0, i - 1)], tx = q[0] - r[0], ty = q[1] - r[1], l = Math.hypot(tx, ty) || 1;
+    return { x: p[0], y: p[1], tx: tx / l, ty: ty / l };
+  });
+}
+
+// A fan fin at (x, y) pointing along angle a, `len` long: a pink base with white rays and scallops between them, a black outline.
+function gyFin(c, x, y, a, len, n = 4, spread = 0.9) {
+  c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(0, 0);
+  for (let q = 0; q <= n; q++) {
+    const ang = -spread + (2 * spread * q) / n;
+    c.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
+    if (q < n) c.lineTo(Math.cos(ang + spread / n) * len * 0.55, Math.sin(ang + spread / n) * len * 0.55);
+  }
+  c.closePath(); c.fillStyle = GY.FIN; c.fill(); c.strokeStyle = GY.OUT; c.lineWidth = 0.9; c.stroke();
+  c.strokeStyle = GY.R; c.lineWidth = 1; c.beginPath();
+  for (let q = 0; q <= n; q++) { const ang = -spread + (2 * spread * q) / n; c.moveTo(0, 0); c.lineTo(Math.cos(ang) * len * 0.62, Math.sin(ang) * len * 0.62); }
+  c.stroke(); ov(c, 0, 0, len * 0.16, len * 0.16, GY.R, 0, null); c.restore();
+}
+
+// A bar with a black edge (the crest) from (x0, y0) to (x1, y1).
+function gyBar(c, x0, y0, x1, y1, w) {
+  c.save(); c.lineCap = 'round';
+  for (const [col, extra] of [[GY.OUT, 1.8], [GY.CRIM, 0]]) { c.strokeStyle = col; c.lineWidth = w + extra; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+  c.restore();
+}
+
+// A thin pink whisker from (x0, y0) along a bezier to (x1, y1) with a hook in the end.
+function gyWhisk(c, x0, y0, cx, cy, x1, y1, w = 2.2) {
+  c.save(); c.lineCap = 'round';
+  for (const [col, extra] of [[GY.OUT, 1.8], [GY.R, 0]]) { c.strokeStyle = col; c.lineWidth = w + extra; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke(); }
+  c.restore();
+}
+
+// The coil along the sampled curve S (head first): w0 wide at the head end, w1 at the tail end. o.belly is the side (+1 or -1 along the normal) the cream belly is on, o.bo how
+// far from the middle it sits and o.bw how wide it is (as a part of the body's width), o.finAt the places along the curve (0..1) that get a fan fin on the back, o.keep the part of
+// the curve drawn (less while the tail whips) and o.tail whether the tail fin goes on the end.
+function gyBody(c, S, o) {
+  const N = Math.max(2, Math.floor(S.length * (o.keep || 1))), w = (i) => o.w0 + (o.w1 - o.w0) * Math.pow(i / (S.length - 1), 0.85);
+  const nx = (s) => -s.ty, ny = (s) => s.tx, bs = o.belly || 1;
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  const E = S[N - 1];
+  if (o.tail) gyFin(c, E.x, E.y, Math.atan2(E.ty, E.tx) + (o.tailTurn || 0), o.w1 * 1.8, 4, 0.85);
+  for (const f of o.finAt || []) { // fans on the back, leaning towards the tail
+    const i = Math.min(N - 2, Math.floor(f * (S.length - 1))), s = S[i], wi = w(i), side = -bs, len = wi * 1.45;
+    gyFin(c, s.x + nx(s) * side * wi * 0.38, s.y + ny(s) * side * wi * 0.38, Math.atan2(ny(s) * side, nx(s) * side) + 0.45 * Math.sign(s.tx * ny(s) * side - s.ty * nx(s) * side || 1) * -1, len, 4, 0.8);
+  }
+  const pass = (col, extra, f, off) => {
+    for (let i = 0; i < N - 1; i++) {
+      const a = S[i], b = S[i + 1], wa = w(i), wb = w(i + 1);
+      c.strokeStyle = col; c.lineWidth = Math.max(0.8, ((wa + wb) / 2) * f + extra);
+      c.beginPath(); c.moveTo(a.x + nx(a) * bs * wa * off, a.y + ny(a) * bs * wa * off); c.lineTo(b.x + nx(b) * bs * wb * off, b.y + ny(b) * bs * wb * off); c.stroke();
+    }
+  };
+  pass(GY.OUT, 3, 1, 0); pass(GY.R, 0, 1, 0);
+  pass(GY.RL, 0, 0.18, -0.2); // the light on the back
+  if (!o.noBelly) pass(GY.CREAM, 0, o.bw, o.bo); // the belly
+  const ring = 3;
+  for (let i = 2; i < N - 1; i += ring) { // the rings of the body: a dark line across, a gold spot between
+    const s = S[i], wi = w(i), m = S[Math.min(N - 1, i + 1)];
+    c.strokeStyle = 'rgba(21,7,9,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(s.x - nx(s) * wi * 0.5, s.y - ny(s) * wi * 0.5); c.lineTo(s.x + nx(s) * wi * 0.5, s.y + ny(s) * wi * 0.5); c.stroke();
+    if (!o.noBelly) ov(c, m.x + nx(m) * bs * wi * (o.bo - o.bw * 0.35), m.y + ny(m) * bs * wi * (o.bo - o.bw * 0.35), wi * 0.1, wi * 0.14, GY.SPOT, Math.atan2(m.ty, m.tx), null);
+  }
+  c.restore();
+}
+
 function artGyarados(c, x, y, t, pose) {
-  const { dir, mv } = pose, sway = Math.sin(t * (2.6 + 2 * mv)), bob = Math.sin(t * 3) * 1.5 - mv;
-  const R = '#d22a2a', RD = '#8f1b1f', CREAM = '#f3e3ba', GOLD = '#f0c23a', FANG = '#fffdf2';
+  const { mv } = pose, sway = Math.sin(t * (2.6 + 2 * mv)), bob = Math.sin(t * 3) * 1.5 - mv;
+  const view = pose.dir === 0 ? 'front' : pose.dir === 1 ? 'back' : 'side';
   c.save(); c.translate(x, y + bob);
   c.scale(1.3, 1.3); // it is the big one: the coil is drawn bigger than the body it hits with
-  if (dir === 2) c.scale(-1, 1);
-  // the body: a chain of rings from the tail up to the neck, each a little to one side of the one before it
-  const ring = [...(pose.whip ? [] : [[-34, 24, 7.5]]), [-31, 12, 10], [-23, 4, 12.5], [-12, 2, 14], [-2, -8, 14.5], [5, -20, 14]];
-  ring.forEach(([rx, ry, rr], i) => {
-    const sx = rx + sway * 1.6 * (i % 2 ? 1 : -1), sy = ry + Math.sin(t * 3 + i) * 1.2;
-    ov(c, sx, sy, rr, rr * 0.92, R);
-    ov(c, sx + 2, sy + rr * 0.45, rr * 0.7, rr * 0.4, CREAM, 0, null); // the belly stripes
-    if (i > 1) poly(c, [[sx - 4, sy - rr * 0.8], [sx - 1, sy - rr * 1.5], [sx + 4, sy - rr * 0.8]], GOLD); // a fin on the back
-  });
-  if (!pose.whip) poly(c, [[-37, 27], [-48, 20], [-43, 30], [-50, 36], [-38, 32]], RD); // the tail fan (it is out swinging during a whip)
-  // the head: long, with the mouth open
-  c.save(); c.translate(15, -27); c.rotate(-0.05 + sway * 0.03);
-  poly(c, [[-12, -8], [-5, -23], [-1, -9]], GOLD); poly(c, [[-4, -9], [3, -22], [6, -8]], GOLD); // the crest
-  ov(c, 0, 0, 15, 11, R);
-  poly(c, [[2, 4], [19, 6], [22, 14], [8, 17], [-2, 12]], RD); // the lower jaw
-  poly(c, [[3, 4], [19, 5], [18, 8], [4, 7]], '#4a0b10', null); // the inside of the mouth
-  poly(c, [[7, 4.5], [9.5, 4.5], [8.2, 9]], FANG, null); poly(c, [[13, 4.8], [15.5, 4.8], [14.2, 9.5]], FANG, null); // fangs
-  ov(c, 4, -2, 3.8, 3.6, '#ffe58a'); poly(c, [[4, -5.2], [5.2, -2], [4, 1.2], [2.8, -2]], '#1d1d1d', null); // the slit eye
-  poly(c, [[-1, -6], [9, -6], [10, -4.6], [0, -3.6]], RD, null); // the heavy brow
-  c.strokeStyle = GOLD; c.lineWidth = 1.8; c.lineCap = 'round'; // the whiskers
-  for (const sgn of [-1, 1]) { c.beginPath(); c.moveTo(17, 4.5); c.quadraticCurveTo(25, 4.5 + sgn * 6, 32 + sway * 3, 4.5 + sgn * (11 + sway * 3)); c.stroke(); }
+  if (pose.dir === 2) c.scale(-1, 1);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  const keep = pose.whip ? 0.8 : 1, tail = !pose.whip, wob = (i) => Math.sin(t * 3 + i) * 0.5;
+  if (view === 'front') gyFrontView(c, sway);
+  else if (view === 'back') gyBackView(c, sway, keep, tail);
+  else {
+    // one body in a zigzag, as in the game's picture: from under the head straight down, round the bottom and up, over the top and down again, and the tail up the left
+    const P = [[20, -6], [13, 4], [14, 17], [11, 27], [4, 29], [-1, 21], [-4, 10], [-6, 1], [-14, 0], [-17, 7], [-19, 21], [-24, 30], [-30, 27], [-36, 19], [-39, 13]];
+    const M = gyCurve(P.map(([px, py], i) => [px * 0.8 + sway * 0.5 * (i % 2 ? 1 : -1) * (i > 1), py * 0.82 + wob(i)]), 7);
+    gyBody(c, M, { w0: 15, w1: 10.5, belly: -1, bo: 0.28, bw: 0.42, finAt: [0.5, 0.6, 0.7, 0.9], keep, tail, tailTurn: -1.57 });
+    gySideHead(c, 24, -11, sway);
+  }
   c.restore();
+}
+
+// The head and chest from the front, the way the game's picture has them: a round head with a three-bar crest, white slit eyes, fan fins at the cheeks, a tall open mouth with
+// cream lips and a pink tongue, a whisker down each side of it and the short cream chest underneath. Nothing of the coil shows behind them.
+function gyFrontView(c, sway) {
+  c.scale(1.2, 1.2); c.translate(0, 1);
+  // the chest
+  poly(c, [[-9, 10], [9, 10], [10, 21], [5, 26], [-5, 26], [-10, 21]], GY.CREAM, GY.OUT);
+  c.strokeStyle = GY.OUT; c.lineWidth = 0.9; c.beginPath(); for (const yy of [15, 18.5, 22]) { c.moveTo(-8.6, yy); c.quadraticCurveTo(0, yy + 1.8, 8.6, yy); } c.stroke();
+  for (const s of [-1, 1]) gyWhisk(c, s * 8.4, -1, s * 11.5 + sway * s, 8, s * 9.5, 17, 2.4); // the whiskers
+  for (const s of [-1, 1]) gyFin(c, s * 11, -3, s > 0 ? 0.2 : Math.PI - 0.2, 10, 4, 0.85); // the cheek fins
+  ov(c, 0, -13, 10.4, 11.5, GY.R); // the round top of the head
+  ov(c, 0, -2, 11, 9, GY.R);
+  ov(c, 0, -17, 5.5, 3.6, GY.RL, 0, null);
+  c.strokeStyle = GY.RD; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-6, -14); c.lineTo(6, -14); c.moveTo(0, -22); c.lineTo(0, -8); c.stroke(); // the seams on the dome
+  gyBar(c, 0, -5, 0, -25, 1.5); gyBar(c, 0, -5, -12, -20, 1.4); gyBar(c, 0, -5, 12.5, -20.5, 1.4); // the crest: a bar up the middle and one out to each side
+  for (const s of [-1, 1]) { ov(c, s * 4.8, -7.5, 1.2, 2.4, '#fff', s * 0.4); ov(c, s * 4.8, -7, 0.55, 1.2, GY.OUT, s * 0.4, null); } // the eyes
+  // the mouth
+  c.save(); c.beginPath(); c.roundRect(-5.4, -3, 10.8, 14, 3); c.fillStyle = GY.MOUTH; c.fill(); c.strokeStyle = GY.OUT; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = GY.CREAM; c.lineWidth = 1.3; c.stroke(); c.restore();
+  ov(c, 0, 6.2, 3.1, 5, GY.TONGUE, 0, null);
+  for (const s of [-1, 1]) { poly(c, [[s * 4.6, -2.2], [s * 2.4, -2.2], [s * 3.6, 2.4]], '#fff', null); poly(c, [[s * 4.6, 10], [s * 2.6, 10], [s * 3.8, 6.4]], '#fff', null); }
+}
+
+// The head from the side, facing right, as in the game's picture: small on the end of the neck, the mouth open tall at the front with a hanging lower jaw, the crest bars slanting
+// up and back, a white fan behind the cheek and a hooked whisker under the chin.
+function gySideHead(c, x, y, sway) {
+  c.save(); c.translate(x, y); c.rotate(sway * 0.02);
+  gyBar(c, -5, -17, 8, -5, 2.1); gyBar(c, 2, -16, 9, -8, 1.5); // the crest
+  gyFin(c, -6, -3, -2.5, 12, 4, 0.8);
+  ov(c, 0, 0, 11, 8.6, GY.R);
+  ov(c, -1, -4, 8, 3, GY.RL, 0, null);
+  poly(c, [[3, 1], [13, 3], [11.6, 13], [6, 14], [2, 8]], GY.R); // the lower jaw
+  poly(c, [[5, -1], [15, -2], [14, 9], [9, 12], [4.4, 6]], GY.MOUTH, GY.CREAM); // the open mouth with its lips
+  ov(c, 10, 6, 2.6, 4, GY.TONGUE, 0.3, null);
+  poly(c, [[13.6, -1.6], [11.4, -1], [12.6, 3.2]], '#fff', null); poly(c, [[9, 11], [11.4, 10], [10.6, 7]], '#fff', null);
+  poly(c, [[3, -7], [11, -6.5], [15.5, -3], [14, 0.5], [4, 0.5]], GY.R); // the snout
+  ov(c, 3.4, -3.6, 1.9, 1.4, '#fff', -0.3); ov(c, 3.9, -3.6, 0.8, 0.8, GY.OUT, 0, null); // the eye
+  gyWhisk(c, 8, 12, 4 + sway * 2, 22, 0, 18, 2.2);
   c.restore();
+}
+
+// From behind: the back of the round head with the crest bars over it, the cheek fins out to the sides, and the red back running down under it in rings with a fan on either
+// side of each ring, the tail curling out at the bottom. No face and no belly show.
+function gyBackView(c, sway, keep, tail) {
+  const S = gyCurve([[0, -6], [0, 8], [1, 19], [-1, 27]].map(([px, py], i) => [px + sway * 0.5 * (i % 2 ? 1 : -1), py]), 8);
+  if (tail) gyFin(c, 4, 29, 0.9, 14, 4, 0.85);
+  gyBody(c, S, { w0: 19, w1: 15, belly: 1, bo: 0, bw: 0, noBelly: true, keep: Math.max(keep, 0.9), tail: false });
+  for (const y of [8, 17, 26]) gyFin(c, 0, y, -Math.PI / 2, 16, 5, 0.9); // the fans down the middle of the back, the nearest (lowest) over the one above it
+  for (const s of [-1, 1]) gyFin(c, s * 11, -5, s > 0 ? 0.3 : Math.PI - 0.3, 10, 4, 0.85); // the cheek fins
+  ov(c, 0, -13, 11, 12, GY.R);
+  ov(c, 0, -2, 11.5, 8, GY.R, 0, null);
+  ov(c, 0, -18, 6, 3.4, GY.RL, 0, null);
+  c.strokeStyle = GY.RD; c.lineWidth = 0.9; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -4); c.moveTo(-8, -12); c.lineTo(8, -12); c.stroke(); // the seams on the back of the head
+  gyBar(c, 0, -5, 0, -26, 1.5); gyBar(c, 0, -5, -12, -21, 1.4); gyBar(c, 0, -5, 12.5, -21, 1.4);
 }
 
 // A tail along a cubic bezier given as [x0,y0, x1,y1, x2,y2, x3,y3], w0 wide at its root and w1 at its tip.
