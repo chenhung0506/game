@@ -22,7 +22,7 @@ func gmGen(cfg Config, d float64) *Game {
 func TestGengarsUltimateNeedsAFullChargeAndMakesItGigantamaxForItsDuration(t *testing.T) {
 	cfg := DefaultConfig()
 	gg := &cfg.Gengar.Gigantamax
-	gg.Duration, gg.MaxHP, gg.Radius, gg.WalkSpeed, gg.ChargeDuration = 1, 500, 55, 99, 0
+	gg.Duration, gg.MaxHP, gg.Radius, gg.WalkSpeed, gg.RingDuration = 1, 500, 55, 99, 0
 	g := gen(cfg, snorlax)
 	g.P[0].Charge = cfg.Gengar.Ultimate.Max - 1
 	gpress(g, Input{Ult: true})

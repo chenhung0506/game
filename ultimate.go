@@ -22,6 +22,33 @@ func (g *Game) gatheringBall(p *Player) bool {
 	return false
 }
 
+// inRing is whether p is in the `ring_duration` part of its ultimate's gathering: the part a stun, a freeze or a catch can still break.
+func (g *Game) inRing(p *Player) bool {
+	switch p.Kind {
+	case pikachu:
+		return p.UltT > g.cfg.Pikachu.ThousandVolt.BallDuration
+	case ash:
+		return p.MegaT > g.cfg.Ash.MegatonPunch.BallDuration
+	case rowlet:
+		return !p.BirdDive && p.UltT > g.cfg.Rowlet.BraveBird.ChargeDuration
+	case snorlax, vulpix, chikorita, machamp, charizard, gengar, jigglypuff: // all their gathering is the ring
+		return p.UltT > 0
+	}
+	return false
+}
+
+// refundRing gives slot i back most of its charge when its gathering is broken inside `ring_duration`: (1 - ring_interrupt_loss) x max, and the
+// ultimate is not used up. Call it before the gathering state is cleared. With a loss of 1 nothing is given back.
+func (g *Game) refundRing(i int) {
+	p := &g.P[i]
+	u, ok := g.cfg.ultimateOf(p.Kind)
+	if !ok || g.cfg.RingInterruptLoss >= 1 || !g.inRing(p) {
+		return
+	}
+	p.Charge = u.Max * (1 - g.cfg.RingInterruptLoss)
+	g.UltUsed[i] = false
+}
+
 // freeze and stun keep p frozen or stunned for at least d seconds, unless it is gathering its ball (see gatheringBall): then nothing
 // happens. They say whether it took, for the callers that also show the freeze.
 func (g *Game) freeze(p *Player, d float64) bool {
@@ -103,7 +130,7 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	p := &g.P[i]
 	u, ok := g.cfg.ultimateOf(p.Kind)
 	if ok && p.Kind == chikorita {
-		return g.stepGiantCast(i, in, u)
+		return g.stepGiantCast(i, in, u, dt)
 	}
 	if ok && p.Kind == rowlet {
 		return g.stepBraveBird(i, in, u, dt)

@@ -1,5 +1,6 @@
 {
   "air_scale": 0.3,
+  "ring_interrupt_loss": 0.2,
   "court": {
     "mobile": { "min_width": 600, "min_length": 1000, "max_width": 800, "max_length": 1200, "zoom_in_distance": 400, "zoom_out_distance": 400, "zoom_speed": 0.5, "sea_margin": 120, "gigantamax_zoom_out": true },
     "web": { "min_width": 900, "min_length": 1600, "max_width": 1200, "max_length": 2000, "zoom_in_distance": 700, "zoom_out_distance": 1100, "zoom_speed": 0.5, "sea_margin": 300, "gigantamax_zoom_out": true }
@@ -53,9 +54,9 @@
       "hunt_range": 0,
       "min_height": 0,
       "max_height": 60,
-      "ring_duration": 0.8,
+      "ring_duration": 0.4,
       "ball_duration": 1.4,
-      "bolt_start": 1,
+      "bolt_start": 0.6,
       "bolt_count": 6,
       "bolt_interval": 0.2,
       "bolt_offsets": [60, -60, -120, 120, 60, -60],
@@ -187,7 +188,7 @@
     },
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
     "gigantamax": {
-      "charge_duration": 1.5,
+      "ring_duration": 1.5,
       "max_hp": 510,
       "walk_speed": 200,
       "radius": 50,
@@ -261,7 +262,8 @@
       "min_height": 0,
       "max_height": 100,
       "follow_speed": 350,
-      "terminal_time": 4,
+      "terminal_time": 3, 
+      "ring_duration": 0.4,
       "head_radius": 40,
       "head_width": 50,
       "worm_out_length": 80,
@@ -505,10 +507,10 @@
       "ground": {
         "min_height": 0,
         "max_height": 60,
-        "duration": [0.3, 0.3, 0.4, 0.4, 0.45],
+        "duration": [0.3, 0.3, 0.4, 0.4, 0.5],
         "damage": [3, 3, 5, 5, 10],
-        "knockback": [50, 50, 40, 40, 280],
-        "step_distance": [45, 45, 40, 40, 90],
+        "knockback": [40, 40, 30, 30, 280],
+        "step_distance": [45, 45, 50, 50, 90],
         "palm_scale": 1,
         "lunge_distance": 100,
         "angle": 110,
@@ -546,7 +548,7 @@
     "sing": {
       "min_height": 0,
       "max_height": 1000,
-      "charge_time": 1,
+      "ring_duration": 1,
       "count": 8,
       "ring_radius": 560,
       "spread_speed": 300,
@@ -865,7 +867,7 @@
       "gain_per_second": 1
     },
     "gigantamax": {
-      "charge_duration": 1.2,
+      "ring_duration": 0.8,
       "max_hp":  600,
       "walk_speed": 280,
       "radius": 50,
@@ -992,7 +994,7 @@
     },
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "gigantamax": {
-      "charge_duration": 1.2,
+      "ring_duration": 1,
       "max_hp": 330,
       "walk_speed": 140,
       "radius": 100,

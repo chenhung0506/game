@@ -910,6 +910,7 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 			in = Input{}
+			g.refundRing(i)
 			p.DashT, p.BallT, p.BreathT, p.UltT, p.BirdDive = 0, 0, 0, 0, false // a dash, a charge, a breath or a gathering ultimate in progress is cut short
 			g.dropToss(i)                                                       // a Charizard caught mid-toss lets go
 			g.dropInferno(i)                                                    // and a bird it was still calling is gone

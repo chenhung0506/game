@@ -482,7 +482,7 @@ func TestABoltAndABirdOfFireHurtEachOther(t *testing.T) {
 func TestTheGigantamaxChangeTakesItsChargeTimeRootedAndAStunEndsIt(t *testing.T) {
 	for _, kind := range []int{machamp, charizard} {
 		cfg := DefaultConfig()
-		cfg.Machamp.Gigantamax.ChargeDuration, cfg.Charizard.Gigantamax.ChargeDuration = 0.5, 0.5
+		cfg.Machamp.Gigantamax.RingDuration, cfg.Charizard.Gigantamax.RingDuration = 0.5, 0.5
 		cfg.Machamp.Gigantamax.Duration, cfg.Charizard.Gigantamax.Duration = 3, 3
 		g := duel(cfg, kind, snorlax)
 		g.P[1].X = g.P[0].X + 1500
@@ -520,8 +520,8 @@ func TestTheNewNumbersAreChecked(t *testing.T) {
 	for name, edit := range map[string]func(*Config){
 		"bird hp":           func(c *Config) { c.Charizard.Gigantamax.Inferno.HP = 0 },
 		"bird radius":       func(c *Config) { c.Charizard.Gigantamax.Inferno.Radius = 0 },
-		"negative charge":   func(c *Config) { c.Charizard.Gigantamax.ChargeDuration = -1 },
-		"machamp charge":    func(c *Config) { c.Machamp.Gigantamax.ChargeDuration = -1 },
+		"negative charge":   func(c *Config) { c.Charizard.Gigantamax.RingDuration = -1 },
+		"machamp charge":    func(c *Config) { c.Machamp.Gigantamax.RingDuration = -1 },
 		"negative hunt_hp":  func(c *Config) { c.Pikachu.ThousandVolt.HuntHP = -1 },
 		"negative hunt_rng": func(c *Config) { c.Pikachu.ThousandVolt.HuntRange = -1 },
 	} {

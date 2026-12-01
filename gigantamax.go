@@ -21,13 +21,13 @@ func (c Config) gigantamaxOf(kind int) (gmaxStats, bool) {
 	switch kind {
 	case machamp:
 		gm := c.Machamp.Gigantamax
-		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.ChargeDuration}, true
+		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
 	case charizard:
 		gm := c.Charizard.Gigantamax
-		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.ChargeDuration}, true
+		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
 	case gengar:
 		gm := c.Gengar.Gigantamax
-		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.ChargeDuration}, true
+		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
 	}
 	return gmaxStats{}, false
 }

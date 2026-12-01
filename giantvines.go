@@ -52,22 +52,39 @@ func vineHits(x, y, ux, uy, bx, by, r, length, w0, w1 float64) bool {
 	return false
 }
 
-// stepGiantCast is Chikorita's Z: with a full charge, and nothing else going on, the press empties the charge and sends the head out. It says
-// whether Chikorita is rooted by the skill this tick.
-func (g *Game) stepGiantCast(i int, in Input, u Ultimate) ([]Event, bool) {
+// stepGiantCast is Chikorita's Z: with a full charge, and nothing else going on, the press empties the charge, Chikorita stands rooted gathering for
+// `ring_duration` (Player.UltT; a stun, a freeze or a catch ends it, see Step) and then the head goes out. It says whether Chikorita is rooted by the skill this tick.
+func (g *Game) stepGiantCast(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
 	p := &g.P[i]
+	if p.UltT > 0 {
+		if p.UltT -= dt; p.UltT >= 1e-9 {
+			return nil, true
+		}
+		p.UltT = 0
+		return g.sendGiantHead(i), true
+	}
 	out := g.giantOut(i)
 	if out || !in.Ult || p.Charge < u.Max || p.LeafPhase != leafNone || p.vineBusy() || p.Z != 0 || p.Held {
 		return nil, out
 	}
 	p.Charge = 0
+	if rd := g.cfg.Chikorita.GiantVines.RingDuration; rd > 0 {
+		p.UltT = rd
+		return nil, true
+	}
+	return g.sendGiantHead(i), true
+}
+
+// sendGiantHead sends the thick vine out under the ground, toward the nearest foe.
+func (g *Game) sendGiantHead(i int) []Event {
+	p := &g.P[i]
 	dx, dy := unit(g.foeNearTo(i, p.X, p.Y).X-p.X, g.foeNearTo(i, p.X, p.Y).Y-p.Y)
 	if dx == 0 && dy == 0 {
 		dx, dy = float64(p.FX), float64(p.FY)
 		dx, dy = unit(dx, dy)
 	}
 	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime})
-	return []Event{{T: "gvcast", X: p.X, Y: p.Y, K: p.Kind}}, true
+	return []Event{{T: "gvcast", X: p.X, Y: p.Y, K: p.Kind}}
 }
 
 // stepGiantHead runs the thick vine under the ground: straight at the nearest foe, never past it. It surfaces at the foe, once it touches it,

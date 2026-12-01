@@ -129,7 +129,7 @@ let upText = { slide: '閃身步', punch: '上鉤拳' }, upWarn = 0; // the name
 let airScale = 0; // how much bigger a character looks per 100 up in the air (hi.air, from air_scale)
 const airFactor = (z) => 1 + airScale * Math.max(0, z) / 100;
 let kickWarn = { ash: 0, machamp: 0 }; // show the name of the High Jump Kick's moves over whoever does them, from 'hi'
-let gvCfg = { warn: 1, hw: 50, wo: 100, wi: 100, hr: 40, len: 320, w: 80, tw: 20, rs: 0.8, scale: 1, charge: 0.5, swing: 0.2, linger: 0.7, ring: 200 }; // Chikorita's Giant Vines, from 'hi'
+let gvCfg = { warn: 1, hw: 50, wo: 100, wi: 100, hr: 40, len: 320, w: 80, tw: 20, rs: 0.8, scale: 1, charge: 0.5, swing: 0.2, linger: 0.7, ring: 200, rd: 0 }; // Chikorita's Giant Vines, from 'hi'
 let megaCfg = { crack: 2.6, cfade: 0.8, fevery: 0, charge: 1, ring: 0.5, bstart: 0.5, bcount: 1, bint: 0, boffs: [0], dist: 420, radius: 45, rscale: 1, bscale: 1, fscale: 1, iscale: 1, fwscale: 1, fwdur: 0.3, htscale: 1, htdur: 0.6, warn: 1, text: 1, fstart: 24, fend: 420 }; // Ash's Megaton Punch, from 'hi'
 let bpCfg = { charge: 0.8, dist: 450, radius: 250, height: 300, erad: 70, warn: 1, fscale: 1, escale: 1, count: 24, dur: 1.2, c1: 'rgba(8,8,13,0.55)', c2: '#fafafa' }; // the Gigantamax Machamp's Burst Punch, from 'hi'
 let lpCfg = { charge: 1.2, dist: 700, radius: 120, warn: 1, fscale: 1, lscale: 1, lrad: 250 }; // the Gigantamax Machamp's Lightning Punch, from 'hi'
@@ -2060,6 +2060,7 @@ function drawTelegraph() {
   for (const si of slotsOf(0)) drawVoltCharge(si);
   for (const si of slotsOf(5)) drawBirdCharge(si);
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
+  for (const si of slotsOf(3)) drawGiantCharge(si);
   for (const si of slotsOf(1)) drawSleepCharge(si);
   for (const si of slotsOf(10)) drawSingCharge(si);
   if (aiming && AIMED[snap.p[you].k] === aiming.name && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
@@ -3330,9 +3331,6 @@ function drawGiantHead(b) {
   tr.born = tr.born || {}; tr.landed = tr.landed || {}; tr.head = { x: b.x, y: b.y }; tr.goneAt = undefined;
   const last = tr[tr.length - 1];
   if ((!last || Math.hypot(b.x - last.x, b.y - last.y) > 7) && tr.length < 3000) tr.push({ x: b.x, y: b.y });
-  tr.castAt = tr.castAt || performance.now(); // the cast: for the first megaton `ring_duration`, rings close in on the one who cast it, as in Ash's gathering
-  const u = (performance.now() - tr.castAt) / 1000 / Math.max(megaCfg.ring, 1e-6), me = disp[b.sd - 1];
-  if (me && u < 1) chargeRings(me.x, me.y, u, gvCfg.rs);
   const hw = gvCfg.hw;
   upright(b.x, b.y, () => { // the earth heaped over the head
     const g = ctx.createRadialGradient(-hw * 0.15, -hw * 0.35, 2, 0, -hw * 0.15, hw * 0.7);
@@ -4909,6 +4907,12 @@ function drawSingCharge(i) {
   const p = snap.p[i], d = disp[i];
   if (!(p.uct > 0)) return;
   chargeRings(d.x, d.y, singCfg.charge > 0 ? 1 - p.uct / singCfg.charge : 1, 0.8, RING_PINK);
+}
+// Chikorita gathering for Giant Vines (p.uct > 0, `giant_vines.ring_duration`): the amber rings close in on it before the head goes out.
+function drawGiantCharge(i) {
+  const p = snap.p[i], d = disp[i];
+  if (!(p.uct > 0)) return;
+  chargeRings(d.x, d.y, gvCfg.rd > 0 ? 1 - p.uct / gvCfg.rd : 1, gvCfg.rs);
 }
 function drawGlaciateCharge(i) {
   const p = snap.p[i], d = disp[i];

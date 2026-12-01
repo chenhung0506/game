@@ -220,7 +220,7 @@ const maxBursts = 200
 // scaled to it, and back when it is over), `walk_speed` and body `radius`, and its own numbers for the skills it has: the Comet Punch (read exactly like
 // machamp.comet_punch, which it uses the rest of the time), the Burst Punch, which takes the place of the Uppercut, and the Lightning Punch, which takes the place of the High Jump Kick.
 type GigantamaxCfg struct {
-	ChargeDuration float64           `json:"charge_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
+	RingDuration   float64           `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
 	MaxHP          int               `json:"max_hp"`
 	WalkSpeed      float64           `json:"walk_speed"`
 	Radius         float64           `json:"radius"`
@@ -331,14 +331,14 @@ type InfernoCfg struct {
 // charizard.fire_breath and charizard.seismic_toss read exactly like the ones Charizard uses the rest of the time, and `inferno` takes the place of charizard.fly, which it uses the rest of the time. The fire balls and the burning ground it
 // makes keep these numbers after it has changed back.
 type CharizardGmaxCfg struct {
-	ChargeDuration float64        `json:"charge_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
-	MaxHP          int            `json:"max_hp"`
-	WalkSpeed      float64        `json:"walk_speed"`
-	Radius         float64        `json:"radius"`
-	Duration       float64        `json:"duration"`
-	Inferno        InfernoCfg     `json:"inferno"` // takes the place of Fly on the main button
-	FireBreath     FireBreathCfg  `json:"fire_breath"`
-	SeismicToss    SeismicTossCfg `json:"seismic_toss"`
+	RingDuration float64        `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
+	MaxHP        int            `json:"max_hp"`
+	WalkSpeed    float64        `json:"walk_speed"`
+	Radius       float64        `json:"radius"`
+	Duration     float64        `json:"duration"`
+	Inferno      InfernoCfg     `json:"inferno"` // takes the place of Fly on the main button
+	FireBreath   FireBreathCfg  `json:"fire_breath"`
+	SeismicToss  SeismicTossCfg `json:"seismic_toss"`
 }
 
 // SleepCfg is Snorlax's ultimate (Z, once the charge is full): it first stands rooted gathering for `ring_duration` seconds (rings close in on it; a stun, a freeze or a catch ends the gathering and the charge is not
@@ -414,13 +414,13 @@ type DevourCfg struct {
 // `walk_speed` and body `radius`. Its main button is the Lick (in place of Shadow Sneak), K the Devour (in place of Shadow Ball) and J its own Ghost Fire (`ghost_fire`, a full set of numbers apart from
 // gengar.ghost_fire's), breathed only in front of it, `ghost_fire.angle` degrees wide.
 type GengarGmaxCfg struct {
-	ChargeDuration float64   `json:"charge_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
-	MaxHP          int       `json:"max_hp"`
-	WalkSpeed      float64   `json:"walk_speed"`
-	Radius         float64   `json:"radius"`
-	Duration       float64   `json:"duration"`
-	Lick           LickCfg   `json:"lick"`
-	Devour         DevourCfg `json:"devour"`
+	RingDuration float64   `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
+	MaxHP        int       `json:"max_hp"`
+	WalkSpeed    float64   `json:"walk_speed"`
+	Radius       float64   `json:"radius"`
+	Duration     float64   `json:"duration"`
+	Lick         LickCfg   `json:"lick"`
+	Devour       DevourCfg `json:"devour"`
 	// Its Ghost Fire flames keep these numbers while they are out, after it has changed back.
 	GhostFire GmaxGhostFireCfg `json:"ghost_fire"`
 }
@@ -429,6 +429,9 @@ type GengarGmaxCfg struct {
 type Config struct {
 	// AirScale makes a character look bigger the higher it is above the ground: its picture is drawn (1 + air_scale x height / 100) times as big. 0 = no change. Only the picture; the body (radius) is not changed.
 	AirScale float64 `json:"air_scale"`
+	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
+	// ring is done; Pikachu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
+	RingInterruptLoss float64 `json:"ring_interrupt_loss"`
 	// Length runs between the two players (left-right on the web page, up-down on a phone), width
 	// across. A room takes the court of the view its first player opened it in.
 	Court struct {
@@ -657,6 +660,7 @@ type Config struct {
 			Reach
 			FollowSpeed    float64 `json:"follow_speed"`
 			TerminalTime   float64 `json:"terminal_time"`
+			RingDuration   float64 `json:"ring_duration"` // seconds Chikorita stands rooted gathering (rings close in on it) before the head goes out; a stun, a freeze or a catch ends it (see ring_interrupt_loss); 0 = the head goes out at once
 			HeadRadius     float64 `json:"head_radius"`
 			HeadWidth      float64 `json:"head_width"`
 			WormOut        float64 `json:"worm_out_length"` // looks only: the head runs under the ground like a worm: it is out of the ground for this far...
@@ -1147,6 +1151,7 @@ type BrawlerCfg struct {
 
 func DefaultConfig() Config {
 	var c Config
+	c.RingInterruptLoss = 1
 	c.Court.Mobile = CourtConfig{MinWidth: arenaH, MinLength: arenaW, MaxWidth: arenaH, MaxLength: arenaW, ZoomInDistance: 500, ZoomOutDistance: 800, ZoomSpeed: 0.5} // no zoom: the window is the whole court
 	c.Court.Web = c.Court.Mobile
 	c.Pikachu.MaxHP = maxHP
@@ -1477,7 +1482,7 @@ func DefaultConfig() Config {
 	ns.GhostFireSpreadSpeed, ns.GhostFireRadius, ns.GhostFireSpreadDistance, ns.GhostFireCount, ns.GhostFireDamage = 260, 20, 220, 10, 5
 	g.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	gg := &g.Gigantamax // the ultimate: a great shadow-sunk body that licks its prey in, devours what is near and breathes its fire forward
-	gg.ChargeDuration, gg.MaxHP, gg.WalkSpeed, gg.Radius, gg.Duration = 1.2, 330, 140, 40, 15
+	gg.RingDuration, gg.MaxHP, gg.WalkSpeed, gg.Radius, gg.Duration = 1.2, 330, 140, 40, 15
 	gg.GhostFire = GmaxGhostFireCfg{GhostFireCfg: *gf, Angle: 90} // the same flames as Gengar's own to begin with
 	gg.Lick = LickCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, ChargeDuration: 0.5, RechargeDuration: 0.4, Speed: 1400, Length: 520, Width: 44, Damage: 20, PullSpeed: 900,
 		BiteDuration: 0.35, BiteDamage: 35, BiteStunDuration: 1, Cooldown: 9, TongueScale: 1, BiteScale: 1}
@@ -1592,6 +1597,9 @@ func (b BurstPunchCfg) validate() error {
 
 // validate checks the whole config: the numbers of every character, and then the Gigantamax Machamp's own (its three skills are checked just like Machamp's).
 func (c Config) validate() error {
+	if !(c.RingInterruptLoss >= 0 && c.RingInterruptLoss <= 1) {
+		return fmt.Errorf("ring_interrupt_loss must be between 0 and 1, got %v", c.RingInterruptLoss)
+	}
 	if !(c.AirScale >= 0 && c.AirScale <= 5) {
 		return fmt.Errorf("air_scale must be between 0 and 5, got %v", c.AirScale)
 	}
@@ -2027,8 +2035,8 @@ func (c Config) validateSkills() error {
 		{"charizard.gigantamax.inferno.launch_duration", c.Charizard.Gigantamax.Inferno.LaunchDuration},
 		{"charizard.gigantamax.inferno.cooldown", c.Charizard.Gigantamax.Inferno.Cooldown},
 		{"charizard.gigantamax.inferno.ball_damage", float64(c.Charizard.Gigantamax.Inferno.BallDamage)},
-		{"charizard.gigantamax.charge_duration", c.Charizard.Gigantamax.ChargeDuration},
-		{"machamp.gigantamax.charge_duration", c.Machamp.Gigantamax.ChargeDuration},
+		{"charizard.gigantamax.ring_duration", c.Charizard.Gigantamax.RingDuration},
+		{"machamp.gigantamax.ring_duration", c.Machamp.Gigantamax.RingDuration},
 		{"pikachu.thousand_volt.hunt_hp", float64(c.Pikachu.ThousandVolt.HuntHP)},
 		{"pikachu.thousand_volt.hunt_range", c.Pikachu.ThousandVolt.HuntRange},
 		{"charizard.gigantamax.inferno.fire_radius", c.Charizard.Gigantamax.Inferno.FireRadius},
@@ -2202,7 +2210,7 @@ func (c Config) validateSkills() error {
 		{"gengar.ultimate.gain_dealt", c.Gengar.Ultimate.GainDealt},
 		{"gengar.ultimate.gain_per_second", c.Gengar.Ultimate.GainPerSecond},
 		{"gengar.ultimate.gain_ultimate_dealt", c.Gengar.Ultimate.GainUltDealt},
-		{"gengar.gigantamax.charge_duration", c.Gengar.Gigantamax.ChargeDuration},
+		{"gengar.gigantamax.ring_duration", c.Gengar.Gigantamax.RingDuration},
 		{"vulpix.glaciate.ring_duration", c.Vulpix.Glaciate.RingDuration},
 		{"vulpix.glaciate.distance", c.Vulpix.Glaciate.Distance},
 		{"vulpix.glaciate.icicle.damage", float64(c.Vulpix.Glaciate.Icicle.Damage)},
@@ -2213,6 +2221,7 @@ func (c Config) validateSkills() error {
 		{"chikorita.giant_vines.head_width", c.Chikorita.GiantVines.HeadWidth},
 		{"chikorita.giant_vines.spread_time", c.Chikorita.GiantVines.SpreadTime},
 		{"chikorita.giant_vines.interval", c.Chikorita.GiantVines.Interval},
+		{"chikorita.giant_vines.ring_duration", c.Chikorita.GiantVines.RingDuration},
 		{"chikorita.giant_vines.charge_duration", c.Chikorita.GiantVines.ChargeDuration},
 		{"rowlet.ultimate.gain_taken", c.Rowlet.Ultimate.GainTaken},
 		{"rowlet.ultimate.gain_dealt", c.Rowlet.Ultimate.GainDealt},
@@ -2656,7 +2665,7 @@ type jumpCfg struct {
 // (0 = it chases until it is shot down). `scale` only sizes the picture.
 type singCfg struct {
 	Reach
-	ChargeTime       float64 `json:"charge_time"` // seconds Jigglypuff stands gathering (rooted, UltT) before the notes go out; a stun, a freeze or a catch ends it and the charge is lost (0 = they go out at once)
+	RingDuration     float64 `json:"ring_duration"` // seconds Jigglypuff stands gathering (rooted, UltT) before the notes go out; a stun, a freeze or a catch ends it and the charge is lost (0 = they go out at once)
 	Count            int     `json:"count"`
 	RingRadius       float64 `json:"ring_radius"`
 	SpreadSpeed      float64 `json:"spread_speed"`

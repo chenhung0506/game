@@ -189,7 +189,7 @@ func TestANotesSwayStillReachesTheFoe(t *testing.T) {
 
 func TestSingGathersForChargeTimeRootedBeforeTheNotesGoOut(t *testing.T) {
 	g := jig(400)
-	g.cfg.Jigglypuff.Sing.ChargeTime = 0.5
+	g.cfg.Jigglypuff.Sing.RingDuration = 0.5
 	singNow(g)
 	if notesOf(g) != 0 || g.P[0].Charge != 0 || g.P[0].UltT <= 0 {
 		t.Fatalf("the press should empty the charge and start the gathering, no notes yet: notes %d, charge %v, uct %v", notesOf(g), g.P[0].Charge, g.P[0].UltT)
@@ -214,7 +214,7 @@ func TestSingGathersForChargeTimeRootedBeforeTheNotesGoOut(t *testing.T) {
 
 func TestAStunWhileSingGathersEndsItAndTheChargeIsLost(t *testing.T) {
 	g := jig(400)
-	g.cfg.Jigglypuff.Sing.ChargeTime = 0.5
+	g.cfg.Jigglypuff.Sing.RingDuration = 0.5
 	singNow(g)
 	g.stun(&g.P[0], 0.2)
 	for n := 0; n < 60; n++ {
@@ -228,7 +228,7 @@ func TestAStunWhileSingGathersEndsItAndTheChargeIsLost(t *testing.T) {
 
 func TestSingChargeTimeMustNotBeNegative(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Jigglypuff.Sing.ChargeTime = -1
+	cfg.Jigglypuff.Sing.RingDuration = -1
 	if cfg.validate() == nil {
 		t.Fatal("a negative charge_time should be refused")
 	}
