@@ -1190,10 +1190,44 @@ const ASH = { SKIN: '#f2c9a0', SKIND: '#d9a57c', JEAN: '#3d5a99', JEAND: '#2c437
 
 function artAsh(c, x, y, t, pose) {
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 2 * mv + Math.sin(t * 3) * 0.6;
-  c.save(); c.translate(x, y + bob);
+  const pn = pose.punch ? ashPunch(t, pose.punch) : null; // pose.punch: 1 comet punch (the jabs), 2 megaton punch (holding the wound-up fist)
+  c.save(); c.translate(x + (pose.punch === 2 ? Math.sin(t * 70) * 0.5 : 0), y + bob);
   if (dir === 2) c.scale(-1, 1);
-  if (dir === 2 || dir === 3) ashSide(c, sw); else ashFrontBack(c, sw, dir === 1);
+  if (dir === 2 || dir === 3) ashSide(c, sw, pn); else ashFrontBack(c, sw, dir === 1, pn);
   c.restore();
+}
+
+// The punch as four pictures that repeat (24 a second): 0 the fist drawn back at the chin, 1 on its way, 2 at full reach with the burst on the fist, 3 coming back. Each jab uses the
+// other arm (m: -1 the left, 1 the right). Held at the first picture for the wound-up Megaton Punch.
+function ashPunch(t, kind) {
+  if (kind === 2) return { f: 0, m: 1 };
+  const n = Math.floor(t * 24);
+  return { f: n % 4, m: Math.floor(n / 4) % 2 ? 1 : -1 };
+}
+
+// A burst of light (the impact) centred on (x, y), r across.
+function ashStar(c, x, y, r) {
+  c.save(); c.translate(x, y); c.beginPath();
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? r * 0.5 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  c.closePath(); c.fillStyle = '#ffd84a'; c.fill(); c.strokeStyle = '#e8762a'; c.lineWidth = 1.1; c.lineJoin = 'round'; c.stroke();
+  ov(c, 0, 0, r * 0.45, r * 0.45, '#fff', 0, null); c.restore();
+}
+
+// A black glove on a clenched fist, scaled s, with the knuckles marked.
+function ashGlove(c, x, y, s) {
+  ov(c, x, y, 3.4 * s, 3.6 * s, ASH.BLK);
+  c.strokeStyle = '#5a5f6e'; c.lineWidth = 0.6; c.beginPath();
+  for (const k of [-1, 0, 1]) { c.moveTo(x + k * 1.4 * s, y - 1.7 * s); c.lineTo(x + k * 1.4 * s, y - 0.2 * s); }
+  c.stroke();
+}
+
+// An arm of a white sleeve from the shoulder (x0, y0) through the elbow (ex, ey) to the wrist (x1, y1), with a grey cuff at the wrist.
+function ashArm(c, x0, y0, ex, ey, x1, y1, w = 4.4) {
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const [col, extra] of [[OUTLINE, 1.6], [ASH.WHITE, 0]]) { c.strokeStyle = col; c.lineWidth = w + extra; c.beginPath(); c.moveTo(x0, y0); c.lineTo(ex, ey); c.lineTo(x1, y1); c.stroke(); }
+  c.restore();
+  const a = Math.atan2(y1 - ey, x1 - ex);
+  ov(c, x1 - Math.cos(a) * 1.2, y1 - Math.sin(a) * 1.2, w * 0.5, 1.2, ASH.GREY, a + Math.PI / 2, null);
 }
 
 // A cap's badge: a little ball, red above and white below with a button in the middle.
@@ -1204,7 +1238,7 @@ function ashBall(c, x, y, r) {
   ov(c, x, y, r * 0.32, r * 0.32, ASH.WHITE);
 }
 
-function ashFrontBack(c, sw, back) {
+function ashFrontBack(c, sw, back, pn) {
   const { SKIN, SKIND, JEAN, JEAND, BLUE, BLUED, WHITE, GREY, RED, REDD, BLK, PACK, PACKD } = ASH;
   for (const m of [-1, 1]) { // shoes and legs: the one that steps lifts
     const lift = Math.max(0, m < 0 ? sw : -sw);
@@ -1215,6 +1249,7 @@ function ashFrontBack(c, sw, back) {
     if (!back) { ov(c, m * 5.4, 25.4 - lift * 4, 2.9, 1.5, RED, 0, null); c.strokeStyle = '#8d8d9a'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(m * 4.2, 24.4 - lift * 4); c.lineTo(m * 6.6, 24.4 - lift * 4); c.moveTo(m * 4, 25.6 - lift * 4); c.lineTo(m * 6.8, 25.6 - lift * 4); c.stroke(); }
   }
   for (const m of [-1, 1]) { // arms swing against the legs: white sleeves with a grey cuff, black gloves with the fingertips out
+    if (pn) continue; // (a punching Ash has his arms drawn over the jacket instead)
     const sg = sw * m * 4;
     ov(c, m * 8.2, 4.65 + sg, 3.6, 7.65, WHITE, -m * 0.2); ov(c, m * 9.8, 9.4 + sg, 3.2, 1.4, GREY, -m * 0.2, null);
     ov(c, m * 11, 13.3 + sg, 3.4, 3.8, BLK);
@@ -1235,6 +1270,15 @@ function ashFrontBack(c, sw, back) {
     for (const m of [-1, 1]) poly(c, [[m * 5.2, -0.4], [m * 7.4, -0.4], [m * 7.6, 13], [m * 6, 13]], BLK, null);
   }
   ov(c, 0, 14.2, 8.6, 2.6, GREY); ov(c, 0, 16, 8, 1.8, JEAND, 0, null); // the hem and the waist of the jeans
+  if (pn) { // punching: the guard arm held up at the chin, the other thrown out (towards the viewer from the front, up and away from the back)
+    const FR = [[6, 0, 1], [3.6, 4.5, 1.35], [2, 8.5, 1.85], [4.6, 3.2, 1.2]], BK = [[6, 0, 0.95], [4.4, -3, 0.85], [3, -8, 0.75], [5, -2, 0.9]];
+    for (const m of [-1, 1]) {
+      const pu = m === pn.m, [fx, fy, fs] = pu ? (back ? BK : FR)[pn.f] : [7.4, -1, 0.95];
+      ashArm(c, m * 8, 3, m * (8.6 + fx) / 2, pu ? (3 + fy) / 2 + 3 : 6, m * fx, fy, 4.4 * (pu && !back ? 0.9 + fs * 0.1 : 1));
+      if (pu && pn.f === 2 && !back) ashStar(c, m * fx, fy + 1, 9);
+      ashGlove(c, m * fx, fy, fs);
+    }
+  }
   // the head
   ov(c, 0, -3.2, 3.4, 4.8, SKIND); // the neck, with the head lifted clear of the shoulders
   c.translate(0, -0.7); // the head and the cap sit just above the neck
@@ -1266,7 +1310,7 @@ function ashFrontBack(c, sw, back) {
   poly(c, [[-11, -15.6], [11, -15.6], [8.4, -12.6], [-8.4, -12.6]], RED); poly(c, [[-9.6, -14.6], [9.6, -14.6], [8.6, -13.4], [-8.6, -13.4]], REDD, null);
 }
 
-function ashSide(c, sw) {
+function ashSide(c, sw, pn) {
   const { SKIN, SKIND, JEAN, JEAND, BLUE, BLUED, WHITE, GREY, RED, REDD, BLK, PACK, PACKD } = ASH;
   for (const m of [-1, 1]) { // the far leg first (darker), then the near one
     const near = m > 0, lift = Math.max(0, near ? -sw : sw), sx = (near ? -sw : sw) * 4 * (near ? 1 : 1);
@@ -1282,16 +1326,24 @@ function ashSide(c, sw) {
   c.strokeStyle = BLK; c.lineWidth = 0.8; c.beginPath(); c.moveTo(5.4, -2); c.lineTo(5.8, 13); c.stroke(); // the zip down the front
   c.strokeStyle = BLK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-5, -2); c.lineTo(-5.4, 10); c.stroke(); // the strap
   const ax = sw * 6; // the near arm swings against the near leg
-  ov(c, ax * 0.45, 5, 3.3, 8.4, WHITE, -ax * 0.045); ov(c, ax * 0.8, 11.6, 3.7, 1.3, GREY, 0, null);
-  ov(c, ax * 0.98, 14, 3.5, 3.6, BLK); for (const k of [-1, 0.2]) ov(c, ax * 0.98 + 1.8 + k, 16.4, 0.9, 1, SKIN, 0, null);
+  if (pn) { // punching, facing right: the far fist guards the chin, the near arm goes out (drawn back, on its way, at full reach with the burst, coming back)
+    const FS = [[3, -1], [10, 3.4], [17.5, 3.4], [9, 3.4]], [fx, fy] = FS[pn.f], bent = pn.f === 0 || pn.f === 3;
+    ashArm(c, 2, 5, 5, 3.5, 6.4, -0.4, 4.2); ashGlove(c, 6.4, -1.4, 0.95); // the guard
+    ashArm(c, 0, 4.5, bent ? 1.5 + fx * 0.4 : fx * 0.5, bent ? 8 : 4 + (fy - 4) * 0.5, fx, fy, 4.6);
+    if (pn.f === 2) ashStar(c, fx + 5, fy, 8.5);
+    ashGlove(c, fx, fy, 1.05);
+  } else {
+    ov(c, ax * 0.45, 5, 3.3, 8.4, WHITE, -ax * 0.045); ov(c, ax * 0.8, 11.6, 3.7, 1.3, GREY, 0, null);
+    ov(c, ax * 0.98, 14, 3.5, 3.6, BLK); for (const k of [-1, 0.2]) ov(c, ax * 0.98 + 1.8 + k, 16.4, 0.9, 1, SKIN, 0, null);
+  }
   // the head in profile
   ov(c, 0.4, -3.2, 3.2, 4.8, SKIND);
   c.translate(0, -0.7);
   ov(c, -6.8, -12.6, 5.2, 8.2, BLK); // the hair at the back
   poly(c, [[-9, -9], [-14, -5.4], [-8.2, -5.4]], BLK, null); poly(c, [[-9.6, -13], [-14.6, -11.4], [-9, -8.4]], BLK, null); // spikes at the back
   // the face in profile: a high forehead, a small nose, a soft mouth and a round chin
-  c.beginPath(); c.moveTo(-8, -17); c.bezierCurveTo(-2, -21, 6, -20, 8.4, -15); c.lineTo(8.6, -12.6); c.bezierCurveTo(8.9, -11.2, 9.6, -10.2, 10.6, -8.8);
-  c.bezierCurveTo(11.4, -7.6, 11, -6.6, 9.6, -6.5); c.lineTo(8.4, -6.4); c.bezierCurveTo(8.8, -5.6, 8.4, -4.9, 7.4, -4.9); c.bezierCurveTo(8, -4.3, 7.6, -3.4, 6.8, -3.3);
+  c.beginPath(); c.moveTo(-8, -17); c.bezierCurveTo(-2, -21, 6, -20, 8.4, -15); c.lineTo(8.6, -12.6); c.bezierCurveTo(8.8, -11.4, 9.2, -10.6, 9.7, -9.4);
+  c.bezierCurveTo(10.5, -8.6, 10.2, -6.9, 9, -6.6); c.lineTo(8.4, -6.4); c.bezierCurveTo(8.8, -5.6, 8.4, -4.9, 7.4, -4.9); c.bezierCurveTo(8, -4.3, 7.6, -3.4, 6.8, -3.3);
   c.bezierCurveTo(7.2, -2.2, 6.4, -1.1, 4.6, -0.6); c.bezierCurveTo(0.5, 0.2, -5.4, -1.2, -7.6, -6.2); c.lineTo(-8, -10); c.closePath();
   c.fillStyle = SKIN; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
   ov(c, -6.2, -10.6, 4.6, 7.8, BLK); poly(c, [[-9.4, -6.4], [-10, -2], [-5, -4.4]], BLK, null); // the hair over the back of the head, down to the nape
@@ -1304,7 +1356,7 @@ function ashSide(c, sw) {
   c.lineWidth = 1.1; c.beginPath(); c.moveTo(3.4, -14); c.quadraticCurveTo(5.8, -14.8, 8.2, -13.6); c.stroke(); // the brow
   c.strokeStyle = '#8a3f32'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(5.2, -4.5); c.quadraticCurveTo(6.8, -3.9, 7.8, -4.8); c.stroke(); // the smile
   c.strokeStyle = '#a5683f'; c.lineWidth = 0.6; for (const k of [0, 1.4]) { c.beginPath(); c.moveTo(1.4, -7.4 + k); c.lineTo(3.2, -7 + k); c.stroke(); } // the marks on his cheek
-  c.strokeStyle = '#b57a52'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(9.2, -7.6); c.quadraticCurveTo(9.9, -7.2, 9.6, -6.7); c.stroke(); // the nostril
+  c.strokeStyle = '#b57a52'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(8.8, -7.7); c.quadraticCurveTo(9.5, -7.3, 9.2, -6.8); c.stroke(); // the nostril
   poly(c, [[3.4, -16.4], [8.4, -15.6], [8.4, -13.8], [6.2, -14.6], [4.6, -14]], BLK, null); // the fringe
   ov(c, -1, -18, 10.4, 6.8, RED); ov(c, -5, -21, 3.6, 1.8, 'rgba(255,255,255,.22)', 0, null); // the cap
   ov(c, 4.6, -18, 4.6, 4.8, WHITE, 0, null); ashBall(c, 5.8, -18.4, 2.4);
@@ -5512,7 +5564,7 @@ function drawPlayer(i, p) {
     gs.mir = lk.dir === 0 ? right : lk.dir === 1 ? !right : false;
   }
   const airK = p.k === 10 && p.jpa && p.slt > 0 ? 1 - p.slt / Math.max(slapCfg.adur[p.jpn] || slapCfg.adur[0], 1e-6) : 0; // how far through an air blow it is: the kick shows only for the second half of its swing, before that it is still waiting for the foe to come up
-  const pose = { dir: lk.dir, slap: gs.slap, mir: gs.mir,
+  const pose = { dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : 0) : 0, slap: gs.slap, mir: gs.mir,
     roll: p.k === 10 && p.rlt > 0 ? Math.PI * 2 * (1 - p.rlt / Math.max(slapCfg.rdur, 1e-6)) : -1, stomp: p.k === 10 && !(p.rlt > 0) ? (p.jpa && p.slt > 0 && p.jpn < 2 ? 2 : p.slr > 0 && p.jpp === 1 ? 3 : p.jpa && p.z > 0 && !(p.slr > 0) && (!(p.slt > 0) || (p.jpn === 2 && airK < 0.5)) ? 1 : 0) : 0, // 1 wind-up (in the air between two presses), 2 the strike, 3 squashed on the foe
      kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
