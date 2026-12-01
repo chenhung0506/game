@@ -147,7 +147,7 @@
   "charizard": {
     "max_hp": 190,
     "walk_speed": 130,
-    "radius": 20,
+    "radius": 25,
     "fly": {
       "duration": 6,
       "cooldown": 6,
@@ -597,7 +597,7 @@
     "max_hp": 250,
     "walk_speed": 95,
     "radius": 10,
-    "evolve_hops": 3,
+    "evolve_hops": 1,
     "jump": {
       "height": 160,
       "duration": 0.9,
