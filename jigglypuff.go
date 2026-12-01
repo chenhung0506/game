@@ -224,6 +224,7 @@ func (g *Game) slap(i, n int) []Event {
 		p.JpPose = 3 // the left hand did (the last of the quick right-left pair, for blows 3 and 4)
 	}
 	ux, uy := p.SlapX, p.SlapY
+	var events []Event
 	for _, j := range g.foes(i) {
 		other := &g.P[j]
 		dx, dy := other.X-p.X, other.Y-p.Y
@@ -239,7 +240,7 @@ func (g *Game) slap(i, n int) []Event {
 	if d := gr.StepDistance[n]; d > 0 {
 		p.StepLeft, p.StepV, p.StepDX, p.StepDY = d, d/slapStepTime, ux, uy
 	}
-	return []Event{{T: "slap", X: p.X, Y: p.Y, R: gr.Length, DX: ux, DY: uy, K: n}}
+	return append(events, Event{T: "slap", X: p.X, Y: p.Y, R: gr.Length, DX: ux, DY: uy, K: n})
 }
 
 // stomp is an air swing landing (n: 0 and 1 stomp, 2 kicks): it says whether it hit anyone.
