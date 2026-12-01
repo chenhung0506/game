@@ -162,7 +162,7 @@ let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1 }; // Volt Tackle, from
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }; // Jigglypuff's Sing, from 'hi'
-let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], aradius: 110, rdur: 0.5 }; // Jigglypuff's Slap, from 'hi'
+let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], aradius: 110, rdur: 0.5, window: 2 }; // Jigglypuff's Slap, from 'hi'
 let frostCfg = { radius: 40, scale: 1, duration: 6, ride: 2 }, stormCfg = { radius: 80, interval: 0.7, strikes: 6 }, fbeamCfg = { len: 450, control: 3, pillar: 24, hp: 25, life: 8, width: 0 }; // Vulpix's, from 'hi'
 let slashCfg = { radius: 8, scale: 0.5, hp: 1 }; // Rowlet's air slash, from 'hi'
 let arrowCfg = { radius: 8, hp: 2, slow: 2, count: 5, angle: 12, charge: 0.5, scale: 1 }, tornadoCfg = { radius: 50, hp: 40, charge: 0.4, lift: 200, scale: 1 }; // Rowlet's, from 'hi'
@@ -2885,6 +2885,26 @@ function drawVolt() {
         ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-w / 2, y + 8, w, 3);
         ctx.fillStyle = '#ffd83a'; ctx.fillRect(-w / 2, y + 8, w * k, 3);
       }
+    });
+  }
+}
+
+// Jigglypuff's combo: while a chain runs, a row of pips under it shows the blows landed (the one swinging now pulses), and a bar the time left to start the next.
+function drawSlapPips() {
+  for (const i of slotsOf(10)) {
+    const p = snap.p[i], d = disp[i];
+    if (!p || !d || d.x === null || !p.jpc || fallen(i)) continue;
+    const bs = radius[10] / REF[10], N = (p.jpa ? slapCfg.adur : slapCfg.dur).length, gap = 13, x0 = -(N - 1) * gap / 2, y = 24 * bs;
+    upright(d.x, d.y, () => {
+      for (let s = 0; s < N; s++) {
+        const now = s === p.jpn && p.slt > 0, done = s < p.jpn;
+        ctx.fillStyle = done ? '#ff8fc0' : now ? `rgba(255,255,255,${0.6 + 0.4 * Math.sin(performance.now() / 50)})` : 'rgba(255,255,255,0.25)';
+        ctx.strokeStyle = 'rgba(90,20,60,.8)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x0 + s * gap, y, now ? 5.5 : 4.5, 0, 7); ctx.fill(); ctx.stroke();
+      }
+      const w = Math.max(N * gap, 24), k = p.slt > 0 ? 1 : Math.min(1, Math.max(0, p.jpw / Math.max(slapCfg.window, 1e-6)));
+      ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(-w / 2, y + 9, w, 3);
+      ctx.fillStyle = '#ff8fc0'; ctx.fillRect(-w / 2, y + 9, w * k, 3);
     });
   }
 }
@@ -5934,6 +5954,7 @@ function frame() {
     drawVines();
     drawFBeams();
     drawVolt();
+    drawSlapPips();
     fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);

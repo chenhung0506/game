@@ -768,7 +768,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 		"maxhp":    []int{cfg.Pikachu.MaxHP, cfg.Snorlax.MaxHP, cfg.Charizard.MaxHP, cfg.Chikorita.MaxHP, cfg.Vulpix.MaxHP, cfg.Rowlet.MaxHP, cfg.Magikarp.MaxHP, cfg.Ash.MaxHP, cfg.Machamp.MaxHP, cfg.Gengar.MaxHP, cfg.Jigglypuff.MaxHP, cfg.Gyarados.MaxHP, cfg.Dummy.MaxHP},
 		"evolve":   cfg.Magikarp.EvolveHops,
 		"sing":     map[string]any{"charge": cfg.Jigglypuff.Sing.RingDuration, "scale": cfg.Jigglypuff.Sing.Scale, "radius": cfg.Jigglypuff.Sing.Radius, "marks": cfg.Jigglypuff.Sing.MarksToSleep, "sleep": cfg.Jigglypuff.Sing.SleepDuration, "ring": cfg.Jigglypuff.Sing.RingRadius},
-		"slap":     map[string]any{"adur": cfg.Jigglypuff.Combo.Air.Duration, "pscale": cfg.Jigglypuff.Combo.Ground.PalmScale, "angle": cfg.Jigglypuff.Combo.Ground.Angle, "length": cfg.Jigglypuff.Combo.Ground.Length, "dur": cfg.Jigglypuff.Combo.Ground.Duration, "aradius": cfg.Jigglypuff.Combo.Air.Radius, "rdur": cfg.Jigglypuff.RollKick.rollTime()},
+		"slap":     map[string]any{"adur": cfg.Jigglypuff.Combo.Air.Duration, "pscale": cfg.Jigglypuff.Combo.Ground.PalmScale, "angle": cfg.Jigglypuff.Combo.Ground.Angle, "length": cfg.Jigglypuff.Combo.Ground.Length, "dur": cfg.Jigglypuff.Combo.Ground.Duration, "aradius": cfg.Jigglypuff.Combo.Air.Radius, "rdur": cfg.Jigglypuff.RollKick.rollTime(), "window": cfg.Jigglypuff.Combo.UseWindow},
 		"tree":     []map[string]float64{aTree, mTree}, // per brawler: Ash, Machamp (the same for "fist" and "stone")
 		"fist":     []map[string]float64{aFist, mFist},
 		"gfist":    gFist, // the fists of the Gigantamax Machamp

@@ -284,9 +284,9 @@ type Player struct {
 	SlapY     float64 `json:"sly"`
 	SlapN     int     `json:"jpn"`
 	JpPose    int     `json:"jpp"` // for the page, while SlapRecT runs: what it just did (0 a blow of the right hand, 1 a stomp, 2 a kick, 3 a blow of the left hand)
-	SlapChain bool    `json:"-"`
+	SlapChain bool    `json:"jpc"` // for the page: a chain is running (the pips under it)
 	SlapAir   bool    `json:"jpa"`
-	SlapWin   float64 `json:"-"`
+	SlapWin   float64 `json:"jpw"` // seconds of its window left
 	SlapQ     bool    `json:"-"`
 	SlapHeld  bool    `json:"-"`
 	// Its roll kick (second skill): seconds of the roll left, the cooldown, the unit direction, the key as of last tick; and its own flight in the air (JpFly, with its drift) after a kick or a stomp.
