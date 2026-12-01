@@ -6,25 +6,35 @@ import "math"
 // (the more it was, the higher the next one throws it).
 type burstCast struct {
 	Owner int
+	Count int  // how many explosions it lets off
+	Ult   bool // thrown by the Gigantamax Machamp, so what it does is its ultimate's (Ash's is not)
 	X, Y  float64
 	T     float64
 	N     int
 	Hits  [maxSlots]int
 }
 
+// burstCfg is the Burst Punch a body of this kind throws: Ash's own, or the Gigantamax Machamp's.
+func (g *Game) burstCfg(kind int) BurstPunchCfg {
+	if kind == ash {
+		return g.cfg.Ash.BurstPunch
+	}
+	return g.cfg.Machamp.Gigantamax.BurstPunch
+}
+
 // burstReach is how far ahead of player i the Burst Punch's fist comes out: on the nearest foe, so the cylinder has it in the middle, but never further than `distance`.
 func (g *Game) burstReach(i int) float64 {
-	return math.Min(g.cfg.Machamp.Gigantamax.BurstPunch.Distance, dist(&g.P[i], &g.P[g.nearestFoe(i)]))
+	return math.Min(g.burstCfg(g.P[i].Kind).Distance, dist(&g.P[i], &g.P[g.nearestFoe(i)]))
 }
 
 // burstPunch brings the fist out along the direction it was aimed (at the nearest foe), as far as that foe stands but no further than `distance`: the explosions go off round that point
 // from now on (stepBursts).
 func (g *Game) burstPunch(i int) []Event {
-	p, bp := &g.P[i], g.cfg.Machamp.Gigantamax.BurstPunch
+	p, bp := &g.P[i], g.burstCfg(g.P[i].Kind)
 	reach := g.burstReach(i)
 	x := math.Min(math.Max(p.X+p.BpX*reach, 0), g.court.Length)
 	y := math.Min(math.Max(p.Y+p.BpY*reach, 0), g.court.Width)
-	g.Bursts = append(g.Bursts, burstCast{Owner: i, X: x, Y: y})
+	g.Bursts = append(g.Bursts, burstCast{Owner: i, Ult: p.gigantamax(), Count: cmp(p.BpCount, bp.Count), X: x, Y: y})
 	return []Event{{T: "bpunch", S: i, X: x, Y: y, R: bp.Radius, DX: p.BpX, DY: p.BpY, L: bp.Duration}}
 }
 
@@ -34,19 +44,22 @@ func (g *Game) stepBursts(dt float64) []Event {
 	if len(g.Bursts) == 0 {
 		return nil
 	}
-	defer g.ultimateDamage()() // only the Gigantamax Machamp has it, and all it does then is its ultimate's
 	var events []Event
-	bp := g.cfg.Machamp.Gigantamax.BurstPunch
 	kept := g.Bursts[:0]
 	for _, c := range g.Bursts {
-		due := bp.Count
+		bp := g.burstCfg(g.P[c.Owner].Kind)
+		due := c.Count
 		if bp.Duration > 0 {
-			due = min(bp.Count, int(c.T/bp.Duration*float64(bp.Count))+1)
+			due = min(c.Count, int(c.T/bp.Duration*float64(c.Count))+1)
 		}
 		for ; c.N < due; c.N++ {
-			events = append(events, g.explode(&c)...)
+			if c.Ult { // the Gigantamax Machamp's explosions are its ultimate's damage, Ash's are not
+				events = append(events, g.explodeUlt(&c)...)
+			} else {
+				events = append(events, g.explode(&c)...)
+			}
 		}
-		if c.T += dt; c.N < bp.Count {
+		if c.T += dt; c.N < c.Count {
 			kept = append(kept, c)
 		}
 	}
@@ -56,11 +69,16 @@ func (g *Game) stepBursts(dt float64) []Event {
 
 // explode lets off one of a cast's explosions at a random point of its cylinder: every foe it touches (the sphere of `explosion_radius`; a body under the ground is out of reach)
 // takes the damage and is thrown up, higher for each time it has been caught in this cast. (c.N is the number of this one.)
+func (g *Game) explodeUlt(c *burstCast) []Event {
+	defer g.ultimateDamage()()
+	return g.explode(c)
+}
+
 func (g *Game) explode(c *burstCast) []Event {
-	bp := g.cfg.Machamp.Gigantamax.BurstPunch
+	bp := g.burstCfg(g.P[c.Owner].Kind)
 	a, r := g.rng.Float64()*2*math.Pi, bp.Radius*math.Sqrt(g.rng.Float64())
 	// the cylinder is filled from the ground up: the n-th of `count` explosions is at a random height of the n-th slice of it
-	x, y, z := c.X+math.Cos(a)*r, c.Y+math.Sin(a)*r, (float64(c.N)+g.rng.Float64())/float64(bp.Count)*bp.Height
+	x, y, z := c.X+math.Cos(a)*r, c.Y+math.Sin(a)*r, (float64(c.N)+g.rng.Float64())/float64(c.Count)*bp.Height
 	for _, j := range g.foes(c.Owner) {
 		foe := &g.P[j]
 		if foe.Z < 0 || math.Hypot(foe.X-x, foe.Y-y) > bp.ExplosionRadius+g.radius(j) || math.Abs(foe.Z-z) > bp.ExplosionRadius {
@@ -81,4 +99,23 @@ func (g *Game) relaunch(f *Player, height, duration float64) {
 		return
 	}
 	f.JuggleH, f.JuggleT = math.Max(f.JuggleH, height), duration
+}
+
+// cmp is a if it is set, else b.
+func cmp(a, b int) int {
+	if a > 0 {
+		return a
+	}
+	return b
+}
+
+// takeBurstBonus fixes the gathering time and the number of explosions of the Burst Punch p is starting: the stack of hits its combo punches built up (Ash's) is spent on it.
+func (g *Game) takeBurstBonus(p *Player) {
+	bp, cp := g.burstCfg(p.Kind), g.cfg.Ash.ComboPunch
+	n := 0
+	if p.Kind == ash {
+		n, p.CbHits, p.CbHitT = p.CbHits, 0, 0
+	}
+	p.BpCharge = math.Max(0, bp.ChargeDuration-float64(n)*cp.BurstChargeReduction)
+	p.BpCount = min(maxBursts, bp.Count+n*cp.BurstCountBonus)
 }

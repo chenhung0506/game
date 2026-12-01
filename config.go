@@ -121,6 +121,57 @@ type HighJumpKickCfg struct {
 	KickText      string  `json:"kick_text"`    // what is shown from the wait before the leap to the end of it ("" = nothing)
 }
 
+// ComboPunchCfg is Ash's chain of punches (the main button): one blow a press, on the ground only. Each press starts a swing of `duration[n]` seconds (rooted) that lands at its
+// end: everyone in the fan `angle` degrees wide and `length` long (plus their body), at a height in min_height..max_height, takes `damage[n]`, is knocked back `knockback[n]` and stunned
+// `stun_duration[n]` seconds. After a blow Ash steps `step_distance[n]` forward; the first blow also closes in `lunge_distance` while the fist comes. The chain has `use_window` seconds from its
+// first press; when it is done or runs out the cooldown starts. The right fist throws blows 1 and 3, the left 2 and 4. The lists are `comboPunchBlows` long.
+type ComboPunchCfg struct {
+	Reach
+	UseWindow     float64   `json:"use_window"`
+	Cooldown      float64   `json:"cooldown"`
+	Duration      []float64 `json:"duration"`
+	Damage        []int     `json:"damage"`
+	Knockback     []float64 `json:"knockback"`
+	StepDistance  []float64 `json:"step_distance"`
+	LungeDistance float64   `json:"lunge_distance"`
+	Angle         float64   `json:"angle"`
+	Length        float64   `json:"length"`
+	StunDuration  []float64 `json:"stun_duration"`
+	// Every blow that hits stacks the next Burst Punch (`ash.burst_punch`) up: `burst_charge_reduction` seconds off its charge_duration (not below 0) and `burst_count_bonus` more explosions (not
+	// above maxBursts). The stack is spent by the next Burst Punch, and goes back to 0 when `burst_reset_time` seconds pass without a blow hitting (0 = nothing stacks).
+	BurstCountBonus      int     `json:"burst_count_bonus"`
+	BurstChargeReduction float64 `json:"burst_charge_reduction"`
+	BurstResetTime       float64 `json:"burst_reset_time"`
+}
+
+const comboPunchBlows = 4
+
+func (cp ComboPunchCfg) validate(name string) error {
+	if len(cp.Duration) != comboPunchBlows || len(cp.Damage) != comboPunchBlows || len(cp.Knockback) != comboPunchBlows || len(cp.StepDistance) != comboPunchBlows || len(cp.StunDuration) != comboPunchBlows {
+		return fmt.Errorf("%s.combo_punch: duration, damage, knockback, step_distance and stun_duration need exactly %d numbers each", name, comboPunchBlows)
+	}
+	if cp.MinHeight > cp.MaxHeight {
+		return fmt.Errorf("%s.combo_punch.min_height must not exceed max_height", name)
+	}
+	if !(cp.Angle > 0 && cp.Angle <= 360) {
+		return fmt.Errorf("%s.combo_punch.angle must be between 0 (exclusive) and 360, got %v", name, cp.Angle)
+	}
+	for k, v := range map[string]float64{"use_window": cp.UseWindow, "cooldown": cp.Cooldown, "lunge_distance": cp.LungeDistance, "length": cp.Length, "burst_charge_reduction": cp.BurstChargeReduction, "burst_reset_time": cp.BurstResetTime} {
+		if !(v >= 0) || math.IsInf(v, 0) {
+			return fmt.Errorf("%s.combo_punch.%s must not be negative, got %v", name, k, v)
+		}
+	}
+	if cp.BurstCountBonus < 0 {
+		return fmt.Errorf("%s.combo_punch.burst_count_bonus must not be negative, got %d", name, cp.BurstCountBonus)
+	}
+	for n := 0; n < comboPunchBlows; n++ {
+		if !(cp.Duration[n] >= 0) || !(cp.Knockback[n] >= 0) || !(cp.StepDistance[n] >= 0) || !(cp.StunDuration[n] >= 0) || cp.Damage[n] < 0 {
+			return fmt.Errorf("%s.combo_punch: blow %d has a negative number", name, n+1)
+		}
+	}
+	return nil
+}
+
 // Uppercut: see BrawlerCfg.
 type UppercutCfg struct {
 	Reach
@@ -1075,6 +1126,10 @@ type BrawlerCfg struct {
 	// `damage` and is not knocked back: it is thrown up to `launch_height` and held helpless in the air for `launch_duration` seconds (as Brave Bird does). `show_warning`
 	// shows `slide_text` over it during the slide and `punch_text` from the wait to the end of the rush ("" = nothing).
 	Uppercut UppercutCfg `json:"uppercut"`
+	// Combo punch (Ash's main button, in place of the High Jump Kick for a person; Machamp has it filled in but never uses it): see ComboPunchCfg.
+	ComboPunch ComboPunchCfg `json:"combo_punch"`
+	// Burst Punch (Ash's K button, in place of his Comet Punch for a person; Machamp has it filled in but never uses it, the Gigantamax Machamp has its own): see BurstPunchCfg.
+	BurstPunch BurstPunchCfg `json:"burst_punch"`
 	// Comet Punch (J): for `duration` seconds Machamp runs at the opponent (`distance` in all, stopping at its body)
 	// throwing `quantity` fists, evenly spaced in time. Each fist appears ahead of it, `scatter_min_distance` to
 	// `scatter_max_distance` beyond its body and up to `random_offset_angle` degrees either side of its heading, hangs
@@ -1506,6 +1561,8 @@ func DefaultConfig() Config {
 	uc.Damage, uc.LaunchHeight, uc.LaunchDuration, uc.Cooldown = 25, 200, 1.2, 7
 	uc.SlideText, uc.PunchText = "閃身步", "上鉤拳"
 	c.Ash.Uppercut = *uc // not used by Ash: filled so the file's check is the same
+	c.Ash.ComboPunch = ComboPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 3, Cooldown: 4, Duration: []float64{0.25, 0.25, 0.25, 0.25}, Damage: []int{6, 6, 8, 12}, Knockback: []float64{10, 10, 10, 120}, StepDistance: []float64{30, 30, 30, 30}, LungeDistance: 60, Angle: 90, Length: 90, StunDuration: []float64{0, 0, 0, 0.5}, BurstCountBonus: 10, BurstChargeReduction: 0.4, BurstResetTime: 3}
+	c.Machamp.ComboPunch = c.Ash.ComboPunch // not used by Machamp: filled so the file's check is the same
 	c.Machamp.CometPunch.Quantity, c.Machamp.CometPunch.HP, c.Machamp.CometPunch.Cooldown, c.Machamp.CometPunch.BallKnockback = 20, 16, 9, 100
 	c.Machamp.CometPunch.Knockback = 8
 	c.Machamp.RockTomb.RingRadius, c.Machamp.RockTomb.Count, c.Machamp.RockTomb.StoneHP, c.Machamp.RockTomb.StoneDuration, c.Machamp.RockTomb.Cooldown = 450, 20, 80, 7, 14
@@ -1513,6 +1570,9 @@ func DefaultConfig() Config {
 	gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration = 190, 125, 40, 15
 	gm.CometPunch = c.Machamp.CometPunch
 	gm.BurstPunch = BurstPunchCfg{SlideDistance: 150, SlideDuration: 0.25, ChargeDuration: 0.8, Distance: 350, Radius: 220, Height: 300, Count: 24, Duration: 1.2, ExplosionRadius: 70, ExplosionDamage: 8, ExplosionHeight: 90, HeightGain: 60, LaunchCap: 420, LaunchDuration: 0.6, Cooldown: 10, ShowWarning: true, FistScale: 1, ExplosionScale: 1, ExplosionColor1: "rgba(8,8,13,0.55)", ExplosionColor2: "#fafafa"}
+	c.Ash.BurstPunch = gm.BurstPunch // Ash starts with the same Burst Punch, with a long charge and many explosions that his punches shorten and add to
+	c.Ash.BurstPunch.ChargeDuration, c.Ash.BurstPunch.Count = 2, 50
+	c.Machamp.BurstPunch = gm.BurstPunch // not used by Machamp: filled so the file's check is the same
 	gm.LightningPunch = LightningPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, ChargeDuration: 1.2, Distance: 500, Radius: 70, Damage: 40, StunDuration: 1, Knockback: 200, LightningRadius: 160, LightningDamage: 30, Cooldown: 9, FistScale: 1, LightningScale: 1}
 	gm.CometPunch.Damage, gm.CometPunch.Quantity, gm.CometPunch.Radius = 3, 28, 26
 	c.Charizard.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
@@ -2429,6 +2489,16 @@ func (c Config) validateSkills() error {
 	}
 	if j := c.Magikarp.Jump; !(j.HighestPointDuration < j.Duration) { // the rise and the fall need time of their own
 		return fmt.Errorf("magikarp.jump.highest_point_duration must be less than duration, got %v and %v", j.HighestPointDuration, j.Duration)
+	}
+	for name, bp := range map[string]BurstPunchCfg{"ash": c.Ash.BurstPunch, "machamp": c.Machamp.BurstPunch} {
+		if err := bp.validate(); err != nil {
+			return fmt.Errorf("%s.burst_punch: %w", name, err)
+		}
+	}
+	for name, cp := range map[string]ComboPunchCfg{"ash": c.Ash.ComboPunch, "machamp": c.Machamp.ComboPunch} {
+		if err := cp.validate(name); err != nil {
+			return err
+		}
 	}
 	if err := c.validateJigglypuff(); err != nil {
 		return err

@@ -542,3 +542,26 @@ func TestRollFollowsTheSticksExactAngle(t *testing.T) {
 		t.Fatalf("keys only: rolls (%v, %v), want (1, 0)", g2.P[0].RollX, g2.P[0].RollY)
 	}
 }
+
+func TestGroundSlapSendsAHitEventOnTheFoeItHit(t *testing.T) {
+	g := jig(80)
+	g.P[0].SlapX, g.P[0].SlapY = 1, 0
+	var hit *Event
+	x0 := g.P[1].X
+	for _, e := range g.slap(0, 2) {
+		if e.T == "slaphit" {
+			e := e
+			hit = &e
+		}
+	}
+	if hit == nil || hit.X != x0 || hit.K != 2 {
+		t.Fatalf("slap events %+v: want a slaphit on the foe for blow 2", hit)
+	}
+	g = jig(900)
+	g.P[0].SlapX, g.P[0].SlapY = 1, 0
+	for _, e := range g.slap(0, 2) {
+		if e.T == "slaphit" {
+			t.Fatal("a slaphit event for a foe out of reach")
+		}
+	}
+}

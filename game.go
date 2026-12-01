@@ -67,6 +67,8 @@ type Input struct {
 	Rock    bool `json:"rock"`    // Machamp only: Rock Tomb
 	Mega    bool `json:"mega"`    // Ash only: Megaton Punch (his ultimate: a person's comes from Ult, see personsInput; it needs the charge full)
 	Tree    bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
+	Burst   bool `json:"burst"`   // Ash only, and only a person's: the Burst Punch (the page's K button, sent as Comet; personsInput turns it into this)
+	CPunch  bool `json:"cpunch"`  // Ash only, and only a person's: the chain of punches (the page's main button; personsInput turns Skill into this)
 	Kick    bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
 	Jump    bool `json:"jump"`    // Jigglypuff only: Jump (cast in the air it stomps a foe there down); its Sing is its ultimate, on Ult
@@ -335,7 +337,21 @@ type Player struct {
 	CometT    float64 `json:"cpt"`
 	CometN    int     `json:"-"`
 	CometCD   float64 `json:"cpcd"`
-	RockT     float64 `json:"rkt"`
+	// Ash's chain of punches (see ComboPunchCfg): seconds until the blow in progress lands (rooted), how long the fist stays out for the page, the cooldown, the aim fixed when the blow started,
+	// the blow's index in the chain, whether a chain is running, the seconds of its window left, a press waiting for the blow to land and the key as of last tick.
+	CbT     float64 `json:"cbt"`
+	CbRecT  float64 `json:"cbr"`
+	CbCD    float64 `json:"cbcd"`
+	CbX     float64 `json:"cbx"`
+	CbY     float64 `json:"cby"`
+	CbN     int     `json:"cbn"`
+	CbChain bool    `json:"cbc"`
+	CbWin   float64 `json:"cbw"`
+	CbHits  int     `json:"cbh"`  // blows of the chain that hit and have not been spent yet: they shorten and fatten the next Burst Punch
+	CbHitT  float64 `json:"cbht"` // seconds left to hit again before they are lost
+	CbQ     bool    `json:"-"`
+	CbHeld  bool    `json:"-"`
+	RockT   float64 `json:"rkt"`
 	// Megaton Punch (Ash): it leaps first, then gathers: seconds of the charge left, the unit direction it was locked on as it began, and the cooldown.
 	MegaT  float64 `json:"mgt"`
 	MegaJT float64 `json:"-"` // seconds of the jump before the charge left
@@ -369,14 +385,16 @@ type Player struct {
 	LpY  float64 `json:"lpy"`
 	LpCD float64 `json:"lpcd"`
 	// Burst Punch (the Gigantamax Machamp's main button): the seconds of the gathering left, the unit direction the fist is aimed along (it follows the foe) and the cooldown.
-	BpS  float64 `json:"bps"` // the seconds of the slide before it left, and the unit direction it goes along
-	BpSX float64 `json:"bsx"`
-	BpSY float64 `json:"bsy"`
-	BpT  float64 `json:"bpt"`
-	BpX  float64 `json:"bpx"`
-	BpD  float64 `json:"bpd"` // how far ahead the fist will come out: on the foe, or `distance` if it is further
-	BpY  float64 `json:"bpy"`
-	BpCD float64 `json:"bpcd"`
+	BpS      float64 `json:"bps"` // the seconds of the slide before it left, and the unit direction it goes along
+	BpSX     float64 `json:"bsx"`
+	BpSY     float64 `json:"bsy"`
+	BpT      float64 `json:"bpt"`
+	BpX      float64 `json:"bpx"`
+	BpCharge float64 `json:"bpch"` // the gathering this Burst Punch takes (its charge_duration less what the combo punches took off)
+	BpCount  int     `json:"-"`
+	BpD      float64 `json:"bpd"` // how far ahead the fist will come out: on the foe, or `distance` if it is further
+	BpY      float64 `json:"bpy"`
+	BpCD     float64 `json:"bpcd"`
 	// Gengar: seconds left under the ground (the shadow shows), the three cooldowns, and how much longer it cannot start a skill
 	// (an opponent's shadow is on it).
 	SneakT           float64 `json:"gnt"`

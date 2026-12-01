@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"log"
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"os"
@@ -768,18 +769,17 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 		"maxhp":    []int{cfg.Pikachu.MaxHP, cfg.Snorlax.MaxHP, cfg.Charizard.MaxHP, cfg.Chikorita.MaxHP, cfg.Vulpix.MaxHP, cfg.Rowlet.MaxHP, cfg.Magikarp.MaxHP, cfg.Ash.MaxHP, cfg.Machamp.MaxHP, cfg.Gengar.MaxHP, cfg.Jigglypuff.MaxHP, cfg.Gyarados.MaxHP, cfg.Dummy.MaxHP},
 		"evolve":   cfg.Magikarp.EvolveHops,
 		"sing":     map[string]any{"charge": cfg.Jigglypuff.Sing.RingDuration, "scale": cfg.Jigglypuff.Sing.Scale, "radius": cfg.Jigglypuff.Sing.Radius, "marks": cfg.Jigglypuff.Sing.MarksToSleep, "sleep": cfg.Jigglypuff.Sing.SleepDuration, "ring": cfg.Jigglypuff.Sing.RingRadius},
+		"cpunch":   map[string]any{"dur": cfg.Ash.ComboPunch.Duration, "window": cfg.Ash.ComboPunch.UseWindow},
 		"slap":     map[string]any{"adur": cfg.Jigglypuff.Combo.Air.Duration, "pscale": cfg.Jigglypuff.Combo.Ground.PalmScale, "angle": cfg.Jigglypuff.Combo.Ground.Angle, "length": cfg.Jigglypuff.Combo.Ground.Length, "dur": cfg.Jigglypuff.Combo.Ground.Duration, "aradius": cfg.Jigglypuff.Combo.Air.Radius, "rdur": cfg.Jigglypuff.RollKick.rollTime(), "window": cfg.Jigglypuff.Combo.UseWindow},
 		"tree":     []map[string]float64{aTree, mTree}, // per brawler: Ash, Machamp (the same for "fist" and "stone")
 		"fist":     []map[string]float64{aFist, mFist},
 		"gfist":    gFist, // the fists of the Gigantamax Machamp
 		"kicktext": map[string]map[string]string{"ash": {"slide": cfg.Ash.HighJumpKick.SlideText, "kick": cfg.Ash.HighJumpKick.KickText}, "machamp": {"slide": cfg.Machamp.HighJumpKick.SlideText, "kick": cfg.Machamp.HighJumpKick.KickText}},
-		"gbp": func() map[string]any { // the Gigantamax Machamp's Burst Punch, for the page
-			b := cfg.Machamp.Gigantamax.BurstPunch
-			return map[string]any{"c1": b.ExplosionColor1, "c2": b.ExplosionColor2, "charge": b.ChargeDuration, "dist": b.Distance, "radius": b.Radius, "height": b.Height, "erad": b.ExplosionRadius, "warn": b2f(b.ShowWarning), "fscale": b.FistScale, "escale": b.ExplosionScale, "count": float64(b.Count), "dur": b.Duration}
-		}(),
-		"glp":   map[string]float64{"charge": cfg.Machamp.Gigantamax.LightningPunch.ChargeDuration, "dist": cfg.Machamp.Gigantamax.LightningPunch.Distance, "radius": cfg.Machamp.Gigantamax.LightningPunch.Radius, "warn": b2f(cfg.Machamp.Gigantamax.LightningPunch.ShowWarning), "fscale": cfg.Machamp.Gigantamax.LightningPunch.FistScale, "lscale": cfg.Machamp.Gigantamax.LightningPunch.LightningScale, "lrad": cfg.Machamp.Gigantamax.LightningPunch.LightningRadius}, // the Gigantamax Machamp's Lightning Punch, for the page
-		"gmax":  map[string]float64{"hp": float64(cfg.Machamp.Gigantamax.MaxHP), "radius": cfg.Machamp.Gigantamax.Radius, "dur": cfg.Machamp.Gigantamax.Duration, "charge": cfg.Machamp.Gigantamax.RingDuration},
-		"sleep": map[string]float64{"dur": cfg.Snorlax.Sleep.SleepDuration, "hp": float64(cfg.Snorlax.Sleep.HealthHP), "ring": cfg.Snorlax.Sleep.RingDuration, "delay": cfg.Snorlax.Sleep.Delay}, // Snorlax's Sleep, for the page
+		"gbp":      burstForPage(cfg.Machamp.Gigantamax.BurstPunch, ComboPunchCfg{}),
+		"abp":      burstForPage(cfg.Ash.BurstPunch, cfg.Ash.ComboPunch),
+		"glp":      map[string]float64{"charge": cfg.Machamp.Gigantamax.LightningPunch.ChargeDuration, "dist": cfg.Machamp.Gigantamax.LightningPunch.Distance, "radius": cfg.Machamp.Gigantamax.LightningPunch.Radius, "warn": b2f(cfg.Machamp.Gigantamax.LightningPunch.ShowWarning), "fscale": cfg.Machamp.Gigantamax.LightningPunch.FistScale, "lscale": cfg.Machamp.Gigantamax.LightningPunch.LightningScale, "lrad": cfg.Machamp.Gigantamax.LightningPunch.LightningRadius}, // the Gigantamax Machamp's Lightning Punch, for the page
+		"gmax":     map[string]float64{"hp": float64(cfg.Machamp.Gigantamax.MaxHP), "radius": cfg.Machamp.Gigantamax.Radius, "dur": cfg.Machamp.Gigantamax.Duration, "charge": cfg.Machamp.Gigantamax.RingDuration},
+		"sleep":    map[string]float64{"dur": cfg.Snorlax.Sleep.SleepDuration, "hp": float64(cfg.Snorlax.Sleep.HealthHP), "ring": cfg.Snorlax.Sleep.RingDuration, "delay": cfg.Snorlax.Sleep.Delay}, // Snorlax's Sleep, for the page
 		"ggmax": map[string]float64{"hp": float64(cfg.Gengar.Gigantamax.MaxHP), "radius": cfg.Gengar.Gigantamax.Radius, "dur": cfg.Gengar.Gigantamax.Duration, "charge": cfg.Gengar.Gigantamax.RingDuration, // the Gigantamax Gengar: its body, its Lick, its Devour and its fan of fire
 			"llen": cfg.Gengar.Gigantamax.Lick.Length, "lwidth": cfg.Gengar.Gigantamax.Lick.Width, "lcharge": cfg.Gengar.Gigantamax.Lick.ChargeDuration, "lbite": cfg.Gengar.Gigantamax.Lick.BiteDuration, "tscale": cfg.Gengar.Gigantamax.Lick.TongueScale, "bscale": cfg.Gengar.Gigantamax.Lick.BiteScale,
 			"dgrav": cfg.Gengar.Gigantamax.Devour.GravityRadius, "dsil": cfg.Gengar.Gigantamax.Devour.SilenceRadius, "dgdur": cfg.Gengar.Gigantamax.Devour.GravityDuration, "dsdur": cfg.Gengar.Gigantamax.Devour.SilenceDuration, "dscale": cfg.Gengar.Gigantamax.Devour.Scale,
@@ -829,7 +829,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 			"fly": cfg.Charizard.Fly.Cooldown, "fire": fb.Cooldown, "toss": ts.Cooldown, "leaf": cfg.Chikorita.LeafSlash.Cooldown, "razor": cfg.Chikorita.RazorLeaf.Cooldown, "vine": cfg.Chikorita.VineWhip.Cooldown,
 			"frost": cfg.Vulpix.FrostField.Cooldown, "storm": cfg.Vulpix.IceStorm.Cooldown, "fbeam": cfg.Vulpix.FreezeBeam.Cooldown,
 			"drift": cfg.Rowlet.Tailwind.Cooldown, "arrow": cfg.Rowlet.Arrows.Cooldown, "twister": cfg.Rowlet.Tornado.Cooldown,
-			"mega": cfg.Ash.MegatonPunch.Cooldown, "tree": tree.Cooldown, "comet": comet.Cooldown, "rock": rock.Cooldown, "slap": cfg.Jigglypuff.Combo.Cooldown, "roll": cfg.Jigglypuff.RollKick.Cooldown, "jjump": cfg.Jigglypuff.Jump.Cooldown, "gsneak": cfg.Gengar.ShadowSneak.Cooldown, "glick": cfg.Gengar.Gigantamax.Lick.Cooldown, "gdevour": cfg.Gengar.Gigantamax.Devour.Cooldown, "gfire": cfg.Gengar.GhostFire.Cooldown, "ggfire": cfg.Gengar.Gigantamax.GhostFire.Cooldown, "sball": cfg.Gengar.ShadowBall.Cooldown, "kick": cfg.Machamp.HighJumpKick.Cooldown, "akick": cfg.Ash.HighJumpKick.Cooldown, "mcomet": cfg.Machamp.CometPunch.Cooldown, "mrock": cfg.Machamp.RockTomb.Cooldown, "upper": cfg.Machamp.Uppercut.Cooldown, "glp": cfg.Machamp.Gigantamax.LightningPunch.Cooldown, "gbp": cfg.Machamp.Gigantamax.BurstPunch.Cooldown, "mkick": cfg.Machamp.HighJumpKick.Cooldown, "hop": cfg.Magikarp.Jump.Cooldown, "wave": cfg.Gyarados.Wave.Cooldown, "tail": cfg.Gyarados.TailWhip.Cooldown},
+			"mega": cfg.Ash.MegatonPunch.Cooldown, "tree": tree.Cooldown, "comet": comet.Cooldown, "rock": rock.Cooldown, "slap": cfg.Jigglypuff.Combo.Cooldown, "cpunch": cfg.Ash.ComboPunch.Cooldown, "abp": cfg.Ash.BurstPunch.Cooldown, "roll": cfg.Jigglypuff.RollKick.Cooldown, "jjump": cfg.Jigglypuff.Jump.Cooldown, "gsneak": cfg.Gengar.ShadowSneak.Cooldown, "glick": cfg.Gengar.Gigantamax.Lick.Cooldown, "gdevour": cfg.Gengar.Gigantamax.Devour.Cooldown, "gfire": cfg.Gengar.GhostFire.Cooldown, "ggfire": cfg.Gengar.Gigantamax.GhostFire.Cooldown, "sball": cfg.Gengar.ShadowBall.Cooldown, "kick": cfg.Machamp.HighJumpKick.Cooldown, "akick": cfg.Ash.HighJumpKick.Cooldown, "mcomet": cfg.Machamp.CometPunch.Cooldown, "mrock": cfg.Machamp.RockTomb.Cooldown, "upper": cfg.Machamp.Uppercut.Cooldown, "glp": cfg.Machamp.Gigantamax.LightningPunch.Cooldown, "gbp": cfg.Machamp.Gigantamax.BurstPunch.Cooldown, "mkick": cfg.Machamp.HighJumpKick.Cooldown, "hop": cfg.Magikarp.Jump.Cooldown, "wave": cfg.Gyarados.Wave.Cooldown, "tail": cfg.Gyarados.TailWhip.Cooldown},
 	})
 	return hi
 }
@@ -937,7 +937,7 @@ func personsInput(kind int, in Input) Input {
 	in.Shade = false // Night Shade has no key yet
 	in.Kick = false
 	if kind == ash {
-		in.Kick, in.Skill, in.Mega, in.Rock = in.Skill, in.Tree, in.Ult, false
+		in.CPunch, in.Skill, in.Mega, in.Rock, in.Burst, in.Comet = in.Skill, in.Tree, in.Ult, false, in.Comet, false
 	}
 	if kind == machamp { // the main button is the Uppercut (Skill); the High Jump Kick is on the K button, which the page sends as Rock; the Rock Tomb is not used
 		in.Kick, in.Rock = in.Rock, false
@@ -1017,4 +1017,20 @@ func envOr(k, def string) string {
 		return v
 	}
 	return def
+}
+
+// burstForPage is a Burst Punch's numbers for the page.
+func burstForPage(b BurstPunchCfg, cp ComboPunchCfg) map[string]any {
+	return map[string]any{"c1": b.ExplosionColor1, "c2": b.ExplosionColor2, "charge": b.ChargeDuration, "dist": b.Distance, "radius": b.Radius, "height": b.Height, "erad": b.ExplosionRadius, "warn": b2f(b.ShowWarning), "fscale": b.FistScale, "escale": b.ExplosionScale, "count": float64(b.Count), "dur": b.Duration, "hmax": hitStacks(b, cp), "hreset": cp.BurstResetTime, "hred": cp.BurstChargeReduction, "hbonus": float64(cp.BurstCountBonus)}
+}
+
+// hitStacks is how many hits stack a Burst Punch up before they have nothing more to give (its gathering is gone), for the page's pips (0 = nothing stacks).
+func hitStacks(b BurstPunchCfg, cp ComboPunchCfg) float64 {
+	if cp.BurstResetTime <= 0 || (cp.BurstChargeReduction <= 0 && cp.BurstCountBonus <= 0) {
+		return 0
+	}
+	if cp.BurstChargeReduction <= 0 {
+		return 5
+	}
+	return math.Min(10, math.Ceil(b.ChargeDuration/cp.BurstChargeReduction))
 }

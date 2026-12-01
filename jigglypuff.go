@@ -117,21 +117,7 @@ func (g *Game) stepJigglypuff(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// the step forward after a blow: a short slide along the aim that stops at a foe's body
-	if p.StepLeft > 0 {
-		step := math.Min(p.StepLeft, p.StepV*dt)
-		nx, ny := math.Min(math.Max(p.X+p.StepDX*step, 0), g.court.Length), math.Min(math.Max(p.Y+p.StepDY*step, 0), g.court.Width)
-		blocked := false
-		for _, j := range g.foes(i) {
-			if f := &g.P[j]; math.Hypot(f.X-nx, f.Y-ny) < g.radius(i)+g.radius(j) && f.Z <= p.Z+10 {
-				blocked = true
-			}
-		}
-		if blocked {
-			p.StepLeft = 0
-		} else {
-			p.X, p.Y, p.StepLeft = nx, ny, p.StepLeft-step
-		}
-	}
+	g.stepForward(i, dt)
 	// the chain: a swing in progress lands, or the next press starts one
 	if p.SlapT > 0 {
 		if p.SlapT -= dt; p.SlapT < 1e-9 {
@@ -165,6 +151,26 @@ func (g *Game) stepJigglypuff(i int, in Input, dt float64) ([]Event, bool) {
 		}
 	}
 	return events, p.SlapT > 0 || p.RollT > 0 // rooted through the tick it ends in, free from the next
+}
+
+// stepForward is the step a blow takes forward (Jigglypuff's slap, Ash's punch): a short slide along the aim that stops at a foe's body.
+func (g *Game) stepForward(i int, dt float64) {
+	p := &g.P[i]
+	if p.StepLeft > 0 {
+		step := math.Min(p.StepLeft, p.StepV*dt)
+		nx, ny := math.Min(math.Max(p.X+p.StepDX*step, 0), g.court.Length), math.Min(math.Max(p.Y+p.StepDY*step, 0), g.court.Width)
+		blocked := false
+		for _, j := range g.foes(i) {
+			if f := &g.P[j]; math.Hypot(f.X-nx, f.Y-ny) < g.radius(i)+g.radius(j) && f.Z <= p.Z+10 {
+				blocked = true
+			}
+		}
+		if blocked {
+			p.StepLeft = 0
+		} else {
+			p.X, p.Y, p.StepLeft = nx, ny, p.StepLeft-step
+		}
+	}
 }
 
 // comboDuration is how long the swing n of the running chain takes.
@@ -231,6 +237,7 @@ func (g *Game) slap(i, n int) []Event {
 		d := math.Hypot(dx, dy)
 		if gr.Reach.hits(other) && d <= gr.Length+g.radius(j) && (d < 1e-9 || (dx*ux+dy*uy)/d >= math.Cos(gr.Angle/2*math.Pi/180)) {
 			g.hit(other, gr.Damage[n])
+			events = append(events, Event{T: "slaphit", X: other.X, Y: other.Y, Z: other.Z, DX: ux, DY: uy, K: n})
 			g.knockBack(p.X, p.Y, other, gr.Knockback[n], ux, uy)
 			if gr.StunDuration[n] > 0 {
 				g.stun(other, gr.StunDuration[n])

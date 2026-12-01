@@ -69,6 +69,13 @@ func (g *Game) dropMachamp(i int) {
 	p.KickPhase, p.KickT = kickNone, 0
 	p.UpPhase, p.UpT = upNone, 0
 	p.LpT, p.BpT, p.BpS = 0, 0, 0
+	if p.CbChain {
+		p.endCombo(g.cfg.Ash.ComboPunch.Cooldown)
+	}
+	p.CbT, p.CbQ = 0, false
+	if p.Kind == ash {
+		p.StepLeft = 0
+	}
 }
 
 // machampAirSpeed is how fast Machamp is steered in the Rock Tomb jump: the first speed until the middle, the second after.
@@ -100,6 +107,13 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 		}
 	}
 	idle := p.TreePhase == treeNone && p.CometT == 0 && p.RockT == 0 && p.MegaT == 0 && p.MegaJT == 0 && p.KickPhase == kickNone && p.UpPhase == upNone && p.LpT == 0 && p.BpT == 0 && p.BpS == 0 && p.Z == 0
+	cbRooted := false
+	if p.Kind == ash { // his chain of punches (the main button for a person): a swing in progress keeps every other skill of his from starting
+		var ev []Event
+		ev, cbRooted = g.stepComboPunch(i, in, dt, idle)
+		events = append(events, ev...)
+		idle = idle && p.CbT == 0
+	}
 
 	// ---- Tree slam: jump, then pull up a tree and smash it down ----
 	if in.Skill && idle && p.TreeCD == 0 && p.Kind != machamp { // Machamp kicks instead
@@ -209,9 +223,10 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Burst Punch (the Gigantamax Machamp's Skill, in place of the Uppercut): gather, rooted, the fist aimed at the foe, then the fist comes out and the explosions go off round it ----
-	if in.Skill && p.Kind == machamp && p.gigantamax() && idle && p.BpCD == 0 {
-		bp := g.cfg.Machamp.Gigantamax.BurstPunch
+	if ((in.Skill && p.Kind == machamp && p.gigantamax()) || (in.Burst && p.Kind == ash)) && idle && p.BpCD == 0 { // (Ash's is on his K button for a person)
+		bp := g.burstCfg(p.Kind)
 		p.BpX, p.BpY, p.BpCD = 0, 0, bp.Cooldown
+		g.takeBurstBonus(p)
 		if ux, uy := unit(other.X-p.X, other.Y-p.Y); ux != 0 || uy != 0 {
 			p.BpX, p.BpY = ux, uy
 		} else {
@@ -225,14 +240,14 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 			}
 			p.BpSX, p.BpSY = unit(dx, dy)
 			p.BpS = bp.SlideDuration
-		} else if p.BpT = bp.ChargeDuration; p.BpT == 0 {
+		} else if p.BpT = p.BpCharge; p.BpT == 0 {
 			events = append(events, g.burstPunch(i)...)
 			rooted = true
 		}
 	}
 	if p.BpS > 0 {
 		rooted = true
-		bp := g.cfg.Machamp.Gigantamax.BurstPunch
+		bp := g.burstCfg(p.Kind)
 		step := math.Min(dt, p.BpS) // the last step is clipped so the distance is exact
 		if !p.pinned() {
 			v := bp.SlideDistance / bp.SlideDuration
@@ -240,7 +255,7 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 			p.Y = math.Min(math.Max(p.Y+p.BpSY*v*step, 0), g.court.Width)
 		}
 		if p.BpS -= step; p.BpS < 1e-9 {
-			p.BpS, p.BpT = 0, bp.ChargeDuration
+			p.BpS, p.BpT = 0, p.BpCharge
 			if ux, uy := unit(other.X-p.X, other.Y-p.Y); ux != 0 || uy != 0 {
 				p.BpX, p.BpY = ux, uy
 			}
@@ -407,7 +422,7 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 			events = append(events, g.megatonPunch(i)...)
 		}
 	}
-	return events, rooted
+	return events, rooted || cbRooted
 }
 
 // lightningPunch throws the Gigantamax Machamp's fist along the direction it was aimed: every foe it touches is hurt, stunned and knocked back, and a bolt of lightning

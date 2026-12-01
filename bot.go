@@ -455,8 +455,8 @@ func (c *bctx) findThreat() threat {
 		}
 	}
 
-	if f.gigantamax() && f.Kind == machamp { // a Burst Punch: the cylinder it will burst in (as it gathers: round where the fist will be, which follows its target; once it is out: round the fist) is no place to be
-		bp := cfg.Machamp.Gigantamax.BurstPunch
+	if (f.gigantamax() && f.Kind == machamp) || f.Kind == ash { // a Burst Punch: the cylinder it will burst in (as it gathers: round where the fist will be, which follows its target; once it is out: round the fist) is no place to be
+		bp := c.g.burstCfg(f.Kind)
 		reach := bp.Radius + bp.ExplosionRadius + c.pr + 15
 		if f.BpT > 0 {
 			if hx, hy := f.X+f.BpX*f.BpD, f.Y+f.BpY*f.BpD; math.Hypot(p.X-hx, p.Y-hy) < reach {
@@ -472,7 +472,7 @@ func (c *bctx) findThreat() threat {
 		if &c.g.P[bc.Owner] != f {
 			continue
 		}
-		bp := cfg.Machamp.Gigantamax.BurstPunch
+		bp := c.g.burstCfg(f.Kind)
 		if math.Hypot(p.X-bc.X, p.Y-bc.Y) < bp.Radius+bp.ExplosionRadius+c.pr+15 {
 			ax, ay := unit(p.X-bc.X, p.Y-bc.Y)
 			if ax == 0 && ay == 0 {
