@@ -558,6 +558,7 @@ func (g *Game) kickStep(i int, dt float64) []Event {
 	g.hit(other, hk.Damage)
 	g.stun(other, hk.StunDuration)
 	g.knockBack(p.X, p.Y, other, hk.Knockback, p.KickX, p.KickY)
+	g.volleyPoint(p)
 	return []Event{{T: "kickhit", X: other.X, Y: other.Y, DX: p.KickX, DY: p.KickY}}
 }
 
@@ -629,11 +630,16 @@ func (g *Game) advanceTree(i int) []Event {
 // smashTree brings the tree down toward where the opponent stood as it landed and hurts the opponent it lands on, once.
 func (g *Game) smashTree(i int) []Event {
 	p, ts := &g.P[i], g.brawler(i).TreeSlam
+	hit := false
 	for _, j := range g.foes(i) {
 		if other := &g.P[j]; ts.Reach.hits(other) && treeHits(p.X, p.Y, p.TreeX, p.TreeY, other.X, other.Y, g.radius(j), ts.TrunkLength, ts.TrunkWidth, ts.LeafRadius, ts.LeafAngle) {
 			g.hit(other, ts.Damage)
 			g.stun(other, ts.StunDuration)
+			hit = true
 		}
+	}
+	if hit {
+		g.volleyPoint(p)
 	}
 	return []Event{{T: "tree", X: p.X, Y: p.Y, R: ts.TrunkLength, DX: p.TreeX, DY: p.TreeY, K: p.Kind}}
 }

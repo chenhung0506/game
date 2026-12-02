@@ -96,3 +96,11 @@ func (g *Game) endVolley(i int) {
 		p.CvLevel++
 	}
 }
+
+// volleyPoint is a point towards Ash's next volley level for a Tree Slam or High Jump Kick that has landed (a volley that hit gives one too, endVolley); it stops at the level
+// whose volley is followed by the Burst Punch.
+func (g *Game) volleyPoint(p *Player) {
+	if p.Kind == ash && p.CvLevel < len(g.cfg.Ash.CometPunchV2.Punches)-1 {
+		p.CvLevel++
+	}
+}

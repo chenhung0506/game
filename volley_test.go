@@ -96,3 +96,33 @@ func TestVolleyCannotBeUsedAgainUntilItsCooldownIsOver(t *testing.T) {
 		t.Fatal("a second volley started during the cooldown")
 	}
 }
+
+func TestTreeSlamAndHighJumpKickThatLandGiveAPointTowardsTheNextVolleyLevel(t *testing.T) {
+	cfg := DefaultConfig()
+	g := duel(cfg, ash, snorlax)
+	g.P[1].X, g.P[1].Y = g.P[0].X+60, g.P[0].Y
+	g.P[0].TreeX, g.P[0].TreeY = 1, 0
+	g.smashTree(0)
+	if g.P[0].CvLevel != 1 {
+		t.Fatalf("level %d after the tree landed, want 1", g.P[0].CvLevel)
+	}
+	g.P[1].X, g.P[1].Y = g.P[0].X+1500, g.P[0].Y
+	g.smashTree(0)
+	if g.P[0].CvLevel != 1 {
+		t.Fatalf("level %d after a tree that missed, want 1", g.P[0].CvLevel)
+	}
+	g = duel(cfg, ash, snorlax)
+	g.P[1].X, g.P[1].Y = g.P[0].X+300, g.P[0].Y
+	press(g, 0, Input{Kick: true})
+	for n := 0; n < 300 && (g.P[0].KickPhase != kickNone || n < 2); n++ {
+		g.Step(dt)
+	}
+	if g.P[0].CvLevel != 1 {
+		t.Fatalf("level %d after the kick landed, want 1", g.P[0].CvLevel)
+	}
+	g.P[0].CvLevel = len(cfg.Ash.CometPunchV2.Punches) - 1
+	g.volleyPoint(&g.P[0])
+	if g.P[0].CvLevel != len(cfg.Ash.CometPunchV2.Punches)-1 {
+		t.Fatalf("level went past the last one: %d", g.P[0].CvLevel)
+	}
+}

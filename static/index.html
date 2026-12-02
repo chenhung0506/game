@@ -2920,15 +2920,14 @@ function drawVolleyLevel() {
   for (const i of slotsOf(7)) {
     const p = snap.p[i], d = disp[i];
     if (!p || !d || d.x === null || fallen(i) || !(p.cvl > 0 || p.cvt > 0)) continue;
-    const bs = radius[7] / REF[7], gap = 12, x0 = -(N - 1) * gap / 2, y = 24 * bs + 28, lvl = Math.min(p.cvl, N - 1), final = p.cvl >= N - 1;
+    const bs = radius[7] / REF[7], gap = 12, x0 = -(N - 1) * gap / 2, y = 24 * bs + 28, final = p.cvl >= N - 1;
     upright(d.x, d.y, () => {
       for (let s = 0; s < N; s++) {
-        ctx.fillStyle = s < p.cvl ? (s === N - 1 ? '#ff4a3a' : '#f4f4f4') : 'rgba(255,255,255,0.25)'; ctx.strokeStyle = 'rgba(10,10,15,.85)'; ctx.lineWidth = 1.2;
+        ctx.fillStyle = s < p.cvl || (final && s === N - 1) ? (s === N - 1 ? '#ff4a3a' : '#f4f4f4') : 'rgba(255,255,255,0.25)'; ctx.strokeStyle = 'rgba(10,10,15,.85)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(x0 + s * gap, y, s === N - 1 ? 4.8 : 4, 0, 7); ctx.fill(); ctx.stroke();
       }
       ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = final ? '#ffb0a0' : '#ffffff';
-      const label = `下一輪 ${cpvCfg.punches[lvl]} 拳${final ? ' ＋ 爆裂拳' : ''}`;
-      ctx.strokeText(label, 0, y + 17); ctx.fillText(label, 0, y + 17);
+      if (final) { const label = '下一拳 爆裂拳'; ctx.strokeText(label, 0, y + 17); ctx.fillText(label, 0, y + 17); } // only when all five are charged
     });
   }
 }
@@ -4409,7 +4408,7 @@ function isDarkColor(col) {
 function drawBurstFinale(f) {
   const k = f.age / 0.9;
   if (k >= 1) return;
-  const att = snap.p[f.s || 0], B = bpOf(att && att.k), R = (f.r || 200) * (B.fin || 1), a = 1 - k, e = Math.sqrt(Math.min(1, k * 2.5));
+  const att = snap.p[f.s || 0], B = bpOf(att && att.k), R = (f.r || 200) * (B.fin || 1) * airFactor(f.z), a = 1 - k, e = Math.sqrt(Math.min(1, k * 2.5));
   ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.fillStyle = `rgba(0,0,0,${0.25 * a})`; ctx.beginPath(); ctx.ellipse(f.x, f.y, R * 0.7 * e, R * 0.25 * e, 0, 0, 7); ctx.fill(); // the shadow on the ground
   upright(f.x, f.y, () => {
@@ -4432,7 +4431,7 @@ function drawBurstBoom(f) {
   const B = bpOf((snap.p[f.s || 0] || {}).k);
   const k = f.age / 0.45;
   if (k >= 1) return;
-  const a = 1 - k, R = (f.r || B.erad) * B.escale * (0.45 + 0.75 * Math.sqrt(k)), col = megaBlack(50) !== ((Math.floor(f.x + f.y) & 1) === 1) ? B.c1 : B.c2, black = isDarkColor(col); // black: the colour it is now is a dark one
+  const a = 1 - k, R = (f.r || B.erad) * B.escale * airFactor(f.z) * (0.45 + 0.75 * Math.sqrt(k)), col = megaBlack(50) !== ((Math.floor(f.x + f.y) & 1) === 1) ? B.c1 : B.c2, black = isDarkColor(col); // black: the colour it is now is a dark one
   upright(f.x, f.y, () => {
     if (f.z > 4) { ctx.fillStyle = `rgba(0,0,0,${0.3 * a})`; ctx.beginPath(); ctx.ellipse(0, 0, R * 0.8, R * 0.3, 0, 0, 7); ctx.fill(); }
     ctx.translate(0, -(f.z || 0)); ctx.lineJoin = 'round';
