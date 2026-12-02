@@ -284,7 +284,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'bite') shake = 20;
       if (ev.t === 'lickhit') shake = Math.max(shake, 6);
       if (ev.t === 'devour') shake = Math.max(shake, 8);
-      if (ev.t === 'bpunch') shake = 22;
+      if (ev.t === 'bpunch') { shake = 22; burstZoomUntil = performance.now() + ((ev.l || 0) + 1) * 1000; }
       if (ev.t === 'bpboom') shake = Math.max(shake, 5);
       if (ev.t === 'bpfinale') shake = Math.max(shake, 34);
       if (ev.t === 'lpbolt') { shake = 40; flashT = 4 * Math.max(1, tvoltCfg.fevery); }
@@ -336,6 +336,7 @@ function setView() {
 }
 // The zoom follows the distance between the farthest two characters (so it works for more than two): at zin or less it is all the way in, at zout
 // or more all the way out, and in between it is that far along (the distance's share of zin..zout); it gets there at zspeed of the whole range per second. The window centres on all of them.
+let burstZoomUntil = 0; // until when the camera stays out for a Burst Punch that has come out (ms, performance.now)
 function updateCamera(dt) {
   let pts = snap ? snap.p.map((p, i) => (disp[i] && disp[i].x !== null ? { x: disp[i].x, y: disp[i].y } : { x: p.x, y: p.y })) : [];
   if (snap && snap.p.length > 2 && snap.p.some((p) => p.hp > 0)) pts = pts.filter((_, i) => snap.p[i].hp > 0); // the camera follows whoever still fights
@@ -348,6 +349,7 @@ function updateCamera(dt) {
   if (pts.length > 1) { // the wanted zoom grows with the distance: all the way in at zin, all the way out at zout; it moves there at zspeed
     let want = cam.zout > cam.zin ? Math.min(1, Math.max(0, (far - cam.zin) / (cam.zout - cam.zin))) : (far > cam.zout ? 1 : 0);
     if (cam.gz && snap.p.some((q) => q.gmt > 0)) want = 1; // somebody is Gigantamax: the body fills the screen, so the camera goes all the way out
+    if (snap.p.some((q) => q.bpt > 0 || q.bps > 0) || performance.now() < burstZoomUntil) want = 1; // a Burst Punch is being thrown: the whole cylinder of explosions has to be in view
     S.t += Math.min(Math.abs(want - S.t), cam.zspeed * dt) * Math.sign(want - S.t);
   }
   S.t = Math.min(1, Math.max(0, S.t));
@@ -4495,19 +4497,19 @@ function drawGmaxBurst(f) {
   });
   ctx.restore();
 }
-// A slap landing on a foe: a white flash, a pink star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
+// A slap landing on a foe: a white flash, a cyan star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
 function drawSlapHit(f) {
   const ash = f.t === 'cphit', bw = f.t === 'cvhit', k = f.age / 0.4, a = 1 - k, n = f.k || 0, s = bw ? 1.4 : n === (ash ? 3 : 4) ? 2.1 : 1 + 0.18 * n, ux = f.dx || 0, uy = f.dy || 0, cx = f.x, cy = f.y - (f.z || 0) * 0.5;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.fillStyle = `rgba(255,255,255,${0.85 * a})`; ctx.beginPath(); ctx.arc(cx, cy, 26 * s * (0.4 + 0.6 * Math.min(1, k * 4)), 0, 7); ctx.fill();
   const R = (18 + 40 * Math.min(1, k * 3)) * s; // the star
-  ctx.fillStyle = bw ? (Math.floor(f.age * 40) % 2 ? `rgba(245,245,245,${a})` : `rgba(18,18,26,${a})`) : ash ? `rgba(255,190,50,${a})` : `rgba(255,120,175,${a})`; ctx.strokeStyle = bw ? `rgba(120,120,130,${a})` : `rgba(255,255,255,${a})`; ctx.lineWidth = 2;
+  ctx.fillStyle = bw ? (Math.floor(f.age * 40) % 2 ? `rgba(245,245,245,${a})` : `rgba(18,18,26,${a})`) : ash ? `rgba(255,190,50,${a})` : `rgba(127,230,255,${a})`; ctx.strokeStyle = bw ? `rgba(120,120,130,${a})` : `rgba(255,255,255,${a})`; ctx.lineWidth = 2;
   ctx.beginPath();
   for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8 + n, r = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); }
   ctx.closePath(); ctx.fill(); ctx.stroke();
   for (let i = 0; i < 7; i++) { // lines flung out along the blow
     const an = Math.atan2(uy, ux) + (i - 3) * 0.28, r0 = R * 0.7, r1 = r0 + (30 + 40 * k) * s * (0.6 + 0.4 * Math.abs(Math.sin(i * 2.3)));
-    ctx.strokeStyle = i % 2 ? (bw ? `rgba(18,18,26,${a})` : ash ? `rgba(255,170,60,${a})` : `rgba(255,150,200,${a})`) : `rgba(255,255,255,${a})`; ctx.lineWidth = (4 * a + 1) * Math.min(s, 1.6);
+    ctx.strokeStyle = i % 2 ? (bw ? `rgba(18,18,26,${a})` : ash ? `rgba(255,170,60,${a})` : `rgba(110,215,250,${a})`) : `rgba(255,255,255,${a})`; ctx.lineWidth = (4 * a + 1) * Math.min(s, 1.6);
     ctx.beginPath(); ctx.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); ctx.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); ctx.stroke();
   }
   ctx.restore();
