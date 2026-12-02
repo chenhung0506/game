@@ -525,7 +525,7 @@
         "knockback": [20, 50, 150],
         "radius": 120,
         "slam_speed": 650,
-        "self_bounce_height": [220, 270],
+        "self_bounce_height": [200, 200],
         "self_bounce_distance": [90, 130],
         "foe_bounce_height": [100, 140, 170],
         "foe_bounce_distance": [80, 100, 240]
