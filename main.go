@@ -1022,7 +1022,7 @@ func envOr(k, def string) string {
 
 // burstForPage is a Burst Punch's numbers for the page.
 func burstForPage(b BurstPunchCfg, cp ComboPunchCfg) map[string]any {
-	return map[string]any{"c1": b.ExplosionColor1, "c2": b.ExplosionColor2, "charge": b.ChargeDuration, "dist": b.Distance, "radius": b.Radius, "height": b.Height, "erad": b.ExplosionRadius, "warn": b2f(b.ShowWarning), "fscale": b.FistScale, "escale": b.ExplosionScale, "count": float64(b.Count), "dur": b.Duration, "hmax": hitStacks(b, cp), "hreset": cp.BurstResetTime, "hred": cp.BurstChargeReduction, "hbonus": float64(cp.BurstCountBonus)}
+	return map[string]any{"c1": b.ExplosionColor1, "c2": b.ExplosionColor2, "charge": b.ChargeDuration, "dist": b.Distance, "radius": b.Radius, "height": b.Height, "erad": b.ExplosionRadius, "warn": b2f(b.ShowWarning), "fscale": b.FistScale, "escale": b.ExplosionScale, "count": float64(b.Count), "dur": b.Duration, "fin": b.FinaleScale, "hmax": hitStacks(b, cp), "hreset": cp.BurstResetTime, "hred": cp.BurstChargeReduction, "hbonus": float64(cp.BurstCountBonus)}
 }
 
 // hitStacks is how many hits stack a Burst Punch up before they have nothing more to give (its gathering is gone), for the page's pips (0 = nothing stacks).

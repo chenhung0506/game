@@ -167,3 +167,34 @@ func TestBurstPunchChargeNeverGoesBelowZeroAndCountIsCapped(t *testing.T) {
 		t.Fatalf("charge %v count %d, want 0 and %d", g.P[0].BpCharge, g.P[0].BpCount, maxBursts)
 	}
 }
+
+func TestBurstPunchEndsWithABigExplosionAtTheTopThatHurtsOncePerCast(t *testing.T) {
+	cfg := DefaultConfig()
+	b := &cfg.Ash.BurstPunch
+	b.Radius, b.Height, b.ExplosionDamage, b.Duration = 10, 100, 0, 0
+	b.FinaleDamage, b.FinaleRadius = 17, 150
+	g := duel(cfg, ash, snorlax)
+	g.P[1].X, g.P[1].Y = 500, 400
+	hp := g.P[1].HP
+	g.Bursts = append(g.Bursts, burstCast{Owner: 0, Count: 3, X: 500, Y: 400})
+	var fin int
+	for k := 0; k < 10; k++ {
+		for _, e := range g.stepBursts(dt) {
+			if e.T == "bpfinale" {
+				fin++
+			}
+		}
+	}
+	if fin != 1 || g.P[1].HP != hp-17 {
+		t.Fatalf("%d finales, foe HP %d -> %d, want one and -17", fin, hp, g.P[1].HP)
+	}
+	g.cfg.Ash.BurstPunch.FinaleRadius = 0 // no radius, no finale
+	g.Bursts = append(g.Bursts, burstCast{Owner: 0, Count: 3, X: 500, Y: 400})
+	hp = g.P[1].HP
+	for k := 0; k < 10; k++ {
+		g.stepBursts(dt)
+	}
+	if g.P[1].HP != hp {
+		t.Fatalf("a finale with no radius hurt: %d -> %d", hp, g.P[1].HP)
+	}
+}

@@ -7,6 +7,7 @@ import "math"
 type burstCast struct {
 	Owner int
 	Count int  // how many explosions it lets off
+	Fin   bool // the finale has gone off
 	Ult   bool // thrown by the Gigantamax Machamp, so what it does is its ultimate's (Ash's is not)
 	X, Y  float64
 	T     float64
@@ -57,6 +58,14 @@ func (g *Game) stepBursts(dt float64) []Event {
 				events = append(events, g.explodeUlt(&c)...)
 			} else {
 				events = append(events, g.explode(&c)...)
+			}
+		}
+		if c.N >= c.Count && !c.Fin && bp.FinaleRadius > 0 { // the last, highest explosion has gone off: the big one at the top
+			c.Fin = true
+			if c.Ult {
+				events = append(events, g.finaleUlt(&c)...)
+			} else {
+				events = append(events, g.finale(&c)...)
 			}
 		}
 		if c.T += dt; c.N < c.Count {
@@ -118,4 +127,23 @@ func (g *Game) takeBurstBonus(p *Player) {
 	}
 	p.BpCharge = math.Max(0, bp.ChargeDuration-float64(n)*cp.BurstChargeReduction)
 	p.BpCount = min(maxBursts, bp.Count+n*cp.BurstCountBonus)
+}
+
+func (g *Game) finaleUlt(c *burstCast) []Event {
+	defer g.ultimateDamage()()
+	return g.finale(c)
+}
+
+// finale is the big explosion at the top of a cast's cylinder, on its axis: every foe in reach takes its damage once.
+func (g *Game) finale(c *burstCast) []Event {
+	bp := g.burstCfg(g.P[c.Owner].Kind)
+	z := bp.Height
+	for _, j := range g.foes(c.Owner) {
+		foe := &g.P[j]
+		if foe.Z < 0 || math.Hypot(foe.X-c.X, foe.Y-c.Y) > bp.FinaleRadius+g.radius(j) || math.Abs(foe.Z-z) > bp.FinaleRadius {
+			continue
+		}
+		g.hit(foe, bp.FinaleDamage)
+	}
+	return []Event{{T: "bpfinale", S: c.Owner, X: c.X, Y: c.Y, Z: z, R: bp.FinaleRadius}}
 }

@@ -313,6 +313,11 @@ type BurstPunchCfg struct {
 	ExplosionScale  float64 `json:"explosion_scale"`
 	ExplosionColor1 string  `json:"explosion_color_1"`
 	ExplosionColor2 string  `json:"explosion_color_2"`
+	// The finale: when the last of the small explosions has gone off (the highest of them), a big yellow one goes off on the cylinder's axis at the top of it: every foe within `finale_radius` (a sphere,
+	// plus its body) takes `finale_damage`, once. `finale_scale` only makes it drawn bigger or smaller. 0 for `finale_radius` = no finale.
+	FinaleDamage int     `json:"finale_damage"`
+	FinaleRadius float64 `json:"finale_radius"`
+	FinaleScale  float64 `json:"finale_scale"`
 }
 
 // maxBursts is the most explosions one Burst Punch may let off.
@@ -1694,7 +1699,7 @@ func (b BurstPunchCfg) validate() error {
 	for _, f := range []struct {
 		name string
 		v    float64
-	}{{"slide_distance", b.SlideDistance}, {"slide_duration", b.SlideDuration}, {"charge_duration", b.ChargeDuration}, {"distance", b.Distance}, {"height", b.Height}, {"duration", b.Duration}, {"height_gain", b.HeightGain}, {"launch_duration", b.LaunchDuration}, {"cooldown", b.Cooldown}, {"explosion_damage", float64(b.ExplosionDamage)}} {
+	}{{"finale_radius", b.FinaleRadius}, {"finale_scale", b.FinaleScale}, {"slide_distance", b.SlideDistance}, {"slide_duration", b.SlideDuration}, {"charge_duration", b.ChargeDuration}, {"distance", b.Distance}, {"height", b.Height}, {"duration", b.Duration}, {"height_gain", b.HeightGain}, {"launch_duration", b.LaunchDuration}, {"cooldown", b.Cooldown}, {"explosion_damage", float64(b.ExplosionDamage)}} {
 		if !(f.v >= 0) || math.IsInf(f.v, 0) {
 			return fmt.Errorf("%s must not be negative, got %v", f.name, f.v)
 		}
@@ -1703,6 +1708,9 @@ func (b BurstPunchCfg) validate() error {
 		if !validCSSColor(col) {
 			return fmt.Errorf("%s must be a CSS colour such as #fafafa or rgba(8,8,13,0.55), got %q", name, col)
 		}
+	}
+	if b.FinaleDamage < 0 {
+		return fmt.Errorf("finale_damage must not be negative, got %d", b.FinaleDamage)
 	}
 	if b.LaunchCap < b.ExplosionHeight {
 		return fmt.Errorf("launch_cap (%v) must not be below explosion_height (%v)", b.LaunchCap, b.ExplosionHeight)
