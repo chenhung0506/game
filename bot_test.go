@@ -10,7 +10,7 @@ import (
 // ---- the computer player ----
 
 func hasAct(in Input) bool {
-	return in.Skill || in.Beam || in.Thunder || in.Ball || in.Punch || in.Razor || in.Vine || in.Comet || in.Rock || in.Mega || in.Kick || in.Toss || in.GFire || in.SBall || in.Storm || in.Freeze || in.Arrow || in.Twister || in.Ult || in.Roll || in.Jump || in.Tail
+	return in.Skill || in.Beam || in.Thunder || in.Ball || in.Punch || in.Razor || in.Vine || in.Comet || in.Rock || in.Mega || in.Kick || in.Toss || in.GFire || in.SBall || in.Storm || in.Freeze || in.Arrow || in.Twister || in.Ult || in.Roll || in.Jump || in.Tail || in.Volley
 }
 
 // firstAct runs the bot for n ticks on a scene that does not change and returns the first decision that presses a
@@ -1079,15 +1079,32 @@ func TestAshPunchesAnOpponentItHasShutInTheRing(t *testing.T) {
 	g := ashDuel()
 	ringAround(g, 1000, 500)
 	g.P[0].RockCD = 99
-	if in, ok := firstAct(newBot(ash, 1), g, 0, 200); !ok || !in.Comet {
-		t.Fatalf("decision = %+v (pressed %v), want the Comet Punch on the one in the ring", in, ok)
+	if in, ok := firstAct(newBot(ash, 1), g, 0, 200); !ok || !in.Volley {
+		t.Fatalf("decision = %+v (pressed %v), want the volley on the one in the ring", in, ok)
+	}
+}
+
+func TestAshThrowsAVolleyAtAnOpponentInReachAndKeepsClosingInWhileItGoes(t *testing.T) {
+	g := ashDuel()
+	g.P[1].X = g.P[0].X + 120
+	g.P[0].RockCD, g.P[0].TreeCD, g.P[0].KickCD = 99, 99, 99
+	in, ok := firstAct(newBot(ash, 1), g, 0, 300)
+	if !ok || !in.Volley {
+		t.Fatalf("decision = %+v (pressed %v), want the volley on an opponent in reach", in, ok)
+	}
+	g.P[0].CvLeft = 3
+	b := newBot(ash, 1)
+	for n := 0; n < 20; n++ {
+		if in := b.Decide(g, 0); in.Volley || in.DX < 0 || (n > 8 && in.DX <= 0) {
+			t.Fatalf("decision = %+v mid-volley, want the stick on the opponent and no new press", in)
+		}
 	}
 }
 
 func TestAshSmashesTheTreeOnAnOpponentShutInTheRingWhenThePunchIsSpent(t *testing.T) {
 	g := ashDuel()
 	ringAround(g, 1000, 500)
-	g.P[0].RockCD, g.P[0].CometCD = 99, 99
+	g.P[0].RockCD, g.P[0].CometCD, g.P[0].CvCD = 99, 99, 99
 	in, ok := firstAct(newBot(ash, 1), g, 0, 200)
 	if !ok || !in.Skill || in.DX <= 0 {
 		t.Fatalf("decision = %+v (pressed %v), want the tree jump toward the opponent", in, ok)

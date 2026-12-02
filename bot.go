@@ -1111,6 +1111,9 @@ func (b *Bot) ash(c *bctx) Input {
 	if p.RockT > 0 {
 		return c.move(c.ux, c.uy) // steer the jump so it comes down on the opponent
 	}
+	if p.CvT > 0 || p.CvLeft > 0 || p.BurstQ {
+		return c.move(c.ux, c.uy) // a volley slides along the stick: keep it on the opponent for the next punch
+	}
 	th := c.th
 	if th.kind != thNone && th.eta <= botHorizon {
 		return c.move(th.ax, th.ay)
@@ -1154,7 +1157,14 @@ func (b *Bot) ash(c *bctx) Input {
 	if mega {
 		return Input{Mega: true}
 	}
-	punch := p.CometCD == 0 && cp.Reach.hits(f) && c.dist <= cp.Distance+cp.ScatterMaxDistance+c.fr
+	punch := p.Kind != ash && p.CometCD == 0 && cp.Reach.hits(f) && c.dist <= cp.Distance+cp.ScatterMaxDistance+c.fr // Machamp's Comet Punch; Ash's main button is the volley
+	vp := g.cfg.Ash.CometPunchV2
+	volley := p.Kind == ash && p.CvCD == 0 && p.Z == 0 && vp.Reach.hits(f) && c.dist <= vp.Length+vp.StepDistance+c.fr // each volley that hits is a level, and the last is followed by the Burst Punch
+	volleyIn := func() Input {
+		in := c.move(c.ux, c.uy) // the punches slide along the stick
+		in.Volley = true
+		return in
+	}
 	smash := p.Kind == ash && p.TreeCD == 0 && p.Z == 0 && ts.Reach.hits(f) && c.dist <= ts.JumpDistance+ts.TrunkLength*0.8 // Machamp has no tree
 	hk := bc.HighJumpKick
 	kick := p.KickCD == 0 && p.Z == 0 && hk.Reach.hits(f) && c.dist <= hk.SlideDistance+hk.KickDistance*0.8 && !p.gigantamax()
@@ -1172,6 +1182,8 @@ func (b *Bot) ash(c *bctx) Input {
 	}
 	if trapped {
 		switch {
+		case volley && !danger:
+			return volleyIn()
 		case punch && !danger:
 			in := c.stay()
 			in.Comet = true
@@ -1193,6 +1205,9 @@ func (b *Bot) ash(c *bctx) Input {
 		in := c.move(c.ux, c.uy)
 		in.Rock = true
 		return in
+	}
+	if volley && !danger && b.rng.Float64() < 0.6 {
+		return volleyIn()
 	}
 	if punch && !danger && c.dist <= cp.Distance && b.rng.Float64() < 0.35 {
 		in := c.stay()

@@ -2923,7 +2923,7 @@ function drawVolleyLevel() {
     const bs = radius[7] / REF[7], gap = 12, x0 = -(N - 1) * gap / 2, y = 24 * bs + 28, final = p.cvl >= N - 1;
     upright(d.x, d.y, () => {
       for (let s = 0; s < N; s++) {
-        ctx.fillStyle = s < p.cvl || (final && s === N - 1) ? (s === N - 1 ? '#ff4a3a' : '#f4f4f4') : 'rgba(255,255,255,0.25)'; ctx.strokeStyle = 'rgba(10,10,15,.85)'; ctx.lineWidth = 1.2;
+        ctx.fillStyle = s < p.cvl || (final && s === N - 1) ? (s === N - 1 ? '#ff4a3a' : '#19d3ff') : 'rgba(255,255,255,0.25)'; ctx.strokeStyle = 'rgba(10,10,15,.85)'; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.arc(x0 + s * gap, y, s === N - 1 ? 4.8 : 4, 0, 7); ctx.fill(); ctx.stroke();
       }
       ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = final ? '#ffb0a0' : '#ffffff';
@@ -4496,19 +4496,19 @@ function drawGmaxBurst(f) {
   });
   ctx.restore();
 }
-// A slap landing on a foe: a white flash, a cyan star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
+// A slap landing on a foe: a white flash, a yellow star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
 function drawSlapHit(f) {
   const ash = f.t === 'cphit', bw = f.t === 'cvhit', k = f.age / 0.4, a = 1 - k, n = f.k || 0, s = bw ? 1.4 : n === (ash ? 3 : 4) ? 2.1 : 1 + 0.18 * n, ux = f.dx || 0, uy = f.dy || 0, cx = f.x, cy = f.y - (f.z || 0) * 0.5;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.fillStyle = `rgba(255,255,255,${0.85 * a})`; ctx.beginPath(); ctx.arc(cx, cy, 26 * s * (0.4 + 0.6 * Math.min(1, k * 4)), 0, 7); ctx.fill();
   const R = (18 + 40 * Math.min(1, k * 3)) * s; // the star
-  ctx.fillStyle = bw ? (Math.floor(f.age * 40) % 2 ? `rgba(245,245,245,${a})` : `rgba(18,18,26,${a})`) : ash ? `rgba(255,190,50,${a})` : `rgba(127,230,255,${a})`; ctx.strokeStyle = bw ? `rgba(120,120,130,${a})` : `rgba(255,255,255,${a})`; ctx.lineWidth = 2;
+  ctx.fillStyle = bw ? (Math.floor(f.age * 40) % 2 ? `rgba(245,245,245,${a})` : `rgba(18,18,26,${a})`) : ash ? `rgba(255,190,50,${a})` : `rgba(255,226,60,${a})`; ctx.strokeStyle = bw ? `rgba(120,120,130,${a})` : `rgba(255,255,255,${a})`; ctx.lineWidth = 2;
   ctx.beginPath();
   for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8 + n, r = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); }
   ctx.closePath(); ctx.fill(); ctx.stroke();
   for (let i = 0; i < 7; i++) { // lines flung out along the blow
     const an = Math.atan2(uy, ux) + (i - 3) * 0.28, r0 = R * 0.7, r1 = r0 + (30 + 40 * k) * s * (0.6 + 0.4 * Math.abs(Math.sin(i * 2.3)));
-    ctx.strokeStyle = i % 2 ? (bw ? `rgba(18,18,26,${a})` : ash ? `rgba(255,170,60,${a})` : `rgba(110,215,250,${a})`) : `rgba(255,255,255,${a})`; ctx.lineWidth = (4 * a + 1) * Math.min(s, 1.6);
+    ctx.strokeStyle = i % 2 ? (bw ? `rgba(18,18,26,${a})` : ash ? `rgba(255,170,60,${a})` : `rgba(255,205,30,${a})`) : `rgba(255,255,255,${a})`; ctx.lineWidth = (4 * a + 1) * Math.min(s, 1.6);
     ctx.beginPath(); ctx.moveTo(cx + Math.cos(an) * r0, cy + Math.sin(an) * r0); ctx.lineTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); ctx.stroke();
   }
   ctx.restore();
