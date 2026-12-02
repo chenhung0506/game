@@ -146,6 +146,57 @@ type ComboPunchCfg struct {
 
 const comboPunchBlows = 4
 
+// CometPunchV2Cfg is Ash's volley of punches (the main button): a press throws a volley of fists one after the other, `duration` seconds each, and cannot be pressed again until the volley is over and its
+// `cooldown` has run out. Each punch slides Ash `step_distance` along the stick (the way the foe is, with none) while it comes, and lands at its end: everyone in the fan `angle` degrees wide and
+// `length` long (plus their body), at a height in min_height..max_height, takes `damage`, is knocked back `knockback` and stunned `stun_duration` seconds; the fan points the way he slid. How many
+// punches a volley has is `punches[n]`, n being how many volleys of his have hit a foe so far (a volley that hits no one does not count, and nothing resets the count but the Burst Punch); the last volley in the
+// list is followed straight away by the Burst Punch (`ash.burst_punch`), which sets the count back to 0. `fist_scale` only makes the fists drawn bigger.
+type CometPunchV2Cfg struct {
+	Reach
+	Cooldown     float64 `json:"cooldown"`
+	Punches      []int   `json:"punches"`
+	Duration     float64 `json:"duration"`
+	Damage       int     `json:"damage"`
+	Knockback    float64 `json:"knockback"`
+	StunDuration float64 `json:"stun_duration"`
+	StepDistance float64 `json:"step_distance"`
+	Angle        float64 `json:"angle"`
+	Length       float64 `json:"length"`
+	FistScale    float64 `json:"fist_scale"`
+}
+
+// maxVolleyPunches is the most punches one volley may have.
+const maxVolleyPunches = 30
+
+func (v CometPunchV2Cfg) validate(name string) error {
+	if len(v.Punches) < 1 || len(v.Punches) > 20 {
+		return fmt.Errorf("%s.comet_punch_v2.punches needs 1 to 20 numbers, got %d", name, len(v.Punches))
+	}
+	for _, n := range v.Punches {
+		if n < 1 || n > maxVolleyPunches {
+			return fmt.Errorf("%s.comet_punch_v2.punches must each be 1..%d, got %d", name, maxVolleyPunches, n)
+		}
+	}
+	if v.MinHeight > v.MaxHeight {
+		return fmt.Errorf("%s.comet_punch_v2.min_height must not exceed max_height", name)
+	}
+	if !(v.Angle > 0 && v.Angle <= 360) {
+		return fmt.Errorf("%s.comet_punch_v2.angle must be between 0 (exclusive) and 360, got %v", name, v.Angle)
+	}
+	for k, x := range map[string]float64{"cooldown": v.Cooldown, "knockback": v.Knockback, "stun_duration": v.StunDuration, "step_distance": v.StepDistance, "length": v.Length, "fist_scale": v.FistScale} {
+		if !(x >= 0) || math.IsInf(x, 0) {
+			return fmt.Errorf("%s.comet_punch_v2.%s must not be negative, got %v", name, k, x)
+		}
+	}
+	if !(v.Duration > 0) || math.IsInf(v.Duration, 0) {
+		return fmt.Errorf("%s.comet_punch_v2.duration must be above 0, got %v", name, v.Duration)
+	}
+	if v.Damage < 0 {
+		return fmt.Errorf("%s.comet_punch_v2.damage must not be negative, got %d", name, v.Damage)
+	}
+	return nil
+}
+
 func (cp ComboPunchCfg) validate(name string) error {
 	if len(cp.Duration) != comboPunchBlows || len(cp.Damage) != comboPunchBlows || len(cp.Knockback) != comboPunchBlows || len(cp.StepDistance) != comboPunchBlows || len(cp.StunDuration) != comboPunchBlows {
 		return fmt.Errorf("%s.combo_punch: duration, damage, knockback, step_distance and stun_duration need exactly %d numbers each", name, comboPunchBlows)
@@ -1128,6 +1179,8 @@ type BrawlerCfg struct {
 	Uppercut UppercutCfg `json:"uppercut"`
 	// Combo punch (Ash's main button, in place of the High Jump Kick for a person; Machamp has it filled in but never uses it): see ComboPunchCfg.
 	ComboPunch ComboPunchCfg `json:"combo_punch"`
+	// Comet Punch v2 (Ash's main button; Machamp has it filled in but never uses it): see CometPunchV2Cfg. The chain of punches above is kept but a person no longer has it.
+	CometPunchV2 CometPunchV2Cfg `json:"comet_punch_v2"`
 	// Burst Punch (Ash's K button, in place of his Comet Punch for a person; Machamp has it filled in but never uses it, the Gigantamax Machamp has its own): see BurstPunchCfg.
 	BurstPunch BurstPunchCfg `json:"burst_punch"`
 	// Comet Punch (J): for `duration` seconds Machamp runs at the opponent (`distance` in all, stopping at its body)
@@ -1563,6 +1616,8 @@ func DefaultConfig() Config {
 	c.Ash.Uppercut = *uc // not used by Ash: filled so the file's check is the same
 	c.Ash.ComboPunch = ComboPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 3, Cooldown: 4, Duration: []float64{0.25, 0.25, 0.25, 0.25}, Damage: []int{6, 6, 8, 12}, Knockback: []float64{10, 10, 10, 120}, StepDistance: []float64{30, 30, 30, 30}, LungeDistance: 60, Angle: 90, Length: 90, StunDuration: []float64{0, 0, 0, 0.5}, BurstCountBonus: 10, BurstChargeReduction: 0.4, BurstResetTime: 3}
 	c.Machamp.ComboPunch = c.Ash.ComboPunch // not used by Machamp: filled so the file's check is the same
+	c.Ash.CometPunchV2 = CometPunchV2Cfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 4, Punches: []int{2, 3, 4, 5, 6}, Duration: 0.2, Damage: 5, Knockback: 10, StepDistance: 40, Angle: 90, Length: 90, FistScale: 1}
+	c.Machamp.CometPunchV2 = c.Ash.CometPunchV2 // not used by Machamp: filled so the file's check is the same
 	c.Machamp.CometPunch.Quantity, c.Machamp.CometPunch.HP, c.Machamp.CometPunch.Cooldown, c.Machamp.CometPunch.BallKnockback = 20, 16, 9, 100
 	c.Machamp.CometPunch.Knockback = 8
 	c.Machamp.RockTomb.RingRadius, c.Machamp.RockTomb.Count, c.Machamp.RockTomb.StoneHP, c.Machamp.RockTomb.StoneDuration, c.Machamp.RockTomb.Cooldown = 450, 20, 80, 7, 14
@@ -2493,6 +2548,11 @@ func (c Config) validateSkills() error {
 	for name, bp := range map[string]BurstPunchCfg{"ash": c.Ash.BurstPunch, "machamp": c.Machamp.BurstPunch} {
 		if err := bp.validate(); err != nil {
 			return fmt.Errorf("%s.burst_punch: %w", name, err)
+		}
+	}
+	for name, v := range map[string]CometPunchV2Cfg{"ash": c.Ash.CometPunchV2, "machamp": c.Machamp.CometPunchV2} {
+		if err := v.validate(name); err != nil {
+			return err
 		}
 	}
 	for name, cp := range map[string]ComboPunchCfg{"ash": c.Ash.ComboPunch, "machamp": c.Machamp.ComboPunch} {

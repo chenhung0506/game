@@ -370,13 +370,13 @@ func TestBeingStunnedInTheMiddleOfTheLeapBringsItDownAndCancelsThePunch(t *testi
 }
 
 func TestAPersonsKeysMeanTheirOwnCharactersSkills(t *testing.T) {
-	// Ash: the main button (sent as Skill) is the chain of punches, the second one the tree, Z the Megaton Punch, and the rock has no button.
+	// Ash: the main button (sent as Skill) is the volley of punches, K (sent as Comet) the High Jump Kick, the second one the tree, Z the Megaton Punch, and the rock has no button.
 	in := personsInput(ash, Input{Skill: true, Tree: true, Comet: true, Rock: true, Ult: true, Kick: true, Mega: true})
-	if !in.CPunch || in.Kick || !in.Skill || in.Comet || !in.Burst || !in.Mega || in.Rock || in.Tree {
+	if !in.Volley || !in.Kick || !in.Skill || in.Comet || !in.Mega || in.Rock || in.Tree {
 		t.Fatalf("Ash: %+v", in)
 	}
 	in = personsInput(ash, Input{Skill: true})
-	if !in.CPunch || in.Kick || in.Skill || in.Mega {
+	if !in.Volley || in.Kick || in.Skill || in.Mega {
 		t.Fatalf("Ash, only the main button: %+v", in)
 	}
 	// Machamp: Skill is the Uppercut and K (sent as Rock) the High Jump Kick; the others are left as they were (and the computer's Kick, Tree and Night Shade are not a person's)

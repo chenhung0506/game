@@ -67,7 +67,7 @@ type Input struct {
 	Rock    bool `json:"rock"`    // Machamp only: Rock Tomb
 	Mega    bool `json:"mega"`    // Ash only: Megaton Punch (his ultimate: a person's comes from Ult, see personsInput; it needs the charge full)
 	Tree    bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
-	Burst   bool `json:"burst"`   // Ash only, and only a person's: the Burst Punch (the page's K button, sent as Comet; personsInput turns it into this)
+	Volley  bool `json:"volley"`  // Ash only, and only a person's: the volley of punches (the page's main button; personsInput turns Skill into this)
 	CPunch  bool `json:"cpunch"`  // Ash only, and only a person's: the chain of punches (the page's main button; personsInput turns Skill into this)
 	Kick    bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
@@ -351,6 +351,21 @@ type Player struct {
 	CbHitT  float64 `json:"cbht"` // seconds left to hit again before they are lost
 	CbQ     bool    `json:"-"`
 	CbHeld  bool    `json:"-"`
+	// Ash's volley of punches (see CometPunchV2Cfg): seconds until the punch in progress lands (rooted), how long the fist stays out for the page, the cooldown, the index of the punch in its volley,
+	// the unit direction it was thrown, how many volleys of his have hit (until the Burst Punch), and the bookkeeping: punches still to throw after this one, whether this volley has hit anyone,
+	// whether it is the one the Burst Punch follows, the Burst Punch waiting to start, and the key as of last tick.
+	CvT     float64 `json:"cvt"`
+	CvRecT  float64 `json:"cvr"`
+	CvCD    float64 `json:"cvcd"`
+	CvN     int     `json:"cvn"`
+	CvX     float64 `json:"cvx"`
+	CvY     float64 `json:"cvy"`
+	CvLevel int     `json:"cvl"`
+	CvLeft  int     `json:"-"`
+	CvHit   bool    `json:"-"`
+	CvFinal bool    `json:"-"`
+	BurstQ  bool    `json:"-"`
+	CvHeld  bool    `json:"-"`
 	RockT   float64 `json:"rkt"`
 	// Megaton Punch (Ash): it leaps first, then gathers: seconds of the charge left, the unit direction it was locked on as it began, and the cooldown.
 	MegaT  float64 `json:"mgt"`

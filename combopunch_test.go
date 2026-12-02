@@ -79,10 +79,10 @@ func TestComboPunchStunCutsTheChainShortWithACooldown(t *testing.T) {
 	}
 }
 
-func TestPersonsAshMainButtonIsTheComboPunch(t *testing.T) {
+func TestPersonsAshMainButtonIsTheVolley(t *testing.T) {
 	in := personsInput(ash, Input{Skill: true, Tree: true})
-	if !in.CPunch || in.Kick || !in.Skill {
-		t.Fatalf("Skill -> CPunch, Tree -> Skill expected, got %+v", in)
+	if !in.Volley || in.CPunch || in.Kick || !in.Skill {
+		t.Fatalf("Skill -> Volley, Tree -> Skill expected, got %+v", in)
 	}
 }
 
@@ -94,19 +94,14 @@ func TestAshBurstPunchComesOutOnTheFoeAndBlastsItWithAshsOwnNumbers(t *testing.T
 	g := duel(cfg, ash, snorlax)
 	g.P[1].X, g.P[1].Y = g.P[0].X+200, g.P[0].Y
 	hp := g.P[1].HP
-	press(g, 0, Input{Burst: true})
+	g.P[0].BurstQ = true // the volley's last punch queues it
+	g.Step(dt)
 	steps(g, int((cfg.Ash.BurstPunch.ChargeDuration+cfg.Ash.BurstPunch.Duration)*tickRate)+10)
 	if g.P[1].HP >= hp {
 		t.Fatalf("foe HP %d, was %d: the explosions did not touch it", g.P[1].HP, hp)
 	}
 	if g.P[0].BpCD <= 0 {
 		t.Fatal("no cooldown")
-	}
-	g = duel(cfg, ash, snorlax)
-	g.P[0].In = Input{Comet: true}
-	g.Step(dt)
-	if g.P[0].BpT != 0 && g.P[0].BpS != 0 {
-		t.Fatal("the Comet key started a Burst Punch")
 	}
 }
 

@@ -73,6 +73,10 @@ func (g *Game) dropMachamp(i int) {
 		p.endCombo(g.cfg.Ash.ComboPunch.Cooldown)
 	}
 	p.CbT, p.CbQ = 0, false
+	if p.CvT > 0 {
+		p.CvCD = g.cfg.Ash.CometPunchV2.Cooldown
+	}
+	p.CvT, p.CvLeft, p.BurstQ = 0, 0, false
 	if p.Kind == ash {
 		p.StepLeft = 0
 	}
@@ -113,6 +117,11 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 		ev, cbRooted = g.stepComboPunch(i, in, dt, idle)
 		events = append(events, ev...)
 		idle = idle && p.CbT == 0
+		var vrooted bool
+		ev, vrooted = g.stepVolley(i, in, dt, idle)
+		events = append(events, ev...)
+		cbRooted = cbRooted || vrooted
+		idle = idle && p.CvT == 0
 	}
 
 	// ---- Tree slam: jump, then pull up a tree and smash it down ----
@@ -223,7 +232,10 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Burst Punch (the Gigantamax Machamp's Skill, in place of the Uppercut): gather, rooted, the fist aimed at the foe, then the fist comes out and the explosions go off round it ----
-	if ((in.Skill && p.Kind == machamp && p.gigantamax()) || (in.Burst && p.Kind == ash)) && idle && p.BpCD == 0 { // (Ash's is on his K button for a person)
+	if ((in.Skill && p.Kind == machamp && p.gigantamax() && p.BpCD == 0) || (p.BurstQ && p.Kind == ash)) && idle { // (Ash's follows his last volley of punches)
+		if p.BurstQ {
+			p.BurstQ, p.CvLevel = false, 0
+		}
 		bp := g.burstCfg(p.Kind)
 		p.BpX, p.BpY, p.BpCD = 0, 0, bp.Cooldown
 		g.takeBurstBonus(p)

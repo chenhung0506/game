@@ -770,6 +770,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 		"evolve":   cfg.Magikarp.EvolveHops,
 		"sing":     map[string]any{"charge": cfg.Jigglypuff.Sing.RingDuration, "scale": cfg.Jigglypuff.Sing.Scale, "radius": cfg.Jigglypuff.Sing.Radius, "marks": cfg.Jigglypuff.Sing.MarksToSleep, "sleep": cfg.Jigglypuff.Sing.SleepDuration, "ring": cfg.Jigglypuff.Sing.RingRadius},
 		"cpunch":   map[string]any{"dur": cfg.Ash.ComboPunch.Duration, "window": cfg.Ash.ComboPunch.UseWindow},
+		"cpv":      map[string]any{"dur": cfg.Ash.CometPunchV2.Duration, "punches": cfg.Ash.CometPunchV2.Punches, "scale": cfg.Ash.CometPunchV2.FistScale, "length": cfg.Ash.CometPunchV2.Length},
 		"slap":     map[string]any{"adur": cfg.Jigglypuff.Combo.Air.Duration, "pscale": cfg.Jigglypuff.Combo.Ground.PalmScale, "angle": cfg.Jigglypuff.Combo.Ground.Angle, "length": cfg.Jigglypuff.Combo.Ground.Length, "dur": cfg.Jigglypuff.Combo.Ground.Duration, "aradius": cfg.Jigglypuff.Combo.Air.Radius, "rdur": cfg.Jigglypuff.RollKick.rollTime(), "window": cfg.Jigglypuff.Combo.UseWindow},
 		"tree":     []map[string]float64{aTree, mTree}, // per brawler: Ash, Machamp (the same for "fist" and "stone")
 		"fist":     []map[string]float64{aFist, mFist},
@@ -829,7 +830,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 			"fly": cfg.Charizard.Fly.Cooldown, "fire": fb.Cooldown, "toss": ts.Cooldown, "leaf": cfg.Chikorita.LeafSlash.Cooldown, "razor": cfg.Chikorita.RazorLeaf.Cooldown, "vine": cfg.Chikorita.VineWhip.Cooldown,
 			"frost": cfg.Vulpix.FrostField.Cooldown, "storm": cfg.Vulpix.IceStorm.Cooldown, "fbeam": cfg.Vulpix.FreezeBeam.Cooldown,
 			"drift": cfg.Rowlet.Tailwind.Cooldown, "arrow": cfg.Rowlet.Arrows.Cooldown, "twister": cfg.Rowlet.Tornado.Cooldown,
-			"mega": cfg.Ash.MegatonPunch.Cooldown, "tree": tree.Cooldown, "comet": comet.Cooldown, "rock": rock.Cooldown, "slap": cfg.Jigglypuff.Combo.Cooldown, "cpunch": cfg.Ash.ComboPunch.Cooldown, "abp": cfg.Ash.BurstPunch.Cooldown, "roll": cfg.Jigglypuff.RollKick.Cooldown, "jjump": cfg.Jigglypuff.Jump.Cooldown, "gsneak": cfg.Gengar.ShadowSneak.Cooldown, "glick": cfg.Gengar.Gigantamax.Lick.Cooldown, "gdevour": cfg.Gengar.Gigantamax.Devour.Cooldown, "gfire": cfg.Gengar.GhostFire.Cooldown, "ggfire": cfg.Gengar.Gigantamax.GhostFire.Cooldown, "sball": cfg.Gengar.ShadowBall.Cooldown, "kick": cfg.Machamp.HighJumpKick.Cooldown, "akick": cfg.Ash.HighJumpKick.Cooldown, "mcomet": cfg.Machamp.CometPunch.Cooldown, "mrock": cfg.Machamp.RockTomb.Cooldown, "upper": cfg.Machamp.Uppercut.Cooldown, "glp": cfg.Machamp.Gigantamax.LightningPunch.Cooldown, "gbp": cfg.Machamp.Gigantamax.BurstPunch.Cooldown, "mkick": cfg.Machamp.HighJumpKick.Cooldown, "hop": cfg.Magikarp.Jump.Cooldown, "wave": cfg.Gyarados.Wave.Cooldown, "tail": cfg.Gyarados.TailWhip.Cooldown},
+			"mega": cfg.Ash.MegatonPunch.Cooldown, "tree": tree.Cooldown, "comet": comet.Cooldown, "rock": rock.Cooldown, "slap": cfg.Jigglypuff.Combo.Cooldown, "cpunch": cfg.Ash.ComboPunch.Cooldown, "abp": cfg.Ash.BurstPunch.Cooldown, "cpv": cfg.Ash.CometPunchV2.Cooldown, "roll": cfg.Jigglypuff.RollKick.Cooldown, "jjump": cfg.Jigglypuff.Jump.Cooldown, "gsneak": cfg.Gengar.ShadowSneak.Cooldown, "glick": cfg.Gengar.Gigantamax.Lick.Cooldown, "gdevour": cfg.Gengar.Gigantamax.Devour.Cooldown, "gfire": cfg.Gengar.GhostFire.Cooldown, "ggfire": cfg.Gengar.Gigantamax.GhostFire.Cooldown, "sball": cfg.Gengar.ShadowBall.Cooldown, "kick": cfg.Machamp.HighJumpKick.Cooldown, "akick": cfg.Ash.HighJumpKick.Cooldown, "mcomet": cfg.Machamp.CometPunch.Cooldown, "mrock": cfg.Machamp.RockTomb.Cooldown, "upper": cfg.Machamp.Uppercut.Cooldown, "glp": cfg.Machamp.Gigantamax.LightningPunch.Cooldown, "gbp": cfg.Machamp.Gigantamax.BurstPunch.Cooldown, "mkick": cfg.Machamp.HighJumpKick.Cooldown, "hop": cfg.Magikarp.Jump.Cooldown, "wave": cfg.Gyarados.Wave.Cooldown, "tail": cfg.Gyarados.TailWhip.Cooldown},
 	})
 	return hi
 }
@@ -936,8 +937,8 @@ func personsInput(kind int, in Input) Input {
 	in.DX, in.DY = clampDir(in.DX), clampDir(in.DY)
 	in.Shade = false // Night Shade has no key yet
 	in.Kick = false
-	if kind == ash {
-		in.CPunch, in.Skill, in.Mega, in.Rock, in.Burst, in.Comet = in.Skill, in.Tree, in.Ult, false, in.Comet, false
+	if kind == ash { // the main button is the volley of punches, J the tree, K the High Jump Kick (the page sends it as Comet), L the Megaton Punch
+		in.Volley, in.Skill, in.Mega, in.Rock, in.Kick, in.Comet = in.Skill, in.Tree, in.Ult, false, in.Comet, false
 	}
 	if kind == machamp { // the main button is the Uppercut (Skill); the High Jump Kick is on the K button, which the page sends as Rock; the Rock Tomb is not used
 		in.Kick, in.Rock = in.Rock, false

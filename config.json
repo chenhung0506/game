@@ -525,9 +525,9 @@
         "knockback": [20, 50, 150],
         "radius": 120,
         "slam_speed": 650,
-        "self_bounce_height": [220, 250],
-        "self_bounce_distance": [80, 130],
-        "foe_bounce_height": [100, 140, 150],
+        "self_bounce_height": [220, 270],
+        "self_bounce_distance": [90, 130],
+        "foe_bounce_height": [100, 140, 170],
         "foe_bounce_distance": [80, 100, 240]
       }
     },
@@ -676,6 +676,20 @@
       "explosion_scale": 1,
       "explosion_color_1": "rgba(8,8,13,0.55)",
       "explosion_color_2": "#fafafa"
+    },
+    "comet_punch_v2": {
+      "cooldown": 1.5,
+      "min_height": 0,
+      "max_height": 60,
+      "punches": [2, 3, 4, 5, 6],
+      "duration": 0.2,
+      "damage": 2,
+      "knockback": 10,
+      "stun_duration": 0,
+      "step_distance": 100,
+      "angle": 90,
+      "length": 90,
+      "fist_scale": 1
     },
     "combo_punch": {
       "use_window": 1.5,
