@@ -319,6 +319,7 @@
     }
   },
   "vulpix": {
+    "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 1, "gain_per_second": 1},
     "max_hp": 175,
     "walk_speed": 130,
     "radius": 14,
@@ -366,7 +367,6 @@
       "freeze_hits": 3,
       "freeze_duration": 2
     },
-    "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 1, "gain_per_second": 1},
     "glaciate": {
       "min_height": 0,
       "max_height": 60,
