@@ -177,20 +177,24 @@ func TestTheGigantamaxKickIsTheLightningPunchAndTheNormalKickIsNotAvailable(t *t
 func TestTheLightningPunchGathersRootedAimedAtTheFoeThenHitsAndABoltComesDownOnIt(t *testing.T) {
 	cfg := DefaultConfig()
 	lp := &cfg.Machamp.Gigantamax.LightningPunch
-	lp.ChargeDuration, lp.Distance, lp.Radius, lp.Damage, lp.Knockback, lp.StunDuration = 0.4, 600, 60, 40, 100, 1
+	lp.ChargeDuration, lp.Distance, lp.Radius, lp.Damage, lp.ParalyzeDuration = 0.4, 600, 60, 40, 1
 	lp.LightningRadius, lp.LightningDamage = 150, 30
 	g := lpGame(cfg, 400)
 	hp0 := g.P[1].HP
 	press(g, 0, Input{Kick: true, DY: 1}) // the stick is held, but it gathers on the spot
 	x0, y0 := g.P[0].X, g.P[0].Y
 	g.P[1].Y = 450 // the foe moves while it gathers: the fist follows
-	var punch, bolt, stunned bool
+	var punch, bolt, paralyzed bool
+	foeX := g.P[1].X
 	for n := 0; n < 60; n++ {
 		g.P[0].In = Input{DX: 1}
 		for _, e := range g.Step(dt) {
 			punch, bolt = punch || e.T == "lpunch", bolt || e.T == "lpbolt"
 		}
-		stunned = stunned || g.P[1].StunT > 0
+		paralyzed = paralyzed || g.P[1].ParalyzeT > 0
+		if g.P[1].StunT > 0 {
+			t.Fatal("the foe was stunned: it should only be paralyzed")
+		}
 		if g.P[0].LpT > 0 && (g.P[0].X != x0 || g.P[0].Y != y0) {
 			t.Fatal("it walked while it gathered")
 		}
@@ -205,8 +209,11 @@ func TestTheLightningPunchGathersRootedAimedAtTheFoeThenHitsAndABoltComesDownOnI
 	if got := hp0 - g.P[1].HP; got != lp.Damage+lp.LightningDamage {
 		t.Fatalf("the foe lost %d, want the punch %d plus the bolt %d", got, lp.Damage, lp.LightningDamage)
 	}
-	if !stunned {
-		t.Fatal("the foe was not stunned")
+	if !paralyzed {
+		t.Fatal("the foe was not paralyzed")
+	}
+	if g.P[1].X != foeX || g.P[1].Y != 450 {
+		t.Fatalf("the foe was knocked back: (%v,%v), was (%v,450)", g.P[1].X, g.P[1].Y, foeX)
 	}
 }
 

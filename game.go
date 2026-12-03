@@ -943,19 +943,23 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 			in = Input{}
-			g.refundRing(i)
-			p.DashT, p.BallT, p.BreathT, p.UltT, p.BirdDive = 0, 0, 0, 0, false // a dash, a charge, a breath or a gathering ultimate in progress is cut short
-			g.dropToss(i)                                                       // a Charizard caught mid-toss lets go
-			g.dropInferno(i)                                                    // and a bird it was still calling is gone
-			g.dropLeaf(i)                                                       // a Chikorita mid-hop or mid-slash is stopped
-			g.dropMachamp(i)                                                    // so is a Machamp mid-jump, mid-smash or mid-flurry
-			g.dropGengar(i)                                                     // and a Gengar comes up out of the ground
-			p.VineChargeT, p.VineT, p.VineRecT = 0, 0, 0
-			p.FrostT, p.FBeamT = 0, 0                              // Vulpix's spray and beam stop (a storm already running goes on, like Thunder)
-			p.DriftT, p.TwistT, p.TwistRecT, p.ArrowT = 0, 0, 0, 0 // Rowlet's drift and the tornado's charge stop (a tornado already let go goes on)
-			p.TailT = 0                                            // Gyarados's wind-up stops
-			g.dropSurf(i)                                          // and it falls off its wave, which lets go of what it swept up
-			g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
+			carried := g.carried(i)
+			keep := carried && g.gatheringBall(p) // a wave or a toss does not break an ultimate that is past its ring: it goes on from where the body is held
+			if !keep {
+				g.refundRing(i, carried)
+				p.DashT, p.BallT, p.BreathT, p.UltT, p.BirdDive = 0, 0, 0, 0, false // a dash, a charge, a breath or a gathering ultimate in progress is cut short
+				g.dropToss(i)                                                       // a Charizard caught mid-toss lets go
+				g.dropInferno(i)                                                    // and a bird it was still calling is gone
+				g.dropLeaf(i)                                                       // a Chikorita mid-hop or mid-slash is stopped
+				g.dropMachamp(i)                                                    // so is a Machamp mid-jump, mid-smash or mid-flurry
+				g.dropGengar(i)                                                     // and a Gengar comes up out of the ground
+				p.VineChargeT, p.VineT, p.VineRecT = 0, 0, 0
+				p.FrostT, p.FBeamT = 0, 0                              // Vulpix's spray and beam stop (a storm already running goes on, like Thunder)
+				p.DriftT, p.TwistT, p.TwistRecT, p.ArrowT = 0, 0, 0, 0 // Rowlet's drift and the tornado's charge stop (a tornado already let go goes on)
+				p.TailT = 0                                            // Gyarados's wind-up stops
+				g.dropSurf(i)                                          // and it falls off its wave, which lets go of what it swept up
+				g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
+			}
 		}
 		// Bound by a vine or paralyzed by a Volt Tackle: no walking and no movement skill (the others still work).
 		if p.BoundT > 0 || p.ParalyzeT > 0 {

@@ -265,23 +265,22 @@ type CometPunchCfg struct {
 
 // LightningPunchCfg is the Gigantamax Machamp's Lightning Punch (the K button in place of the High Jump Kick): it stands rooted for `charge_duration` seconds gathering
 // the punch, aimed at the nearest foe all the while, and then throws a huge fist `distance` ahead, `radius` either side of the line. A foe it touches (at a height inside
-// min_height..max_height) takes `damage`, is stunned `stun_duration` seconds and is knocked `knockback` away along the punch, and at the same moment a huge bolt of lightning
+// min_height..max_height) takes `damage`, is paralyzed `paralyze_duration` seconds (it cannot walk or use a movement skill, the rest still work; no knockback) and at the same moment a huge bolt of lightning
 // comes down on it: every foe within `lightning_radius` of where it stood takes `lightning_damage`, once. `show_warning` draws the line of the punch on the ground while
 // it gathers; `fist_scale` and `lightning_scale` only change how big the fist and the bolt are drawn (on top of the size of the body).
 type LightningPunchCfg struct {
 	Reach
-	ChargeDuration  float64 `json:"charge_duration"`
-	Distance        float64 `json:"distance"`
-	Radius          float64 `json:"radius"`
-	Damage          int     `json:"damage"`
-	StunDuration    float64 `json:"stun_duration"`
-	Knockback       float64 `json:"knockback"`
-	LightningRadius float64 `json:"lightning_radius"`
-	LightningDamage int     `json:"lightning_damage"`
-	Cooldown        float64 `json:"cooldown"` // counted from the start of the gathering
-	ShowWarning     bool    `json:"show_warning"`
-	FistScale       float64 `json:"fist_scale"`
-	LightningScale  float64 `json:"lightning_scale"`
+	ChargeDuration   float64 `json:"charge_duration"`
+	Distance         float64 `json:"distance"`
+	Radius           float64 `json:"radius"`
+	Damage           int     `json:"damage"`
+	ParalyzeDuration float64 `json:"paralyze_duration"`
+	LightningRadius  float64 `json:"lightning_radius"`
+	LightningDamage  int     `json:"lightning_damage"`
+	Cooldown         float64 `json:"cooldown"` // counted from the start of the gathering
+	ShowWarning      bool    `json:"show_warning"`
+	FistScale        float64 `json:"fist_scale"`
+	LightningScale   float64 `json:"lightning_scale"`
 }
 
 // BurstPunchCfg is the Gigantamax Machamp's Burst Punch (its main button, in place of the Uppercut): it first slides `slide_distance` along the stick (facing, with none) in `slide_duration`
@@ -1633,7 +1632,7 @@ func DefaultConfig() Config {
 	c.Ash.BurstPunch = gm.BurstPunch // Ash starts with the same Burst Punch, with a long charge and many explosions that his punches shorten and add to
 	c.Ash.BurstPunch.ChargeDuration, c.Ash.BurstPunch.Count = 2, 50
 	c.Machamp.BurstPunch = gm.BurstPunch // not used by Machamp: filled so the file's check is the same
-	gm.LightningPunch = LightningPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, ChargeDuration: 1.2, Distance: 500, Radius: 70, Damage: 40, StunDuration: 1, Knockback: 200, LightningRadius: 160, LightningDamage: 30, Cooldown: 9, FistScale: 1, LightningScale: 1}
+	gm.LightningPunch = LightningPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, ChargeDuration: 1.2, Distance: 500, Radius: 70, Damage: 40, ParalyzeDuration: 1, LightningRadius: 160, LightningDamage: 30, Cooldown: 9, FistScale: 1, LightningScale: 1}
 	gm.CometPunch.Damage, gm.CometPunch.Quantity, gm.CometPunch.Radius = 3, 28, 26
 	c.Charizard.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	cg := &c.Charizard.Gigantamax // the ultimate: bigger and tougher than Charizard, with bigger fire balls and a bigger toss
@@ -2248,8 +2247,7 @@ func (c Config) validateSkills() error {
 		{"machamp.uppercut.slide_distance", c.Machamp.Uppercut.SlideDistance},
 		{"machamp.gigantamax.lightning_punch.charge_duration", c.Machamp.Gigantamax.LightningPunch.ChargeDuration},
 		{"machamp.gigantamax.lightning_punch.damage", float64(c.Machamp.Gigantamax.LightningPunch.Damage)},
-		{"machamp.gigantamax.lightning_punch.stun_duration", c.Machamp.Gigantamax.LightningPunch.StunDuration},
-		{"machamp.gigantamax.lightning_punch.knockback", c.Machamp.Gigantamax.LightningPunch.Knockback},
+		{"machamp.gigantamax.lightning_punch.paralyze_duration", c.Machamp.Gigantamax.LightningPunch.ParalyzeDuration},
 		{"machamp.gigantamax.lightning_punch.lightning_damage", float64(c.Machamp.Gigantamax.LightningPunch.LightningDamage)},
 		{"machamp.gigantamax.lightning_punch.cooldown", c.Machamp.Gigantamax.LightningPunch.Cooldown},
 		{"machamp.uppercut.slide_duration", c.Machamp.Uppercut.SlideDuration},

@@ -38,15 +38,39 @@ func (g *Game) inRing(p *Player) bool {
 }
 
 // refundRing gives slot i back most of its charge when its gathering is broken inside `ring_duration`: (1 - ring_interrupt_loss) x max, and the
-// ultimate is not used up. Call it before the gathering state is cleared. With a loss of 1 nothing is given back.
-func (g *Game) refundRing(i int) {
+// ultimate is not used up. Call it before the gathering state is cleared. With a loss of 1 nothing is given back. `wipe` is a break by a Surf wave or
+// a Seismic Toss: the charge goes to 0 whatever the loss is, and the ultimate can be charged again from nothing.
+func (g *Game) refundRing(i int, wipe bool) {
 	p := &g.P[i]
 	u, ok := g.cfg.ultimateOf(p.Kind)
-	if !ok || g.cfg.RingInterruptLoss >= 1 || !g.inRing(p) {
+	if !ok || !g.inRing(p) {
+		return
+	}
+	if wipe {
+		p.Charge, g.UltUsed[i] = 0, false
+		return
+	}
+	if g.cfg.RingInterruptLoss >= 1 {
 		return
 	}
 	p.Charge = u.Max * (1 - g.cfg.RingInterruptLoss)
 	g.UltUsed[i] = false
+}
+
+// carried is whether slot i is held by a Gyarados's Surf wave or a Charizard's Seismic Toss: the two catches that break an ultimate's ring but not the rest of it.
+func (g *Game) carried(i int) bool {
+	if g.P[i].SurfBy > 0 {
+		return true
+	}
+	if !g.P[i].Held {
+		return false
+	}
+	for c := range g.P {
+		if q := &g.P[c]; q.Kind == charizard && (q.TossPhase == tossRise || q.TossPhase == tossFall) && g.tossVictim(c) == i {
+			return true
+		}
+	}
+	return false
 }
 
 // freeze and stun keep p frozen or stunned for at least d seconds, unless it is gathering its ball (see gatheringBall): then nothing

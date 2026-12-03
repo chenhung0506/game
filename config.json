@@ -6,7 +6,8 @@
     "web": { "min_width": 900, "min_length": 1600, "max_width": 1200, "max_length": 2000, "zoom_in_distance": 700, "zoom_out_distance": 1100, "zoom_speed": 0.5, "sea_margin": 300, "gigantamax_zoom_out": true }
   },
   "pikachu": {
-    "max_hp": 160,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "max_hp": 170,
     "walk_speed": 165,
     "radius": 9,
     "volt_tackle": {
@@ -84,19 +85,12 @@
       "rooted_while_bolts": true,
       "explosion_damage": 4,
       "explosion_radius": 120
-    },
-    "ultimate": {
-      "max": 100,
-      "gain_taken": 0.4,
-      "gain_dealt": 0.6,
-      "gain_ultimate_dealt": 0.4,
-      "gain_per_second": 1
     }
   },
   "snorlax": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "sleep": { "ring_duration": 0.5, "sleep_duration": 8, "delay": 1, "health_hp": 250 },
-    "max_hp": 230,
+    "sleep": { "ring_duration": 0.5, "sleep_duration": 9, "delay": 1, "health_hp": 270 },
+    "max_hp": 245,
     "walk_speed": 120,
     "radius": 30,
     "ice_punch": {
@@ -145,7 +139,8 @@
     }
   },
   "charizard": {
-    "max_hp": 190,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
+    "max_hp": 200,
     "walk_speed": 130,
     "radius": 25,
     "fly": {
@@ -186,7 +181,6 @@
       "fire_interval": 0.5,
       "fire_max_height": 12
     },
-    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
     "gigantamax": {
       "ring_duration": 1.5,
       "max_hp": 510,
@@ -248,22 +242,16 @@
     }
   },
   "chikorita": {
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "max_hp": 200,
     "walk_speed": 140,
     "radius": 10,
-    "ultimate": {
-      "max": 100,
-      "gain_taken": 0.4,
-      "gain_dealt": 0.6,
-      "gain_ultimate_dealt": 0.4,
-      "gain_per_second": 1
-    },
     "giant_vines": {
       "min_height": 0,
       "max_height": 100,
       "follow_speed": 350,
       "terminal_time": 3, 
-      "ring_duration": 0.4,
+      "ring_duration": 0.6,
       "head_radius": 40,
       "head_width": 50,
       "worm_out_length": 80,
@@ -290,7 +278,7 @@
     "leaf_slash": {
       "min_height": 0,
       "max_height": 60,
-      "jump_distance": 300,
+      "jump_distance": 280,
       "jump_duration": 0.35,
       "jump_height": 40,
       "slashes": 8,
@@ -307,11 +295,11 @@
       "count": 50,
       "scatter_radius": 150,
       "min_delay": 0.2,
-      "max_delay": 1.8,
+      "max_delay": 2,
       "leaf_hp": 1,
       "speed": 650,
       "radius": 8,
-      "leaf_scale": 0.5,
+      "leaf_scale": 0.7,
       "damage": 2,
       "mass": 20,
       "cooldown": 8
@@ -402,7 +390,8 @@
     }
   },
   "rowlet": {
-    "max_hp": 160,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "max_hp": 165,
     "walk_speed": 160,
     "radius": 11,
     "fly_high": 30,
@@ -458,7 +447,6 @@
       "mass": 100,
       "scale": 1.4
     },
-    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "brave_bird": {
       "min_height": 0,
       "max_height": 1000,
@@ -496,11 +484,12 @@
     }
   },
   "jigglypuff": {
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "max_hp": 200,
     "walk_speed": 165,
     "radius": 15,
-    "gravity": 1300,
-    "self_gravity": 800,
+    "gravity": 1400,
+    "self_gravity": 750,
     "combo": {
       "use_window": 3,
       "cooldown": 3,
@@ -521,7 +510,7 @@
         "min_height": 0,
         "max_height": 1000,
         "duration": [0.3, 0.8, 0.6],
-        "damage": [10, 10, 15],
+        "damage": [10, 10, 10],
         "knockback": [20, 50, 150],
         "radius": 120,
         "slam_speed": 650,
@@ -538,7 +527,7 @@
       "roll_speed": 550,
       "stun_duration": 1,
       "kick_radius": 90,
-      "damage": 18,
+      "damage": 15,
       "kick_distance": 300,
       "kick_height": 100,
       "self_height": 170,
@@ -571,7 +560,7 @@
       "duration": 0.8,
       "cooldown": 5,
       "slam_radius": 110,
-      "damage": 15,
+      "damage": 10,
       "air_speed_first_half": 500,
       "air_speed_second_half": 500,
       "catch_radius": 80,
@@ -580,13 +569,6 @@
       "slam_speed": 900,
       "foe_bounce_height": 100,
       "foe_bounce_distance": 60
-    },
-    "ultimate": {
-      "max": 100,
-      "gain_taken": 0.4,
-      "gain_dealt": 0.6,
-      "gain_ultimate_dealt": 1,
-      "gain_per_second": 1
     }
   },
   "dummy": {
@@ -597,7 +579,7 @@
     "max_hp": 250,
     "walk_speed": 95,
     "radius": 10,
-    "evolve_hops": 1,
+    "evolve_hops": 3,
     "jump": {
       "height": 160,
       "duration": 0.9,
@@ -615,8 +597,8 @@
       "min_height": 0,
       "max_height": 60,
       "cooldown": 4.5,
-      "summon_duration": 0.5,
-      "speed": 600,
+      "summon_duration": 0.6,
+      "speed": 550,
       "distance": 800,
       "width": 180,
       "damage": 15,
@@ -628,31 +610,32 @@
     "tail_whip": {
       "min_height": 0,
       "max_height": 60,
-      "charge_duration": 0.6,
+      "charge_duration": 0.7,
       "angle": 110,
-      "length": 300,
-      "knockback": 200,
+      "length": 250,
+      "knockback": 180,
       "stun_duration": 1,
       "cooldown": 5
     },
     "hyper_beam": {
       "min_height": 0,
       "max_height": 40,
-      "charge_duration": 0.5,
+      "charge_duration": 0.6,
       "sweep_angle": 38,
       "sweep_duration": 1.2,
-      "recharge_duration": 1.5,
+      "recharge_duration": 1.8,
       "cooldown": 8,
-      "damage": 6,
-      "knockback": 80,
+      "damage": 5,
+      "knockback": 20,
       "hit_interval": 0.05,
       "mass": 130,
       "length": 650,
-      "width": 80
+      "width": 85
     }
   },
   "ash": {
-    "max_hp": 220,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "max_hp": 235,
     "walk_speed": 150,
     "radius": 30,
     "burst_punch": {
@@ -710,13 +693,6 @@
       "burst_count_bonus": 10,
       "burst_charge_reduction": 0.4,
       "burst_reset_time": 3
-    },
-    "ultimate": {
-      "max": 100,
-      "gain_taken": 0.4,
-      "gain_dealt": 0.6,
-      "gain_ultimate_dealt": 1,
-      "gain_per_second": 1
     },
     "high_jump_kick": {
       "min_height": 0,
@@ -825,7 +801,8 @@
     }
   },
   "machamp": {
-    "max_hp": 200,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "max_hp": 220,
     "walk_speed": 140,
     "radius": 30,
     "uppercut": {
@@ -915,13 +892,6 @@
       "stone_hp": 10,
       "stone_duration": 6
     },
-    "ultimate": {
-      "max": 100,
-      "gain_taken": 0.4,
-      "gain_dealt": 0.6,
-      "gain_ultimate_dealt": 0.2,
-      "gain_per_second": 1
-    },
     "gigantamax": {
       "ring_duration": 0.8,
       "max_hp":  600,
@@ -960,8 +930,7 @@
         "distance": 350,
         "radius": 120,
         "damage": 15,
-        "stun_duration": 1.5,
-        "knockback": 200,
+        "paralyze_duration": 1.8,
         "lightning_radius": 250,
         "lightning_damage": 20,
         "cooldown": 10,
@@ -991,27 +960,28 @@
     }
   },
   "gengar": {
-    "max_hp": 190,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "max_hp": 185,
     "walk_speed": 155,
     "radius": 18,
     "shadow_sneak": {
       "min_height": 0,
       "max_height": 60,
       "height": -10,
-      "duration": 2,
+      "duration": 1.7,
       "cooldown": 10,
       "shadow_speed_first_half": 420,
-      "shadow_speed_second_half": 300,
-      "shadow_radius": 130,
+      "shadow_speed_second_half": 320,
+      "shadow_radius": 135,
       "silence_duration": 1
     },
     "ghost_fire": {
       "min_height": 0,
       "max_height": 60,
-      "cooldown": 7,
+      "cooldown": 6,
       "ring_radius": 550,
       "spread_speed": 650,
-      "convergence_speed": 400,
+      "convergence_speed": 450,
       "damage": 5,
       "count": 18,
       "radius": 22,
@@ -1032,7 +1002,7 @@
       "hp": 30,
       "mass": 50,
       "gravity": 135,
-      "pull_duration": 5,
+      "pull_duration": 6,
       "gravity_radius": 230
     },
     "night_shade": {
@@ -1051,12 +1021,11 @@
       "ghost_fire_count": 0,
       "ghost_fire_damage": 15
     },
-    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "gigantamax": {
       "ring_duration": 1,
       "max_hp": 330,
-      "walk_speed": 140,
-      "radius": 100,
+      "walk_speed": 120,
+      "radius": 130,
       "duration": 12,
       "ghost_fire": {
         "min_height": 0,
@@ -1094,8 +1063,8 @@
         "min_height": 0,
         "max_height": 80,
         "gravity_radius": 480,
-        "silence_radius": 120,
-        "gravity": 110,
+        "silence_radius": 125,
+        "gravity": 100,
         "gravity_duration": 7,
         "silence_duration": 7,
         "cooldown": 12,

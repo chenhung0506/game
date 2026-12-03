@@ -437,7 +437,7 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 	return events, rooted || cbRooted
 }
 
-// lightningPunch throws the Gigantamax Machamp's fist along the direction it was aimed: every foe it touches is hurt, stunned and knocked back, and a bolt of lightning
+// lightningPunch throws the Gigantamax Machamp's fist along the direction it was aimed: every foe it touches is hurt and paralyzed (no knockback), and a bolt of lightning
 // comes down on each place it landed, hurting everyone within its radius once.
 func (g *Game) lightningPunch(i int) []Event {
 	p, lp := &g.P[i], g.cfg.Machamp.Gigantamax.LightningPunch
@@ -453,8 +453,7 @@ func (g *Game) lightningPunch(i int) []Event {
 		foe := &g.P[j]
 		x, y := foe.X, foe.Y // the bolt comes down where the fist found it
 		g.hit(foe, lp.Damage)
-		g.stun(foe, lp.StunDuration)
-		g.knockBack(p.X, p.Y, foe, lp.Knockback, p.LpX, p.LpY)
+		foe.ParalyzeT = math.Max(foe.ParalyzeT, lp.ParalyzeDuration)
 		events = append(events, Event{T: "lpbolt", S: i, X: x, Y: y, R: lp.LightningRadius, DX: p.LpX, DY: p.LpY})
 		for _, k := range g.foes(i) {
 			if f2 := &g.P[k]; !struck[k] && lp.Reach.hits(f2) && math.Hypot(f2.X-x, f2.Y-y) <= lp.LightningRadius+g.radius(k) {
