@@ -379,13 +379,20 @@
       "icicle": {
         "fall_duration": 0.8,
         "damage": 4,
-        "damage_radius": 130,
+        "damage_radius": 100,
         "slow": 0.4,
         "slow_duration": 2,
         "hp": 10,
         "radius": 30,
         "scale": 1,
         "duration": 10
+      },
+      "meteor": {
+        "fall_duration": 1.2,
+        "damage": 20,
+        "radius": 250,
+        "freeze_duration": 2.5,
+        "scale": 1
       }
     }
   },

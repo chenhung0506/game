@@ -16,6 +16,10 @@ type icicle struct {
 	X     float64 `json:"x"`
 	Y     float64 `json:"y"`
 	T     float64 `json:"t"` // seconds before it lands
+	// the meteor is an icicle that is a huge ball of ice: M marks it, and DX/DY is the way (on the ground) back toward where it came from
+	M  bool    `json:"m,omitempty"`
+	DX float64 `json:"dx,omitempty"`
+	DY float64 `json:"dy,omitempty"`
 }
 
 // glaciateCast is a Glaciate that is still calling its icicles.
@@ -24,6 +28,7 @@ type glaciateCast struct {
 	X, Y  float64 // the middle of the circle they fall in
 	T     float64 // seconds since it began
 	N     int     // icicles called so far
+	Done  bool    // the meteor has been sent
 }
 
 // stepGlaciateCast runs Z for Vulpix: with a full charge the press empties the charge and starts the gathering, and when that is over the
@@ -77,7 +82,16 @@ func (g *Game) stepGlaciates(dt float64) []Event {
 			g.Icicles = append(g.Icicles, icicle{Owner: c.Owner, X: x, Y: y, T: gl.Icicle.FallDuration})
 			c.N++
 		}
-		if c.N < gl.Count {
+		if m := gl.Meteor; m.Radius > 0 && !c.Done && c.N >= gl.Count && c.T+1e-9 >= gl.Duration { // the whole call is over: the meteor comes
+			c.Done = true
+			dx, dy := 1.0, 0.0
+			if o := &g.P[c.Owner]; math.Hypot(o.X-c.X, o.Y-c.Y) > 1e-6 {
+				d := math.Hypot(o.X-c.X, o.Y-c.Y)
+				dx, dy = (o.X-c.X)/d, (o.Y-c.Y)/d // it comes in from Vulpix's side
+			}
+			g.Icicles = append(g.Icicles, icicle{Owner: c.Owner, X: c.X, Y: c.Y, T: m.FallDuration, M: true, DX: dx, DY: dy})
+		}
+		if c.N < gl.Count || (gl.Meteor.Radius > 0 && !c.Done) {
 			kept = append(kept, c)
 		}
 	}
@@ -88,6 +102,10 @@ func (g *Game) stepGlaciates(dt float64) []Event {
 	for _, ic := range g.Icicles {
 		if ic.T -= dt; ic.T > 1e-9 {
 			left = append(left, ic)
+			continue
+		}
+		if ic.M {
+			events = append(events, g.landMeteor(ic)...)
 			continue
 		}
 		events = append(events, g.landIcicle(ic)...)
@@ -117,4 +135,20 @@ func (g *Game) landIcicle(ic icicle) []Event {
 		g.Balls = append(g.Balls, Ball{K: ballPillar, Owner: ic.Owner, X: ic.X, Y: ic.Y, HP: it.HP, Life: it.Duration, Rad: it.Radius, Scale: it.Scale})
 	}
 	return []Event{{T: "glaslam", X: ic.X, Y: ic.Y, R: it.DamageRadius, S: ic.Owner}}
+}
+
+// landMeteor is the big ball of ice coming down: the foes within its radius take the damage and are frozen. It leaves nothing standing.
+func (g *Game) landMeteor(ic icicle) []Event {
+	defer g.ultimateDamage()()
+	gl := g.cfg.Vulpix.Glaciate
+	m := gl.Meteor
+	for _, j := range g.foes(ic.Owner) {
+		if f := &g.P[j]; gl.Reach.hits(f) && math.Hypot(f.X-ic.X, f.Y-ic.Y) <= m.Radius+g.radius(j) {
+			g.hit(f, m.Damage)
+			if m.FreezeDuration > 0 {
+				g.freeze(f, m.FreezeDuration)
+			}
+		}
+	}
+	return []Event{{T: "glameteor", X: ic.X, Y: ic.Y, R: m.Radius, S: ic.Owner}}
 }

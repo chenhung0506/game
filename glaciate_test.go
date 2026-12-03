@@ -209,3 +209,60 @@ func TestTheBotIsNotHurtByAnIcicleItSawComing(t *testing.T) {
 		t.Fatalf("the bot lost %d HP to an icicle it saw coming", hp0-g.P[0].HP)
 	}
 }
+
+func TestGlaciateMeteorComesDownOnTheMiddleOnceTheIciclesAreAllCalledAndFreezesWhoeverItHits(t *testing.T) {
+	cfg := DefaultConfig()
+	gl := &cfg.Vulpix.Glaciate
+	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance = 0, 2, 4, 50, 2000
+	gl.Icicle.Damage, gl.Icicle.DamageRadius = 0, 1
+	gl.Meteor.FallDuration, gl.Meteor.Damage, gl.Meteor.Radius, gl.Meteor.FreezeDuration = 0.5, 25, 120, 2
+	g := glaGame(cfg)
+	g.P[1].HP = 1000
+	gpress(g, Input{Ult: true})
+	steps(g, secs(1.9))
+	for _, ic := range g.Icicles {
+		if ic.M {
+			t.Fatal("the meteor came before all the icicles were called")
+		}
+	}
+	steps(g, secs(0.2))
+	var met *icicle
+	for i := range g.Icicles {
+		if g.Icicles[i].M {
+			met = &g.Icicles[i]
+		}
+	}
+	if met == nil {
+		t.Fatal("no meteor once the call was over")
+	}
+	if math.Hypot(met.X-g.P[1].X, met.Y-g.P[1].Y) > 60 || met.DX >= 0 {
+		t.Fatalf("meteor at (%v,%v) from (%v,%v): it should land on the foe, coming in from Vulpix's side (foe at %v,%v)", met.X, met.Y, met.DX, met.DY, g.P[1].X, g.P[1].Y)
+	}
+	hp := g.P[1].HP
+	steps(g, secs(0.6))
+	if g.P[1].HP != hp-25 || g.P[1].FrozenT <= 0 {
+		t.Fatalf("hp %v (was %v), frozen %v: the meteor should hurt and freeze the foe it lands on", g.P[1].HP, hp, g.P[1].FrozenT)
+	}
+	for _, ic := range g.Icicles {
+		if ic.M {
+			t.Fatal("the meteor is still falling after it landed")
+		}
+	}
+}
+
+func TestGlaciateWithoutAMeteorRadiusSendsNoMeteor(t *testing.T) {
+	cfg := DefaultConfig()
+	gl := &cfg.Vulpix.Glaciate
+	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance = 0, 1, 2, 50, 2000
+	g := glaGame(cfg)
+	gpress(g, Input{Ult: true})
+	steps(g, secs(2))
+	for _, ic := range g.Icicles {
+		if ic.M {
+			t.Fatal("a meteor with no radius")
+		}
+	}
+	if len(g.Casts) != 0 {
+		t.Fatal("the cast was kept for a meteor that is not wanted")
+	}
+}

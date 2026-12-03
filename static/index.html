@@ -261,6 +261,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'jstomp') shake = Math.max(shake, 12);
       if (ev.t === 'gslam') shake = 12;
       if (ev.t === 'glaslam') shake = Math.max(shake, 4);
+      if (ev.t === 'glameteor') shake = Math.max(shake, 16);
       if (ev.t === 'thunder') { shake = 10; flashT = 4 * tvoltCfg.fevery; } // a strike lands: one white and black flash
       if (ev.t === 'explode') shake = 14;
       if (ev.t === 'ult') shake = 10;
@@ -3558,7 +3559,7 @@ let gvBits = [];
 // Rowlet's Brave Bird. First the rings of the Megaton Punch close in on it; then, as it climbs, a bird made of light grows out of its middle (bigger
 // as the charge goes on) with its head turned to the foe; in the dive that bird is at full size, its head along the way it dives, with a streak of light behind it.
 // The bird flashes between green and black, and the sky flickers between overcast and bright for as long as it lasts (drawBirdSky).
-let glaCfg = { ring: 0.8, dur: 4, radius: 300, rs: 1, fall: 0.8, dmgr: 100, hp: 30, irad: 30, life: 8, scale: 1 }; // Glaciate, from 'hi'
+let glaCfg = { ring: 0.8, dur: 4, radius: 300, rs: 1, fall: 0.8, dmgr: 100, hp: 30, irad: 30, life: 8, scale: 1, mfall: 1, mrad: 0, mscale: 1 }; // Glaciate, from 'hi'
 let bbCfg = { pull: 0, ring: 0.5, charge: 1.5, rs: 1, ls: 1, lf: 1, dark: 0.5, fevery: 6, falpha: 0.3 }; // from 'hi'
 const BIRD_PAL = [
   { main: '#6ff35a', edge: '#e4ffa8', glow: '90,255,110', ray: 'rgba(110,255,100,.55)', deep: '#1c8a2b' }, // grass green with a pale edge
@@ -5433,6 +5434,7 @@ function drawGlaciateArea(f) {
 // Icicles on their way down: where each will land (a ring that fills as it nears), and the icicle itself coming down tip first.
 function drawIcicles() {
   for (const ic of snap.ic || []) {
+    if (ic.m) { drawIceMeteor(ic); continue; }
     const k = Math.min(1, Math.max(0, 1 - ic.t / Math.max(glaCfg.fall, 1e-6)));
     const r = glaCfg.irad * glaCfg.scale, hh = r * 4.4, drop = 900 * (1 - k) * (1 - k); // each half of the diamond is 4.4 radii long: a long spear, not a gem
     ctx.save(); ctx.translate(ic.x, ic.y);
@@ -5471,6 +5473,56 @@ function drawIcicle(b) {
   });
 }
 // Where an icicle came down: a ring of the reach of the landing, and shards flying out of it.
+// The meteor of Glaciate: one huge ball of ice, jagged like a rock, coming down on the middle at 45 degrees from Vulpix's side with an icy
+// tail streaming up behind it. The ground shows where it will land; its shadow runs ahead of it.
+const METEOR_JAG = [1, 0.86, 1.1, 0.9, 1.05, 0.84, 1.08, 0.92, 1.12, 0.88, 1.02, 0.95];
+function drawIceMeteor(ic) {
+  const k = Math.min(1, Math.max(0, 1 - ic.t / Math.max(glaCfg.mfall, 1e-6))), R = glaCfg.mrad, br = R * 0.45 * glaCfg.mscale, H = 1100, off = H * (1 - k);
+  ctx.save(); ctx.translate(ic.x, ic.y); // where it will land
+  ctx.fillStyle = `rgba(120,200,255,${0.1 + 0.25 * k})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+  for (const [col, w] of [[`rgba(40,110,170,${0.5 + 0.4 * k})`, 6], [`rgba(220,245,255,${0.7 + 0.3 * k})`, 3]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * (0.35 + 0.65 * k), 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+  const wx = ic.x + (ic.dx || 0) * off, wy = ic.y + (ic.dy || 0) * off; // straight down under the ball, which is `off` high and `off` away
+  upright(wx, wy, () => { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, br * 1.1, br * 0.45, 0, 0, 7); ctx.fill(); });
+  const c0 = Math.cos(-ROT), s0 = Math.sin(-ROT), ux = (ic.dx || 0) * c0 - (ic.dy || 0) * s0, uy = (ic.dx || 0) * s0 + (ic.dy || 0) * c0; // the way back, in the page's upright frame
+  upright(wx, wy, () => {
+    ctx.translate(0, -off);
+    const bl = Math.hypot(ux, uy - 1), bx = ux / bl, by = (uy - 1) / bl, len = br * 5; // the tail runs back up the way it came
+    for (const [w, col] of [[1.0, 'rgba(120,190,245,0.30)'], [0.7, 'rgba(180,225,255,0.45)'], [0.4, 'rgba(240,252,255,0.7)']]) {
+      ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-by * br * w, bx * br * w); ctx.lineTo(bx * len, by * len); ctx.lineTo(by * br * w, -bx * br * w); ctx.closePath(); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(235,250,255,0.9)';
+    for (let n = 0; n < 7; n++) { const q = (n + 1) / 8, sx = bx * len * q * 0.9 + by * br * (n % 2 ? 0.7 : -0.7) * (1 - q), sy = by * len * q * 0.9 - bx * br * (n % 2 ? 0.7 : -0.7) * (1 - q), z = br * 0.16 * (1.2 - q);
+      ctx.beginPath(); ctx.moveTo(sx, sy - z); ctx.lineTo(sx + z * 0.7, sy); ctx.lineTo(sx, sy + z); ctx.lineTo(sx - z * 0.7, sy); ctx.closePath(); ctx.fill(); }
+    const g = ctx.createRadialGradient(-br * 0.3, -br * 0.35, br * 0.1, 0, 0, br * 1.15); g.addColorStop(0, 'rgba(245,253,255,1)'); g.addColorStop(0.5, 'rgba(150,205,245,1)'); g.addColorStop(1, 'rgba(60,120,185,1)');
+    ctx.fillStyle = g; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = Math.max(2, br * 0.05); ctx.lineJoin = 'round';
+    ctx.beginPath(); METEOR_JAG.forEach((j, n) => { const a = n / METEOR_JAG.length * 6.2832 + 0.3; ctx.lineTo(Math.cos(a) * br * j, Math.sin(a) * br * j); }); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.clip(); // facets and cracks stay inside the rock
+    ctx.fillStyle = 'rgba(40,100,170,0.25)'; ctx.beginPath(); ctx.moveTo(br * 0.1, -br); ctx.lineTo(br * 1.2, -br * 0.2); ctx.lineTo(br * 0.9, br * 1.1); ctx.lineTo(-br * 0.2, br * 0.5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = Math.max(1.5, br * 0.03); ctx.beginPath();
+    ctx.moveTo(-br * 0.7, -br * 0.3); ctx.lineTo(-br * 0.1, -br * 0.1); ctx.lineTo(br * 0.3, br * 0.5); ctx.moveTo(-br * 0.1, -br * 0.1); ctx.lineTo(br * 0.2, -br * 0.7); ctx.moveTo(br * 0.4, -br * 0.1); ctx.lineTo(br * 0.8, br * 0.1); ctx.stroke();
+    ctx.restore();
+  });
+}
+// The meteor lands: a great frost wave out to its radius, shards thrown up, a white flash at the start.
+function drawMeteorBurst(f) {
+  const k = f.age / 0.9, a = Math.max(0, 1 - k), R = f.r;
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.fillStyle = `rgba(200,235,255,${0.35 * a})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+  if (k < 0.2) { ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - k / 0.2)})`; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 7); ctx.fill(); }
+  for (const [col, w] of [[`rgba(40,110,170,${a})`, 14 * a + 2], [`rgba(235,250,255,${a})`, 6 * a + 1]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * Math.min(1, k * 2.4), 0, 7); ctx.stroke();
+  }
+  ctx.fillStyle = `rgba(235,250,255,${0.9 * a})`;
+  for (let n = 0; n < 22; n++) { // shards
+    const ang = n / 22 * 6.283 + 0.2, rr = R * (0.2 + 0.8 * Math.min(1, k * 1.6)) * (0.7 + 0.3 * (n % 3) / 2), sz = 10 + 8 * (n % 4);
+    ctx.save(); ctx.translate(Math.cos(ang) * rr, Math.sin(ang) * rr); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.5, sz * 0.35); ctx.lineTo(-sz * 0.5, -sz * 0.35); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.restore();
+}
 function drawIcicleBurst(f) {
   const k = f.age / 0.45, a = Math.max(0, 1 - k), R = f.r;
   ctx.save(); ctx.translate(f.x, f.y);
@@ -6145,7 +6197,7 @@ function frame() {
     drawVolt();
     drawSlapPips();
     drawVolleyLevel();
-    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -6177,6 +6229,7 @@ function frame() {
       else if (f.t === 'bite') drawBiteFx(f);
       else if (f.t === 'glacast') drawGlaciateArea(f);
       else if (f.t === 'glaslam') drawIcicleBurst(f);
+      else if (f.t === 'glameteor') drawMeteorBurst(f);
       else if (f.t === 'gwell' || f.t === 'bbwell') drawPullWell(f);
       else if (f.t === 'evolve') drawEvolve(f);
       else if (f.t === 'gvplant') drawGvRing(f);

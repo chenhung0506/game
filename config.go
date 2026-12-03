@@ -879,6 +879,16 @@ type Config struct {
 				Scale        float64 `json:"scale"`    // looks only: how many times bigger than its radius it is drawn
 				Duration     float64 `json:"duration"` // seconds it stands before it melts
 			} `json:"icicle"`
+			// Meteor: when the icicles have all been called (`duration` after the cast began) one huge ball of ice comes down on the middle of the circle
+			// from a 45 degree angle, over `fall_duration` seconds. Foes within `radius` (and the height range above) take `damage` and are frozen for
+			// `freeze_duration` seconds. `scale` is looks only (how many times bigger than 0.45 of its radius the ball is drawn). A `radius` of 0: no meteor.
+			Meteor struct {
+				FallDuration   float64 `json:"fall_duration"`
+				Damage         int     `json:"damage"`
+				Radius         float64 `json:"radius"`
+				FreezeDuration float64 `json:"freeze_duration"`
+				Scale          float64 `json:"scale"`
+			} `json:"meteor"`
 		} `json:"glaciate"`
 	} `json:"vulpix"`
 	Rowlet struct {
@@ -2335,6 +2345,11 @@ func (c Config) validateSkills() error {
 		{"vulpix.glaciate.ring_duration", c.Vulpix.Glaciate.RingDuration},
 		{"vulpix.glaciate.distance", c.Vulpix.Glaciate.Distance},
 		{"vulpix.glaciate.icicle.damage", float64(c.Vulpix.Glaciate.Icicle.Damage)},
+		{"vulpix.glaciate.meteor.fall_duration", c.Vulpix.Glaciate.Meteor.FallDuration},
+		{"vulpix.glaciate.meteor.damage", float64(c.Vulpix.Glaciate.Meteor.Damage)},
+		{"vulpix.glaciate.meteor.radius", c.Vulpix.Glaciate.Meteor.Radius},
+		{"vulpix.glaciate.meteor.freeze_duration", c.Vulpix.Glaciate.Meteor.FreezeDuration},
+		{"vulpix.glaciate.meteor.scale", c.Vulpix.Glaciate.Meteor.Scale},
 		{"vulpix.glaciate.icicle.slow_duration", c.Vulpix.Glaciate.Icicle.SlowDuration},
 		{"chikorita.ultimate.gain_taken", c.Chikorita.Ultimate.GainTaken},
 		{"chikorita.ultimate.gain_dealt", c.Chikorita.Ultimate.GainDealt},

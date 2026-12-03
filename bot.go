@@ -543,8 +543,13 @@ func (c *bctx) findThreat() threat {
 		}
 	}
 	for _, ic := range g.Icicles { // an icicle coming down: it shows where, so leave that place before it lands
-		if gl := cfg.Vulpix.Glaciate; g.side(ic.Owner) != g.side(c.me) && ic.T-lag <= botHorizon && math.Hypot(p.X-ic.X, p.Y-ic.Y) <= gl.Icicle.DamageRadius+c.pr+20 {
-			ix, iy, ir := ic.X, ic.Y, gl.Icicle.DamageRadius+c.pr+20
+		gl := cfg.Vulpix.Glaciate
+		dr := gl.Icicle.DamageRadius
+		if ic.M {
+			dr = gl.Meteor.Radius
+		}
+		if g.side(ic.Owner) != g.side(c.me) && ic.T-lag <= botHorizon && math.Hypot(p.X-ic.X, p.Y-ic.Y) <= dr+c.pr+20 {
+			ix, iy, ir := ic.X, ic.Y, dr+c.pr+20
 			ax, ay, out := c.wayOutT(func(x, y float64) bool { return math.Hypot(x-ix, y-iy) <= ir })
 			eta := math.Max(0, ic.T-lag)
 			considerBig(threat{thFire, eta, ax, ay}, out > eta)
