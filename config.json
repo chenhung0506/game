@@ -489,7 +489,7 @@
     "walk_speed": 165,
     "radius": 15,
     "gravity": 1400,
-    "self_gravity": 900,
+    "self_gravity": 800,
     "combo": {
       "use_window": 3,
       "cooldown": 3,
