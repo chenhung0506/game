@@ -580,18 +580,19 @@ type Config struct {
 		// Electro Ball: Pikachu charges, then throws a ball straight at the opponent (the aim follows it). It explodes when it touches
 		// the opponent, when it reaches a wall, or when its HP runs out (the opponent's skills hit it).
 		ElectroBall struct {
-			Reach                   // the body and the blast hit anyone within these heights; above or below, the ball flies past
-			ChargeTime      float64 `json:"charge_time"`      // rooted while charging
-			Speed           float64 `json:"speed"`            // of the ball
-			Radius          float64 `json:"radius"`           // size of the ball; it touches the opponent when the bodies overlap
-			ContactDamage   int     `json:"contact_damage"`   // taken by the opponent the ball flies into, on top of the blast that follows
-			HP              int     `json:"hp"`               // opponent skills that hit the ball take this off; at 0 it explodes
-			ExplosionRadius float64 `json:"explosion_radius"` // reach of the blast, from the ball's centre
-			ExplosionDamage int     `json:"explosion_damage"`
-			Knockback       float64 `json:"knockback"` // the blast pushes the target this far straight away from its centre
-			Cooldown        float64 `json:"cooldown"`  // before the next ball; counted from the start of the charge
-			Mass            float64 `json:"mass"`      // see hyper_beam.mass: a heavier beam pushes the ball back by the difference
-			Scale           float64 `json:"scale"`     // how big the ball and its blast are drawn, times radius and explosion_radius; looks only, the reach is unchanged
+			Reach                    // the body and the blast hit anyone within these heights; above or below, the ball flies past
+			ChargeTime       float64 `json:"charge_time"`      // rooted while charging
+			Speed            float64 `json:"speed"`            // of the ball
+			Radius           float64 `json:"radius"`           // size of the ball; it touches the opponent when the bodies overlap
+			ContactDamage    int     `json:"contact_damage"`   // taken by the opponent the ball flies into, on top of the blast that follows
+			HP               int     `json:"hp"`               // opponent skills that hit the ball take this off; at 0 it explodes
+			ExplosionRadius  float64 `json:"explosion_radius"` // reach of the blast, from the ball's centre
+			ExplosionDamage  int     `json:"explosion_damage"`
+			Knockback        float64 `json:"knockback"`         // the blast pushes the target this far straight away from its centre
+			ParalyzeDuration float64 `json:"paralyze_duration"` // seconds a foe the blast hits cannot walk or use a movement skill (as after a Volt Tackle); 0: none
+			Cooldown         float64 `json:"cooldown"`          // before the next ball; counted from the start of the charge
+			Mass             float64 `json:"mass"`              // see hyper_beam.mass: a heavier beam pushes the ball back by the difference
+			Scale            float64 `json:"scale"`             // how big the ball and its blast are drawn, times radius and explosion_radius; looks only, the reach is unchanged
 		} `json:"electro_ball"`
 		// Thousand Volt (Z, the ultimate; the button is lit once `ultimate` is full, and the cast empties the charge): Pikachu first
 		// gathers, rooted, for `ring_duration` + `ball_duration` seconds (like the Megaton Punch: rings closing in on the hand, then a
@@ -1314,6 +1315,7 @@ func DefaultConfig() Config {
 	c.Pikachu.ElectroBall.Knockback = 120
 	c.Pikachu.ElectroBall.Cooldown = 3
 	c.Pikachu.ElectroBall.Scale = 1
+	c.Pikachu.ElectroBall.ParalyzeDuration = 1
 	tv := &c.Pikachu.ThousandVolt
 	tv.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	tv.RingDuration, tv.BallDuration, tv.BoltStart, tv.BoltCount, tv.BoltInterval = 0.6, 1.8, 1.2, 6, 0.2
@@ -2132,6 +2134,7 @@ func (c Config) validateSkills() error {
 		{"pikachu.thunder.follow_speed", c.Pikachu.Thunder.FollowSpeed},
 		{"pikachu.electro_ball.contact_damage", float64(c.Pikachu.ElectroBall.ContactDamage)},
 		{"pikachu.electro_ball.knockback", c.Pikachu.ElectroBall.Knockback},
+		{"pikachu.electro_ball.paralyze_duration", c.Pikachu.ElectroBall.ParalyzeDuration},
 		{"pikachu.electro_ball.cooldown", c.Pikachu.ElectroBall.Cooldown},
 		{"pikachu.electro_ball.mass", c.Pikachu.ElectroBall.Mass},
 		{"snorlax.hyper_beam.mass", c.Snorlax.HyperBeam.Mass},

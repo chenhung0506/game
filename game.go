@@ -1728,6 +1728,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 		for _, j := range g.foes(b.Owner) { // the blast hurts every foe in it
 			if foe := &g.P[j]; bc.Reach.hits(foe) && math.Hypot(foe.X-b.X, foe.Y-b.Y) <= bc.ExplosionRadius+g.radius(j) {
 				g.hit(foe, bc.ExplosionDamage)
+				foe.ParalyzeT = math.Max(foe.ParalyzeT, bc.ParalyzeDuration)
 				g.knockBack(b.X, b.Y, foe, bc.Knockback, b.DX, b.DY)
 			}
 		}

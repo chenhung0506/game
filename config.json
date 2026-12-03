@@ -46,6 +46,7 @@
       "contact_damage": 10,
       "explosion_damage": 25,
       "knockback": 120,
+      "paralyze_duration": 1,
       "cooldown": 4,
       "mass": 50,
       "scale": 1

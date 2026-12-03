@@ -2397,3 +2397,23 @@ func TestThunderBoltsWearDownTheOpponentsFireBallsStonesAndPillarsInTheirArea(t 
 		}
 	}
 }
+
+func TestElectroBallBlastParalyzesTheFoeItHitsForTheConfiguredTime(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.ElectroBall.ParalyzeDuration = 1
+	g := duel(cfg, pikachu, snorlax)
+	g.P[1].X, g.P[1].Y = g.P[0].X+200, g.P[0].Y
+	g.Balls = append(g.Balls, Ball{Owner: 0, X: g.P[1].X - 10, Y: g.P[1].Y, DX: 1, HP: cfg.Pikachu.ElectroBall.HP})
+	steps(g, 2)
+	if g.P[1].ParalyzeT < 0.9 || g.P[1].ParalyzeT > 1 {
+		t.Fatalf("ParalyzeT = %v, want about 1 after the ball hit", g.P[1].ParalyzeT)
+	}
+	cfg.Pikachu.ElectroBall.ParalyzeDuration = 0
+	g = duel(cfg, pikachu, snorlax)
+	g.P[1].X, g.P[1].Y = g.P[0].X+200, g.P[0].Y
+	g.Balls = append(g.Balls, Ball{Owner: 0, X: g.P[1].X - 10, Y: g.P[1].Y, DX: 1, HP: cfg.Pikachu.ElectroBall.HP})
+	steps(g, 2)
+	if g.P[1].ParalyzeT != 0 {
+		t.Fatalf("ParalyzeT = %v with paralyze_duration 0", g.P[1].ParalyzeT)
+	}
+}
