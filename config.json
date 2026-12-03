@@ -393,7 +393,7 @@
         "damage": 20,
         "radius": 250,
         "freeze_duration": 2.5,
-        "scale": 1
+        "scale": 1.5
       }
     }
   },
