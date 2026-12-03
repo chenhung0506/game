@@ -964,55 +964,139 @@ function artChikorita(c, x, y, t, pose) {
   c.restore();
 }
 
-// Vulpix (the six-tailed ice fox): white fur, pale blue ears and tail tips, six tails fanned out behind it that
-// sway all the time and stream when it runs.
+// Alolan Vulpix (the six-tailed ice fox), drawn after the official art: snow-white fur with a thin dark outline, a heart-shaped face that comes down to a pointed chin,
+// wide triangular ears lined in blue, a small tuft of curly fur on its head, simple tall pale-blue eyes with one highlight, and six big fluffy tails
+// that sway all the time and stream when it runs.
 function artVulpix(c, x, y, t, pose) {
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 2 * mv;
-  const W = '#f6fafd', WD = '#d3e2ee', BL = '#9ccdf2', BD = '#4f8fd0', NOSE = '#35557f', EYE = '#2f6fc0';
-  const eye = (ex, ey, r) => { ov(c, ex, ey, r, r * 1.25, EYE, 0, null); ov(c, ex, ey + 0.3, r * 0.5, r * 0.8, '#10264a', 0, null); ov(c, ex + r * 0.3, ey - r * 0.5, r * 0.3, r * 0.3, '#fff', 0, null); };
-  // one tail from (bx, by), pointing a radians clockwise from straight up, curling outward; its last part droops
-  // down (screen down) and ends in a blue tip
-  const tail = (bx, by, a, len, k) => {
-    const aa = a + Math.sin(t * 2.4 + k * 0.9) * 0.1 + Math.sin(t * 9 + k) * 0.06 * mv, side = Math.sign(a) || 1;
-    const tx = bx + Math.sin(aa) * len, ty = by - Math.cos(aa) * len, cx = bx + Math.sin(aa) * len * 0.35 + side * len * 0.28, cy = by - Math.cos(aa) * len * 0.75;
-    const qx = tx + side * len * 0.07, qy = ty + len * 0.2; // where the drooping end hangs
-    const path = () => { c.beginPath(); c.moveTo(bx, by); c.bezierCurveTo(cx, cy, tx + side * len * 0.16, ty - len * 0.14, qx, qy); };
-    c.lineCap = 'round'; c.strokeStyle = OUTLINE; c.lineWidth = 6.4; path(); c.stroke();
-    c.strokeStyle = W; c.lineWidth = 5; path(); c.stroke();
-    ov(c, qx, qy, 3.2, 3.6, BL); ov(c, qx - side * 0.8, qy + 0.4, 1.5, 1.5, '#fff', 0, null);
+  const W = '#fcfeff', BL = '#c4e0f4', BM = '#8fc2e8', LN = 'rgba(32,42,76,.92)', CURL = '#4f6794', INK = '#1d2a4e', NOSE = '#4a78b2';
+  const o = (ex, ey, rx, ry, fill, rot = 0, line = LN) => ov(c, ex, ey, rx, ry, fill, rot, line);
+  const p = (pts, fill, line = LN) => poly(c, pts, fill, line);
+  // a fluffy cloud: a union of circles [x, y, r], outlined as one shape
+  const cloud = (cs, fill = W) => {
+    c.fillStyle = LN; for (const [cx, cy, r] of cs) { c.beginPath(); c.arc(cx, cy, r + 0.5, 0, 7); c.fill(); }
+    c.fillStyle = fill; for (const [cx, cy, r] of cs) { c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill(); }
+  };
+  const curl = (cx, cy, r, rot = 0, s = 1) => { // a little spiral of fur
+    c.strokeStyle = CURL; c.lineWidth = 0.7; c.lineCap = 'round'; c.beginPath();
+    for (let a = 0; a <= 9.4; a += 0.35) { const rr = r * (0.18 + a / 9.4 * 0.82), px = cx + Math.cos(rot + a * s) * rr, py = cy + Math.sin(rot + a * s) * rr; a ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.stroke();
+  };
+  const fade = (y0, y1) => { const g = c.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, W); g.addColorStop(0.45, W); g.addColorStop(1, BM); return g; }; // white fading to blue at the paws
+  const eye = (ex, ey, r, look = 0, narrow = 1) => { // a simple tall eye, a rounded diamond tilted so its inner corner is lower: pale blue with a lavender top, one white highlight, and a dark lid along the top and down the inner side
+    const d = -Math.sign(ex) || -1, rx = r * 1.14 * narrow, ry = r * 1.3; // d: which way the inner side (towards the middle of the face) lies
+    c.save(); c.translate(ex, ey); c.rotate(d * 0.14 - d * 0.349 - d * 0.262); // the whole eye, lid and all, turned a further 20 degrees outwards
+    c.save(); c.rotate(-d * 0.436); // the eyeball itself is turned a further 25 degrees outwards; the lid stays where it is
+    c.beginPath(); c.moveTo(-rx, 0.4); c.quadraticCurveTo(-rx * 0.8, -ry * 0.8, 0, -ry); c.quadraticCurveTo(rx * 0.8, -ry * 0.8, rx, 0.4); c.quadraticCurveTo(rx * 0.8, ry * 0.85, 0, ry); c.quadraticCurveTo(-rx * 0.8, ry * 0.85, -rx, 0.4); c.closePath();
+    const ca = Math.cos(d * 0.907), sa = Math.sin(d * 0.907), up = (vx, vy) => [vx * ca - vy * sa, vx * sa + vy * ca]; // up(): a point given in the picture's directions, in the tilted eye's own frame
+    const gt = up(0, -ry), g = c.createLinearGradient(gt[0], gt[1], -gt[0], -gt[1]); g.addColorStop(0, '#656ec0'); g.addColorStop(0.38, '#93b9e6'); g.addColorStop(1, '#c4e4f6'); // darkest where the lid is, paler towards the bottom
+    c.fillStyle = g; c.fill(); c.strokeStyle = '#6f86bd'; c.lineWidth = 0.5; c.stroke();
+    { const i0 = up(d * rx * 1.05, 0), i1 = up(-d * rx * 0.1, 0), gi = c.createLinearGradient(i0[0], i0[1], i1[0], i1[1]); // the lid is on the inner side too, so the colour is deep there as well
+      gi.addColorStop(0, 'rgba(84,92,184,0.22)'); gi.addColorStop(1, 'rgba(84,92,184,0)'); c.save(); c.clip(); c.fillStyle = gi; c.fillRect(-rx * 2, -ry * 2, rx * 4, ry * 4); c.restore(); }
+    { const h = up(look + d * rx * 0.24, ry * 0.06), m = up(look - d * rx * 0.32, ry * 0.4); o(h[0], h[1], rx * 0.26, ry * 0.36, '#fff', d * 0.907, null); o(m[0], m[1], rx * 0.12, rx * 0.12, '#fff', 0, null); } // the big white highlight sits upright on the inner side of the eye, the small dot low on the outer side
+    { // the lid is one line: it starts level, out past the outer corner, runs along the top of the eyeball and down its inner side
+      const bz = (a, b, e, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * b + t * t * e;
+      const q = [[-rx, 0.4, -rx * 0.8, -ry * 0.8, 0, -ry], [0, -ry, rx * 0.8, -ry * 0.8, rx, 0.4], [rx, 0.4, rx * 0.8, ry * 0.85, 0, ry]];
+      const pts = [];
+      const tot = -d * 0.907, sy = pt => pt[0] * Math.sin(tot) + pt[1] * Math.cos(tot); // sy: how high a point of the eyeball stands in the picture (smaller = higher)
+      q.forEach((s3, n) => { for (let t = 0; t <= 1 + 1e-9; t += 0.025) pts.push([d * bz(s3[0], s3[2], s3[4], t), bz(s3[1], s3[3], s3[5], t)]); });
+      let hi = 0; pts.forEach((pt, n) => { if (sy(pt) < sy(pts[hi])) hi = n; }); pts.splice(0, hi); // the line starts at the highest point of the eye
+      // and ends at the eye's bottom tip
+      const k = d * 0.907, cs = Math.cos(k), sn = Math.sin(k), L = rx * 1.1, vx = -d * L, vy = 0;
+      c.strokeStyle = INK; c.lineWidth = 0.7; c.lineJoin = 'round'; c.lineCap = 'round'; c.beginPath();
+      const ox = vx * cs - vy * sn, oy = vx * sn + vy * cs; const dx = 0.5 * L * -sn, dy = 0.5 * L * cs; c.moveTo(pts[0][0] + ox + dx, pts[0][1] + oy + dy); c.quadraticCurveTo(pts[0][0] + ox * 0.5, pts[0][1] + oy * 0.5, pts[0][0], pts[0][1]); pts.forEach(pt => c.lineTo(pt[0], pt[1])); c.stroke();
+    }
+    c.restore();
+    c.restore();
+  };
+  const ear = (m, back) => { // a wide triangular ear grown out of the side of the head, turned 15 degrees in towards the top of the head: white rim, blue lining; no line where it joins the face
+    c.save(); c.translate(-m * 3, 2.5); c.translate(m * 12.5, -12); c.rotate(-m * 0.2618); c.translate(-m * 12.5, 12);
+    p([[m * 11, -18.6], [m * 22, -20], [m * 15, -7.5], [m * 8, -8.5]], W, null);
+    c.strokeStyle = LN; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); c.moveTo(m * 11, -18.6); c.lineTo(m * 22, -20); c.lineTo(m * 15, -7.5); c.stroke();
+    if (!back) { // seen from behind the ear is just white
+      p([[m * 13.4, -17], [m * 19.8, -18.8], [m * 15.6, -10.8]], '#5b8cc6', null);
+      p([[m * 13.4, -16.6], [m * 16.8, -17.4], [m * 15, -12.4]], '#3f6fae', null);
+    }
+    c.restore();
+  };
+  // one tail puff: a cloud swaying, with a pale blue shadow low on it and, on some, a curl
+  const puff = (cx, cy, r, k, side, withCurl) => {
+    cx += Math.sin(t * 2.4 + k * 1.1) * 0.9 + Math.sin(t * 9 + k) * 0.5 * mv; cy += Math.cos(t * 2.1 + k) * 0.5;
+    cloud([[cx, cy, r], [cx + side * r * 0.55, cy - r * 0.55, r * 0.72], [cx - side * r * 0.3, cy - r * 0.7, r * 0.62], [cx + side * r * 0.2, cy + r * 0.55, r * 0.68], [cx + side * r * 0.95, cy + r * 0.1, r * 0.6]]);
+    c.globalAlpha = 0.45; o(cx, cy + r * 0.55, r * 0.7, r * 0.32, BL, 0, null); c.globalAlpha = 1;
+    if (withCurl) curl(cx + side * r * 0.1, cy + r * 0.1, r * 0.55, k, side);
   };
   c.save(); c.translate(x, y + bob + 2 * mv);
   if (dir === 2) c.scale(-1, 1);
   if (dir === 0 || dir === 1) {
-    const back = dir === 1, fan = () => [-0.98, -0.6, -0.2, 0.2, 0.6, 0.98].forEach((a, k) => tail(0, 9, a, 24 - Math.abs(a) * 4, k));
-    if (!back) fan();
-    ov(c, -6, 17, 3.4, 3, WD); ov(c, 6, 17, 3.4, 3, WD);
-    ov(c, 0, 8, 10.5, 9, W);
-    if (!back) { ov(c, 0, 11, 6, 5.5, '#fff', 0, null); poly(c, [[-4, 5], [0, 10], [4, 5], [0, 7.5]], BL, null); } // a blue chest tuft
-    ov(c, -7, 15 - Math.max(0, sw) * 3, 3.3, 3.9, W); ov(c, 7, 15 - Math.max(0, -sw) * 3, 3.3, 3.9, W);
-    ov(c, -8.5, -17, 4.4, 7.4, W, -0.3); ov(c, 8.5, -17, 4.4, 7.4, W, 0.3); // ears, rounded at the tip
-    if (!back) { ov(c, -8.5, -16.2, 2.4, 4.6, BL, -0.3, null); ov(c, 8.5, -16.2, 2.4, 4.6, BL, 0.3, null); }
-    ov(c, 0, -5, 11.5, 9.5, W);
+    const back = dir === 1;
+    if (!back) [[-1, 0], [1, 1]].forEach(([s, k]) => { puff(s * 12, 9.5, 6.6, k, s, false); puff(s * 15, 14, 5.6, k + 2, s, true); puff(s * 10.5, 15.5, 5.2, k + 4, s, false); });
+    // hind feet and haunches, then the narrow chest
+    o(-8, 19, 3.3, 1.8, BM, 0, null); o(8, 19, 3.3, 1.8, BM, 0, null);
+    o(-7.6, 14.5, 4.4, 5.2, fade(10, 20)); o(7.6, 14.5, 4.4, 5.2, fade(10, 20));
+    o(0, 9, 6.4, 8.6, W);
+    // front legs: long and thin, white fading to blue at the paws, the stepping one lifts
+    for (const m of [-1, 1]) {
+      const lift = Math.max(0, m > 0 ? -sw : sw) * 3;
+      const shape = (line) => { o(m * 3.5, 14 - lift * 0.5, 2, 6.6 - lift * 0.4, fade(8, 20), 0, line); o(m * 3.7, 19.4 - lift, 3, 1.8, BL, 0, line); }; // leg and paw are one outlined shape
+      shape(LN); shape(null); o(m * 3.5, 8.4, 1.85, 2.4, W, 0, null); // no line where the paw meets the leg, or where the leg meets the body
+      o(m * 3.7 - 0.9, 19.7 - lift, 0.5, 0.9, LN, 0, null); o(m * 3.7 + 0.9, 19.7 - lift, 0.5, 0.9, LN, 0, null);
+    }
+    // the face: wide at the top and coming down to a pointed chin, like a heart
+    c.save(); c.scale(0.9, 1); // the face and ears are 0.9 as wide
+    c.fillStyle = W; c.strokeStyle = LN; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); c.moveTo(-13.4, -9);
+    c.bezierCurveTo(-14.2, 0, -8.2, 5.8, -1.3, 7.9); c.quadraticCurveTo(0, 8.4, 1.3, 7.9); c.bezierCurveTo(8.2, 5.8, 14.2, 0, 13.4, -9); c.quadraticCurveTo(0, -17, -13.4, -9); c.closePath(); c.fill(); c.stroke();
+    ear(1, back); ear(-1, back); // over the face, so the line where they join it is covered
+    c.restore();
     if (!back) {
-      ov(c, -9.4, 0, 3, 3.6, WD, 0.6, null); ov(c, 9.4, 0, 3, 3.6, WD, 0.6, null); // cheek fur
-      eye(-4.6, -5.4, 2.2); eye(4.6, -5.4, 2.2);
-      ov(c, 0, -0.6, 2, 1.4, NOSE, 0, null);
-      c.strokeStyle = NOSE; c.lineWidth = 0.8; c.beginPath(); c.arc(0, 0.2, 2.6, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke();
-    } else poly(c, [[-5, -13], [0, -17], [5, -13], [0, -11]], BL, null); // the blue forelock seen from behind
-    if (back) fan();
+      eye(-5.5, -2.4, 3.1); eye(5.5, -2.4, 3.1);
+      p([[-1.3, 3], [1.3, 3], [0, 4.4]], NOSE, null); // the little blue nose, and no mouth
+    }
+    // the tuft of fur on its head: smaller than the face, a pale blue middle, a curl at one side and a lock curling down over the forehead
+    c.save(); c.translate(0, -12); c.scale(0.82, 0.82); c.translate(0, 12);
+    cloud([[-6.4, -13, 4.4], [-1.6, -17, 5.2], [4.6, -16.6, 5], [8.2, -12.6, 4], [0, -12, 5.2], [-4, -10.4, 3.4], [5, -10, 3.4]]);
+    c.globalAlpha = 0.6; o(1, -14.4, 5, 3.4, BL, 0, null); c.globalAlpha = 1;
+    curl(-6.2, -13.6, 2.7, 0.5, 1);
+    cloud([[2.4, -9.2, 3.3]]); curl(2.4, -9.2, 2.2, 1, 1);
+    c.restore();
+    if (!back) for (const m of [-1, 1]) { // (not seen from behind) the fluff at the root of each ear: a pointed tuft with a notch, turned 45 degrees in, and no line where it joins the face
+      c.save(); c.translate(m * 10.5, -9.2); c.scale(m * 0.576, 0.576); c.rotate(-1.222); c.scale(1, 0.68);
+      c.beginPath(); c.moveTo(0, -4.6); c.quadraticCurveTo(4.4, -5.4, 9, -1.4); c.quadraticCurveTo(3.4, -0.8, 0.2, 1.8); c.quadraticCurveTo(4.2, 2.6, 5.8, 6.2); c.quadraticCurveTo(2.4, 5.2, 0, 3.4);
+      c.closePath(); c.lineJoin = 'round'; c.strokeStyle = LN; c.lineWidth = 4.6; c.stroke(); // a fat round-joined stroke rounds off the tips; its extra width is the outline
+      c.fillStyle = W; c.strokeStyle = W; c.lineWidth = 3.0; c.fill(); c.stroke();
+      c.beginPath(); c.arc(-0.2, 0, 3.4, 0, 7); c.fill(); c.restore();
+    }
+    if (back) { cloud([[-8, 14, 6.4], [8, 14, 6.4], [0, 16, 7], [-14, 7, 5.6], [14, 7, 5.6], [0, 9, 6.6], [-11, 17, 5], [11, 17, 5]]); curl(-8, 13, 3.4, 0, 1); curl(8, 13, 3.4, 3, -1); }
   } else { // side view, facing right
-    const a = sw * 0.85;
-    [-0.7, -1.0, -1.3, -1.6, -1.9, -2.2].forEach((ang, k) => tail(-9, 5, ang, 21 - k * 0.5, k));
-    pikaLimb(c, 6, 12, 6, -a, 3, WD); pikaLimb(c, -8, 12, 6, a, 3, WD); // the far legs
-    ov(c, -2, 7, 13, 7.5 + 0.8 * mv, W, -0.04 * mv); ov(c, 3, 11, 7, 3.4, '#fff', 0, null);
-    ov(c, 6.4, -14.5 + 1.5 * mv, 3.8, 7, WD, -0.12); // far ear
-    ov(c, 10, -1 + 1.5 * mv, 9, 8.6, W);
-    ov(c, 10.4, -16 + 1.5 * mv, 4.2, 7.6, W, 0.1); ov(c, 10.4, -15.2 + 1.5 * mv, 2.3, 4.6, BL, 0.1, null); // near ear
-    ov(c, 17.5, 1.5 + 1.5 * mv, 4.6, 3.2, W);
-    ov(c, 21, 0.9 + 1.5 * mv, 1.4, 1.2, NOSE, 0, null);
-    ov(c, 6.5, 3.5 + 1.5 * mv, 3, 3.8, WD, 0.4, null); // cheek fur
-    eye(12.6, -3.4 + 1.5 * mv, 2.1);
-    pikaLimb(c, 6, 12, 6, a, 3.2, W); pikaLimb(c, -8, 12, 6, -a, 3.2, W); // the near legs
+    const a = sw * 0.7;
+    const leg = (x0, ang, w) => { // a thin leg from (x0, 9) down to a blue paw: leg and paw are one outlined shape, with no line where they meet each other or the body
+      const len = 9.6, fx = x0 + Math.sin(ang) * len, fy = 9 + Math.cos(ang) * len - Math.max(0, Math.sin(ang)) * 1.5;
+      const shape = (line) => { c.save(); c.translate(x0, 9); c.rotate(-ang); const wt = w + 1; // thick up by the body, tapering smoothly down to the paw
+        c.fillStyle = fade(0, len + 1); c.beginPath(); c.moveTo(-wt, 2); c.bezierCurveTo(-wt, -1.6, wt, -1.6, wt, 2); c.bezierCurveTo(wt, len * 0.35, w, len * 0.45, w, len + 0.8); c.bezierCurveTo(w, len + 1.8, -w, len + 1.8, -w, len + 0.8); c.bezierCurveTo(-w, len * 0.45, -wt, len * 0.35, -wt, 2); c.closePath(); c.fill();
+        if (line) { c.strokeStyle = line; c.lineWidth = 0.8; c.stroke(); } c.restore(); o(fx + 1, fy + 0.3, w + 1.4, 1.7, BM, 0, line); };
+      shape(LN); shape(null); o(x0, 9.2, w - 0.15, 2.8, W, 0, null);
+    };
+    puff(-13, 2, 7.2, 0, -1, true); puff(-16.5, 6, 6.2, 1, -1, false); puff(-10, -3, 5.6, 2, -1, false); puff(-13.5, 10, 5.2, 3, -1, true);
+    const bsz = mv ? 1 : 1.15; // the standing picture has a bigger body
+    const torso = (line) => { c.save(); c.translate(2, 6); c.scale(bsz, bsz); c.translate(-2, -6); o(-1.5, 4.5, 11.2, 5.8 + 0.6 * mv, W, -0.05 * mv, line); o(6.2, 1.2, 4.6, 8.2, W, 0.3, line); o(4.2, 8, 4.4, 4.2, W, 0, line); c.restore(); };
+    torso(LN); torso(null); // body, neck and shoulder are one shape, with no lines between them
+    leg(5, -a, 1.8); leg(-8, a, 1.8); leg(5.5, a, 1.9); leg(-8.5, -a, 1.9); // the far pair, then the near pair
+    c.save(); c.translate(4, 3); c.scale(1.15, 1.15); c.translate(-4, -3); // the whole head, a little larger
+    p([[7, -6.5], [5, -19], [12.4, -10.1]], '#e4eff9'); // far ear
+    const skull = (line) => { o(11, -4.2, 8.2, 7.4, W, 0, line); o(17.2, -1.6, 4.8, 3.3, W, 0.18, line); };
+    skull(LN); skull(null); // a round skull with a short pointed muzzle, with no line between them
+    p([[20, -3.4], [22.6, -2.6], [20.6, -1.2]], NOSE, null);
+    o(8.6, 0.8, 3, 2.1, '#e4eff9', 0.5, null); // cheek fur
+    c.save(); c.translate(0, 2.5); // the near ear, low on the head: the white goes into the skull and only its two outer edges have a line
+    p([[2.4, -8.6], [-2.4, -22], [10, -12.2], [8, -8], [3, -6]], W, null);
+    c.strokeStyle = LN; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); c.moveTo(2.4, -8.6); c.lineTo(-2.4, -22); c.lineTo(10, -12.2); c.stroke();
+    p([[3.4, -10.4], [-0.4, -19.6], [8, -12.6]], '#5b8cc6', null); p([[4, -11.2], [1.6, -16.4], [7, -12.8]], '#3f6fae', null);
+    c.restore();
+    c.save(); c.translate(26.8, 0); eye(-13.4, -5.2, 2.79); c.restore(); // the front view's left eye, drawn as it is, at x = 13.4
+    c.save(); c.translate(10, -10); c.scale(0.82, 0.82); c.translate(-10, 10);
+    cloud([[5.6, -13, 4.3], [10.2, -16, 5], [14.6, -13, 3.5], [8.6, -11.4, 3.7]]); curl(10.4, -15.8, 2.6, 2, -1);
+    c.restore();
+    c.restore();
   }
   c.restore();
 }
