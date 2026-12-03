@@ -488,7 +488,7 @@
     "max_hp": 200,
     "walk_speed": 165,
     "radius": 15,
-    "gravity": 1400,
+    "gravity": 1300,
     "self_gravity": 800,
     "combo": {
       "use_window": 3,
