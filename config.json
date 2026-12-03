@@ -371,6 +371,7 @@
       "min_height": 0,
       "max_height": 60,
       "ring_duration": 1.2,
+      "root_duration": 4,
       "duration": 5,
       "count": 40,
       "radius": 250,

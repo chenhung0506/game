@@ -863,6 +863,7 @@ type Config struct {
 		Glaciate struct {
 			Reach
 			RingDuration float64 `json:"ring_duration"`
+			RootDuration float64 `json:"root_duration"` // seconds from the press until Vulpix may walk and use skills again (the gathering counts in it; at most ring_duration: freed when the gathering ends)
 			Duration     float64 `json:"duration"`
 			Count        int     `json:"count"`
 			Radius       float64 `json:"radius"`
@@ -1462,6 +1463,7 @@ func DefaultConfig() Config {
 	gl := &c.Vulpix.Glaciate
 	gl.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance, gl.RingScale = 0.8, 4, 12, 300, 300, 1
+	gl.RootDuration = 4
 	gl.Icicle.FallDuration, gl.Icicle.Damage, gl.Icicle.DamageRadius, gl.Icicle.Slow, gl.Icicle.SlowDuration = 0.8, 10, 100, 0.4, 2
 	gl.Icicle.HP, gl.Icicle.Radius, gl.Icicle.Scale, gl.Icicle.Duration = 30, 30, 1, 8
 	c.Vulpix.FreezeBeam.Interval = 0.5 // damage, freeze_hits and width stay 0: the beam only blocks and hurts when configured
@@ -1927,6 +1929,7 @@ func (c Config) validateSkills() error {
 		{"snorlax.ultimate.max", c.Snorlax.Ultimate.Max, 0},
 		{"jigglypuff.ultimate.max", c.Jigglypuff.Ultimate.Max, 0},
 		{"snorlax.sleep.sleep_duration", c.Snorlax.Sleep.SleepDuration, 0},
+		{"vulpix.glaciate.root_duration", c.Vulpix.Glaciate.RootDuration, 0},
 		{"vulpix.glaciate.duration", c.Vulpix.Glaciate.Duration, 0},
 		{"vulpix.glaciate.radius", c.Vulpix.Glaciate.Radius, 0},
 		{"vulpix.glaciate.ring_scale", c.Vulpix.Glaciate.RingScale, 0},

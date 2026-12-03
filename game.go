@@ -95,9 +95,10 @@ type Player struct {
 	HP   int     `json:"hp"`
 	In   Input   `json:"-"`
 	// The ultimate's charge, 0..Ultimate.Max of the character; only a character that has an ultimate gains any.
-	Charge float64 `json:"uc"`
-	Lifted bool    `json:"-"`   // Thousand Volt has Pikachu off the ground (so nothing else's Z is touched)
-	UltT   float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
+	Charge   float64 `json:"uc"`
+	Lifted   bool    `json:"-"`   // Thousand Volt has Pikachu off the ground (so nothing else's Z is touched)
+	GlaRootT float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to root_duration
+	UltT     float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
 	// Brave Bird (Rowlet's ultimate): it is diving (rooted, out of the player's hands) at (BirdTX, BirdTY);
 	// Juggle is a body it threw up: Held in the air for JuggleT more seconds (-1 once they are over and it is coming down).
 	BirdDive bool       `json:"bbd"`
@@ -971,7 +972,7 @@ func (g *Game) Step(dt float64) []Event {
 		if p.SleepT > 0 { // asleep: no walking and no skill, whatever the keys say; the sleep itself goes on whatever is done to it (stepSleep)
 			in = Input{}
 		}
-		if p.UltT > 0 || p.BirdDive { // gathering the ultimate (or diving): no other skill starts
+		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 { // gathering the ultimate (or diving): no other skill starts
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY}
 		} else if p.Kind == pikachu && g.cfg.Pikachu.ThousandVolt.RootedWhileBolts && g.voltBoltsOut(i) {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
