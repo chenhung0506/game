@@ -327,7 +327,8 @@ const maxBursts = 200
 // machamp.comet_punch, which it uses the rest of the time), the Burst Punch, which takes the place of the Uppercut, and the Lightning Punch, which takes the place of the High Jump Kick.
 type GigantamaxCfg struct {
 	RingDuration   float64           `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
-	MaxHP          int               `json:"max_hp"`
+	MaxHP          int               `json:"-"`             // derived: the character's full HP × `hp_percent`
+	HPPercent      float64           `json:"hp_percent"`    // this form's HP as a fraction of the character's own full HP (1.5 = half as much again)
 	WalkSpeed      float64           `json:"walk_speed"`
 	Radius         float64           `json:"radius"`
 	Duration       float64           `json:"duration"`
@@ -438,7 +439,8 @@ type InfernoCfg struct {
 // makes keep these numbers after it has changed back.
 type CharizardGmaxCfg struct {
 	RingDuration float64        `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
-	MaxHP        int            `json:"max_hp"`
+	MaxHP        int            `json:"-"`             // derived: the character's full HP × `hp_percent`
+	HPPercent    float64        `json:"hp_percent"`    // this form's HP as a fraction of the character's own full HP (1.5 = half as much again)
 	WalkSpeed    float64        `json:"walk_speed"`
 	Radius       float64        `json:"radius"`
 	Duration     float64        `json:"duration"`
@@ -521,7 +523,8 @@ type DevourCfg struct {
 // gengar.ghost_fire's), breathed only in front of it, `ghost_fire.angle` degrees wide.
 type GengarGmaxCfg struct {
 	RingDuration float64   `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
-	MaxHP        int       `json:"max_hp"`
+	MaxHP        int       `json:"-"`             // derived: the character's full HP × `hp_percent`
+	HPPercent    float64   `json:"hp_percent"`    // this form's HP as a fraction of the character's own full HP (1.5 = half as much again)
 	WalkSpeed    float64   `json:"walk_speed"`
 	Radius       float64   `json:"radius"`
 	Duration     float64   `json:"duration"`
@@ -535,6 +538,8 @@ type GengarGmaxCfg struct {
 type Config struct {
 	// AirScale makes a character look bigger the higher it is above the ground: its picture is drawn (1 + air_scale x height / 100) times as big. 0 = no change. Only the picture; the body (radius) is not changed.
 	AirScale float64 `json:"air_scale"`
+	// HP is the shared base HP; each character's full HP is HP × its `hp_percent` / 100 (rounded), e.g. HP 200 and hp_percent 70 = 140. The Gigantamax forms and the dummy keep their own max_hp.
+	HP int `json:"hp"`
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
 	// ring is done; Pikachu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
 	RingInterruptLoss float64 `json:"ring_interrupt_loss"`
@@ -545,7 +550,8 @@ type Config struct {
 		Web    CourtConfig `json:"web"`
 	} `json:"court"`
 	Pikachu struct {
-		MaxHP     int     `json:"max_hp"`
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
 		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		// Volt Tackle (the main button): Pikachu, wrapped in lightning, dashes `distance` in `duration` along the
@@ -644,7 +650,8 @@ type Config struct {
 		Ultimate Ultimate `json:"ultimate"` // how fast the charge for Thousand Volt fills
 	} `json:"pikachu"`
 	Snorlax struct {
-		MaxHP     int     `json:"max_hp"`
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
 		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		Jump      struct {
@@ -687,7 +694,8 @@ type Config struct {
 		Sleep    SleepCfg `json:"sleep"`
 	} `json:"snorlax"`
 	Charizard struct {
-		MaxHP       int            `json:"max_hp"`
+		MaxHP       int            `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent   float64        `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed   float64        `json:"walk_speed"`
 		Radius      float64        `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		Fly         FlyCfg         `json:"fly"`
@@ -698,7 +706,8 @@ type Config struct {
 		Gigantamax CharizardGmaxCfg `json:"gigantamax"`
 	} `json:"charizard"`
 	Chikorita struct {
-		MaxHP     int     `json:"max_hp"`
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
 		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		// Leaf Slash (the main button): Chikorita hops `jump_distance` the way it is walking, `jump_duration` seconds
@@ -793,7 +802,8 @@ type Config struct {
 		} `json:"giant_vines"`
 	} `json:"chikorita"`
 	Vulpix struct {
-		MaxHP     int     `json:"max_hp"`
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
 		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		// Frost Field (the main button): Vulpix rides an iceberg for `spray_duration` seconds, sliding at
@@ -890,15 +900,16 @@ type Config struct {
 				Radius         float64 `json:"radius"`
 				FreezeDuration float64 `json:"freeze_duration"`
 				Scale          float64 `json:"scale"`
-				Height         float64 `json:"height"` // looks only: how high above the ground it starts, in pixels
+				Height         float64 `json:"height"`         // looks only: how high above the ground it starts, in pixels
 				ShardDuration  float64 `json:"shard_duration"` // looks only: seconds the shards of ice thrown out by the landing last before they are gone
 				CrackDuration  float64 `json:"crack_duration"` // looks only: seconds the crater and the cracks in the ground last
-				Angle          float64 `json:"angle"`  // looks only: the angle it comes down at, in degrees above the ground (90: straight down), 1..90
+				Angle          float64 `json:"angle"`          // looks only: the angle it comes down at, in degrees above the ground (90: straight down), 1..90
 			} `json:"meteor"`
 		} `json:"glaciate"`
 	} `json:"vulpix"`
 	Rowlet struct {
-		MaxHP     int     `json:"max_hp"`
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
 		Radius    float64 `json:"radius"`   // body size: drawn at this size, and it widens what skills can hit
 		FlyHigh   float64 `json:"fly_high"` // Rowlet is always this high in the air: only skills whose min_height..max_height take it in can hurt it
@@ -1004,7 +1015,8 @@ type Config struct {
 	// Magikarp evolves into Gyarados (the red one): each hop it lands from counts, and the `evolve_hops`-th landing
 	// evolves it, keeping the share of its HP it has left. The two have their own HP, speed and size.
 	Magikarp struct {
-		MaxHP      int     `json:"max_hp"`
+		MaxHP      int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed  float64 `json:"walk_speed"`
 		Radius     float64 `json:"radius"`
 		EvolveHops int     `json:"evolve_hops"`
@@ -1022,7 +1034,8 @@ type Config struct {
 		} `json:"jump"`
 	} `json:"magikarp"`
 	Gyarados struct {
-		MaxHP     int     `json:"max_hp"`
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
 		Radius    float64 `json:"radius"`
 		// Surf (the main button; the block is still called "wave"): Gyarados calls up a wave for `summon_duration`
@@ -1079,7 +1092,8 @@ type Config struct {
 	// that do not come back (`ghost_fire_radius` big). They have no HP, and the whole burst hurts the opponent at most once (`ghost_fire_damage`),
 	// however many of them touch it. `ball_scale` only makes the drawn ball bigger.
 	Gengar struct {
-		MaxHP       int     `json:"max_hp"`
+		MaxHP       int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent   float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed   float64 `json:"walk_speed"`
 		Radius      float64 `json:"radius"`
 		ShadowSneak struct {
@@ -1157,7 +1171,8 @@ type Config struct {
 
 // BrawlerCfg is the numbers of one of the two brawlers (Ash and Machamp): the tree slam, the comet punch and the rock tomb.
 type BrawlerCfg struct {
-	MaxHP     int      `json:"max_hp"`
+	MaxHP     int      `json:"-"`          // derived: top-level `hp` × `hp_percent`
+	HPPercent float64  `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp` (0.875 = 87.5%)
 	WalkSpeed float64  `json:"walk_speed"`
 	Radius    float64  `json:"radius"`
 	Ultimate  Ultimate `json:"ultimate"` // Ash only (Machamp has none): the charge the Megaton Punch, which is his ultimate (Z), needs
@@ -1279,6 +1294,7 @@ type BrawlerCfg struct {
 
 func DefaultConfig() Config {
 	var c Config
+	c.HP = 100
 	c.RingInterruptLoss = 1
 	c.Court.Mobile = CourtConfig{MinWidth: arenaH, MinLength: arenaW, MaxWidth: arenaH, MaxLength: arenaW, ZoomInDistance: 500, ZoomOutDistance: 800, ZoomSpeed: 0.5} // no zoom: the window is the whole court
 	c.Court.Web = c.Court.Mobile
@@ -1662,6 +1678,7 @@ func DefaultConfig() Config {
 		FireRadius: 380, FireDuration: 8, FireDamage: 6, FireInterval: 0.5, FireMaxHeight: 30}
 	cg.FireBreath.Radius, cg.FireBreath.Damage, cg.FireBreath.HP, cg.FireBreath.Quantity = 28, 6, 12, 30
 	cg.SeismicToss.Radius, cg.SeismicToss.Damage, cg.SeismicToss.FireRadius = 160, 60, 320
+	c.setHPPercents() // the defaults above are written as HP (of a shared 100), so the percents follow from them
 	return c
 }
 
@@ -1682,6 +1699,7 @@ func LoadConfig(path string) (Config, error) {
 	if err := dec.Decode(&c); err != nil {
 		return c, fmt.Errorf("%s: %w", path, err)
 	}
+	c.applyHPPercents()
 	if err := c.validate(); err != nil {
 		return c, fmt.Errorf("%s: %w", path, err)
 	}
@@ -2766,7 +2784,8 @@ func (c *Config) brawlerOf(kind int) *BrawlerCfg {
 
 // jigglypuffCfg and rollKickCfg are Config.Jigglypuff and its roll kick (see there).
 type jigglypuffCfg struct {
-	MaxHP       int     `json:"max_hp"`
+	MaxHP       int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+	HPPercent   float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp` (0.875 = 87.5%)
 	WalkSpeed   float64 `json:"walk_speed"`
 	Radius      float64 `json:"radius"`
 	Gravity     float64 `json:"gravity"`      // pulls the foes it throws (a stomped or kicked foe is a ball)
@@ -2862,4 +2881,41 @@ type rollKickCfg struct {
 	SelfHeight   float64 `json:"self_height"`
 	SelfDistance float64 `json:"self_distance"`
 	Cooldown     float64 `json:"cooldown"`
+}
+
+// hpFields is every full HP next to its fraction of a base: the shared `hp` for a character (base nil), the character's own full HP for a Gigantamax form. Characters come first, so a form's base is already set when it is worked out.
+func (c *Config) hpFields() []struct {
+	max, base *int
+	pct       *float64
+} {
+	type f = struct {
+		max, base *int
+		pct       *float64
+	}
+	return []f{
+		{&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
+		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
+		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
+		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
+		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
+		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
+	}
+}
+
+// setHPPercents turns the defaults' HP values into fractions of their base.
+func (c *Config) setHPPercents() {
+	for _, f := range c.hpFields() {
+		*f.pct = float64(*f.max) / float64(*f.base)
+	}
+}
+
+// applyHPPercents sets every full HP from its base and fraction (at least 1 once the fraction is above 0; a fraction of 0 stays 0 and fails validation).
+func (c *Config) applyHPPercents() {
+	for _, f := range c.hpFields() {
+		*f.max = int(math.Round(float64(*f.base) * *f.pct))
+		if *f.max < 1 && *f.pct > 0 {
+			*f.max = 1
+		}
+	}
 }

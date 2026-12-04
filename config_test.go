@@ -108,18 +108,18 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		"old flat court key":                           `{"court":{"width":600}}`,
 		"zero pikachu radius":                          `{"pikachu":{"radius":0}}`,
 		"negative snorlax radius":                      `{"snorlax":{"radius":-1}}`,
-		"zero pikachu hp":                              `{"pikachu":{"max_hp":0}}`,
-		"zero snorlax hp":                              `{"snorlax":{"max_hp":0}}`,
+		"zero pikachu hp":                              `{"pikachu":{"hp_percent":0}}`,
+		"zero snorlax hp":                              `{"snorlax":{"hp_percent":0}}`,
 		"zero pikachu speed":                           `{"pikachu":{"walk_speed":0}}`,
 		"negative snorlax speed":                       `{"snorlax":{"walk_speed":-5}}`,
-		"fractional hp":                                `{"pikachu":{"max_hp":99.5}}`,
+		"retired max_hp key":                           `{"pikachu":{"max_hp":100}}`,
 		"negative air speed rising":                    `{"snorlax":{"jump":{"air_speed_first_half":-1}}}`,
 		"negative air speed falling":                   `{"snorlax":{"jump":{"air_speed_second_half":-1}}}`,
 		"retired air_speed key":                        `{"snorlax":{"air_speed":100}}`,
 		"negative jump cooldown":                       `{"snorlax":{"jump":{"cooldown":-1}}}`,
 		"misspelt snorlax key":                         `{"snorlax":{"jump":{"air_spead":10}}}`,
 		"misspelt thunder key":                         `{"pikachu":{"thunder":{"dealy":1}}}`,
-		"charizard max_hp 0":                           `{"charizard":{"max_hp":0}}`,
+		"charizard hp_percent 0":                       `{"charizard":{"hp_percent":0}}`,
 		"charizard walk_speed 0":                       `{"charizard":{"walk_speed":0}}`,
 		"charizard radius -1":                          `{"charizard":{"radius":-1}}`,
 		"charizard fly duration 0":                     `{"charizard":{"fly":{"duration":0}}}`,
@@ -344,5 +344,26 @@ func TestAirScaleIsCheckedAndSentToThePage(t *testing.T) {
 	}
 	if !strings.Contains(string(hiMessage(cfg, "web", cfg.Court.Web.size(), 0)), `"air":0.5`) {
 		t.Fatal("hi should carry air_scale")
+	}
+}
+
+// Every character's full HP is the shared `hp` times its `hp_percent`.
+func TestHPIsSharedHPTimesPercent(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.json")
+	if err := os.WriteFile(path, []byte(`{"hp":200,"pikachu":{"hp_percent":0.7},"snorlax":{"hp_percent":1.3},"charizard":{"hp_percent":1,"gigantamax":{"hp_percent":1.5}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	c, err := LoadConfig(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Pikachu.MaxHP != 140 || c.Snorlax.MaxHP != 260 {
+		t.Fatalf("pikachu %d snorlax %d, want 140 and 260", c.Pikachu.MaxHP, c.Snorlax.MaxHP)
+	}
+	if c.Charizard.Gigantamax.MaxHP != 300 {
+		t.Fatalf("gigantamax charizard hp %d, want 300", c.Charizard.Gigantamax.MaxHP)
+	}
+	if DefaultConfig().Charizard.MaxHP != 120 {
+		t.Fatalf("the defaults must keep charizard at 120")
 	}
 }
