@@ -66,8 +66,8 @@ type greninjaCfg struct {
 		CloneContactDamage   int     `json:"clone_contact_damage"` // the same for a giant shuriken a clone threw
 		ContactDamage        int     `json:"contact_damage"`       // what it takes off a projectile it runs into
 		ExplosionRadius      float64 `json:"explosion_radius"`
-		CloneExplosionDamage int     `json:"clone_explosion_damage"` // the same for the giant shurikens the clones threw: they hurt each foe once among them, as the body's do
-		ExplosionDamage      int     `json:"explosion_damage"`       // once per foe for each cast and for each of the two groups (the body's and the clones'), however many of its shurikens blast it
+		CloneExplosionDamage int     `json:"clone_explosion_damage"` // the same for a giant shuriken a clone threw
+		ExplosionDamage      int     `json:"explosion_damage"`       // what each giant shuriken the body threw does to every foe in its blast: the body's and each clone's all hurt, so they add up
 		LaunchHeight         float64 `json:"launch_height"`          // how high a foe it blasts is thrown (a foe already in the air from it is only put back to this height)
 		LaunchDuration       float64 `json:"launch_duration"`        // seconds it hangs helpless up there
 		Scale                float64 `json:"scale"`                  // only the size on the page
@@ -262,19 +262,14 @@ func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate, dt float64) ([]
 
 func (g *Game) throwGiants(i int) []Event {
 	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
-	body, clones := new([maxSlots]bool), new([maxSlots]bool) // the foes each group's blasts have hurt already
 	for _, at := range g.throwers(i) {
 		ux, uy := g.aimFrom(i, at.X, at.Y)
-		burst := body
-		if at.Clone {
-			burst = clones
-		}
-		g.Balls = append(g.Balls, Ball{K: ballGiantStar, Owner: i, HP: gs.HP, DX: ux, DY: uy, X: at.X, Y: at.Y, Burst: burst, Clone: at.Clone})
+		g.Balls = append(g.Balls, Ball{K: ballGiantStar, Owner: i, HP: gs.HP, DX: ux, DY: uy, X: at.X, Y: at.Y, Clone: at.Clone})
 	}
 	return []Event{{T: "gult", X: p.X, Y: p.Y}}
 }
 
-// giantBlast is where a giant shuriken bursts: the foes in the blast take the damage (once per cast) and are thrown up into the air.
+// giantBlast is where a giant shuriken bursts: every foe in the blast takes its damage (each shuriken of the cast hurts on its own) and is thrown up into the air.
 func (g *Game) giantBlast(b *Ball) []Event {
 	gs := g.cfg.Greninja.GiantShuriken
 	defer g.ultimateDamage()()
@@ -284,15 +279,10 @@ func (g *Game) giantBlast(b *Ball) []Event {
 		if !gs.Reach.hits(foe) || math.Hypot(foe.X-b.X, foe.Y-b.Y) > gs.ExplosionRadius+g.radius(j) {
 			continue
 		}
-		if b.Burst == nil || !b.Burst[j] {
-			if b.Burst != nil {
-				b.Burst[j] = true
-			}
-			if b.Clone {
-				g.hit(foe, gs.CloneExplosionDamage)
-			} else {
-				g.hit(foe, gs.ExplosionDamage)
-			}
+		if b.Clone {
+			g.hit(foe, gs.CloneExplosionDamage)
+		} else {
+			g.hit(foe, gs.ExplosionDamage)
 		}
 		g.relaunch(foe, gs.LaunchHeight, gs.LaunchDuration) // up it goes; a second blast only starts the hang over, the height does not add up
 	}

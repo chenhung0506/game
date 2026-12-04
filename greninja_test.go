@@ -140,7 +140,7 @@ func TestWaterShurikenIsThrownByBodyAndEveryClone(t *testing.T) {
 }
 
 // The ultimate needs a full charge, throws a giant one from the body and each clone, and a blast hurts once per cast but pushes every time.
-func TestGiantShurikenNeedsChargeThrowsFromClonesAndBlastsOncePerFoe(t *testing.T) {
+func TestGiantShurikenNeedsChargeThrowsFromClonesAndEveryOneBlasts(t *testing.T) {
 	g := gnGame()
 	g.addClone(0, 300, 400)
 	g.P[0].In = Input{Ult: true}
@@ -167,13 +167,11 @@ func TestGiantShurikenNeedsChargeThrowsFromClonesAndBlastsOncePerFoe(t *testing.
 		t.Fatalf("%d giant shurikens, charge %v: want 2 and the charge spent", n, g.P[0].Charge)
 	}
 	g.P[0].In = Input{}
-	x0 := g.P[1].X
 	steps(g, 90)
 	gs := g.cfg.Greninja.GiantShuriken
-	if g.P[1].HP < g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage-gs.CloneExplosionDamage { // a cast hurts each foe once for the body and once for the clones
-		t.Fatalf("foe HP %d: hurt more than that by one cast", g.P[1].HP)
+	if lost := g.cfg.maxHPOf(pikachu) - g.P[1].HP; lost != gs.ExplosionDamage+gs.CloneExplosionDamage { // the body's and the clone's shuriken each hurt
+		t.Fatalf("foe lost %d, want %d: every giant shuriken hurts", lost, gs.ExplosionDamage+gs.CloneExplosionDamage)
 	}
-	_ = x0
 	if !g.P[1].Juggle && g.P[1].Z <= 0 {
 		t.Fatalf("foe Z %v: not thrown up", g.P[1].Z)
 	}

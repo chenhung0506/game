@@ -1498,7 +1498,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 						b.Hits |= 1 << j
 						g.hit(foe, xs.CloneDamage)
 						g.stun(foe, xs.Stun)
-						events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale})
+						events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale, K: 1})
 					}
 				}
 				if b.X == x0 && b.Y == y0 {
