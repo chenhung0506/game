@@ -561,7 +561,7 @@
       "mass": 20,
       "duration": 8,
       "marks_to_sleep": 3,
-      "sleep_duration": 5,
+      "sleep_duration": 3.5,
       "mark_duration": 10,
       "sway_width": 100,
       "sway_length": 140,
