@@ -1520,7 +1520,7 @@ func DefaultConfig() Config {
 	gn.GiantShuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gn.GiantShuriken.Speed, gn.GiantShuriken.Radius, gn.GiantShuriken.HP, gn.GiantShuriken.Mass = 420, 40, 20, 80
 	gn.GiantShuriken.ContactDamage, gn.GiantShuriken.ExplosionRadius, gn.GiantShuriken.ExplosionDamage = 10, 150, 25
-	gn.GiantShuriken.Knockback, gn.GiantShuriken.Scale = 220, 1
+	gn.GiantShuriken.LaunchHeight, gn.GiantShuriken.LaunchDuration, gn.GiantShuriken.Scale = 120, 1.2, 1
 	jp := &c.Jigglypuff
 	jp.Gravity, jp.SelfGravity = 1500, 1500
 	jp.Jump = jumpCfg{Reach: Reach{MinHeight: 0, MaxHeight: 12}, Height: 120, Duration: 0.8, Cooldown: 4, SlamRadius: 110, Damage: 12, AirSpeedFirstHalf: 160, AirSpeedSecondHalf: 160, CatchRadius: 70, FoeDamage: 15, FoeStunDuration: 1, SlamSpeed: 900, FoeBounceHeight: 100, FoeBounceDistance: 60}

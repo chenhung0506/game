@@ -116,7 +116,7 @@ const HELP = [
   '你是怪力　移動 WASD　空白鍵＝上鉤拳（朝按住的方向滑一步，接著朝敵人衝過去給他一記上鉤拳，打中的敵人受傷、不會被推開，而是被打飛到空中動彈不得）　J＝子彈拳（一直朝敵人衝過去，前方不斷出現一堆拳頭打人，拳頭有血量，會被其他招式打掉）　K＝飛膝踢（直接朝敵人飛身踢過去，踢中的敵人受傷、被踢飛並被打暈）　L＝極巨化（絕招，蓄能滿了才能放：變成又大又壯的極巨化怪力一段時間，血量、速度和招式的數值都換成極巨化的；這段時間空白鍵變成爆裂拳（先朝方向鍵滑一步，再定身蓄力，朝敵人揮出拳頭，拳頭周圍的空中和地面接連出現黑白爆炸，炸中的敵人被炸上天，被炸中越多次飛越高）、K 變成閃電拳：定身蓄力，朝敵人揮出巨大的拳頭，打中的同時一道巨大的閃電從天而降）',
   '你是梗鬼　移動 WASD　空白鍵＝暗影潛行（潛進地面快速移動一陣子，這時一般招式打不到你，地上會有一大片黑影標出你的位置，碰到黑影的敵人不能出招，潛行中也不能用其他招）　J＝鬼火（朝四面八方放出一圈紫色鬼火，飛出去之後會飛回你身上，你一直走它們就一直追）　K＝影子球（按住 K 或小按鈕選方向，放開才發射；輕點就朝敵人；定身蓄力一下後，球筆直飛出去，碰到敵人、牆或被打爆就爆炸，會把範圍內的敵人往中心吸過去一陣子，並向外炸出一圈不會回頭的紫色火焰；球有血量，敵人的招式和飛行物可以提早打爆它）　L＝極巨化（絕招，蓄能滿了才能用；變成又大又厚的極巨化梗鬼一陣子：空白鍵＝舔舌（定身蓄力一下，舌頭朝敵人伸出去，碰到的敵人受傷、被擊暈、被拉回你身邊，再被你啃一口並再次擊暈；沒碰到舌頭就縮回來）　K＝吞噬（以自己為中心把範圍內的敵人拉過來，更近的範圍內的敵人還不能出招，拉人和沈默的時間各自計算）　J＝鬼火（只朝正前方扇形噴出）；鬼火、潛行與影子球在變身期間換成這三招）',
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
-  '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並擊退）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
+  '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）',
 ];
 const ghosts = []; // dash afterimages
@@ -718,9 +718,10 @@ function el(c, x, y, rx, ry, fill, rot = 0) { c.fillStyle = fill; c.beginPath();
 const GN_OUT='rgba(20,15,50,.6)';
 function gnOv(c,x,y,rx,ry,fill,rot=0,line=GN_OUT){c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,7);c.fill();if(line){c.strokeStyle=line;c.lineWidth=0.7;c.stroke();}}
 function gnPoly(c,pts,fill,line=GN_OUT){c.fillStyle=fill;c.beginPath();pts.forEach(([px,py],i)=>(i?c.lineTo(px,py):c.moveTo(px,py)));c.closePath();c.fill();if(line){c.strokeStyle=line;c.lineWidth=0.7;c.lineJoin='round';c.stroke();}}
-function artGreninjaFront(c,x,y,t){
+function artGreninjaFront(c,x,y,t,rp){
   const B='#2c40b4',BD='#1a2788',LB='#6f9be8',YL='#f3d968',CR='#f6ecb4',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
-  const sw=Math.sin(t*2.2), bob=sw*0.5;
+  const R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0; // running: ph is the stride phase, mv how much it runs (0..1)
+  const sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.4*mv:sw*0.5, lift=(s)=>R?Math.max(0,Math.sin(ph+(s>0?Math.PI:0)))*4.5*mv:0; // lift: how high the foot on side s is raised
   const webbed=(wx,wy,s,L)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
     const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+Math.cos(a)*L*k];
     for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
@@ -733,6 +734,7 @@ function artGreninjaFront(c,x,y,t){
   gnOv(c,0,13,3.2,3.6,BD); // pelvis between the thighs
   // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
   for(const s of [-1,1]){
+    c.save();c.translate(0,R?Math.sin(ph+(s>0?0:Math.PI))*2.4*mv:0); // the arms swing against the legs
     const P=[[s*8,3],[s*12.6,10.6]];
     { // the upper arm: a muscle, swelling on the outer side in the middle and narrowing to the elbow
       const [[sx,sy],[ex,ey]]=P,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx*s<0){nx=-nx;ny=-ny;} // n points away from the body
@@ -749,6 +751,7 @@ function artGreninjaFront(c,x,y,t){
     gnOv(c,s*13.7,10,0.95,1.35,W,-s*25*Math.PI/180,null); // an oval spot on the outer side of the elbow
     gnOv(c,s*13.8,16.1,1.1,1.1,BD,0,null); // covers the rounded end of the arm outline: no line between the arm and the hand
     webbed(s*13.8,16.3,s,3.8);
+    c.restore();
   }
   // torso: a barrel chest that bulges at the pecs and narrows to the waist and the crotch; the yellow bib follows the pecs
   c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
@@ -759,14 +762,14 @@ function artGreninjaFront(c,x,y,t){
   c.bezierCurveTo(3.9,8,5.6,6.2,4.6,3.4);c.quadraticCurveTo(2,2.3,0,5);c.closePath();c.fill();c.stroke();
   // legs: thin lower legs ending in webbed three-toed feet, with a yellow mark
   for(const s of [-1,1]){
-    gnPoly(c,[[s*4.6,19],[s*7.6,19],[s*7,25],[s*5,25]],B);
-    webbed(s*5.9,24.4,s,5.2); // the foot: same as the hand
+    gnPoly(c,[[s*4.6,19-lift(s)*0.5],[s*7.6,19-lift(s)*0.5],[s*7,25-lift(s)],[s*5,25-lift(s)]],B);
+    webbed(s*5.9,24.4-lift(s),s,5.2); // the foot: same as the hand
   }
   // thighs: big round, a light-blue diamond on top and a white round spot on the knee
   for(const s of [-1,1]){
-    gnOv(c,s*5.9,14.6,3.8,6,B);
+    gnOv(c,s*5.9,14.6-lift(s)*0.5,3.8,6,B);
     gnPoly(c,[[s*5.9,10.2],[s*7.7,12.6],[s*5.9,15],[s*4.1,12.6]],LB,null);
-    gnOv(c,s*7.2,19.2,2.1,2.8,W);
+    gnOv(c,s*7.2,19.2-lift(s)*0.7,2.1,2.8,W);
   }
   { // the flung end: a thick tongue that arches out and sags a little at the tip, with a round end
     const p0=[-7,-2.2],p1=[-14,-5],p2=[-22,-4.4+sw*0.6],p3=[-29,2.6+sw*1.2],N=26,pts=[];
@@ -801,9 +804,10 @@ function artGreninjaFront(c,x,y,t){
   gnPoly(c,[[-2.6,-2.2],[2.6,-2.2],[1,0.4],[-1,0.4]],RDD,null);
   c.restore();
 }
-function artGreninjaBack(c,x,y,t){
+function artGreninjaBack(c,x,y,t,rp){
   const B='#2c40b4',BD='#1a2788',LB='#6f9be8',YL='#f3d968',CR='#f6ecb4',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
-  const sw=Math.sin(t*2.2), bob=sw*0.5;
+  const R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0; // running: ph is the stride phase, mv how much it runs (0..1)
+  const sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.4*mv:sw*0.5, lift=(s)=>R?Math.max(0,Math.sin(ph+(s>0?Math.PI:0)))*4.5*mv:0; // lift: how high the foot on side s is raised
   const webbed=(wx,wy,s,L)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
     const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+Math.cos(a)*L*k];
     for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
@@ -816,6 +820,7 @@ function artGreninjaBack(c,x,y,t){
   gnOv(c,0,13,3.2,3.6,BD); // pelvis between the thighs
   // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
   for(const s of [-1,1]){
+    c.save();c.translate(0,R?Math.sin(ph+(s>0?0:Math.PI))*2.4*mv:0);
     const P=[[s*8,3],[s*12.6,10.6]];
     { // the upper arm: a muscle, swelling on the outer side in the middle and narrowing to the elbow
       const [[sx,sy],[ex,ey]]=P,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx*s<0){nx=-nx;ny=-ny;} // n points away from the body
@@ -831,6 +836,7 @@ function artGreninjaBack(c,x,y,t){
     gnOv(c,s*12.6,10.6,2.5,2.5,B,0,null); // the elbow, no line round it
     gnOv(c,s*13.8,16.1,1.1,1.1,BD,0,null); // covers the rounded end of the arm outline: no line between the arm and the hand
     webbed(s*13.8,16.3,s,3.8);
+    c.restore();
   }
   // torso: a barrel chest that bulges at the pecs and narrows to the waist and the crotch; the yellow bib follows the pecs
   c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
@@ -840,12 +846,12 @@ function artGreninjaBack(c,x,y,t){
   for(const s of [-1,1]){ c.beginPath();c.moveTo(s*1,4.6);c.quadraticCurveTo(s*4.2,6,s*5.2,9.4);c.stroke(); } // the shoulder blades
   // legs: thin lower legs ending in webbed three-toed feet, with a yellow mark
   for(const s of [-1,1]){
-    gnPoly(c,[[s*4.6,19],[s*7.6,19],[s*7,25],[s*5,25]],B);
-    webbed(s*5.9,24.4,s,5.2); // the foot: same as the hand
+    gnPoly(c,[[s*4.6,19-lift(s)*0.5],[s*7.6,19-lift(s)*0.5],[s*7,25-lift(s)],[s*5,25-lift(s)]],B);
+    webbed(s*5.9,24.4-lift(s),s,5.2); // the foot: same as the hand
   }
   // thighs: big round, a light-blue diamond on top and a white round spot on the knee
   for(const s of [-1,1]){
-    gnOv(c,s*5.9,14.6,3.8,6,B);
+    gnOv(c,s*5.9,14.6-lift(s)*0.5,3.8,6,B);
   }
   { // the flung end: a thick tongue that arches out and sags a little at the tip, with a round end
     const p0=[7,-2.2],p1=[14,-5],p2=[22,-4.4+sw*0.6],p3=[29,2.6+sw*1.2],N=26,pts=[];
@@ -867,9 +873,15 @@ function artGreninjaBack(c,x,y,t){
   gnOv(c,0,0.4,10,3.4,RD); // the ring of the scarf over the lower part of the head
   c.restore();
 }
-function artGreninjaSide(c,x,y,t){ // facing right
+function artGreninjaSide(c,x,y,t,rp){ // facing right
   const B='#2c40b4',BD='#1a2788',SD='#141d6a',LB='#6f9be8',YL='#f3d968',CH='#f3e6a6',CHD='#d9cb8a',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
-  const sw=Math.sin(t*2.2), bob=sw*0.5;
+  const R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0,sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.6*mv:sw*0.5;
+  const leg=(phi,dark)=>{ // a running leg: the thigh swings forward and back, the shin folds up behind on the way forward
+    const a=Math.sin(phi)*1.0*mv,k=Math.max(0,-Math.cos(phi))*1.5*mv,hx=1.4,hy=15.6,kx=hx+Math.sin(a)*6.4,ky=hy+Math.cos(a)*5.2,fa=a-k,fx=kx+Math.sin(fa)*6,fy=ky+Math.cos(fa)*6;
+    gnOv(c,(hx+kx)/2,(hy+ky)/2,6,3.6,dark?SD:B,Math.PI/2-a);
+    limb([[kx,ky],[fx,fy]],1.7,1.1,dark?SD:B); fan(fx,fy+0.1,0.1+fa*-0.4,5,0.6,dark);
+    if(!dark){ gnOv(c,kx+0.8,ky,1.9,2.4,W,0.3); }
+  };
   const fan=(wx,wy,ang,L,spread,dark)=>{ // three thin fingers/toes fanning round the angle ang (0 = right, y down), a round pad on each tip, pale webbing between
     const PAD=dark?'#605d9c':'#7d79bf',WEB=dark?'#d9cf9c':'#fff6c9',angs=[-spread,0,spread],tip=(a,k=1)=>[wx+Math.cos(ang+a)*L*k,wy+Math.sin(ang+a)*L*k];
     for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
@@ -885,13 +897,17 @@ function artGreninjaSide(c,x,y,t){ // facing right
     gnPoly(c,L.concat(R.reverse()),fill);
   };
   c.save();c.translate(x,y+bob);
+  if(R){c.translate(0,11);c.rotate(0.16*mv);c.translate(0,-11);} // leaning into the run
   // the far arm and the far leg, darker and a little behind
+  if(R){ const aa=Math.sin(ph)*1.1*mv; // the far arm swings opposite the near one
+    limb([[-1,4],[-1+Math.sin(aa)*4,4+Math.cos(aa)*7],[-1+Math.sin(aa)*5+Math.cos(aa)*3,4+Math.cos(aa)*7+Math.sin(aa)*-4+4]],1.5,0.8,SD); leg(ph+Math.PI,true); }
+  else {
   limb([[-1,4],[1,11],[4.2,16]],1.5,0.8,SD); fan(4.4,16.2,1.25,3.4,0.6,true);
   gnPoly(c,[[-1,12],[-3,18],[-5,20.5],[-1,20]],SD,null);
   gnOv(c,-2.6,15.8,5.6,3.4,SD,0.95);
-  limb([[0.6,19.5],[-2.4,23.6],[-5.2,26.6]],1.6,1.0,SD); fan(-5,26.7,0.1,5,0.55,true);
+  limb([[0.6,19.5],[-2.4,23.6],[-5.2,26.6]],1.6,1.0,SD); fan(-5,26.7,0.1,5,0.55,true); }
   // the scarf's flung end streaming behind
-  { const p0=[-2,-2],p1=[-9,-6],p2=[-17,-5.4+sw*0.6],p3=[-25,0.6+sw*1.2],N=26,pts=[];
+  { const p0=[-2,-2],p1=[-9,-6+mv*1.5],p2=[-17-mv*3,-5.4+sw*0.6-mv*2.5+(R?Math.sin(ph*2)*1.2:0)],p3=[-25-mv*6,0.6+sw*1.2-mv*6+(R?Math.sin(ph*2+1)*1.8:0)],N=26,pts=[];
     for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
     c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
     c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
@@ -901,10 +917,13 @@ function artGreninjaSide(c,x,y,t){ // facing right
   c.moveTo(-1,0);c.bezierCurveTo(-7.5,1,-8,8,-4,12.6);c.lineTo(2.6,13.4);c.bezierCurveTo(5.6,9.4,7.6,5,4.8,0);c.closePath();c.fill();c.stroke();
   c.fillStyle=YL;c.beginPath();c.moveTo(4.6,1.6);c.bezierCurveTo(6.6,5,5.4,8.6,2.8,12.6);c.lineTo(0.4,12.8);c.bezierCurveTo(2.4,9,3.2,5,2.2,2);c.closePath();c.fill();c.stroke();
   // the near leg: a big thigh forward, the knee spot, the shin back, the foot flat
+  if(R){ leg(ph,false); gnPoly(c,[[-0.4,12.6],[1.6,13.6],[0.6,16.4],[-1.4,15.4]],LB,null); }
+  else {
   limb([[4.8,19],[1.6,23.4],[-1.8,26.6]],1.9,1.2,B); fan(-1.6,26.7,0.1,5.2,0.6,false);
   gnOv(c,1.2,15.6,6.4,3.9,B,0.95);
   gnPoly(c,[[-0.4,12.6],[1.6,13.6],[0.6,16.4],[-1.4,15.4]],LB,null);
-  gnOv(c,4.8,19.4,1.9,2.4,W,0.3);
+  gnOv(c,4.8,19.4,1.9,2.4,W,0.3); }
+  c.save(); if(R){c.translate(2,3.6);c.rotate(-Math.sin(ph)*0.9*mv);c.translate(-2,-3.6);}
   // the near arm, hanging forward: a muscle, an elbow with its spot, a tapered forearm, the hand
   { const sx=2,sy=3.6,ex=3.4,ey=11,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx<0){nx=-nx;ny=-ny;} // the swell is on the front
     const out=[],inn=[];for(let i=0;i<=14;i++){const u=i/14,k=Math.sin(Math.PI*u),px=sx+dx*u,py=sy+dy*u,bw=1.0+0.7*(1-u);out.push([px+nx*(bw+1.0*k),py+ny*(bw+1.0*k)]);inn.push([px-nx*(bw-0.1+0.3*k),py-ny*(bw-0.1+0.3*k)]);}
@@ -914,6 +933,7 @@ function artGreninjaSide(c,x,y,t){ // facing right
   gnOv(c,3.4,11,2.5,2.5,B,0,null);
   gnOv(c,2.4,10.4,0.95,1.35,W,0.4,null);
   gnOv(c,7.4,15.6,1.1,1.1,BD,0,null); fan(7.4,15.8,1.2,3.8,0.6,false);
+  c.restore();
   c.save();c.translate(-1.2,2.2);
   // the head: a snout to the right, the pale ear sweeping up and back, a dark crest, the eye and the wedge
     gnPoly(c,[[3.6,-13.8],[-4.5,-12.6],[-11.2,-27]],CH);
@@ -935,10 +955,10 @@ function artGreninjaSide(c,x,y,t){ // facing right
 
 
 function artGreninja(c, x, y, t, pose) {
-  const d = pose.dir;
-  if (d === 0) artGreninjaFront(c, x, y, t);
-  else if (d === 1) artGreninjaBack(c, x, y, t);
-  else { c.save(); c.translate(x, y); if (d === 2) c.scale(-1, 1); artGreninjaSide(c, 0, 0, t); c.restore(); }
+  const d = pose.dir, rp = { ph: (pose.ph || 0) * 1.3, mv: pose.mv || 0 };
+  if (d === 0) artGreninjaFront(c, x, y, t, rp);
+  else if (d === 1) artGreninjaBack(c, x, y, t, rp);
+  else { c.save(); c.translate(x, y); if (d === 2) c.scale(-1, 1); artGreninjaSide(c, 0, 0, t, rp); c.restore(); }
 }
 function art(c, kind, x, y, t, flap, pose = IDLE) {
   if (kind === 0) artPikachu(c, x, y, t, pose);

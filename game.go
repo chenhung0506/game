@@ -1487,6 +1487,22 @@ func (g *Game) stepBalls(dt float64) []Event {
 			continue
 		}
 		if b.K == ballClone {
+			if xs := g.cfg.Greninja.XSlash; b.Left > 0 && b.HP > 0 { // a clone running its X Slash: it stops where it cuts a foe or when its run is over
+				step := math.Min(xs.Speed*dt, b.Left)
+				x0, y0 := b.X, b.Y
+				b.X, b.Y = math.Min(math.Max(b.X+b.DX*step, 0), g.court.Length), math.Min(math.Max(b.Y+b.DY*step, 0), g.court.Width)
+				b.Left -= step
+				if foe, ok := g.touchedFoe(b.Owner, func(f *Player, rad float64) bool {
+					return xs.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, b.X, b.Y) <= xs.Radius+rad
+				}); ok {
+					b.Left = 0
+					g.hit(foe, xs.Damage)
+					events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale})
+				}
+				if b.X == x0 && b.Y == y0 {
+					b.Left = 0
+				}
+			}
 			if b.Life -= dt; b.HP > 0 && b.Life > 1e-9 {
 				kept = append(kept, b)
 			}

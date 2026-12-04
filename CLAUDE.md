@@ -127,7 +127,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 
 ## 忍蛙（kind 11，`greninja.go`，設定 `greninja`）
 
-分身玩法。空白鍵＝X斬（`Input.Skill`）：先在原地留一個分身，朝按住的方向以 `x_slash.speed` 衝 `distance`；身體碰到敵人（`radius`＋身體、高度在 `min/max_height`）就斬出 X（`damage`、事件 `xslash`）、當場停下並再留一個分身，沒碰到只有第一個分身。J＝分身（`Input.Clone`）：`split.count` 個分身出現在 `split.radius` 內的隨機位置，本尊瞬間跳到同範圍內隨機一點。K＝水手裏劍（`Input.Star`）：本尊與所有分身各丟 `shuriken.count` 支（`ballWater`，`angle` 度扇形，朝各自最近的敵人）。L＝巨型水手裏劍（絕招，蓄能滿立刻放，無蓄力）：本尊與每個分身各丟一顆 `ballGiantStar`，被擋下（敵人、牆、HP 歸零）就爆炸（`giantBlast`，事件 `gstarboom`）：`explosion_radius` 內敵人受 `explosion_damage`（同一次施放每個敵人只一次，`Ball.Burst`）並被擊退 `knockback`（每顆都推）。
+分身玩法。空白鍵＝X斬（`Input.Skill`）：先在原地留一個分身，朝按住的方向以 `x_slash.speed` 衝 `distance`；身體碰到敵人（`radius`＋身體、高度在 `min/max_height`）就斬出 X（`damage`、事件 `xslash`）、當場停下並再留一個分身，沒碰到只有第一個分身。J＝分身（`Input.Clone`）：`split.count` 個分身出現在 `split.radius` 內的隨機位置，本尊瞬間跳到同範圍內隨機一點。K＝水手裏劍（`Input.Star`）：本尊與所有分身各丟 `shuriken.count` 支（`ballWater`，`angle` 度扇形，朝各自最近的敵人）。L＝巨型水手裏劍（絕招，蓄能滿立刻放，無蓄力）：本尊與每個分身各丟一顆 `ballGiantStar`，被擋下（敵人、牆、HP 歸零）就爆炸（`giantBlast`，事件 `gstarboom`）：`explosion_radius` 內敵人受 `explosion_damage`（同一次施放每個敵人只一次，`Ball.Burst`）並被打飛到 `launch_height`、懸空 `launch_duration` 秒（`g.relaunch`：重複命中只重置懸空時間，高度不疊加；被別的招式抓住的人只受傷）。X斬時場上已有的分身也各自朝離自己最近的敵人斬（`Ball.Left`，碰到就停、各打一次 `damage`，不再留分身）。
 分身是 `ballClone`（`Game.Balls`，`Life`＝`clone.duration`、HP＝`clone.hp`，不動、不傷人、不是固態），被所有打投射物的招式打掉；每個本尊最多 `clone.max` 個，超過就丟掉最舊的。**電腦不會玩忍蛙**（`botKinds` 沒有它）。加了 kind 11，暴鯉龍變成 12、木樁 13：前端 `NAMES`/`PAD`/`CD`/`REF`/`beamCfgOf`/`hasBeam`/`AIMED`/`DUMMY` 都已跟著移動。美術是 `artGreninjaFront/Back/Side`（`index.html`，自己的 `gnOv/gnPoly`）。測試 `greninja_test.go`。
 
 ## 設定檔 `config.json`

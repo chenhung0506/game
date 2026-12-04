@@ -157,8 +157,14 @@ func TestGiantShurikenNeedsChargeThrowsFromClonesAndBlastsOncePerFoe(t *testing.
 	if g.P[1].HP < g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage { // a cast hurts each foe once, however many shurikens blast it
 		t.Fatalf("foe HP %d: hurt more than once by one cast", g.P[1].HP)
 	}
-	if g.P[1].X <= x0 {
-		t.Fatalf("foe at %v, was %v: not pushed back", g.P[1].X, x0)
+	_ = x0
+	if !g.P[1].Juggle && g.P[1].Z <= 0 {
+		t.Fatalf("foe Z %v: not thrown up", g.P[1].Z)
+	}
+	g.relaunch(&g.P[1], gs.LaunchHeight, gs.LaunchDuration)
+	steps(g, 60)
+	if g.P[1].Z > gs.LaunchHeight+1e-6 {
+		t.Fatalf("foe Z %v: the height stacked past %v", g.P[1].Z, gs.LaunchHeight)
 	}
 }
 
@@ -170,5 +176,25 @@ func TestGreninjaConfigLoads(t *testing.T) {
 	cfg.Greninja.Clone.HP = 0
 	if err := cfg.validate(); err == nil {
 		t.Fatal("clone hp 0 was accepted")
+	}
+}
+
+// Every clone already out slashes at the foe nearest to it too, and cuts it.
+func TestClonesSlashWithTheBody(t *testing.T) {
+	g := gnGame()
+	g.P[0].X, g.P[0].Y = 300, 900 // the body's own slash goes off to the side and misses
+	g.P[0].FX, g.P[0].FY = -1, 0
+	g.addClone(0, 700, 250) // 200 from the foe at 900,250
+	g.P[0].In = Input{Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-g.cfg.Greninja.XSlash.Damage {
+		t.Fatalf("foe HP %d, want one cut from the clone", g.P[1].HP)
+	}
+	for _, b := range g.Balls {
+		if b.K == ballClone && b.Left != 0 {
+			t.Fatal("a clone is still running")
+		}
 	}
 }

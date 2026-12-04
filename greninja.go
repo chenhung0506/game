@@ -12,7 +12,7 @@ import (
 // Substitute (J): `count` clones appear at random spots within `radius` of it, and it jumps to a random spot within `radius` too.
 // Water Shuriken (K): it and every clone of it on the field throw `count` water shurikens, `angle` degrees apart, at the nearest foe.
 // Giant Water Shuriken (L, the ultimate): it and every clone throw one giant spinning shuriken; one that is stopped bursts like an
-// Electro Ball and pushes the foes in the blast back.
+// Electro Ball and throws the foes in the blast up into the air.
 // A clone stands still and does nothing: it has `clone.hp`, lasts `clone.duration` seconds, and is hurt by every skill that hurts
 // a projectile. A body keeps at most `clone.max` clones; a new one past that takes the oldest one's place.
 type greninjaCfg struct {
@@ -61,8 +61,9 @@ type greninjaCfg struct {
 		ContactDamage   int     `json:"contact_damage"` // what it takes off a projectile it runs into
 		ExplosionRadius float64 `json:"explosion_radius"`
 		ExplosionDamage int     `json:"explosion_damage"` // once per foe for each cast, however many of its shurikens blast it
-		Knockback       float64 `json:"knockback"`
-		Scale           float64 `json:"scale"` // only the size on the page
+		LaunchHeight    float64 `json:"launch_height"`    // how high a foe it blasts is thrown (a foe already in the air from it is only put back to this height)
+		LaunchDuration  float64 `json:"launch_duration"`  // seconds it hangs helpless up there
+		Scale           float64 `json:"scale"`            // only the size on the page
 	} `json:"giant_shuriken"`
 }
 
@@ -83,8 +84,8 @@ func (c Config) validateGreninja() error {
 	if !(sh.Count >= 1 && sh.Count <= 20 && sh.Angle >= 0 && sh.Angle <= 90 && sh.Speed > 0 && sh.Radius > 0 && sh.HP >= 1 && sh.Damage >= 0 && sh.Mass >= 0 && sh.Cooldown >= 0 && sh.Scale >= 0 && sh.MinHeight <= sh.MaxHeight) {
 		return fmt.Errorf("greninja.shuriken: count 1..20, angle 0..90, speed, radius and hp above 0, damage, mass and cooldown not negative, min_height not above max_height")
 	}
-	if !(gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.Knockback >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
-		return fmt.Errorf("greninja.giant_shuriken: speed, radius, explosion_radius and hp above 0, damages, mass and knockback not negative, min_height not above max_height")
+	if !(gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.LaunchHeight >= 0 && gs.LaunchDuration >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
+		return fmt.Errorf("greninja.giant_shuriken: speed, radius, explosion_radius and hp above 0, damages, mass, launch_height and launch_duration not negative, min_height not above max_height")
 	}
 	return nil
 }
@@ -159,6 +160,12 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		p.GrDX, p.GrDY = unit(dx, dy)
 		p.GrDash, p.GrHit, p.GrXCD = xs.Distance, false, xs.Cooldown
+		for k := range g.Balls { // every clone already out slashes at the foe nearest to it
+			if b := &g.Balls[k]; b.K == ballClone && b.Owner == i && b.HP > 0 {
+				b.DX, b.DY = g.aimFrom(i, b.X, b.Y)
+				b.Left, b.Hit = xs.Distance, false
+			}
+		}
 		g.addClone(i, p.X, p.Y) // the first clone stays where the slash began
 		events = append(events, Event{T: "xstart", X: p.X, Y: p.Y, DX: p.GrDX, DY: p.GrDY})
 	}
@@ -227,7 +234,7 @@ func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate) []Event {
 	return []Event{{T: "gult", X: p.X, Y: p.Y}}
 }
 
-// giantBlast is where a giant shuriken bursts: the foes in the blast take the damage (once per cast) and are pushed away from its middle.
+// giantBlast is where a giant shuriken bursts: the foes in the blast take the damage (once per cast) and are thrown up into the air.
 func (g *Game) giantBlast(b *Ball) []Event {
 	gs := g.cfg.Greninja.GiantShuriken
 	defer g.ultimateDamage()()
@@ -243,9 +250,7 @@ func (g *Game) giantBlast(b *Ball) []Event {
 			}
 			g.hit(foe, gs.ExplosionDamage)
 		}
-		if !foe.Held {
-			g.knockBack(b.X, b.Y, foe, gs.Knockback, b.DX, b.DY)
-		}
+		g.relaunch(foe, gs.LaunchHeight, gs.LaunchDuration) // up it goes; a second blast only starts the hang over, the height does not add up
 	}
 	return events
 }
