@@ -718,12 +718,13 @@ function el(c, x, y, rx, ry, fill, rot = 0) { c.fillStyle = fill; c.beginPath();
 const GN_OUT='rgba(20,15,50,.6)';
 function gnOv(c,x,y,rx,ry,fill,rot=0,line=GN_OUT){c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,7);c.fill();if(line){c.strokeStyle=line;c.lineWidth=0.7;c.stroke();}}
 function gnPoly(c,pts,fill,line=GN_OUT){c.fillStyle=fill;c.beginPath();pts.forEach(([px,py],i)=>(i?c.lineTo(px,py):c.moveTo(px,py)));c.closePath();c.fill();if(line){c.strokeStyle=line;c.lineWidth=0.7;c.lineJoin='round';c.stroke();}}
+function gnLimb(c,pts,w0,w1,fill){const L=[],R=[];for(let i=0;i<pts.length;i++){const p=pts[i],q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,w=w0+(w1-w0)*i/(pts.length-1);L.push([p[0]-dy/l*w,p[1]+dx/l*w]);R.push([p[0]+dy/l*w,p[1]-dx/l*w]);}gnPoly(c,L.concat(R.reverse()),fill);}
 function artGreninjaFront(c,x,y,t,rp){
   const B='#2c40b4',BD='#1a2788',LB='#6f9be8',YL='#f3d968',CR='#f6ecb4',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
-  const R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0; // running: ph is the stride phase, mv how much it runs (0..1)
+  const raise=rp&&rp.raise,R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0; // running: ph is the stride phase, mv how much it runs (0..1)
   const sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.4*mv:sw*0.5, lift=(s)=>R?Math.max(0,Math.sin(ph+(s>0?Math.PI:0)))*4.5*mv:0; // lift: how high the foot on side s is raised
-  const webbed=(wx,wy,s,L)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
-    const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+Math.cos(a)*L*k];
+  const webbed=(wx,wy,s,L,up=1)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
+    const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+up*Math.cos(a)*L*k];
     for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
     for(const a of angs){ const [tx,ty]=tip(a); c.strokeStyle=GN_OUT;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
       c.strokeStyle=BD;c.lineWidth=0.8;c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
@@ -735,6 +736,10 @@ function artGreninjaFront(c,x,y,t,rp){
   // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
   for(const s of [-1,1]){
     c.save();c.translate(0,R?Math.sin(ph+(s>0?0:Math.PI))*2.4*mv:0); // the arms swing against the legs
+    if(raise&&s===1){ // the right arm held up high, the hand open above the head
+      gnLimb(c,[[8,3],[12.6,-3.6]],2.8,2.2,BD); gnLimb(c,[[12.6,-3.6],[12,-13]],2.4,1.1,BD); gnOv(c,12.6,-3.6,2.6,2.6,B,0,null); gnOv(c,12.6,-13.4,1.1,1.1,BD,0,null); webbed(12,-13.6,1,3.8,-1);
+      c.restore(); continue;
+    }
     const P=[[s*8,3],[s*12.6,10.6]];
     { // the upper arm: a muscle, swelling on the outer side in the middle and narrowing to the elbow
       const [[sx,sy],[ex,ey]]=P,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx*s<0){nx=-nx;ny=-ny;} // n points away from the body
@@ -806,10 +811,10 @@ function artGreninjaFront(c,x,y,t,rp){
 }
 function artGreninjaBack(c,x,y,t,rp){
   const B='#2c40b4',BD='#1a2788',LB='#6f9be8',YL='#f3d968',CR='#f6ecb4',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
-  const R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0; // running: ph is the stride phase, mv how much it runs (0..1)
+  const raise=rp&&rp.raise,R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0; // running: ph is the stride phase, mv how much it runs (0..1)
   const sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.4*mv:sw*0.5, lift=(s)=>R?Math.max(0,Math.sin(ph+(s>0?Math.PI:0)))*4.5*mv:0; // lift: how high the foot on side s is raised
-  const webbed=(wx,wy,s,L)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
-    const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+Math.cos(a)*L*k];
+  const webbed=(wx,wy,s,L,up=1)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
+    const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+up*Math.cos(a)*L*k];
     for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
     for(const a of angs){ const [tx,ty]=tip(a); c.strokeStyle=GN_OUT;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
       c.strokeStyle=BD;c.lineWidth=0.8;c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
@@ -821,6 +826,10 @@ function artGreninjaBack(c,x,y,t,rp){
   // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
   for(const s of [-1,1]){
     c.save();c.translate(0,R?Math.sin(ph+(s>0?0:Math.PI))*2.4*mv:0);
+    if(raise&&s===1){ // the right arm held up high, the hand open above the head
+      gnLimb(c,[[8,3],[12.6,-3.6]],2.8,2.2,BD); gnLimb(c,[[12.6,-3.6],[12,-13]],2.4,1.1,BD); gnOv(c,12.6,-3.6,2.6,2.6,B,0,null); gnOv(c,12.6,-13.4,1.1,1.1,BD,0,null); webbed(12,-13.6,1,3.8,-1);
+      c.restore(); continue;
+    }
     const P=[[s*8,3],[s*12.6,10.6]];
     { // the upper arm: a muscle, swelling on the outer side in the middle and narrowing to the elbow
       const [[sx,sy],[ex,ey]]=P,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx*s<0){nx=-nx;ny=-ny;} // n points away from the body
@@ -875,7 +884,7 @@ function artGreninjaBack(c,x,y,t,rp){
 }
 function artGreninjaSide(c,x,y,t,rp){ // facing right
   const B='#2c40b4',BD='#1a2788',SD='#141d6a',LB='#6f9be8',YL='#f3d968',CH='#f3e6a6',CHD='#d9cb8a',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
-  const R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0,sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.6*mv:sw*0.5;
+  const raise=rp&&rp.raise,R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0,sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.6*mv:sw*0.5;
   const leg=(phi,dark)=>{ // a running leg: the thigh swings forward and back, the shin folds up behind on the way forward
     const a=Math.sin(phi)*1.0*mv,k=Math.max(0,-Math.cos(phi))*1.5*mv,hx=1.4,hy=15.6,kx=hx+Math.sin(a)*6.4,ky=hy+Math.cos(a)*5.2,fa=a-k,fx=kx+Math.sin(fa)*6,fy=ky+Math.cos(fa)*6;
     gnOv(c,(hx+kx)/2,(hy+ky)/2,6,3.6,dark?SD:B,Math.PI/2-a);
@@ -923,7 +932,7 @@ function artGreninjaSide(c,x,y,t,rp){ // facing right
   gnOv(c,1.2,15.6,6.4,3.9,B,0.95);
   gnPoly(c,[[-0.4,12.6],[1.6,13.6],[0.6,16.4],[-1.4,15.4]],LB,null);
   gnOv(c,4.8,19.4,1.9,2.4,W,0.3); }
-  c.save(); if(R){c.translate(2,3.6);c.rotate(-Math.sin(ph)*0.9*mv);c.translate(-2,-3.6);}
+  c.save(); if(raise){c.translate(2,3.6);c.rotate(-2.7);c.translate(-2,-3.6);} else if(R){c.translate(2,3.6);c.rotate(-Math.sin(ph)*0.9*mv);c.translate(-2,-3.6);}
   // the near arm, hanging forward: a muscle, an elbow with its spot, a tapered forearm, the hand
   { const sx=2,sy=3.6,ex=3.4,ey=11,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx<0){nx=-nx;ny=-ny;} // the swell is on the front
     const out=[],inn=[];for(let i=0;i<=14;i++){const u=i/14,k=Math.sin(Math.PI*u),px=sx+dx*u,py=sy+dy*u,bw=1.0+0.7*(1-u);out.push([px+nx*(bw+1.0*k),py+ny*(bw+1.0*k)]);inn.push([px-nx*(bw-0.1+0.3*k),py-ny*(bw-0.1+0.3*k)]);}
@@ -955,7 +964,7 @@ function artGreninjaSide(c,x,y,t,rp){ // facing right
 
 
 function artGreninja(c, x, y, t, pose) {
-  const d = pose.dir, rp = { ph: (pose.ph || 0) * 1.3, mv: pose.mv || 0 };
+  const d = pose.dir, rp = { ph: (pose.ph || 0) * 1.3, mv: pose.mv || 0, raise: !!pose.raise };
   if (d === 0) artGreninjaFront(c, x, y, t, rp);
   else if (d === 1) artGreninjaBack(c, x, y, t, rp);
   else { c.save(); c.translate(x, y); if (d === 2) c.scale(-1, 1); artGreninjaSide(c, 0, 0, t, rp); c.restore(); }
@@ -5889,13 +5898,34 @@ function drawGnStar(b, r, spin, big) {
   ctx.strokeStyle = 'rgba(80,160,255,.35)'; ctx.lineWidth = r * 0.9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-Math.cos(ang) * r * 3.2, -Math.sin(ang) * r * 3.2); ctx.lineTo(-Math.cos(ang) * r * 0.6, -Math.sin(ang) * r * 0.6); ctx.stroke(); // the wet streak behind it
   if (big) { const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.7); gr.addColorStop(0, 'rgba(160,220,255,.5)'); gr.addColorStop(1, 'rgba(60,140,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, 7); ctx.fill(); }
   ctx.rotate(t * spin * 2 * Math.PI * (big ? 0.8 : 1.4));
+  gnStarBody(r);
+  ctx.restore();
+}
+function gnStarBody(r) { // the four-point shuriken, at the origin
   ctx.beginPath();
   for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4, rr = n % 2 === 0 ? r : r * 0.36; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
   ctx.closePath();
   const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, r); fill.addColorStop(0, '#e6f6ff'); fill.addColorStop(0.5, '#4aa8ff'); fill.addColorStop(1, '#1e55c8');
   ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = '#0d2a78'; ctx.lineWidth = Math.max(1.2, r * 0.07); ctx.lineJoin = 'round'; ctx.stroke();
   ctx.fillStyle = '#0d2a78'; ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, 7); ctx.fill(); // the hole in the middle
-  ctx.restore();
+}
+// Greninja gathering the giant shuriken: rings close in during `ring_duration`, then the shuriken above its raised hand grows and spins faster and faster until it is thrown.
+const RING_BLUE = ['30,70,170', '120,190,255', '20,60,150'];
+function drawGnCharge(i) {
+  const p = snap.p[i], d = disp[i];
+  if (p.k !== 11 || !(p.uct > 0)) return;
+  const total = gnCfg.ring + gnCfg.charge, e = total - p.uct, bs = radius[11] / REF[11] * airFactor(p.z || 0);
+  const dir = look[i].dir;
+  const lu = toWorld(0, -d.z), hx = d.x + lu.x, hy = d.y + lu.y;
+  const hand = dir === 0 || dir === 1 ? [12 * bs, -17 * bs] : [(dir === 2 ? -1 : 1) * 3 * bs, -14 * bs]; // where the raised hand is, on screen
+  const R = gnCfg.gradius * gnCfg.gscale * (e < gnCfg.ring ? 0.25 + 0.35 * e / Math.max(gnCfg.ring, 1e-6) : 0.6 + 0.4 * (e - gnCfg.ring) / Math.max(gnCfg.charge, 1e-6));
+  const w0 = 2, w1 = 12, tc = Math.max(e - gnCfg.ring, 0), ang = 2 * Math.PI * (w0 * Math.min(e, gnCfg.ring) + (e > gnCfg.ring ? w0 * tc + (w1 - w0) * tc * tc / (2 * Math.max(gnCfg.charge, 1e-6)) : 0));
+  if (e < gnCfg.ring) chargeRings(hx, hy, e / Math.max(gnCfg.ring, 1e-6), 1, RING_BLUE);
+  upright(hx, hy, () => {
+    ctx.translate(hand[0], hand[1] - R * 0.9); ctx.rotate(ang);
+    const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.7); gr.addColorStop(0, 'rgba(160,220,255,.5)'); gr.addColorStop(1, 'rgba(60,140,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, R * 1.7, 0, 7); ctx.fill();
+    gnStarBody(R);
+  });
 }
 // The X slash: two crossing cuts that open, then fade.
 function drawXSlash(f) {
@@ -6193,7 +6223,7 @@ function drawPlayer(i, p) {
     gs.mir = lk.dir === 0 ? right : lk.dir === 1 ? !right : false;
   }
   const airK = p.k === 10 && p.jpa && p.slt > 0 ? 1 - p.slt / Math.max(slapCfg.adur[p.jpn] || slapCfg.adur[0], 1e-6) : 0; // how far through an air blow it is: the kick shows only for the second half of its swing, before that it is still waiting for the foe to come up
-  const pose = { dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : (p.cvt > 0 || p.cvr > 0) ? 3 : 0) : 0, cb: p.k === 7 && (p.cvt > 0 || p.cvr > 0) ? cbPose(p) : null, slap: gs.slap, mir: gs.mir,
+  const pose = { raise: p.k === 11 && p.uct > 0, dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : (p.cvt > 0 || p.cvr > 0) ? 3 : 0) : 0, cb: p.k === 7 && (p.cvt > 0 || p.cvr > 0) ? cbPose(p) : null, slap: gs.slap, mir: gs.mir,
     roll: p.k === 10 && p.rlt > 0 ? Math.PI * 2 * (1 - p.rlt / Math.max(slapCfg.rdur, 1e-6)) : -1, stomp: p.k === 10 && !(p.rlt > 0) ? (p.jpa && p.slt > 0 && p.jpn < 2 ? 2 : p.slr > 0 && p.jpp === 1 ? 3 : p.jpa && p.z > 0 && !(p.slr > 0) && (!(p.slt > 0) || (p.jpn === 2 && airK < 0.5)) ? 1 : 0) : 0, // 1 wind-up (in the air between two presses), 2 the strike, 3 squashed on the foe
      kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
@@ -6565,6 +6595,7 @@ function frame() {
     drawVolt();
     drawSlapPips();
     drawVolleyLevel();
+    for (const si of slotsOf(11)) drawGnCharge(si);
     fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' || f.t === 'xslash' || f.t === 'gsplit' || f.t === 'gstarboom' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);

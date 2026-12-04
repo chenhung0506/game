@@ -138,6 +138,11 @@ func TestGiantShurikenNeedsChargeThrowsFromClonesAndBlastsOncePerFoe(t *testing.
 	}
 	g.P[0].Charge = g.cfg.Greninja.Ultimate.Max
 	g.Step(dt)
+	g.P[0].In = Input{}
+	if g.P[0].UltT <= 0 {
+		t.Fatal("no gathering began")
+	}
+	steps(g, int((g.cfg.Greninja.GiantShuriken.RingDuration+g.cfg.Greninja.GiantShuriken.ChargeDuration)*tickRate)+2)
 	n := 0
 	for _, b := range g.Balls {
 		if b.K == ballGiantStar {
@@ -195,6 +200,28 @@ func TestClonesSlashWithTheBody(t *testing.T) {
 	for _, b := range g.Balls {
 		if b.K == ballClone && b.Left != 0 {
 			t.Fatal("a clone is still running")
+		}
+	}
+}
+
+// The ring part of the gathering can be broken (the charge goes); the charge part cannot.
+func TestGiantShurikenGatheringRingBreaksChargeDoesNot(t *testing.T) {
+	gs := DefaultConfig().Greninja.GiantShuriken
+	for _, c := range []struct {
+		name  string
+		after float64 // seconds into the gathering when the stun comes
+		holds bool
+	}{{"ring", gs.RingDuration / 2, false}, {"charge", gs.RingDuration + gs.ChargeDuration/2, true}} {
+		g := gnGame()
+		g.P[0].Charge = g.cfg.Greninja.Ultimate.Max
+		g.P[0].In = Input{Ult: true}
+		g.Step(dt)
+		g.P[0].In = Input{}
+		steps(g, int(c.after*tickRate))
+		g.stun(&g.P[0], 1)
+		g.Step(dt)
+		if got := g.P[0].UltT > 0; got != c.holds {
+			t.Fatalf("%s: gathering after a stun = %v, want %v", c.name, got, c.holds)
 		}
 	}
 }

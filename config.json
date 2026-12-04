@@ -586,7 +586,7 @@
     }
   },
   "greninja": {
-    "hp_percent": 0.55,
+    "hp_percent": 1,
     "walk_speed": 170,
     "radius": 20,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
@@ -594,7 +594,7 @@
     "x_slash": { "min_height": 0, "max_height": 60, "cooldown": 5, "distance": 320, "speed": 1400, "radius": 40, "damage": 14, "scale": 1 },
     "split": { "cooldown": 8, "count": 3, "radius": 220 },
     "shuriken": { "min_height": 0, "max_height": 60, "cooldown": 6, "count": 3, "angle": 12, "speed": 520, "radius": 12, "hp": 4, "damage": 6, "mass": 20, "scale": 1 },
-    "giant_shuriken": { "min_height": 0, "max_height": 60, "speed": 420, "radius": 40, "hp": 20, "mass": 80, "contact_damage": 10, "explosion_radius": 150, "explosion_damage": 25, "launch_height": 120, "launch_duration": 1.2, "scale": 1 }
+    "giant_shuriken": { "min_height": 0, "max_height": 60, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 420, "radius": 40, "hp": 20, "mass": 80, "contact_damage": 10, "explosion_radius": 150, "explosion_damage": 25, "launch_height": 120, "launch_duration": 1.2, "scale": 1 }
   },
   "dummy": {
     "max_hp": 100000,

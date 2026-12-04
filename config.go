@@ -1518,6 +1518,7 @@ func DefaultConfig() Config {
 	gn.Shuriken.Cooldown, gn.Shuriken.Count, gn.Shuriken.Angle, gn.Shuriken.Speed, gn.Shuriken.Radius = 6, 3, 12, 520, 12
 	gn.Shuriken.HP, gn.Shuriken.Damage, gn.Shuriken.Mass, gn.Shuriken.Scale = 4, 6, 20, 1
 	gn.GiantShuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
+	gn.GiantShuriken.RingDuration, gn.GiantShuriken.ChargeDuration = 0.5, 0.8
 	gn.GiantShuriken.Speed, gn.GiantShuriken.Radius, gn.GiantShuriken.HP, gn.GiantShuriken.Mass = 420, 40, 20, 80
 	gn.GiantShuriken.ContactDamage, gn.GiantShuriken.ExplosionRadius, gn.GiantShuriken.ExplosionDamage = 10, 150, 25
 	gn.GiantShuriken.LaunchHeight, gn.GiantShuriken.LaunchDuration, gn.GiantShuriken.Scale = 120, 1.2, 1

@@ -54,6 +54,8 @@ type greninjaCfg struct {
 	} `json:"shuriken"`
 	GiantShuriken struct {
 		Reach
+		RingDuration    float64 `json:"ring_duration"`   // seconds it stands with a hand raised, gathering (rooted); a stun, a freeze or a catch breaks it and the charge goes (see ring_interrupt_loss)
+		ChargeDuration  float64 `json:"charge_duration"` // then seconds more with the shuriken spinning faster and faster; nothing breaks this part. The shurikens are thrown when it ends
 		Speed           float64 `json:"speed"`
 		Radius          float64 `json:"radius"`
 		HP              int     `json:"hp"`
@@ -84,8 +86,8 @@ func (c Config) validateGreninja() error {
 	if !(sh.Count >= 1 && sh.Count <= 20 && sh.Angle >= 0 && sh.Angle <= 90 && sh.Speed > 0 && sh.Radius > 0 && sh.HP >= 1 && sh.Damage >= 0 && sh.Mass >= 0 && sh.Cooldown >= 0 && sh.Scale >= 0 && sh.MinHeight <= sh.MaxHeight) {
 		return fmt.Errorf("greninja.shuriken: count 1..20, angle 0..90, speed, radius and hp above 0, damage, mass and cooldown not negative, min_height not above max_height")
 	}
-	if !(gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.LaunchHeight >= 0 && gs.LaunchDuration >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
-		return fmt.Errorf("greninja.giant_shuriken: speed, radius, explosion_radius and hp above 0, damages, mass, launch_height and launch_duration not negative, min_height not above max_height")
+	if !(gs.RingDuration >= 0 && gs.ChargeDuration >= 0 && gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.LaunchHeight >= 0 && gs.LaunchDuration >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
+		return fmt.Errorf("greninja.giant_shuriken: speed, radius, explosion_radius and hp above 0, ring_duration and charge_duration not negative, damages, mass, launch_height and launch_duration not negative, min_height not above max_height")
 	}
 	return nil
 }
@@ -151,6 +153,10 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 				*cd = 0
 			}
 		}
+	}
+	if p.UltT > 0 { // gathering the giant shuriken: no other skill
+		p.GrDash = 0
+		return events, true
 	}
 	// ---- X Slash ----
 	if in.Skill && p.GrDash == 0 && p.GrXCD == 0 {
@@ -219,13 +225,28 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 	return events, false
 }
 
-// stepGreninjaUltimate throws the giant shuriken from the body and every clone the moment the charge is full and the key is pressed.
-func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate) []Event {
+// stepGreninjaUltimate runs the giant shuriken: with a full charge the press empties it and starts the gathering (`ring_duration`, then
+// `charge_duration`, rooted, Player.UltT); when that is over the body and every clone throw one. It says whether Greninja is rooted.
+func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
 	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
-	if !in.Ult || p.Charge < u.Max || p.GrDash > 0 {
-		return nil
+	if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.GrDash == 0 {
+		p.Charge, p.UltT = 0, gs.RingDuration+gs.ChargeDuration
+		if p.UltT == 0 {
+			return g.throwGiants(i), false
+		}
 	}
-	p.Charge = 0
+	if p.UltT <= 0 {
+		return nil, false
+	}
+	if p.UltT -= dt; p.UltT < 1e-9 {
+		p.UltT = 0
+		return g.throwGiants(i), true // rooted through the tick it goes off, free from the next
+	}
+	return nil, true
+}
+
+func (g *Game) throwGiants(i int) []Event {
+	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
 	burst := new([maxSlots]bool)
 	for _, at := range g.throwers(i) {
 		ux, uy := g.aimFrom(i, at[0], at[1])

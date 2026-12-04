@@ -16,6 +16,8 @@ func (g *Game) gatheringBall(p *Player) bool {
 		return p.UltT > 0 && p.UltT <= g.cfg.Pikachu.ThousandVolt.BallDuration
 	case ash:
 		return p.MegaT > 0 && p.MegaT <= g.cfg.Ash.MegatonPunch.BallDuration
+	case greninja:
+		return p.UltT > 0 && p.UltT <= g.cfg.Greninja.GiantShuriken.ChargeDuration
 	case rowlet:
 		return p.BirdDive || (p.UltT > 0 && p.UltT <= g.cfg.Rowlet.BraveBird.ChargeDuration)
 	}
@@ -29,6 +31,8 @@ func (g *Game) inRing(p *Player) bool {
 		return p.UltT > g.cfg.Pikachu.ThousandVolt.BallDuration
 	case ash:
 		return p.MegaT > g.cfg.Ash.MegatonPunch.BallDuration
+	case greninja:
+		return p.UltT > g.cfg.Greninja.GiantShuriken.ChargeDuration
 	case rowlet:
 		return !p.BirdDive && p.UltT > g.cfg.Rowlet.BraveBird.ChargeDuration
 	case snorlax, vulpix, chikorita, machamp, charizard, gengar, jigglypuff: // all their gathering is the ring
@@ -165,7 +169,7 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 		return g.stepGlaciateCast(i, in, u, dt)
 	}
 	if ok && p.Kind == greninja {
-		return g.stepGreninjaUltimate(i, in, u), false // thrown at once, nothing to gather
+		return g.stepGreninjaUltimate(i, in, u, dt)
 	}
 	if ok && p.Kind == snorlax {
 		return g.stepSleep(i, in, u, dt)
