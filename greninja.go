@@ -7,8 +7,8 @@ import (
 
 // greninjaCfg is Config.Greninja: a ninja that fights with clones.
 //
-// X Slash (Skill): it leaves a clone where it stood and slashes forward `distance` at `speed`. A foe its body touches on the way is cut
-// by an X (`damage`) and the slash stops there, leaving another clone; a slash that touches nobody leaves no second clone.
+// X Slash (Skill): it leaves a clone where it stood and slashes forward `distance` at `speed`. It passes through the foes on the way: each is cut once by an X (`damage`),
+// and each cut leaves another clone where it happened; a slash that touches nobody leaves no second clone.
 // Substitute (J): `count` clones appear at random spots within `radius` of it, and it jumps to a random spot within `radius` too.
 // Water Shuriken (K): it and every clone of it on the field throw `count` water shurikens, `angle` degrees apart, at the nearest foe.
 // Giant Water Shuriken (L, the ultimate): it and every clone throw one giant spinning shuriken; one that is stopped bursts like an
@@ -165,11 +165,11 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 			dx, dy = float64(p.FX), float64(p.FY)
 		}
 		p.GrDX, p.GrDY = unit(dx, dy)
-		p.GrDash, p.GrHit, p.GrXCD = xs.Distance, false, xs.Cooldown
+		p.GrDash, p.GrHits, p.GrXCD = xs.Distance, 0, xs.Cooldown
 		for k := range g.Balls { // every clone already out slashes at the foe nearest to it
 			if b := &g.Balls[k]; b.K == ballClone && b.Owner == i && b.HP > 0 {
 				b.DX, b.DY = g.aimFrom(i, b.X, b.Y)
-				b.Left, b.Hit = xs.Distance, false
+				b.Left, b.Hits = xs.Distance, 0
 			}
 		}
 		g.addClone(i, p.X, p.Y) // the first clone stays where the slash began
@@ -180,13 +180,13 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 		x0, y0 := p.X, p.Y
 		p.X, p.Y = g.clampX(p.X+p.GrDX*step), g.clampY(p.Y+p.GrDY*step)
 		p.GrDash -= step
-		if foe, ok := g.touchedFoe(i, func(f *Player, rad float64) bool {
-			return xs.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, p.X, p.Y) <= xs.Radius+rad
-		}); ok && !p.GrHit {
-			p.GrHit, p.GrDash = true, 0
-			g.hit(foe, xs.Damage)
-			g.addClone(i, p.X, p.Y) // a slash that cut someone leaves a second clone
-			events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: p.GrDX, DY: p.GrDY, R: xs.Scale})
+		for _, j := range g.foes(i) { // it passes through: each foe on the way is cut once, and the run goes on
+			if foe := &g.P[j]; p.GrHits&(1<<j) == 0 && xs.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= xs.Radius+g.radius(j) {
+				p.GrHits |= 1 << j
+				g.hit(foe, xs.Damage)
+				g.addClone(i, p.X, p.Y) // a slash that cut someone leaves a clone
+				events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: p.GrDX, DY: p.GrDY, R: xs.Scale})
+			}
 		}
 		if p.GrDash < 1e-9 || (p.X == x0 && p.Y == y0) { // arrived, or against a wall
 			p.GrDash = 0

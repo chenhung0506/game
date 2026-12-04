@@ -27,8 +27,8 @@ func TestXSlashLeavesACloneAndAnotherWhenItCuts(t *testing.T) {
 	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-g.cfg.Greninja.XSlash.Damage {
 		t.Fatalf("foe HP %d, want it cut once", g.P[1].HP)
 	}
-	if g.P[0].X > 480 {
-		t.Fatalf("Greninja went on to %v past the foe it cut", g.P[0].X)
+	if got := g.P[0].X - 300; got < g.cfg.Greninja.XSlash.Distance-1 {
+		t.Fatalf("Greninja stopped after %v: the slash passes through the foe", got)
 	}
 }
 

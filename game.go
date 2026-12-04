@@ -181,7 +181,7 @@ type Player struct {
 	GrDash    float64 `json:"gxs,omitempty"`
 	GrDX      float64 `json:"gxx,omitempty"`
 	GrDY      float64 `json:"gxy,omitempty"`
-	GrHit     bool    `json:"-"`
+	GrHits    int     `json:"-"` // the foes (a bit each) the X Slash has cut already: it passes through, and cuts each once
 	GrXCD     float64 `json:"gxcd"`
 	GrSplitCD float64 `json:"gscd"`
 	GrStarCD  float64 `json:"gwcd"`
@@ -1487,17 +1487,17 @@ func (g *Game) stepBalls(dt float64) []Event {
 			continue
 		}
 		if b.K == ballClone {
-			if xs := g.cfg.Greninja.XSlash; b.Left > 0 && b.HP > 0 { // a clone running its X Slash: it stops where it cuts a foe or when its run is over
+			if xs := g.cfg.Greninja.XSlash; b.Left > 0 && b.HP > 0 { // a clone running its X Slash: it goes through the foes it meets and stops when its run is over
 				step := math.Min(xs.Speed*dt, b.Left)
 				x0, y0 := b.X, b.Y
 				b.X, b.Y = math.Min(math.Max(b.X+b.DX*step, 0), g.court.Length), math.Min(math.Max(b.Y+b.DY*step, 0), g.court.Width)
 				b.Left -= step
-				if foe, ok := g.touchedFoe(b.Owner, func(f *Player, rad float64) bool {
-					return xs.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, b.X, b.Y) <= xs.Radius+rad
-				}); ok {
-					b.Left = 0
-					g.hit(foe, xs.Damage)
-					events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale})
+				for _, j := range g.foes(b.Owner) { // it passes through: each foe on the way is cut once
+					if foe := &g.P[j]; b.Hits&(1<<j) == 0 && xs.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, b.X, b.Y) <= xs.Radius+g.radius(j) {
+						b.Hits |= 1 << j
+						g.hit(foe, xs.Damage)
+						events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale})
+					}
 				}
 				if b.X == x0 && b.Y == y0 {
 					b.Left = 0
