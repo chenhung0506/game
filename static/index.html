@@ -86,7 +86,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playmodes"><button data-play="computer">打電腦</button><button data-play="player">打玩家</button><button data-play="dummy">打木樁</button><button data-play="squad">2v2</button><button data-play="vs2">1v2</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playmodes"><button data-play="computer">打電腦</button><button data-play="player">打玩家</button><button data-play="dummy">打木樁</button><button data-play="squad">2v2</button><button data-play="vs2">1v2</button><button data-play="watch">看電腦對戰</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -103,7 +103,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳・彈跳五次進化成暴鯉龍', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）'];
 const HELP = [
   '你是皮卡丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺無法移動；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -152,7 +152,8 @@ const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
 const DUMMY = 12; // the practice dummy (only the computer's)
-const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
+const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
+const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
 let maxHp = [100, 100, 120, 110, 100, 100]; // each character's full HP, from 'hi'
 let ballCfg = { radius: 14, hp: 30, charge: 0.5, scale: 1 }; // Electro Ball, from 'hi'
 let punchCfg = { charge: 0.4, radius: 40, freeze: 1.5, distance: 250 }; // Ice Punch, from 'hi'
@@ -228,6 +229,7 @@ ws.onmessage = (e) => {
   if (m.t === 'hi') { hideRooms(); you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpunchCfg = m.cpunch; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
+    if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
     if (m.on || (m.picks[0] >= 0 && m.picks[1] >= 0 && m.here[0] && m.here[1])) return; // a match is on: a refused pick changes nothing
     if (teamSize !== (m.size || TEAM_BIG)) { teamSize = m.size || TEAM_BIG; myOrder = []; sentOrder = ''; } // another team size: choose again
     if (teamMode !== !!m.team) { teamMode = !!m.team; myOrder = []; sentOrder = ''; } // another match type: choose again
@@ -246,7 +248,8 @@ ws.onmessage = (e) => {
     const old = snap;
     waiting = false; snap = m; snapAt = performance.now();
     document.getElementById('pick').style.display = 'none';
-    if (padKind !== m.p[you].k) { padKind = m.p[you].k; document.getElementById('bar2').textContent = HELP[padKind]; if (PORTRAIT) buildPad(); }
+    if (WATCH) { document.getElementById('bar2').textContent = '觀戰中：大家看的是同一場電腦對戰'; document.getElementById('pick').style.display = 'none'; }
+    else if (padKind !== m.p[you].k) { padKind = m.p[you].k; document.getElementById('bar2').textContent = HELP[padKind]; if (PORTRAIT) buildPad(); }
     for (const i of beamSlots()) {
       const st = m.p[i].st, prevSt = old ? old.p[i].st : 0;
       if (st > 0 && !(prevSt > 0)) shake = 14; // the sweep begins
@@ -384,11 +387,16 @@ function buildCards() {
     el.style.order = k === 7 ? 10 : k === 10 ? 7 : k; // Jigglypuff is shown where Ash was and Ash where Jigglypuff was (only where they sit on screen: the kind numbers stay)
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
-    const sm = document.createElement('small'); sm.textContent = `HP ${maxHp[k]}　${BLURB[k]}`;
+    const sm = document.createElement('small'); sm.textContent = BLURB[k];
     el.append(cvs, b, sm); box.append(el);
     const ord = document.createElement('i'); ord.className = 'ord'; el.append(ord);
     el.addEventListener('click', () => {
-      if (teamMode) { // click to line the characters up, click a numbered one to take it out
+      if (WATCH) { // pick two (the same one twice is fine); the second one starts the match if none is on
+        if (myOrder.length >= 2) myOrder = [];
+        myOrder.push(k);
+        if (myOrder.length === 2) send({ watch: myOrder });
+        showPick();
+      } else if (teamMode) { // click to line the characters up, click a numbered one to take it out
         const n = myOrder.indexOf(k);
         if (n >= 0) myOrder.splice(n, 1); else if (myOrder.length < teamSize) myOrder.push(k);
         showPick();
@@ -402,8 +410,8 @@ function showPick() {
   document.getElementById('pick').style.display = 'flex';
   cardEls.forEach(({ el, ord }, k) => {
     const n = myOrder.indexOf(k);
-    el.classList.toggle('mine', teamMode ? n >= 0 : picks[me] === k);
-    ord.style.display = teamMode && n >= 0 ? 'block' : 'none';
+    el.classList.toggle('mine', teamMode || WATCH ? n >= 0 : picks[me] === k);
+    ord.style.display = (teamMode || WATCH) && n >= 0 ? 'block' : 'none';
     ord.textContent = n + 1;
   });
   const amt = soloMode ? bonus : ease[me]; // the slider: the handicap, or in a 1v2 the extra HP
@@ -438,6 +446,11 @@ function showPick() {
   document.getElementById('tClear').disabled = !myOrder.length;
   const mine = picks[me], theirs = picks[1 - me];
   const lines = [];
+  if (WATCH) {
+    document.getElementById('tools').style.display = document.getElementById('modes').style.display = document.getElementById('teambar').style.display = document.getElementById('fullbox').style.display = 'none';
+    document.getElementById('pickmsg').innerHTML = myOrder.length === 1 ? `第一隻：${NAMES[myOrder[0]]}，再點一隻開始` : '點兩隻寶可夢，看兩隻電腦互打<br>全伺服器同一時間只有一場，大家看的是同一場；正在打的時候要等它打完才能選下一場';
+    return;
+  }
   if (squadMode) {
     if (soloMode) {
       lines.push(mine >= 0 ? `你選了${NAMES[mine]}` : '1v2：你一個人打兩隻隨機的電腦，點一隻寶可夢開始');
@@ -538,6 +551,7 @@ function endAim(doCast) {
   setTimeout(() => { touch[a.name] = false; cast = { x: 0, y: 0 }; sendInput(); }, CAST_PULSE);
 }
 function sendInput() {
+  if (WATCH) return; // watching: nothing to control
   const keyAim = aiming && aiming.kbd && !aiming.still; // WASD aims instead of walking while K is held (the Electro Ball is the exception: on the keyboard it is not aimed, WASD still walks)
   if (keyAim) { const v = kbdAim(); aiming.x = v.x; aiming.y = v.y; }
   const k = (n) => keys.has(n);
@@ -566,6 +580,7 @@ function sendInput() {
 }
 addEventListener('keydown', (e) => {
   if (e.key === ' ') e.preventDefault();
+  if (WATCH) return;
   const n = e.key.toLowerCase();
   if (!e.repeat && n === 'k' && AIMED[padKind]) beginAim({ name: AIMED[padKind], x: 0, y: 0, kbd: true, still: AIMED[padKind] === 'ball' });
   keys.add(n); sendInput();
@@ -6015,7 +6030,7 @@ function drawTeamHud() {
 function drawResult() {
   if (snap.w < 0) return;
   const tm = snap.tm, final = !tm || tm.o, me = snap.p[you], op = snap.p[1 - you];
-  const text = final ? ((tm ? tm.mw : snap.w) === sideOf(you) ? '你贏了！' : '你輸了')
+  const text = WATCH ? `${FORMS[snap.p[snap.w].k]}獲勝！` : final ? ((tm ? tm.mw : snap.w) === sideOf(you) ? '你贏了！' : '你輸了')
     : me.hp <= 0 && op.hp <= 0 ? '同時倒下！雙方換下一隻' : me.hp <= 0 ? `${FORMS[me.k]}倒下了，換下一隻` : `打倒對手的${FORMS[op.k]}！`;
   ctx.fillStyle = '#000a'; ctx.fillRect(0, cv.height / 2 - 50, cv.width, 100);
   ctx.fillStyle = '#fff'; ctx.font = (final ? 40 : 28) + 'px system-ui'; ctx.textAlign = 'center';
@@ -6297,7 +6312,7 @@ function frame() {
   }
   ctx.restore();
   document.getElementById('exitdummy').style.display = PLAY === 'dummy' && snap ? 'block' : 'none';
-  document.getElementById('repick').style.display = snap && snap.w >= 0 && (!snap.tm || snap.tm.o) ? 'block' : 'none';
+  document.getElementById('repick').style.display = !WATCH && snap && snap.w >= 0 && (!snap.tm || snap.tm.o) ? 'block' : 'none';
 
   bar.innerHTML = waiting ? '等待對手加入… 有人上線就會自動配對<br>（電腦橫式版：在網址後面加上 ?landscape）' : status === '連線中…' ? '' : status;
   requestAnimationFrame(frame);

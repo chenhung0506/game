@@ -73,12 +73,13 @@ type hub struct {
 	mu     sync.Mutex
 	rooms  map[string]*room
 	squads map[string]*squad // the 2v2 rooms
+	arena  *arena            // the one match of two computers everybody watches (watch.go)
 	cfg    Config
 	seq    int // rooms opened so far
 }
 
 func newHub(cfg Config) *hub {
-	return &hub{rooms: map[string]*room{}, squads: map[string]*squad{}, cfg: cfg}
+	return &hub{rooms: map[string]*room{}, squads: map[string]*squad{}, arena: newArena(cfg), cfg: cfg}
 }
 
 // waiting is the room a newcomer is put in: one with a single person in it (who may be playing the computer),
@@ -858,8 +859,12 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 		return conn.SetReadDeadline(time.Now().Add(pongWait))
 	})
 	play := req.URL.Query().Get("play")
-	if play != playComputer && play != playDummy && play != playSquad && play != playVs2 {
+	if play != playComputer && play != playDummy && play != playSquad && play != playVs2 && play != playWatch {
 		play = playPlayer // a page that says nothing gets what every page used to: the menu, else whoever is waiting (the page itself asks for the computer unless told otherwise)
+	}
+	if play == playWatch { // no room and no slot: everybody watches the one arena
+		h.serveWatch(c, conn)
+		return
 	}
 	r, idx, ok := h.seatFor(c, mode, req.URL.Query().Get("menu") == "1", play)
 	if ok && c.squad != nil {
