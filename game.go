@@ -35,9 +35,10 @@ const (
 	machamp    = 8
 	gengar     = 9
 	jigglypuff = 10
+	greninja   = 11
 	// kinds is how many characters a player can pick. Gyarados is not one of them: it is what Magikarp becomes, so it
 	// is a kind a player can be in (Player.Kind, and everything indexed by kind) but never chooses.
-	kinds    = 11
+	kinds    = 12
 	gyarados = kinds
 	forms    = kinds + 1 // every kind a player can be in
 	dummy    = kinds + 1 // the practice dummy: only ever the computer's, in the room that practises on it
@@ -69,6 +70,8 @@ type Input struct {
 	Tree    bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
 	Volley  bool `json:"volley"`  // Ash only, and only a person's: the volley of punches (the page's main button; personsInput turns Skill into this)
 	Kick    bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
+	Clone   bool `json:"clone"`   // Greninja only: Substitute (the clones)
+	Star    bool `json:"star"`    // Greninja only: Water Shuriken
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
 	Jump    bool `json:"jump"`    // Jigglypuff only: Jump (cast in the air it stomps a foe there down); its Sing is its ultimate, on Ult
 	GFire   bool `json:"gfire"`   // Gengar only: Ghost Fire
@@ -173,7 +176,15 @@ type Player struct {
 	BreathCD   float64 `json:"hcd"` // counted from the moment the breath starts
 	BreathLeft float64 `json:"-"`   // the full duration, to tell how far along the breath is
 	// Seismic Toss: TossPhase is tossNone, tossDash (running at the target), tossRise (carrying it up) or tossFall.
-	TossAir   bool    `json:"-"` // the toss began in flight
+	TossAir bool `json:"-"` // the toss began in flight
+	// Greninja: the X Slash run (distance left, its unit direction, whether it has hit) and the three cooldowns.
+	GrDash    float64 `json:"gxs,omitempty"`
+	GrDX      float64 `json:"gxx,omitempty"`
+	GrDY      float64 `json:"gxy,omitempty"`
+	GrHit     bool    `json:"-"`
+	GrXCD     float64 `json:"gxcd"`
+	GrSplitCD float64 `json:"gscd"`
+	GrStarCD  float64 `json:"gwcd"`
 	SlashN    int     `json:"-"` // Rowlet: air slashes thrown in the drift that is running
 	TossFoe   int     `json:"-"` // the slot it has caught plus one, while it is carrying it up and down (0: not recorded, the nearest foe)
 	TossPhase int     `json:"gp"`
@@ -457,6 +468,9 @@ const (
 	ballVolt      = 11 // one of Pikachu's Thousand Volt bolts: it flies out, chases the foe, pushes it back and explodes when its time is up; it has HP like a fire ball
 	ballFirebird  = 14 // the Gigantamax Charizard's bird of fire (Inferno): it grows in the sky above it, then dives at the foe and bursts where it lands; HP 0, so no projectile meets it
 	ballNote      = 15 // one of Jigglypuff's music notes (Sing): it flies out, then chases the nearest foe; touching it only puts a mark over its head; it has HP like a fire ball
+	ballClone     = 16 // one of Greninja's clones: it stands still, has HP and a life time, and is thrown with when Greninja throws
+	ballWater     = 17 // one of Greninja's water shurikens: it flies straight at the foe, hurts what it touches and is spent
+	ballGiantStar = 18 // Greninja's giant water shuriken (its ultimate): it flies on, spinning, and bursts where it is stopped, pushing the foe back
 	ballShadow    = 9  // Gengar's Shadow Ball in charge mode: it flies straight like the Electro Ball, bursts where it is stopped and drags the opponent in; it has HP
 )
 
@@ -779,6 +793,12 @@ func (g *Game) ballRadius(b *Ball) float64 {
 		return g.cfg.Pikachu.ThousandVolt.Radius
 	case ballShadow:
 		return g.cfg.Gengar.ShadowBall.Radius
+	case ballClone:
+		return g.cfg.Greninja.Radius
+	case ballWater:
+		return g.cfg.Greninja.Shuriken.Radius
+	case ballGiantStar:
+		return g.cfg.Greninja.GiantShuriken.Radius
 	case ballArrow:
 		return g.cfg.Rowlet.Arrows.Radius
 	case ballSlash:
@@ -809,6 +829,12 @@ func (g *Game) ballMass(b *Ball) float64 {
 		return g.cfg.Pikachu.ThousandVolt.Mass
 	case ballShadow:
 		return g.cfg.Gengar.ShadowBall.Mass
+	case ballClone:
+		return pillarMass // a beam hardly moves a clone: it stands where it was left
+	case ballWater:
+		return g.cfg.Greninja.Shuriken.Mass
+	case ballGiantStar:
+		return g.cfg.Greninja.GiantShuriken.Mass
 	case ballTornado:
 		return g.cfg.Rowlet.Tornado.Mass
 	case ballArrow:
@@ -945,6 +971,7 @@ func (g *Game) Step(dt float64) []Event {
 				p.TailT = 0                                            // Gyarados's wind-up stops
 				g.dropSurf(i)                                          // and it falls off its wave, which lets go of what it swept up
 				g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
+				p.GrDash = 0                                           // Greninja's X Slash run stops
 			}
 		}
 		// Bound by a vine or paralyzed by a Volt Tackle: no walking and no movement skill (the others still work).
@@ -1134,6 +1161,11 @@ func (g *Game) Step(dt float64) []Event {
 			events = append(events, ev...)
 		}
 
+		if p.Kind == greninja {
+			var ev []Event
+			ev, casting = g.stepGreninja(i, in, dt) // the X Slash run moves it itself
+			events = append(events, ev...)
+		}
 		if p.Kind == jigglypuff {
 			var ev []Event
 			ev, casting = g.stepJigglypuff(i, in, dt) // the wind-up and the follow-through root it
@@ -1454,6 +1486,57 @@ func (g *Game) stepBalls(dt float64) []Event {
 			}
 			continue
 		}
+		if b.K == ballClone {
+			if b.Life -= dt; b.HP > 0 && b.Life > 1e-9 {
+				kept = append(kept, b)
+			}
+			continue
+		}
+		if b.K == ballWater {
+			if b.HP > 0 {
+				sh := g.cfg.Greninja.Shuriken
+				x0, y0 := b.X, b.Y
+				b.X += b.DX * sh.Speed * dt
+				b.Y += b.DY * sh.Speed * dt
+				if foe, ok := g.touchedFoe(b.Owner, func(f *Player, rad float64) bool {
+					return sh.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, b.X, b.Y) <= sh.Radius+rad
+				}); ok {
+					g.hit(foe, sh.Damage)
+					events = append(events, Event{T: "waterhit", X: foe.X, Y: foe.Y})
+					continue
+				}
+				if b.X > 0 && b.X < g.court.Length && b.Y > 0 && b.Y < g.court.Width {
+					kept = append(kept, b)
+				}
+			}
+			continue
+		}
+		if b.K == ballGiantStar {
+			gs := g.cfg.Greninja.GiantShuriken
+			boom := b.HP <= 0 // shot down where it is
+			if !boom {
+				x0, y0 := b.X, b.Y
+				b.X += b.DX * gs.Speed * dt
+				b.Y += b.DY * gs.Speed * dt
+				if b.X <= 0 || b.X >= g.court.Length || b.Y <= 0 || b.Y >= g.court.Width {
+					b.X = math.Min(math.Max(b.X, 0), g.court.Length)
+					b.Y = math.Min(math.Max(b.Y, 0), g.court.Width)
+					boom = true
+				}
+				if foe, ok := g.touchedFoe(b.Owner, func(f *Player, rad float64) bool {
+					return gs.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, b.X, b.Y) <= gs.Radius+rad
+				}); ok {
+					b.X, b.Y = closestOnSegment(foe.X, foe.Y, x0, y0, b.X, b.Y)
+					boom = true
+				}
+			}
+			if !boom {
+				kept = append(kept, b)
+				continue
+			}
+			events = append(events, g.giantBlast(&b)...)
+			continue
+		}
 		if b.K == ballSlash {
 			if b.HP > 0 {
 				sl := g.cfg.Rowlet.Tailwind.Slash
@@ -1753,6 +1836,12 @@ func (g *Game) ballDamage(b *Ball) int {
 		return g.cfg.Pikachu.ThousandVolt.ContactDamage
 	case ballShadow:
 		return g.cfg.Gengar.ShadowBall.Damage
+	case ballClone:
+		return 0 // a clone hurts nothing, not even a projectile
+	case ballWater:
+		return g.cfg.Greninja.Shuriken.Damage
+	case ballGiantStar:
+		return g.cfg.Greninja.GiantShuriken.ContactDamage
 	case ballArrow:
 		return g.cfg.Rowlet.Arrows.Damage
 	case ballSlash:
@@ -1822,7 +1911,7 @@ func (g *Game) clashBalls() {
 		if burst[i] {
 			b.HP = 0 // both burst on the next step, where they are
 		}
-		if b.HP <= 0 && b.K != ballElectro && b.K != ballShadow && hurt[i] > 0 { // an Electro Ball or a Shadow Ball that is shot down bursts on the next step
+		if b.HP <= 0 && b.K != ballElectro && b.K != ballShadow && b.K != ballGiantStar && hurt[i] > 0 { // an Electro Ball or a Shadow Ball that is shot down bursts on the next step
 			continue
 		}
 		kept = append(kept, b)

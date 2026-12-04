@@ -1,0 +1,251 @@
+package main
+
+import (
+	"fmt"
+	"math"
+)
+
+// greninjaCfg is Config.Greninja: a ninja that fights with clones.
+//
+// X Slash (Skill): it leaves a clone where it stood and slashes forward `distance` at `speed`. A foe its body touches on the way is cut
+// by an X (`damage`) and the slash stops there, leaving another clone; a slash that touches nobody leaves no second clone.
+// Substitute (J): `count` clones appear at random spots within `radius` of it, and it jumps to a random spot within `radius` too.
+// Water Shuriken (K): it and every clone of it on the field throw `count` water shurikens, `angle` degrees apart, at the nearest foe.
+// Giant Water Shuriken (L, the ultimate): it and every clone throw one giant spinning shuriken; one that is stopped bursts like an
+// Electro Ball and pushes the foes in the blast back.
+// A clone stands still and does nothing: it has `clone.hp`, lasts `clone.duration` seconds, and is hurt by every skill that hurts
+// a projectile. A body keeps at most `clone.max` clones; a new one past that takes the oldest one's place.
+type greninjaCfg struct {
+	MaxHP     int      `json:"-"`          // derived: top-level `hp` × `hp_percent`
+	HPPercent float64  `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
+	WalkSpeed float64  `json:"walk_speed"`
+	Radius    float64  `json:"radius"`
+	Ultimate  Ultimate `json:"ultimate"`
+	Clone     struct {
+		HP       int     `json:"hp"`
+		Duration float64 `json:"duration"` // seconds a clone stays
+		Max      int     `json:"max"`      // clones one body may have at a time
+	} `json:"clone"`
+	XSlash struct {
+		Reach
+		Cooldown float64 `json:"cooldown"`
+		Distance float64 `json:"distance"`
+		Speed    float64 `json:"speed"`
+		Radius   float64 `json:"radius"` // how close to a foe's body the slash must pass to cut it (plus the body)
+		Damage   int     `json:"damage"`
+		Scale    float64 `json:"scale"` // only the size of the X on the page
+	} `json:"x_slash"`
+	Split struct {
+		Cooldown float64 `json:"cooldown"`
+		Count    int     `json:"count"`  // clones that appear
+		Radius   float64 `json:"radius"` // how far from where it stood they appear, and how far the body may jump
+	} `json:"split"`
+	Shuriken struct {
+		Reach
+		Cooldown float64 `json:"cooldown"`
+		Count    int     `json:"count"` // thrown by each of the body and the clones
+		Angle    float64 `json:"angle"` // degrees between neighbours in the fan
+		Speed    float64 `json:"speed"`
+		Radius   float64 `json:"radius"`
+		HP       int     `json:"hp"`
+		Damage   int     `json:"damage"`
+		Mass     float64 `json:"mass"`
+		Scale    float64 `json:"scale"` // only the size on the page
+	} `json:"shuriken"`
+	GiantShuriken struct {
+		Reach
+		Speed           float64 `json:"speed"`
+		Radius          float64 `json:"radius"`
+		HP              int     `json:"hp"`
+		Mass            float64 `json:"mass"`
+		ContactDamage   int     `json:"contact_damage"` // what it takes off a projectile it runs into
+		ExplosionRadius float64 `json:"explosion_radius"`
+		ExplosionDamage int     `json:"explosion_damage"` // once per foe for each cast, however many of its shurikens blast it
+		Knockback       float64 `json:"knockback"`
+		Scale           float64 `json:"scale"` // only the size on the page
+	} `json:"giant_shuriken"`
+}
+
+const maxGreninjaThrowers = 40 // a body and its clones the page can be asked to draw
+
+func (c Config) validateGreninja() error {
+	gr := c.Greninja
+	cl, xs, sp, sh, gs := gr.Clone, gr.XSlash, gr.Split, gr.Shuriken, gr.GiantShuriken
+	if !(cl.HP >= 1 && cl.Duration > 0 && cl.Max >= 1 && cl.Max <= maxGreninjaThrowers) {
+		return fmt.Errorf("greninja.clone: hp at least 1, duration above 0, max 1..%d", maxGreninjaThrowers)
+	}
+	if !(xs.Distance > 0 && xs.Speed > 0 && xs.Radius > 0 && xs.Damage >= 0 && xs.Cooldown >= 0 && xs.Scale >= 0 && xs.MinHeight <= xs.MaxHeight) {
+		return fmt.Errorf("greninja.x_slash: distance, speed and radius above 0, damage and cooldown not negative, min_height not above max_height")
+	}
+	if !(sp.Count >= 0 && sp.Count <= maxGreninjaThrowers && sp.Radius > 0 && sp.Cooldown >= 0) {
+		return fmt.Errorf("greninja.split: count 0..%d, radius above 0, cooldown not negative", maxGreninjaThrowers)
+	}
+	if !(sh.Count >= 1 && sh.Count <= 20 && sh.Angle >= 0 && sh.Angle <= 90 && sh.Speed > 0 && sh.Radius > 0 && sh.HP >= 1 && sh.Damage >= 0 && sh.Mass >= 0 && sh.Cooldown >= 0 && sh.Scale >= 0 && sh.MinHeight <= sh.MaxHeight) {
+		return fmt.Errorf("greninja.shuriken: count 1..20, angle 0..90, speed, radius and hp above 0, damage, mass and cooldown not negative, min_height not above max_height")
+	}
+	if !(gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.Knockback >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
+		return fmt.Errorf("greninja.giant_shuriken: speed, radius, explosion_radius and hp above 0, damages, mass and knockback not negative, min_height not above max_height")
+	}
+	return nil
+}
+
+func (g *Game) clonesOf(i int) int {
+	n := 0
+	for _, b := range g.Balls {
+		if b.K == ballClone && b.Owner == i && b.HP > 0 {
+			n++
+		}
+	}
+	return n
+}
+
+// addClone leaves a clone of slot i at (x, y), facing the way i does. A body past its limit loses its oldest clone.
+func (g *Game) addClone(i int, x, y float64) {
+	p, cl := &g.P[i], g.cfg.Greninja.Clone
+	for n := g.clonesOf(i); n >= cl.Max; n-- {
+		for k, b := range g.Balls {
+			if b.K == ballClone && b.Owner == i && b.HP > 0 {
+				g.Balls = append(g.Balls[:k], g.Balls[k+1:]...)
+				break
+			}
+		}
+	}
+	ux, uy := unit(float64(p.FX), float64(p.FY))
+	g.Balls = append(g.Balls, Ball{K: ballClone, Owner: i, Side: i + 1, X: x, Y: y, DX: ux, DY: uy, HP: cl.HP, Life: cl.Duration})
+}
+
+// throwers are the places slot i throws from: its body and each of its clones.
+func (g *Game) throwers(i int) [][2]float64 {
+	p := &g.P[i]
+	out := [][2]float64{{p.X, p.Y}}
+	for _, b := range g.Balls {
+		if b.K == ballClone && b.Owner == i && b.HP > 0 {
+			out = append(out, [2]float64{b.X, b.Y})
+		}
+	}
+	return out
+}
+
+// aimFrom is the unit vector from (x, y) to the nearest foe of slot i (along the way i faces when it stands right on it).
+func (g *Game) aimFrom(i int, x, y float64) (float64, float64) {
+	foe := &g.P[g.nearestFoe(i)]
+	ux, uy := unit(foe.X-x, foe.Y-y)
+	if ux == 0 && uy == 0 {
+		ux, uy = unit(float64(g.P[i].FX), float64(g.P[i].FY))
+	}
+	return ux, uy
+}
+
+func (g *Game) clampX(x float64) float64 { return math.Min(math.Max(x, 0), g.court.Length) }
+func (g *Game) clampY(y float64) float64 { return math.Min(math.Max(y, 0), g.court.Width) }
+
+// stepGreninja runs Greninja's skills. It says whether it is rooted (the X Slash moves it itself).
+func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
+	var events []Event
+	p, cfg := &g.P[i], g.cfg.Greninja
+	xs, sp, sh := cfg.XSlash, cfg.Split, cfg.Shuriken
+	for _, cd := range []*float64{&p.GrXCD, &p.GrSplitCD, &p.GrStarCD} {
+		if *cd > 0 {
+			if *cd -= dt; *cd < 1e-9 {
+				*cd = 0
+			}
+		}
+	}
+	// ---- X Slash ----
+	if in.Skill && p.GrDash == 0 && p.GrXCD == 0 {
+		dx, dy := float64(in.DX), float64(in.DY)
+		if dx == 0 && dy == 0 {
+			dx, dy = float64(p.FX), float64(p.FY)
+		}
+		p.GrDX, p.GrDY = unit(dx, dy)
+		p.GrDash, p.GrHit, p.GrXCD = xs.Distance, false, xs.Cooldown
+		g.addClone(i, p.X, p.Y) // the first clone stays where the slash began
+		events = append(events, Event{T: "xstart", X: p.X, Y: p.Y, DX: p.GrDX, DY: p.GrDY})
+	}
+	if p.GrDash > 0 {
+		step := math.Min(xs.Speed*dt, p.GrDash)
+		x0, y0 := p.X, p.Y
+		p.X, p.Y = g.clampX(p.X+p.GrDX*step), g.clampY(p.Y+p.GrDY*step)
+		p.GrDash -= step
+		if foe, ok := g.touchedFoe(i, func(f *Player, rad float64) bool {
+			return xs.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, p.X, p.Y) <= xs.Radius+rad
+		}); ok && !p.GrHit {
+			p.GrHit, p.GrDash = true, 0
+			g.hit(foe, xs.Damage)
+			g.addClone(i, p.X, p.Y) // a slash that cut someone leaves a second clone
+			events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: p.GrDX, DY: p.GrDY, R: xs.Scale})
+		}
+		if p.GrDash < 1e-9 || (p.X == x0 && p.Y == y0) { // arrived, or against a wall
+			p.GrDash = 0
+		}
+	}
+	if p.GrDash > 0 {
+		return events, true
+	}
+	// ---- Substitute ----
+	if in.Clone && p.GrSplitCD == 0 && sp.Count > 0 {
+		p.GrSplitCD = sp.Cooldown
+		for n := 0; n < sp.Count; n++ {
+			a, d := g.rng.Float64()*2*math.Pi, math.Sqrt(g.rng.Float64())*sp.Radius
+			g.addClone(i, g.clampX(p.X+math.Cos(a)*d), g.clampY(p.Y+math.Sin(a)*d))
+		}
+		a, d := g.rng.Float64()*2*math.Pi, math.Sqrt(g.rng.Float64())*sp.Radius
+		events = append(events, Event{T: "gsplit", X: p.X, Y: p.Y, R: sp.Radius})
+		if !p.Held {
+			p.X, p.Y = g.clampX(p.X+math.Cos(a)*d), g.clampY(p.Y+math.Sin(a)*d)
+		}
+	}
+	// ---- Water Shuriken ----
+	if in.Star && p.GrStarCD == 0 {
+		p.GrStarCD = sh.Cooldown
+		for _, at := range g.throwers(i) {
+			ux, uy := g.aimFrom(i, at[0], at[1])
+			for k := 0; k < sh.Count; k++ {
+				a := (float64(k) - float64(sh.Count-1)/2) * sh.Angle * math.Pi / 180
+				vx, vy := rotate(ux, uy, a)
+				off := sh.Radius + 1
+				g.Balls = append(g.Balls, Ball{K: ballWater, Owner: i, HP: sh.HP, DX: vx, DY: vy, X: g.clampX(at[0] + vx*off), Y: g.clampY(at[1] + vy*off)})
+			}
+		}
+		events = append(events, Event{T: "gthrow", X: p.X, Y: p.Y})
+	}
+	return events, false
+}
+
+// stepGreninjaUltimate throws the giant shuriken from the body and every clone the moment the charge is full and the key is pressed.
+func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate) []Event {
+	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
+	if !in.Ult || p.Charge < u.Max || p.GrDash > 0 {
+		return nil
+	}
+	p.Charge = 0
+	burst := new([maxSlots]bool)
+	for _, at := range g.throwers(i) {
+		ux, uy := g.aimFrom(i, at[0], at[1])
+		g.Balls = append(g.Balls, Ball{K: ballGiantStar, Owner: i, HP: gs.HP, DX: ux, DY: uy, X: at[0], Y: at[1], Burst: burst})
+	}
+	return []Event{{T: "gult", X: p.X, Y: p.Y}}
+}
+
+// giantBlast is where a giant shuriken bursts: the foes in the blast take the damage (once per cast) and are pushed away from its middle.
+func (g *Game) giantBlast(b *Ball) []Event {
+	gs := g.cfg.Greninja.GiantShuriken
+	defer g.ultimateDamage()()
+	events := []Event{{T: "gstarboom", X: b.X, Y: b.Y, R: gs.ExplosionRadius}}
+	for _, j := range g.foes(b.Owner) {
+		foe := &g.P[j]
+		if !gs.Reach.hits(foe) || math.Hypot(foe.X-b.X, foe.Y-b.Y) > gs.ExplosionRadius+g.radius(j) {
+			continue
+		}
+		if b.Burst == nil || !b.Burst[j] {
+			if b.Burst != nil {
+				b.Burst[j] = true
+			}
+			g.hit(foe, gs.ExplosionDamage)
+		}
+		if !foe.Held {
+			g.knockBack(b.X, b.Y, foe, gs.Knockback, b.DX, b.DY)
+		}
+	}
+	return events
+}

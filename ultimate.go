@@ -117,6 +117,8 @@ func (c Config) ultimateOf(kind int) (Ultimate, bool) {
 		return c.Snorlax.Ultimate, true
 	case jigglypuff:
 		return c.Jigglypuff.Ultimate, true
+	case greninja:
+		return c.Greninja.Ultimate, true
 	}
 	return Ultimate{}, false
 }
@@ -161,6 +163,9 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	}
 	if ok && p.Kind == vulpix {
 		return g.stepGlaciateCast(i, in, u, dt)
+	}
+	if ok && p.Kind == greninja {
+		return g.stepGreninjaUltimate(i, in, u), false // thrown at once, nothing to gather
 	}
 	if ok && p.Kind == snorlax {
 		return g.stepSleep(i, in, u, dt)

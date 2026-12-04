@@ -101,9 +101,9 @@ let ROT = 0;               // how far the arena is turned on screen (radians); 0
 let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Each player picks a character in the lobby; a snapshot's p[i].k says who is who (0 Pikachu, 1 Snorlax, 2 Charizard, 3 Chikorita, 4 Vulpix, 5 Rowlet).
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
-const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁'];
+const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）'];
 const HELP = [
   '你是皮卡丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺無法移動；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -116,6 +116,7 @@ const HELP = [
   '你是怪力　移動 WASD　空白鍵＝上鉤拳（朝按住的方向滑一步，接著朝敵人衝過去給他一記上鉤拳，打中的敵人受傷、不會被推開，而是被打飛到空中動彈不得）　J＝子彈拳（一直朝敵人衝過去，前方不斷出現一堆拳頭打人，拳頭有血量，會被其他招式打掉）　K＝飛膝踢（直接朝敵人飛身踢過去，踢中的敵人受傷、被踢飛並被打暈）　L＝極巨化（絕招，蓄能滿了才能放：變成又大又壯的極巨化怪力一段時間，血量、速度和招式的數值都換成極巨化的；這段時間空白鍵變成爆裂拳（先朝方向鍵滑一步，再定身蓄力，朝敵人揮出拳頭，拳頭周圍的空中和地面接連出現黑白爆炸，炸中的敵人被炸上天，被炸中越多次飛越高）、K 變成閃電拳：定身蓄力，朝敵人揮出巨大的拳頭，打中的同時一道巨大的閃電從天而降）',
   '你是梗鬼　移動 WASD　空白鍵＝暗影潛行（潛進地面快速移動一陣子，這時一般招式打不到你，地上會有一大片黑影標出你的位置，碰到黑影的敵人不能出招，潛行中也不能用其他招）　J＝鬼火（朝四面八方放出一圈紫色鬼火，飛出去之後會飛回你身上，你一直走它們就一直追）　K＝影子球（按住 K 或小按鈕選方向，放開才發射；輕點就朝敵人；定身蓄力一下後，球筆直飛出去，碰到敵人、牆或被打爆就爆炸，會把範圍內的敵人往中心吸過去一陣子，並向外炸出一圈不會回頭的紫色火焰；球有血量，敵人的招式和飛行物可以提早打爆它）　L＝極巨化（絕招，蓄能滿了才能用；變成又大又厚的極巨化梗鬼一陣子：空白鍵＝舔舌（定身蓄力一下，舌頭朝敵人伸出去，碰到的敵人受傷、被擊暈、被拉回你身邊，再被你啃一口並再次擊暈；沒碰到舌頭就縮回來）　K＝吞噬（以自己為中心把範圍內的敵人拉過來，更近的範圍內的敵人還不能出招，拉人和沈默的時間各自計算）　J＝鬼火（只朝正前方扇形噴出）；鬼火、潛行與影子球在變身期間換成這三招）',
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
+  '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並擊退）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）',
 ];
 const ghosts = []; // dash afterimages
@@ -136,12 +137,12 @@ let lpCfg = { charge: 1.2, dist: 700, radius: 120, warn: 1, fscale: 1, lscale: 1
 let gFistCfg = { radius: 26, hp: 20, life: 0.2 }; // the Gigantamax Machamp's fists, from 'hi'
 let treeCfgs = [{ len: 300, w: 70, scale: 1, leaf: 180, leafscale: 1, angle: 180, charge: 0.6, swing: 0.25, dist: 250, jump: 0.5 }], fistCfgs = [{ radius: 22, hp: 20, life: 0.2 }], stoneCfgs = [{ radius: 60, hp: 100, life: 8 }]; // Ash's, then Machamp's (from 'hi'); the brawler a thing belongs to is told by its owner's kind // Machamp's, from 'hi'
 let beamCfg = { len: 450, w: 50, charge: 0.6, angle: 30 }, gbeamCfg = beamCfg; // Snorlax's and Gyarados's Hyper Beam, replaced by the server's values in 'hi'
-const beamCfgOf = (k) => (k === 11 ? gbeamCfg : beamCfg);
+const beamCfgOf = (k) => (k === 12 ? gbeamCfg : beamCfg);
 let thunderCfg = { radius: 60, delay: 1, interval: 0.5, strikes: 3 }; // likewise
 // Body sizes from 'hi' (world units). The art below was drawn at REF, so it is scaled by radius / REF;
 // that is also the size the server hits with, and it does not depend on the court's size.
 let radius = [16, 24, 26, 18, 14, 13]; // indexed by character
-const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 36, 28];
+const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 36, 28];
 let gmaxCfg = { hp: 190, radius: 40, dur: 15, charge: 1.5 }; // the Gigantamax Machamp's HP, body size and time, from 'hi'
 let cgmaxCfg = { hp: 600, radius: 60, dur: 8, fire: 28, firehp: 12, toss: 160, scale: 1, sky: 300, boom: 220, bhp: 60, charge: 1.5, cd: { fly: 14, fire: 8, toss: 7 } }; // the Gigantamax Charizard's: HP, body size, time, fire ball size and HP, the toss's glow, and the cooldowns of its three skills, from 'hi'
 let sleepCfg = { dur: 5, hp: 100, ring: 0.6, delay: 1 }; // Snorlax's Sleep, from 'hi'
@@ -151,7 +152,7 @@ const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9) && p.gmt > 0; // p i
 const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
-const DUMMY = 12; // the practice dummy (only the computer's)
+const DUMMY = 13; // the practice dummy (only the computer's)
 const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
 const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
 let maxHp = [100, 100, 120, 110, 100, 100]; // each character's full HP, from 'hi'
@@ -162,6 +163,7 @@ let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp:
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
+let gnCfg = { clone: 12, clonehp: 30, xscale: 1, xdist: 320, wscale: 1, wradius: 12, gscale: 1, gradius: 40, gblast: 150, split: 220 }; // Greninja's numbers, from 'hi'
 let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }; // Jigglypuff's Sing, from 'hi'
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
 const bpOf = (k) => (k === 7 && abpCfg) || bpCfg;
@@ -220,12 +222,12 @@ function foeOf(i) {
   }
   return best >= 0 ? best : 1 - sideOf(i);
 }
-const hasBeam = (k) => k === 1 || k === 11; // Snorlax and Gyarados fire the Hyper Beam
+const hasBeam = (k) => k === 1 || k === 12; // Snorlax and Gyarados fire the Hyper Beam
 const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[i].k)) : []);
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -293,6 +295,8 @@ ws.onmessage = (e) => {
       if (ev.t === 'evolve') shake = 14;
       if (ev.t === 'leaf') shake = 6;
       if (ev.t === 'airhit') shake = Math.max(shake, 3);
+      if (ev.t === 'xslash') shake = Math.max(shake, 8);
+      if (ev.t === 'gstarboom') shake = Math.max(shake, 16);
       if (ev.t === 'freeze') shake = 10;
       if (ev.t === 'storm') shake = Math.max(shake, 5);
       if (ev.t === 'paralyze') shake = 8;
@@ -382,7 +386,7 @@ function buildCards() {
   cardEls.length = 0;
   NAMES.forEach((name, k) => {
     const el = document.createElement('div'); el.className = 'card';
-    el.style.order = [0, 3, 2, 1, 4, 5, 6, 10, 8, 9, 7][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round); only where they sit: the kind numbers stay
+    el.style.order = [0, 3, 2, 1, 4, 5, 6, 10, 8, 9, 7, 11][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round); only where they sit: the kind numbers stay
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
     const sm = document.createElement('small'); sm.textContent = BLURB[k];
@@ -497,7 +501,7 @@ document.getElementById('mSingle').onclick = () => send({ team: false });
 document.getElementById('mTeam').onclick = () => send({ team: true });
 document.getElementById('sz3').onclick = () => send({ size: 3 });
 document.getElementById('szAll').onclick = () => send({ size: TEAM_BIG });
-const BOT_KINDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // the characters the computer can play (the server's botKinds)
+const BOT_KINDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // (no computer Greninja yet) // the characters the computer can play (the server's botKinds)
 for (const k of BOT_KINDS) {
   const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAMES[k];
   b.onclick = () => { botOpen = false; send({ bot: k }); showPick(); };
@@ -526,7 +530,7 @@ function drawCards() {
 // ---- input: send only when the held-key state changes ----
 // Directions are read on screen (up is up) and turned back into world directions for the server.
 const keys = new Set();
-const touch = { jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, ult: false }; // the pad's buttons
+const touch = { jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, clone: false, star: false, ult: false }; // the pad's buttons
 let stick = { x: 0, y: 0 }; // the pad's stick, each -1 / 0 / 1 on screen
 let stickAim = { x: 0, y: 0 }; // the stick's exact direction on screen, a unit vector (0, 0 = not pushed)
 let last = '';
@@ -535,7 +539,7 @@ let last = '';
 // `aiming` is the held one: { x, y } the direction on screen (0, 0 = none), kbd when it is the keyboard's. `cast` is the
 // direction sent with the cast, which lasts a moment (a few ticks) so the server cannot miss it.
 let aiming = null, cast = { x: 0, y: 0 };
-const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 11: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
+const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
 const CAST_PULSE = 120; // ms
 const toWorld = (x, y) => { const c = Math.cos(ROT), s = Math.sin(ROT); return { x: x * c + y * s, y: -x * s + y * c }; }; // a direction on screen, in the world
 function kbdAim() { return { x: (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), y: (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0) }; }
@@ -571,7 +575,7 @@ function sendInput() {
     razor: k('j') || touch.razor, vine: touch.vine,
     storm: k('j') || touch.storm, freeze: k('k') || touch.freeze,
     arrow: k('j') || touch.arrow, twister: k('k') || touch.twister,
-    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, mega: touch.mega, gfire: k('j') || touch.gfire, roll: k('j') || touch.roll, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
+    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
     tail: touch.tail, tx: Math.round(cast.x * 100) / 100 || 0, ty: Math.round(cast.y * 100) / 100 || 0, // the tail and the vines are cast when the button is let go (see endAim), not while it is held
   });
   if (msg !== last && ws.readyState === 1) { ws.send(msg); last = msg; }
@@ -631,6 +635,7 @@ const PAD = [
   { main: ['上鉤拳', 'skill'], small: [['子彈拳', 'comet'], ['飛膝踢', 'rock']], ult: ['極巨化', 'ult'] }, // Machamp: Z turns it into the Gigantamax Machamp; the Uppercut is the main skill, the High Jump Kick (the page sends K as `rock`, the server turns it into the kick) a small one; the Rock Tomb is not used
   { main: ['暗影潛行', 'skill'], small: [['鬼火', 'gfire'], ['影子球', 'sball', true]], ult: ['極巨化', 'ult'] }, // Gengar: Z turns it into the Gigantamax Gengar, whose three buttons are the Lick, the Devour and the fan of fire
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
+  { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]] }, // Gyarados; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -657,7 +662,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -709,6 +714,232 @@ function buildPad() {
 // art() draws one character (0 Pikachu, 1 Snorlax, 2 Charizard) in an upright frame on any context; the
 // arena and the character cards both use it. flap (Charizard only) is 1 while it flies, to beat the wings hard.
 function el(c, x, y, rx, ry, fill, rot = 0) { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill(); }
+// ---- Greninja (忍蛙): front, back and side (facing right) art. Its own outline helpers: the lines are a little thinner than the rest ----
+const GN_OUT='rgba(20,15,50,.6)';
+function gnOv(c,x,y,rx,ry,fill,rot=0,line=GN_OUT){c.fillStyle=fill;c.beginPath();c.ellipse(x,y,rx,ry,rot,0,7);c.fill();if(line){c.strokeStyle=line;c.lineWidth=0.7;c.stroke();}}
+function gnPoly(c,pts,fill,line=GN_OUT){c.fillStyle=fill;c.beginPath();pts.forEach(([px,py],i)=>(i?c.lineTo(px,py):c.moveTo(px,py)));c.closePath();c.fill();if(line){c.strokeStyle=line;c.lineWidth=0.7;c.lineJoin='round';c.stroke();}}
+function artGreninjaFront(c,x,y,t){
+  const B='#2c40b4',BD='#1a2788',LB='#6f9be8',YL='#f3d968',CR='#f6ecb4',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
+  const sw=Math.sin(t*2.2), bob=sw*0.5;
+  const webbed=(wx,wy,s,L)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
+    const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+Math.cos(a)*L*k];
+    for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
+    for(const a of angs){ const [tx,ty]=tip(a); c.strokeStyle=GN_OUT;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
+      c.strokeStyle=BD;c.lineWidth=0.8;c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
+      gnOv(c,tx,ty+0.3,1.9*L/5.2,1.25*L/5.2,PAD,s*a); }
+    gnOv(c,wx,wy,0.9,0.9,BD,0,null); // joins the fingers to the wrist without a seam
+  };
+  c.save();c.translate(x,y+bob);
+  gnOv(c,0,13,3.2,3.6,BD); // pelvis between the thighs
+  // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
+  for(const s of [-1,1]){
+    const P=[[s*8,3],[s*12.6,10.6]];
+    { // the upper arm: a muscle, swelling on the outer side in the middle and narrowing to the elbow
+      const [[sx,sy],[ex,ey]]=P,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx*s<0){nx=-nx;ny=-ny;} // n points away from the body
+      const out=[],inn=[];
+      for(let i=0;i<=14;i++){const u=i/14,k=Math.sin(Math.PI*u),px=sx+dx*u,py=sy+dy*u,bw=1.0+0.7*(1-u),wo=bw+1.0*k,wi=bw-0.1+0.3*k;out.push([px+nx*wo,py+ny*wo]);inn.push([px-nx*wi,py-ny*wi]);}
+      gnPoly(c,out.concat(inn.reverse()),BD);
+    }
+    gnOv(c,s*8.2,3.2,2.8,2.7,B,0,null);
+    { // the forearm: wide at the elbow, narrow at the wrist
+      const ex=s*12.6,ey=10.6,wx=s*13.8,wy=16.2,dx=wx-ex,dy=wy-ey,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;
+      gnPoly(c,[[ex+nx*1.9,ey+ny*1.9],[wx+nx*0.85,wy+ny*0.85],[wx-nx*0.85,wy-ny*0.85],[ex-nx*1.9,ey-ny*1.9]],BD);
+    }
+    gnOv(c,s*12.6,10.6,2.5,2.5,B,0,null); // the elbow, no line round it
+    gnOv(c,s*13.7,10,0.95,1.35,W,-s*25*Math.PI/180,null); // an oval spot on the outer side of the elbow
+    gnOv(c,s*13.8,16.1,1.1,1.1,BD,0,null); // covers the rounded end of the arm outline: no line between the arm and the hand
+    webbed(s*13.8,16.3,s,3.8);
+  }
+  // torso: a barrel chest that bulges at the pecs and narrows to the waist and the crotch; the yellow bib follows the pecs
+  c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
+  c.moveTo(-6.5,0);c.bezierCurveTo(-8,3,-7,6,-5.2,8);c.lineTo(-3.2,13);c.lineTo(3.2,13);c.lineTo(5.2,8);c.bezierCurveTo(7,6,8,3,6.5,0);c.closePath();c.fill();c.stroke();
+  for(const s of [-1,1]) gnOv(c,s*5.9,6,1.5,2.3,'rgba(130,170,240,.4)',s*0.3,null); // the light on the outer pecs
+  c.fillStyle=YL;c.beginPath();
+  c.moveTo(0,5);c.quadraticCurveTo(-2,2.3,-4.6,3.4);c.bezierCurveTo(-5.6,6.2,-3.9,8,-2.6,9);c.lineTo(-1.3,12.6);c.lineTo(1.3,12.6);c.lineTo(2.6,9);
+  c.bezierCurveTo(3.9,8,5.6,6.2,4.6,3.4);c.quadraticCurveTo(2,2.3,0,5);c.closePath();c.fill();c.stroke();
+  // legs: thin lower legs ending in webbed three-toed feet, with a yellow mark
+  for(const s of [-1,1]){
+    gnPoly(c,[[s*4.6,19],[s*7.6,19],[s*7,25],[s*5,25]],B);
+    webbed(s*5.9,24.4,s,5.2); // the foot: same as the hand
+  }
+  // thighs: big round, a light-blue diamond on top and a white round spot on the knee
+  for(const s of [-1,1]){
+    gnOv(c,s*5.9,14.6,3.8,6,B);
+    gnPoly(c,[[s*5.9,10.2],[s*7.7,12.6],[s*5.9,15],[s*4.1,12.6]],LB,null);
+    gnOv(c,s*7.2,19.2,2.1,2.8,W);
+  }
+  { // the flung end: a thick tongue that arches out and sags a little at the tip, with a round end
+    const p0=[-7,-2.2],p1=[-14,-5],p2=[-22,-4.4+sw*0.6],p3=[-29,2.6+sw*1.2],N=26,pts=[];
+    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
+    c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
+    c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
+    c.fillStyle=RDD;for(const [px,py,r] of pts.slice(0,N-1)){c.beginPath();c.arc(px,py+r*0.55,r*0.4,0,7);c.fill();}
+  }
+  // the pale yellow: the two ears run down into the cheeks and the mouth, all one piece
+  const CH='#f3e6a6';
+  gnPoly(c,[[-11.4,-25.5],[-5.2,-12.4],[5.2,-12.4],[11.4,-25.5],[10.8,-13],[9,-6.5],[5,-1.6],[0,-0.6],[-5,-1.6],[-9,-6.5],[-10.8,-13]],CH);
+  c.fillStyle='#5bc3ec';c.beginPath();c.moveTo(-9.8,-22);c.quadraticCurveTo(0,-18.6,9.8,-22);c.lineTo(7.06,-16.05);c.lineTo(6,-15.5);c.lineTo(0,-17);c.lineTo(-6,-15.5);c.lineTo(-7.06,-16.05);c.closePath();c.fill(); // sky-blue between the three points
+  // the blue helmet: wide at the brow, running down in a V to the nose
+  gnPoly(c,[[-6,-15.5],[0,-17],[6,-15.5],[8.2,-10.4],[5.2,-6.2],[0,-4.4],[-5.2,-6.2],[-8.2,-10.4]],B);
+  gnPoly(c,[[-2.1,-16.8],[0,-23],[2.1,-16.8],[1.5,-9],[0,-4.6],[-1.5,-9]],BD); // the crest: from the top all the way down to the nose
+  for(const s of [-1,1]){ c.save();c.beginPath();c.rect(-12,-25.8,24,45);c.clip(); c.strokeStyle=B;c.lineWidth=1.1;c.lineCap='butt';c.beginPath();c.moveTo(s*5.4,-12.4);c.lineTo(s*11.6,-25.8);c.stroke();c.restore(); } // the blue edge along the inside of each ear
+  // eyes: a small round dark eye, and a white wedge between it and the nose, pointing at the nose
+  for(const s of [-1,1]){
+    const ex=s*7.5,ey=-8.5;
+    gnPoly(c,[[s*6.4,-11],[s*1.8,-7.5],[s*6.4,-6]],'#fbfbff');
+    c.save();c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.clip(); // the round eye, cut by a slanted lid
+    c.fillStyle='#fbfbff';c.fillRect(ex-3,ey-3,6,6);
+    gnOv(c,ex,ey+0.2,1.3,1.8,'#f08a9a',0,'#a8405a');
+    gnOv(c,ex,ey+0.2,0.5,0.9,'#8a2c46',0,null);
+    gnOv(c,ex-s*0.35,ey-0.4,0.3,0.3,'#fff',0,null);
+    c.save();c.translate(ex,ey);c.rotate(-s*20*Math.PI/180);c.fillStyle='#14173f';c.beginPath();c.moveTo(s*4,-5);c.lineTo(s*4,-2.5);c.lineTo(-s*4,0.7);c.lineTo(-s*4,-5);c.closePath();c.fill();c.restore(); // the lid: the upper half, dark blue, high on the outside and low towards the nose
+    c.restore();
+    c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.stroke();
+  }
+  // scarf: a thick pink tongue round the neck and chin, one end flung out to the side and up
+  gnOv(c,0,0.4,10,3.4,RD);
+  gnPoly(c,[[-2.6,-2.2],[2.6,-2.2],[1,0.4],[-1,0.4]],RDD,null);
+  c.restore();
+}
+function artGreninjaBack(c,x,y,t){
+  const B='#2c40b4',BD='#1a2788',LB='#6f9be8',YL='#f3d968',CR='#f6ecb4',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
+  const sw=Math.sin(t*2.2), bob=sw*0.5;
+  const webbed=(wx,wy,s,L)=>{ // three thin fingers/toes fanning out from (wx,wy), a round pad on each tip, pale webbing between them
+    const PAD='#7d79bf',WEB='#fff6c9',angs=[-0.95,0,0.95],tip=(a,k=1)=>[wx+s*Math.sin(a)*L*k,wy+Math.cos(a)*L*k];
+    for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
+    for(const a of angs){ const [tx,ty]=tip(a); c.strokeStyle=GN_OUT;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
+      c.strokeStyle=BD;c.lineWidth=0.8;c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
+      gnOv(c,tx,ty+0.3,1.9*L/5.2,1.25*L/5.2,PAD,s*a); }
+    gnOv(c,wx,wy,0.9,0.9,BD,0,null); // joins the fingers to the wrist without a seam
+  };
+  c.save();c.translate(x,y+bob);
+  gnOv(c,0,13,3.2,3.6,BD); // pelvis between the thighs
+  // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
+  for(const s of [-1,1]){
+    const P=[[s*8,3],[s*12.6,10.6]];
+    { // the upper arm: a muscle, swelling on the outer side in the middle and narrowing to the elbow
+      const [[sx,sy],[ex,ey]]=P,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx*s<0){nx=-nx;ny=-ny;} // n points away from the body
+      const out=[],inn=[];
+      for(let i=0;i<=14;i++){const u=i/14,k=Math.sin(Math.PI*u),px=sx+dx*u,py=sy+dy*u,bw=1.0+0.7*(1-u),wo=bw+1.0*k,wi=bw-0.1+0.3*k;out.push([px+nx*wo,py+ny*wo]);inn.push([px-nx*wi,py-ny*wi]);}
+      gnPoly(c,out.concat(inn.reverse()),BD);
+    }
+    gnOv(c,s*8.2,3.2,2.8,2.7,B,0,null);
+    { // the forearm: wide at the elbow, narrow at the wrist
+      const ex=s*12.6,ey=10.6,wx=s*13.8,wy=16.2,dx=wx-ex,dy=wy-ey,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l;
+      gnPoly(c,[[ex+nx*1.9,ey+ny*1.9],[wx+nx*0.85,wy+ny*0.85],[wx-nx*0.85,wy-ny*0.85],[ex-nx*1.9,ey-ny*1.9]],BD);
+    }
+    gnOv(c,s*12.6,10.6,2.5,2.5,B,0,null); // the elbow, no line round it
+    gnOv(c,s*13.8,16.1,1.1,1.1,BD,0,null); // covers the rounded end of the arm outline: no line between the arm and the hand
+    webbed(s*13.8,16.3,s,3.8);
+  }
+  // torso: a barrel chest that bulges at the pecs and narrows to the waist and the crotch; the yellow bib follows the pecs
+  c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
+  c.moveTo(-6.5,0);c.bezierCurveTo(-8,3,-7,6,-5.2,8);c.lineTo(-3.2,13);c.lineTo(3.2,13);c.lineTo(5.2,8);c.bezierCurveTo(7,6,8,3,6.5,0);c.closePath();c.fill();c.stroke();
+  for(const s of [-1,1]) gnOv(c,s*4.4,4.6,1.6,2.2,'rgba(130,170,240,.4)',s*0.3,null); // the light on the outer pecs
+  c.strokeStyle='rgba(15,25,90,.55)';c.lineWidth=0.6;c.lineCap='round';c.beginPath();c.moveTo(0,2.5);c.lineTo(0,12);c.stroke(); // the spine
+  for(const s of [-1,1]){ c.beginPath();c.moveTo(s*1,4.6);c.quadraticCurveTo(s*4.2,6,s*5.2,9.4);c.stroke(); } // the shoulder blades
+  // legs: thin lower legs ending in webbed three-toed feet, with a yellow mark
+  for(const s of [-1,1]){
+    gnPoly(c,[[s*4.6,19],[s*7.6,19],[s*7,25],[s*5,25]],B);
+    webbed(s*5.9,24.4,s,5.2); // the foot: same as the hand
+  }
+  // thighs: big round, a light-blue diamond on top and a white round spot on the knee
+  for(const s of [-1,1]){
+    gnOv(c,s*5.9,14.6,3.8,6,B);
+  }
+  { // the flung end: a thick tongue that arches out and sags a little at the tip, with a round end
+    const p0=[7,-2.2],p1=[14,-5],p2=[22,-4.4+sw*0.6],p3=[29,2.6+sw*1.2],N=26,pts=[];
+    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
+    c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
+    c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
+    c.fillStyle=RDD;for(const [px,py,r] of pts.slice(0,N-1)){c.beginPath();c.arc(px,py+r*0.55,r*0.4,0,7);c.fill();}
+  }
+  // scarf: the ring round the neck, then the head over it
+  c.save();c.translate(0,2.6);
+  // the back of the head: pale ears from behind, sky-blue between them, a blue skull with a dark ridge down the middle
+  const CH='#f3e6a6';
+  gnPoly(c,[[-11.4,-25.5],[-5.2,-12.4],[5.2,-12.4],[11.4,-25.5],[10.8,-13],[9.4,-7.4],[0,-6],[-9.4,-7.4],[-10.8,-13]],CH);
+  c.fillStyle='#5bc3ec';c.beginPath();c.moveTo(-9.8,-22);c.quadraticCurveTo(0,-18.6,9.8,-22);c.lineTo(7.06,-16.05);c.lineTo(6,-15.5);c.lineTo(0,-17);c.lineTo(-6,-15.5);c.lineTo(-7.06,-16.05);c.closePath();c.fill();
+  gnPoly(c,[[-6,-15.5],[0,-17],[6,-15.5],[8.6,-10.4],[7.4,-4.6],[0,-3],[-7.4,-4.6],[-8.6,-10.4]],B);
+  gnPoly(c,[[-2.1,-16.8],[0,-23],[2.1,-16.8],[1.3,-3.6],[-1.3,-3.6]],BD); // the ridge, from the top of the crest down the back of the head
+  for(const s of [-1,1]){ c.save();c.beginPath();c.rect(-12,-25.8,24,45);c.clip(); c.strokeStyle=B;c.lineWidth=1.1;c.lineCap='butt';c.beginPath();c.moveTo(s*5.4,-12.4);c.lineTo(s*11.6,-25.8);c.stroke();c.restore(); }
+  c.restore();
+  gnOv(c,0,0.4,10,3.4,RD); // the ring of the scarf over the lower part of the head
+  c.restore();
+}
+function artGreninjaSide(c,x,y,t){ // facing right
+  const B='#2c40b4',BD='#1a2788',SD='#141d6a',LB='#6f9be8',YL='#f3d968',CH='#f3e6a6',CHD='#d9cb8a',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
+  const sw=Math.sin(t*2.2), bob=sw*0.5;
+  const fan=(wx,wy,ang,L,spread,dark)=>{ // three thin fingers/toes fanning round the angle ang (0 = right, y down), a round pad on each tip, pale webbing between
+    const PAD=dark?'#605d9c':'#7d79bf',WEB=dark?'#d9cf9c':'#fff6c9',angs=[-spread,0,spread],tip=(a,k=1)=>[wx+Math.cos(ang+a)*L*k,wy+Math.sin(ang+a)*L*k];
+    for(let i=0;i<2;i++) gnPoly(c,[[wx,wy],tip(angs[i],1),tip(angs[i]*0.5+angs[i+1]*0.5,0.78),tip(angs[i+1],1)],WEB);
+    for(const a of angs){ const [tx,ty]=tip(a); c.strokeStyle=GN_OUT;c.lineWidth=1.5;c.lineCap='round';c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
+      c.strokeStyle=dark?SD:BD;c.lineWidth=0.8;c.beginPath();c.moveTo(wx,wy);c.lineTo(tx,ty);c.stroke();
+      gnOv(c,tx,ty,1.9*L/5.2,1.25*L/5.2,PAD,ang+a+Math.PI/2); }
+    gnOv(c,wx,wy,0.9,0.9,dark?SD:BD,0,null);
+  };
+  const limb=(pts,w0,w1,fill)=>{ // a tapered limb along a polyline
+    const L=[],R=[];
+    for(let i=0;i<pts.length;i++){ const p=pts[i],q=pts[Math.min(i+1,pts.length-1)],o=pts[Math.max(i-1,0)],dx=q[0]-o[0],dy=q[1]-o[1],l=Math.hypot(dx,dy)||1,w=w0+(w1-w0)*i/(pts.length-1);
+      L.push([p[0]-dy/l*w,p[1]+dx/l*w]);R.push([p[0]+dy/l*w,p[1]-dx/l*w]); }
+    gnPoly(c,L.concat(R.reverse()),fill);
+  };
+  c.save();c.translate(x,y+bob);
+  // the far arm and the far leg, darker and a little behind
+  limb([[-1,4],[1,11],[4.2,16]],1.5,0.8,SD); fan(4.4,16.2,1.25,3.4,0.6,true);
+  gnPoly(c,[[-1,12],[-3,18],[-5,20.5],[-1,20]],SD,null);
+  gnOv(c,-2.6,15.8,5.6,3.4,SD,0.95);
+  limb([[0.6,19.5],[-2.4,23.6],[-5.2,26.6]],1.6,1.0,SD); fan(-5,26.7,0.1,5,0.55,true);
+  // the scarf's flung end streaming behind
+  { const p0=[-2,-2],p1=[-9,-6],p2=[-17,-5.4+sw*0.6],p3=[-25,0.6+sw*1.2],N=26,pts=[];
+    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
+    c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
+    c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
+    c.fillStyle=RDD;for(const [px,py,r] of pts.slice(0,N-1)){c.beginPath();c.arc(px,py+r*0.55,r*0.4,0,7);c.fill();} }
+  // torso: leaning forward, a round back and a yellow chest at the front
+  c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
+  c.moveTo(-1,0);c.bezierCurveTo(-7.5,1,-8,8,-4,12.6);c.lineTo(2.6,13.4);c.bezierCurveTo(5.6,9.4,7.6,5,4.8,0);c.closePath();c.fill();c.stroke();
+  c.fillStyle=YL;c.beginPath();c.moveTo(4.6,1.6);c.bezierCurveTo(6.6,5,5.4,8.6,2.8,12.6);c.lineTo(0.4,12.8);c.bezierCurveTo(2.4,9,3.2,5,2.2,2);c.closePath();c.fill();c.stroke();
+  // the near leg: a big thigh forward, the knee spot, the shin back, the foot flat
+  limb([[4.8,19],[1.6,23.4],[-1.8,26.6]],1.9,1.2,B); fan(-1.6,26.7,0.1,5.2,0.6,false);
+  gnOv(c,1.2,15.6,6.4,3.9,B,0.95);
+  gnPoly(c,[[-0.4,12.6],[1.6,13.6],[0.6,16.4],[-1.4,15.4]],LB,null);
+  gnOv(c,4.8,19.4,1.9,2.4,W,0.3);
+  // the near arm, hanging forward: a muscle, an elbow with its spot, a tapered forearm, the hand
+  { const sx=2,sy=3.6,ex=3.4,ey=11,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx<0){nx=-nx;ny=-ny;} // the swell is on the front
+    const out=[],inn=[];for(let i=0;i<=14;i++){const u=i/14,k=Math.sin(Math.PI*u),px=sx+dx*u,py=sy+dy*u,bw=1.0+0.7*(1-u);out.push([px+nx*(bw+1.0*k),py+ny*(bw+1.0*k)]);inn.push([px-nx*(bw-0.1+0.3*k),py-ny*(bw-0.1+0.3*k)]);}
+    gnPoly(c,out.concat(inn.reverse()),BD); }
+  gnOv(c,2,3.6,2.8,2.7,B,0,null);
+  limb([[3.4,11],[7.4,15.6]],1.9,0.85,BD);
+  gnOv(c,3.4,11,2.5,2.5,B,0,null);
+  gnOv(c,2.4,10.4,0.95,1.35,W,0.4,null);
+  gnOv(c,7.4,15.6,1.1,1.1,BD,0,null); fan(7.4,15.8,1.2,3.8,0.6,false);
+  c.save();c.translate(-1.2,2.2);
+  // the head: a snout to the right, the pale ear sweeping up and back, a dark crest, the eye and the wedge
+    gnPoly(c,[[3.6,-13.8],[-4.5,-12.6],[-11.2,-27]],CH);
+    gnPoly(c,[[3.6,-13.8],[-4.5,-12.6],[-6,-8],[-3,-3.6],[3,-1.6],[9.5,-3.6],[11.6,-7.4],[10,-10.4]],CH);
+  gnPoly(c,[[-4.5,-12.6],[-2,-16],[3.5,-16.6],[8.8,-11.6],[12,-8],[9.4,-7],[4.2,-5.6],[-1.4,-5.8],[-5.2,-8.8]],B);
+  gnPoly(c,[[9.6,-10.4],[3.6,-15.4],[-3.4,-21],[-1.8,-14.4],[3,-12.4]],BD); // the crest as a fin from the nose up and back
+  c.save();c.beginPath();c.rect(-14,-30,30,40);c.clip();c.strokeStyle=B;c.lineWidth=1.1;c.lineCap='butt';c.beginPath();c.moveTo(3.4,-13.6);c.lineTo(-11,-27);c.stroke();c.restore(); // the blue edge of the ear
+  { const ex=4.8,ey=-9.2;
+    gnPoly(c,[[6.6,-10.8],[11,-8.4],[6.6,-6.8]],W);
+    c.save();c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.clip();
+    c.fillStyle=W;c.fillRect(ex-3,ey-3,6,6);gnOv(c,ex+0.4,ey+0.2,1.3,1.8,'#f08a9a',0,'#a8405a');gnOv(c,ex+0.4,ey+0.2,0.5,0.9,'#8a2c46',0,null);gnOv(c,ex+0.1,ey-0.4,0.3,0.3,'#fff',0,null);
+    c.save();c.translate(ex,ey);c.rotate(20*Math.PI/180);c.fillStyle='#14173f';c.beginPath();c.moveTo(-4,-5);c.lineTo(-4,-2.5);c.lineTo(4,0.7);c.lineTo(4,-5);c.closePath();c.fill();c.restore();
+    c.restore();c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.stroke(); }
+  c.restore();
+  // the scarf round the neck
+  gnOv(c,0.8,0.8,6.8,3,RD,0);
+  c.restore();
+}
+
+
+function artGreninja(c, x, y, t, pose) {
+  const d = pose.dir;
+  if (d === 0) artGreninjaFront(c, x, y, t);
+  else if (d === 1) artGreninjaBack(c, x, y, t);
+  else { c.save(); c.translate(x, y); if (d === 2) c.scale(-1, 1); artGreninjaSide(c, 0, 0, t); c.restore(); }
+}
 function art(c, kind, x, y, t, flap, pose = IDLE) {
   if (kind === 0) artPikachu(c, x, y, t, pose);
   else if (kind === 1) artSnorlax(c, x, y, t, pose);
@@ -721,6 +952,7 @@ function art(c, kind, x, y, t, flap, pose = IDLE) {
   else if (kind === 8) artMachamp(c, x, y, t, pose, !!pose.gmax);
   else if (kind === 9) artGengar(c, x, y, t, pose);
   else if (kind === 10) artJigglypuff(c, x, y, t, pose);
+  else if (kind === 11) artGreninja(c, x, y, t, pose);
   else if (kind === DUMMY) artDummy(c, x, y);
   else artGyarados(c, x, y, t, pose);
 }
@@ -2490,8 +2722,8 @@ const teleCtx = tele.getContext('2d');
 function drawTelegraph() {
   drawCracks(); // the ground cracked by a Megaton Punch, under everything else on it
   for (const si of beamSlots()) drawFan(snap.p[si], disp[si]);
-  for (const si of slotsOf(11)) drawTailWarning(snap.p[si], disp[si]);
-  for (const si of slotsOf(11)) drawSurf(snap.p[si], disp[si]);
+  for (const si of slotsOf(12)) drawTailWarning(snap.p[si], disp[si]);
+  for (const si of slotsOf(12)) drawSurf(snap.p[si], disp[si]);
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
@@ -2669,6 +2901,9 @@ function drawBall(b) {
   if (b.k === 13) { drawGiantVine(b); return; }
   if (b.k === 14) { drawFirebird(b); return; }
   if (b.k === 15) { drawNote(b); return; }
+  if (b.k === 16) { drawGnClone(b); return; }
+  if (b.k === 17) { drawGnStar(b, gnCfg.wradius * gnCfg.wscale, 5, false); return; }
+  if (b.k === 18) { drawGnStar(b, gnCfg.gradius * gnCfg.gscale, 3, true); return; }
   {
     const r = ballCfg.radius * ballCfg.scale, gr = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r * 1.8);
     gr.addColorStop(0, '#fff'); gr.addColorStop(0.45, '#ffe14a'); gr.addColorStop(1, 'rgba(255,170,20,0)');
@@ -3298,7 +3533,7 @@ const TAIL_SWING = 0.3; // seconds the tail takes to lash across
 // The tail itself, a thick red limb that narrows to a fan fin: from the pivot (x, y) out to `L`, pointing at angle `tip`, its
 // middle bent towards angle `mid` the way a whip trails behind its tip. Returns where the fin is (and which way it points).
 function drawTailLimb(x, y, L, tip, mid, alpha) {
-  const thick = Math.max(8, radius[11] * 0.5);
+  const thick = Math.max(8, radius[12] * 0.5);
   const pt = (t) => { // a point along the tail, t 0..1: a curve from the pivot
     const c1 = [x + Math.cos(mid) * L * 0.55, y + Math.sin(mid) * L * 0.55], p2 = [x + Math.cos(tip) * L * 0.97, y + Math.sin(tip) * L * 0.97];
     return [(1 - t) * (1 - t) * x + 2 * (1 - t) * t * c1[0] + t * t * p2[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c1[1] + t * t * p2[1]];
@@ -5620,6 +5855,54 @@ function drawAirSlash(b) {
   ctx.restore();
 }
 // Where a slash lands: a white ring and a few short arcs flying out of it.
+// ---- Greninja: a clone (a see-through copy of the body that stands where it was left; it fades as its time runs out), the water shurikens, and the effects ----
+function drawGnClone(b) {
+  const [sx, sy] = rv(b.dx || 0, b.dy || 0), dir = Math.abs(sx) > Math.abs(sy) ? (sx < 0 ? 2 : 3) : (sy < 0 ? 1 : 0);
+  const a = Math.min(0.62, 0.62 * (b.lf || 0) / 1.5);
+  drawBody(11, b.x, b.y, a, 0, 0, { dir, mv: 0, ph: 0 });
+  upright(b.x, b.y, () => { if (b.hp < gnCfg.clonehp) { ctx.fillStyle = '#000a'; ctx.fillRect(-12, -radius[11] - 20, 24, 3); ctx.fillStyle = '#6fb6ff'; ctx.fillRect(-12, -radius[11] - 20, 24 * Math.max(b.hp, 0) / gnCfg.clonehp, 3); } });
+}
+// A four-point water shuriken, turning as it flies (big = the giant one: a glow, a ring of drops and a faster spin).
+function drawGnStar(b, r, spin, big) {
+  const ang = Math.atan2(b.dy || 0, b.dx || 0), t = performance.now() / 1000;
+  ctx.save(); ctx.translate(b.x, b.y);
+  ctx.strokeStyle = 'rgba(80,160,255,.35)'; ctx.lineWidth = r * 0.9; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-Math.cos(ang) * r * 3.2, -Math.sin(ang) * r * 3.2); ctx.lineTo(-Math.cos(ang) * r * 0.6, -Math.sin(ang) * r * 0.6); ctx.stroke(); // the wet streak behind it
+  if (big) { const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.7); gr.addColorStop(0, 'rgba(160,220,255,.5)'); gr.addColorStop(1, 'rgba(60,140,255,0)'); ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, r * 1.7, 0, 7); ctx.fill(); }
+  ctx.rotate(t * spin * 2 * Math.PI * (big ? 0.8 : 1.4));
+  ctx.beginPath();
+  for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4, rr = n % 2 === 0 ? r : r * 0.36; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath();
+  const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, r); fill.addColorStop(0, '#e6f6ff'); fill.addColorStop(0.5, '#4aa8ff'); fill.addColorStop(1, '#1e55c8');
+  ctx.fillStyle = fill; ctx.fill(); ctx.strokeStyle = '#0d2a78'; ctx.lineWidth = Math.max(1.2, r * 0.07); ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.fillStyle = '#0d2a78'; ctx.beginPath(); ctx.arc(0, 0, r * 0.2, 0, 7); ctx.fill(); // the hole in the middle
+  ctx.restore();
+}
+// The X slash: two crossing cuts that open, then fade.
+function drawXSlash(f) {
+  const k = Math.min(1, f.age / 0.5), L = 70 * (f.r || 1) * (0.5 + 0.5 * Math.min(1, k * 4)), a = 1 - k;
+  ctx.save(); ctx.translate(f.x, f.y); ctx.lineCap = 'round';
+  for (const s of [-1, 1]) {
+    for (const [col, w] of [[`rgba(40,110,255,${a})`, 9], [`rgba(255,255,255,${a})`, 4]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - 0.5 * k); ctx.beginPath(); ctx.moveTo(-L, -s * L); ctx.lineTo(L, s * L); ctx.stroke(); }
+  }
+  ctx.restore();
+}
+// A puff of water vapour where it split: an expanding ring the size of the area the clones appeared in.
+function drawGnSplit(f) {
+  const k = Math.min(1, f.age / 0.5), R = (f.r || 200) * (0.25 + 0.75 * k);
+  ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = `rgba(110,180,255,${0.8 * (1 - k)})`; ctx.lineWidth = 4; ctx.setLineDash([14, 10]); ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = `rgba(200,230,255,${0.35 * (1 - k)})`; ctx.beginPath(); ctx.arc(0, 0, 30 + 60 * k, 0, 7); ctx.fill();
+  ctx.restore();
+}
+// The giant shuriken bursting: water thrown out in a ring.
+function drawGnBoom(f) {
+  const k = Math.min(1, f.age / 0.5), R = f.r * (0.3 + 0.7 * Math.sqrt(k)), a = 1 - k;
+  ctx.save(); ctx.translate(f.x, f.y);
+  const gr = ctx.createRadialGradient(0, 0, 0, 0, 0, R); gr.addColorStop(0, `rgba(230,246,255,${0.9 * a})`); gr.addColorStop(0.6, `rgba(70,160,255,${0.55 * a})`); gr.addColorStop(1, 'rgba(40,110,255,0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = 5 * a + 1; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke();
+  for (let n = 0; n < 12; n++) { const an = n * Math.PI / 6 + 0.3, r0 = R * 0.5, r1 = R * (0.8 + 0.3 * k); ctx.strokeStyle = `rgba(120,190,255,${a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(Math.cos(an) * r0, Math.sin(an) * r0); ctx.lineTo(Math.cos(an) * r1, Math.sin(an) * r1); ctx.stroke(); }
+  ctx.restore();
+}
 function drawAirHit(f) {
   const k = f.age / 0.3;
   ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 3 * (1 - k) + 1; ctx.lineCap = 'round';
@@ -6262,7 +6545,7 @@ function frame() {
     drawVolt();
     drawSlapPips();
     drawVolleyLevel();
-    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' || f.t === 'xslash' || f.t === 'gsplit' || f.t === 'gstarboom' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -6270,7 +6553,10 @@ function frame() {
       else if (f.t === 'voltburst' || f.t === 'bbboom') drawExplosion(f);
       else if (f.t === 'infboom' || f.t === 'infpop') drawInfernoBoom(f);
       else if (f.t === 'ult') drawUltRing(f);
-      else if (f.t === 'airhit') drawAirHit(f);
+      else if (f.t === 'airhit' || f.t === 'waterhit') drawAirHit(f);
+      else if (f.t === 'xslash') drawXSlash(f);
+      else if (f.t === 'gsplit') drawGnSplit(f);
+      else if (f.t === 'gstarboom') drawGnBoom(f);
       else if (f.t === 'freeze') drawFreezeBurst(f);
       else if (f.t === 'iceburst') drawIceBurst(f);
       else if (f.t === 'surfhit') drawSurfSplash(f);

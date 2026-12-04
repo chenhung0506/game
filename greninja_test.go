@@ -1,0 +1,174 @@
+package main
+
+import (
+	"math"
+	"testing"
+)
+
+func gnClones(g *Game, owner int) int { return g.clonesOf(owner) }
+
+func gnGame() *Game {
+	g := duel(DefaultConfig(), greninja, pikachu)
+	g.P[0].FX, g.P[0].FY = 1, 0
+	return g
+}
+
+// An X Slash leaves a clone where it began; one that cuts a foe leaves a second where it stopped.
+func TestXSlashLeavesACloneAndAnotherWhenItCuts(t *testing.T) {
+	g := gnGame()
+	g.P[1].X = 480 // inside the 320 run (0.xx s)
+	g.P[0].In = Input{Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if gnClones(g, 0) != 2 {
+		t.Fatalf("%d clones after a slash that cut, want 2", gnClones(g, 0))
+	}
+	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-g.cfg.Greninja.XSlash.Damage {
+		t.Fatalf("foe HP %d, want it cut once", g.P[1].HP)
+	}
+	if g.P[0].X > 480 {
+		t.Fatalf("Greninja went on to %v past the foe it cut", g.P[0].X)
+	}
+}
+
+func TestXSlashThatMissesLeavesOnlyTheFirstClone(t *testing.T) {
+	g := gnGame()
+	g.P[1].X, g.P[1].Y = 900, 900
+	g.P[0].In = Input{Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if gnClones(g, 0) != 1 || g.P[1].HP != g.cfg.maxHPOf(pikachu) {
+		t.Fatalf("%d clones, foe HP %d: want one clone and no damage", gnClones(g, 0), g.P[1].HP)
+	}
+	if got := g.P[0].X - 300; got < g.cfg.Greninja.XSlash.Distance-1 || got > g.cfg.Greninja.XSlash.Distance+1 {
+		t.Fatalf("slashed %v, want %v", got, g.cfg.Greninja.XSlash.Distance)
+	}
+}
+
+// A clone stands still, goes when its time is up, and goes when it is shot down.
+func TestCloneLastsItsDurationAndHasHP(t *testing.T) {
+	g := gnGame()
+	g.cfg.Greninja.Clone.Duration = 1
+	g.addClone(0, 100, 100)
+	steps(g, 15)
+	if gnClones(g, 0) != 1 {
+		t.Fatal("the clone went early")
+	}
+	steps(g, 20)
+	if gnClones(g, 0) != 0 {
+		t.Fatal("the clone stayed past its duration")
+	}
+	g.addClone(0, 100, 100)
+	for i := range g.Balls {
+		g.Balls[i].HP = 0
+	}
+	g.Step(dt)
+	if gnClones(g, 0) != 0 {
+		t.Fatal("a clone with no HP stayed")
+	}
+}
+
+func TestCloneLimitDropsTheOldest(t *testing.T) {
+	g := gnGame()
+	g.cfg.Greninja.Clone.Max = 2
+	g.addClone(0, 10, 10)
+	g.addClone(0, 20, 20)
+	g.addClone(0, 30, 30)
+	if gnClones(g, 0) != 2 || g.Balls[0].X != 20 {
+		t.Fatalf("%d clones, first at %v: want the oldest gone", gnClones(g, 0), g.Balls[0].X)
+	}
+}
+
+// Substitute: N clones within radius, the body lands within radius too.
+func TestSubstituteSpawnsCloneAndMovesTheBody(t *testing.T) {
+	g := gnGame()
+	g.P[0].In = Input{Clone: true}
+	g.Step(dt)
+	sp := g.cfg.Greninja.Split
+	if gnClones(g, 0) != sp.Count {
+		t.Fatalf("%d clones, want %d", gnClones(g, 0), sp.Count)
+	}
+	for _, b := range g.Balls {
+		if d := math.Hypot(b.X-300, b.Y-250); d > sp.Radius+1e-6 {
+			t.Fatalf("a clone appeared %v away, radius %v", d, sp.Radius)
+		}
+	}
+	if d := math.Hypot(g.P[0].X-300, g.P[0].Y-250); d > sp.Radius+1e-6 || d == 0 {
+		t.Fatalf("the body moved %v, want within %v", d, sp.Radius)
+	}
+	if g.P[0].GrSplitCD == 0 {
+		t.Fatal("no cooldown")
+	}
+}
+
+// Water Shuriken: the body and every clone throw Count of them at the foe.
+func TestWaterShurikenIsThrownByBodyAndEveryClone(t *testing.T) {
+	g := gnGame()
+	g.addClone(0, 300, 400)
+	g.addClone(0, 300, 100)
+	g.P[0].In = Input{Star: true}
+	g.Step(dt)
+	n := 0
+	for _, b := range g.Balls {
+		if b.K == ballWater && b.Owner == 0 {
+			n++
+		}
+	}
+	if want := 3 * g.cfg.Greninja.Shuriken.Count; n != want {
+		t.Fatalf("%d shurikens, want %d", n, want)
+	}
+	steps(g, 60)
+	if g.P[1].HP >= g.cfg.maxHPOf(pikachu) {
+		t.Fatal("no shuriken reached the foe")
+	}
+}
+
+// The ultimate needs a full charge, throws a giant one from the body and each clone, and a blast hurts once per cast but pushes every time.
+func TestGiantShurikenNeedsChargeThrowsFromClonesAndBlastsOncePerFoe(t *testing.T) {
+	g := gnGame()
+	g.addClone(0, 300, 400)
+	g.P[0].In = Input{Ult: true}
+	g.Step(dt)
+	for _, b := range g.Balls {
+		if b.K == ballGiantStar {
+			t.Fatal("thrown with no charge")
+		}
+	}
+	g.P[0].Charge = g.cfg.Greninja.Ultimate.Max
+	g.Step(dt)
+	n := 0
+	for _, b := range g.Balls {
+		if b.K == ballGiantStar {
+			n++
+		}
+	}
+	if n != 2 || g.P[0].Charge != 0 {
+		t.Fatalf("%d giant shurikens, charge %v: want 2 and the charge spent", n, g.P[0].Charge)
+	}
+	g.P[0].In = Input{}
+	x0 := g.P[1].X
+	steps(g, 90)
+	gs := g.cfg.Greninja.GiantShuriken
+	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage && g.P[1].HP != g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage-gs.ExplosionDamage {
+		t.Fatalf("foe HP %d", g.P[1].HP)
+	}
+	if g.P[1].HP < g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage { // a cast hurts each foe once, however many shurikens blast it
+		t.Fatalf("foe HP %d: hurt more than once by one cast", g.P[1].HP)
+	}
+	if g.P[1].X <= x0 {
+		t.Fatalf("foe at %v, was %v: not pushed back", g.P[1].X, x0)
+	}
+}
+
+func TestGreninjaConfigLoads(t *testing.T) {
+	cfg := DefaultConfig()
+	if err := cfg.validate(); err != nil {
+		t.Fatal(err)
+	}
+	cfg.Greninja.Clone.HP = 0
+	if err := cfg.validate(); err == nil {
+		t.Fatal("clone hp 0 was accepted")
+	}
+}

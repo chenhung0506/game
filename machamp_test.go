@@ -441,7 +441,7 @@ func TestOnlyOneMachampSkillRunsAtATime(t *testing.T) {
 // ---- config, snapshot, picking ----
 
 func TestMachampIsPickableAndGyaradosIsStillOnlyAForm(t *testing.T) {
-	if kinds != 11 || ash != 7 || machamp != 8 || gengar != 9 || jigglypuff != 10 || gyarados != 11 || forms != 12 {
+	if kinds != 12 || greninja != 11 || ash != 7 || machamp != 8 || gengar != 9 || jigglypuff != 10 || gyarados != 12 || forms != 13 {
 		t.Fatalf("kinds %d ash %d gyarados %d forms %d", kinds, ash, gyarados, forms)
 	}
 	r := teamRoom()

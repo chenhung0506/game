@@ -1110,6 +1110,8 @@ type Config struct {
 	// The second skill (`roll_kick`) rolls `roll_distance` the way the stick points at `roll_speed` per second, then kicks whoever is within `kick_radius` of it (plus both bodies) and stuns them `stun_duration` seconds. (It used to say: then kicks whoever is within `kick_radius` of it (plus both bodies): `damage`, and the
 	// foe flies off at 45 degrees `kick_distance` away, up to `kick_height`, while Jigglypuff itself flies up to `self_height`, following `self_distance` along.
 	Jigglypuff jigglypuffCfg `json:"jigglypuff"`
+	// Greninja: a ninja that fights with clones (see greninjaCfg).
+	Greninja greninjaCfg `json:"greninja"`
 	// The practice dummy (the mode "打木樁"): a stump that stands still and never hits back (a blow can still knock it back, and it stays where it lands), with `max_hp` so high that a practice
 	// session does not end it, `radius` wide. It is only ever the computer's, in a room opened for practice.
 	Dummy struct {
@@ -1505,6 +1507,20 @@ func DefaultConfig() Config {
 	c.Gyarados.TailWhip.StunDuration, c.Gyarados.TailWhip.Cooldown = 1.2, 6
 	c.Gyarados.TailWhip.ChargeDuration = 0.5
 	c.Jigglypuff.MaxHP, c.Jigglypuff.WalkSpeed, c.Jigglypuff.Radius = 130, 135, 22
+	c.Greninja.MaxHP, c.Greninja.WalkSpeed, c.Greninja.Radius = 120, 170, 20
+	gn := &c.Greninja
+	gn.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
+	gn.XSlash.Reach = Reach{MinHeight: 0, MaxHeight: 60}
+	gn.XSlash.Cooldown, gn.XSlash.Distance, gn.XSlash.Speed, gn.XSlash.Radius, gn.XSlash.Damage, gn.XSlash.Scale = 5, 320, 1400, 40, 14, 1
+	gn.Split.Cooldown, gn.Split.Count, gn.Split.Radius = 8, 3, 220
+	gn.Shuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
+	gn.Shuriken.Cooldown, gn.Shuriken.Count, gn.Shuriken.Angle, gn.Shuriken.Speed, gn.Shuriken.Radius = 6, 3, 12, 520, 12
+	gn.Shuriken.HP, gn.Shuriken.Damage, gn.Shuriken.Mass, gn.Shuriken.Scale = 4, 6, 20, 1
+	gn.GiantShuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
+	gn.GiantShuriken.Speed, gn.GiantShuriken.Radius, gn.GiantShuriken.HP, gn.GiantShuriken.Mass = 420, 40, 20, 80
+	gn.GiantShuriken.ContactDamage, gn.GiantShuriken.ExplosionRadius, gn.GiantShuriken.ExplosionDamage = 10, 150, 25
+	gn.GiantShuriken.Knockback, gn.GiantShuriken.Scale = 220, 1
 	jp := &c.Jigglypuff
 	jp.Gravity, jp.SelfGravity = 1500, 1500
 	jp.Jump = jumpCfg{Reach: Reach{MinHeight: 0, MaxHeight: 12}, Height: 120, Duration: 0.8, Cooldown: 4, SlamRadius: 110, Damage: 12, AirSpeedFirstHalf: 160, AirSpeedSecondHalf: 160, CatchRadius: 70, FoeDamage: 15, FoeStunDuration: 1, SlamSpeed: 900, FoeBounceHeight: 100, FoeBounceDistance: 60}
@@ -1902,6 +1918,7 @@ func (c Config) validateSkills() error {
 		{"gengar.ultimate.max", c.Gengar.Ultimate.Max, 0},
 		{"snorlax.ultimate.max", c.Snorlax.Ultimate.Max, 0},
 		{"jigglypuff.ultimate.max", c.Jigglypuff.Ultimate.Max, 0},
+		{"greninja.ultimate.max", c.Greninja.Ultimate.Max, 0},
 		{"snorlax.sleep.sleep_duration", c.Snorlax.Sleep.SleepDuration, 0},
 		{"vulpix.glaciate.root_duration", c.Vulpix.Glaciate.RootDuration, 0},
 		{"vulpix.glaciate.duration", c.Vulpix.Glaciate.Duration, 0},
@@ -1937,6 +1954,9 @@ func (c Config) validateSkills() error {
 		{"machamp.radius", c.Machamp.Radius, 0},
 		{"gengar.max_hp", float64(c.Gengar.MaxHP), 0},
 		{"jigglypuff.max_hp", float64(c.Jigglypuff.MaxHP), 0},
+		{"greninja.max_hp", float64(c.Greninja.MaxHP), 0},
+		{"greninja.walk_speed", c.Greninja.WalkSpeed, 0},
+		{"greninja.radius", c.Greninja.Radius, 0},
 		{"jigglypuff.walk_speed", c.Jigglypuff.WalkSpeed, 0},
 		{"jigglypuff.radius", c.Jigglypuff.Radius, 0},
 		{"gengar.walk_speed", c.Gengar.WalkSpeed, 0},
@@ -2308,6 +2328,10 @@ func (c Config) validateSkills() error {
 		{"jigglypuff.ultimate.gain_dealt", c.Jigglypuff.Ultimate.GainDealt},
 		{"jigglypuff.ultimate.gain_per_second", c.Jigglypuff.Ultimate.GainPerSecond},
 		{"jigglypuff.ultimate.gain_ultimate_dealt", c.Jigglypuff.Ultimate.GainUltDealt},
+		{"greninja.ultimate.gain_taken", c.Greninja.Ultimate.GainTaken},
+		{"greninja.ultimate.gain_dealt", c.Greninja.Ultimate.GainDealt},
+		{"greninja.ultimate.gain_per_second", c.Greninja.Ultimate.GainPerSecond},
+		{"greninja.ultimate.gain_ultimate_dealt", c.Greninja.Ultimate.GainUltDealt},
 		{"snorlax.ultimate.gain_taken", c.Snorlax.Ultimate.GainTaken},
 		{"snorlax.ultimate.gain_dealt", c.Snorlax.Ultimate.GainDealt},
 		{"snorlax.ultimate.gain_per_second", c.Snorlax.Ultimate.GainPerSecond},
@@ -2559,6 +2583,9 @@ func (c Config) validateSkills() error {
 	if err := c.validateJigglypuff(); err != nil {
 		return err
 	}
+	if err := c.validateGreninja(); err != nil {
+		return err
+	}
 	if a := c.Gyarados.TailWhip.Angle; !(a > 0 && a <= 360) {
 		return fmt.Errorf("gyarados.tail_whip.angle must be between 0 (exclusive) and 360, got %v", a)
 	}
@@ -2608,6 +2635,8 @@ func (c Config) maxHPOf(kind int) int {
 		return c.Gengar.MaxHP
 	case jigglypuff:
 		return c.Jigglypuff.MaxHP
+	case greninja:
+		return c.Greninja.MaxHP
 	case gyarados:
 		return c.Gyarados.MaxHP
 	case dummy:
@@ -2638,6 +2667,8 @@ func (c Config) walkSpeedOf(kind int) float64 {
 		return c.Gengar.WalkSpeed
 	case jigglypuff:
 		return c.Jigglypuff.WalkSpeed
+	case greninja:
+		return c.Greninja.WalkSpeed
 	case gyarados:
 		return c.Gyarados.WalkSpeed
 	case dummy:
@@ -2668,6 +2699,8 @@ func (c Config) radiusOf(kind int) float64 {
 		return c.Gengar.Radius
 	case jigglypuff:
 		return c.Jigglypuff.Radius
+	case greninja:
+		return c.Greninja.Radius
 	case gyarados:
 		return c.Gyarados.Radius
 	case dummy:
@@ -2836,7 +2869,7 @@ func (c *Config) hpFields() []struct {
 		{&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
 		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
 		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
-		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
