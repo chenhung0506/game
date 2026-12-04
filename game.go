@@ -515,6 +515,7 @@ type Ball struct {
 	BaseX     float64         `json:"-"`            // music note: where its straight path has got to (it weaves about that, see sing.sway_width), and how far it has gone along it
 	BaseY     float64         `json:"-"`
 	Travel    float64         `json:"-"`
+	Clone     bool            `json:"-"`            // water shuriken, giant shuriken: a clone threw it (its damage is the clone_ one)
 	Ult       bool            `json:"ug,omitempty"` // fire ball: a Gigantamax Charizard breathed it, so it keeps charizard.gigantamax.fire_breath's numbers and its damage is the ultimate's even after the change back
 }
 
@@ -1495,7 +1496,8 @@ func (g *Game) stepBalls(dt float64) []Event {
 				for _, j := range g.foes(b.Owner) { // it passes through: each foe on the way is cut once
 					if foe := &g.P[j]; b.Hits&(1<<j) == 0 && xs.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, b.X, b.Y) <= xs.Radius+g.radius(j) {
 						b.Hits |= 1 << j
-						g.hit(foe, xs.Damage)
+						g.hit(foe, xs.CloneDamage)
+						g.stun(foe, xs.Stun)
 						events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale})
 					}
 				}
@@ -1517,7 +1519,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 				if foe, ok := g.touchedFoe(b.Owner, func(f *Player, rad float64) bool {
 					return sh.Reach.hits(f) && segDist(f.X, f.Y, x0, y0, b.X, b.Y) <= sh.Radius+rad
 				}); ok {
-					g.hit(foe, sh.Damage)
+					g.hit(foe, ballDamageOf(b.Clone, sh.Damage, sh.CloneDamage))
 					events = append(events, Event{T: "waterhit", X: foe.X, Y: foe.Y})
 					continue
 				}
@@ -1855,9 +1857,9 @@ func (g *Game) ballDamage(b *Ball) int {
 	case ballClone:
 		return 0 // a clone hurts nothing, not even a projectile
 	case ballWater:
-		return g.cfg.Greninja.Shuriken.Damage
+		return ballDamageOf(b.Clone, g.cfg.Greninja.Shuriken.Damage, g.cfg.Greninja.Shuriken.CloneDamage)
 	case ballGiantStar:
-		return g.cfg.Greninja.GiantShuriken.ContactDamage
+		return ballDamageOf(b.Clone, g.cfg.Greninja.GiantShuriken.ContactDamage, g.cfg.Greninja.GiantShuriken.CloneContactDamage)
 	case ballArrow:
 		return g.cfg.Rowlet.Arrows.Damage
 	case ballSlash:
@@ -2413,4 +2415,12 @@ func (g *Game) tickFires(dt float64) {
 		}
 	}
 	g.Fires = kept
+}
+
+// ballDamageOf is the damage of a Greninja projectile: the clone's own number if a clone threw it.
+func ballDamageOf(clone bool, body, cl int) int {
+	if clone {
+		return cl
+	}
+	return body
 }

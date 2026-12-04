@@ -21,14 +21,28 @@ func TestXSlashLeavesACloneAndAnotherWhenItCuts(t *testing.T) {
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if gnClones(g, 0) != 2 {
-		t.Fatalf("%d clones after a slash that cut, want 2", gnClones(g, 0))
+	if gnClones(g, 0) != 3 {
+		t.Fatalf("%d clones after a slash that cut, want 3 (start, the cut, the end)", gnClones(g, 0))
 	}
 	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-g.cfg.Greninja.XSlash.Damage {
 		t.Fatalf("foe HP %d, want it cut once", g.P[1].HP)
 	}
+
 	if got := g.P[0].X - 300; got < g.cfg.Greninja.XSlash.Distance-1 {
 		t.Fatalf("Greninja stopped after %v: the slash passes through the foe", got)
+	}
+}
+
+func TestXSlashStunsWhatItCuts(t *testing.T) {
+	g := gnGame()
+	g.P[1].X = 480
+	g.P[0].In = Input{Skill: true}
+	for n := 0; n < 20 && g.P[1].HP == g.cfg.maxHPOf(pikachu); n++ {
+		g.Step(dt)
+		g.P[0].In = Input{}
+	}
+	if g.P[1].StunT <= 0 {
+		t.Fatal("the foe it cut was not stunned")
 	}
 }
 
@@ -156,11 +170,8 @@ func TestGiantShurikenNeedsChargeThrowsFromClonesAndBlastsOncePerFoe(t *testing.
 	x0 := g.P[1].X
 	steps(g, 90)
 	gs := g.cfg.Greninja.GiantShuriken
-	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage && g.P[1].HP != g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage-gs.ExplosionDamage {
-		t.Fatalf("foe HP %d", g.P[1].HP)
-	}
-	if g.P[1].HP < g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage { // a cast hurts each foe once, however many shurikens blast it
-		t.Fatalf("foe HP %d: hurt more than once by one cast", g.P[1].HP)
+	if g.P[1].HP < g.cfg.maxHPOf(pikachu)-gs.ExplosionDamage-gs.CloneExplosionDamage { // a cast hurts each foe once for the body and once for the clones
+		t.Fatalf("foe HP %d: hurt more than that by one cast", g.P[1].HP)
 	}
 	_ = x0
 	if !g.P[1].Juggle && g.P[1].Z <= 0 {
@@ -187,15 +198,16 @@ func TestGreninjaConfigLoads(t *testing.T) {
 // Every clone already out slashes at the foe nearest to it too, and cuts it.
 func TestClonesSlashWithTheBody(t *testing.T) {
 	g := gnGame()
-	g.P[0].X, g.P[0].Y = 300, 900 // the body's own slash goes off to the side and misses
+	g.cfg.Greninja.XSlash.CloneDamage = 7 // not the body's number
+	g.P[0].X, g.P[0].Y = 300, 900         // the body's own slash goes off to the side and misses
 	g.P[0].FX, g.P[0].FY = -1, 0
 	g.addClone(0, 700, 250) // 200 from the foe at 900,250
 	g.P[0].In = Input{Skill: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-g.cfg.Greninja.XSlash.Damage {
-		t.Fatalf("foe HP %d, want one cut from the clone", g.P[1].HP)
+	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-7 {
+		t.Fatalf("foe HP %d, want one cut from the clone (7)", g.P[1].HP)
 	}
 	for _, b := range g.Balls {
 		if b.K == ballClone && b.Left != 0 {
@@ -223,5 +235,46 @@ func TestGiantShurikenGatheringRingBreaksChargeDoesNot(t *testing.T) {
 		if got := g.P[0].UltT > 0; got != c.holds {
 			t.Fatalf("%s: gathering after a stun = %v, want %v", c.name, got, c.holds)
 		}
+	}
+}
+
+// A shuriken a clone threw does the clone's damage, the body's does the body's.
+func TestCloneShurikenAndGiantDoTheirOwnDamage(t *testing.T) {
+	for _, c := range []struct{ name string }{{"shuriken"}, {"giant"}} {
+		g := gnGame()
+		sh, gs := &g.cfg.Greninja.Shuriken, &g.cfg.Greninja.GiantShuriken
+		sh.Count, sh.Damage, sh.CloneDamage = 1, 0, 9 // the body's own do nothing, so what lands is the clone's
+		gs.ExplosionDamage, gs.CloneExplosionDamage = 0, 17
+		g.P[0].X, g.P[0].Y = 300, 900
+		g.addClone(0, 300, 250)
+		g.P[0].Charge = g.cfg.Greninja.Ultimate.Max
+		if c.name == "shuriken" {
+			g.P[0].In = Input{Star: true}
+		} else {
+			gs.RingDuration, gs.ChargeDuration = 0, 0
+			g.P[0].In = Input{Ult: true}
+		}
+		g.Step(dt)
+		g.P[0].In = Input{}
+		steps(g, 90)
+		want := 9
+		if c.name == "giant" {
+			want = 17
+		}
+		if got := g.cfg.maxHPOf(pikachu) - g.P[1].HP; got != want {
+			t.Fatalf("%s: foe lost %d, want %d (the clone's number)", c.name, got, want)
+		}
+	}
+}
+
+func TestGiantShurikenClashDamageIsTheClonesOwn(t *testing.T) {
+	g := gnGame()
+	gs := &g.cfg.Greninja.GiantShuriken
+	gs.ContactDamage, gs.CloneContactDamage = 3, 8
+	if got := g.ballDamage(&Ball{K: ballGiantStar, Clone: true}); got != 8 {
+		t.Fatalf("a clone's giant shuriken clashes for %d, want 8", got)
+	}
+	if got := g.ballDamage(&Ball{K: ballGiantStar}); got != 3 {
+		t.Fatalf("the body's clashes for %d, want 3", got)
 	}
 }

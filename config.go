@@ -1513,14 +1513,15 @@ func DefaultConfig() Config {
 	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
 	gn.XSlash.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gn.XSlash.Cooldown, gn.XSlash.Distance, gn.XSlash.Speed, gn.XSlash.Radius, gn.XSlash.Damage, gn.XSlash.Scale = 5, 320, 1400, 40, 14, 1
+	gn.XSlash.Stun, gn.XSlash.CloneDamage = 0.8, 14
 	gn.Split.Cooldown, gn.Split.Count, gn.Split.Radius = 8, 3, 220
 	gn.Shuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gn.Shuriken.Cooldown, gn.Shuriken.Count, gn.Shuriken.Angle, gn.Shuriken.Speed, gn.Shuriken.Radius = 6, 3, 12, 520, 12
-	gn.Shuriken.HP, gn.Shuriken.Damage, gn.Shuriken.Mass, gn.Shuriken.Scale = 4, 6, 20, 1
+	gn.Shuriken.HP, gn.Shuriken.Damage, gn.Shuriken.CloneDamage, gn.Shuriken.Mass, gn.Shuriken.Scale = 4, 6, 6, 20, 1
 	gn.GiantShuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gn.GiantShuriken.RingDuration, gn.GiantShuriken.ChargeDuration = 0.5, 0.8
 	gn.GiantShuriken.Speed, gn.GiantShuriken.Radius, gn.GiantShuriken.HP, gn.GiantShuriken.Mass = 420, 40, 20, 80
-	gn.GiantShuriken.ContactDamage, gn.GiantShuriken.ExplosionRadius, gn.GiantShuriken.ExplosionDamage = 10, 150, 25
+	gn.GiantShuriken.ContactDamage, gn.GiantShuriken.CloneContactDamage, gn.GiantShuriken.ExplosionRadius, gn.GiantShuriken.ExplosionDamage, gn.GiantShuriken.CloneExplosionDamage = 10, 10, 150, 25, 25
 	gn.GiantShuriken.LaunchHeight, gn.GiantShuriken.LaunchDuration, gn.GiantShuriken.Scale = 120, 1.2, 1
 	jp := &c.Jigglypuff
 	jp.Gravity, jp.SelfGravity = 1500, 1500
