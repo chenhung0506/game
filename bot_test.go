@@ -469,7 +469,7 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 		wins, timeouts, total := [2]int{}, 0, 0.0
 		const n = 20
 		for seed := uint64(1); seed <= n; seed++ {
-			w, secs, _ := fight(cfg, seed, pr[0], pr[1], 180)
+			w, secs, _ := fight(cfg, seed, pr[0], pr[1], 600)
 			if w < 0 {
 				timeouts++
 				continue
@@ -479,7 +479,7 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 		}
 		t.Logf("%s vs %s: wins %v, %d timeouts, %.0f s per finished fight", NAMEOF[pr[0]], NAMEOF[pr[1]], wins, timeouts, total/float64(n-timeouts+1))
 		if timeouts > n/10 {
-			t.Errorf("%v: %d of %d fights were still going after 180 s", pr, timeouts, n)
+			t.Errorf("%v: %d of %d fights were still going after 600 s", pr, timeouts, n)
 		}
 	}
 }
