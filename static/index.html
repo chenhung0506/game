@@ -382,7 +382,7 @@ function buildCards() {
   cardEls.length = 0;
   NAMES.forEach((name, k) => {
     const el = document.createElement('div'); el.className = 'card';
-    el.style.order = k === 7 ? 10 : k === 10 ? 7 : k; // Jigglypuff is shown where Ash was and Ash where Jigglypuff was (only where they sit on screen: the kind numbers stay)
+    el.style.order = [0, 3, 2, 1, 4, 5, 6, 10, 8, 9, 7][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round); only where they sit: the kind numbers stay
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
     const sm = document.createElement('small'); sm.textContent = BLURB[k];
@@ -865,10 +865,10 @@ function artSnorlax(c, x, y, t, pose) {
   if (dir === 0 || dir === 1) {
     const back = dir === 1;
     ov(c, -11, 17 - Math.max(0, sw) * 3, 7, 4.3, C); ov(c, 11, 17 - Math.max(0, -sw) * 3, 7, 4.3, C);
-    ov(c, -18, -1.6 + sw * 2, 6, 8, D, 0.65); ov(c, 18, -1.6 - sw * 2, 6, 8, D, -0.65); // from high up by the neck, a little short, angled out: the belly is too big for them to hang straight
+    ov(c, -18.4, -1.6 + sw * 2, 4.6, 8, D, 0.65); ov(c, 18.4, -1.6 - sw * 2, 4.6, 8, D, -0.65); // from high up by the neck, a little short, angled out: the belly is too big for them to hang straight
     ov(c, -23, 5.2 + sw * 2, 4, 3, C); ov(c, 23, 5.2 - sw * 2, 4, 3, C);
     c.fillStyle = D; c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); // one egg: round and fat below, narrowing smoothly up to the neck
-    c.moveTo(0, -11); c.bezierCurveTo(9, -11, 23.5, -0.5, 22, 7); c.bezierCurveTo(22, 14.7, 12.15, 21, 0, 21); c.bezierCurveTo(-12.15, 21, -22, 14.7, -22, 7); c.bezierCurveTo(-23.5, -0.5, -9, -11, 0, -11); c.closePath(); c.fill(); c.stroke();
+    c.moveTo(0, -11); c.bezierCurveTo(9, -11, 22.5, -0.5, 22, 7); c.bezierCurveTo(22, 14.7, 12.15, 21, 0, 21); c.bezierCurveTo(-12.15, 21, -22, 14.7, -22, 7); c.bezierCurveTo(-22.5, -0.5, -9, -11, 0, -11); c.closePath(); c.fill(); c.stroke();
     if (back) ov(c, 0, 3, 14, 11, DD, 0, null); else ov(c, 0, 6, 15, 12, C, 0, null);
     poly(c, [[-14, -16], [-13, -31], [-5, -22]], D); poly(c, [[14, -16], [13, -31], [5, -22]], D); // the bases sink into the head so the ears never float
     ov(c, 0, -13, 16, 12.5, D);
@@ -892,7 +892,7 @@ function artSnorlax(c, x, y, t, pose) {
     c.strokeStyle = K; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(9, -12.5); c.lineTo(14, -12.5); c.stroke();
     c.lineWidth = 0.8; c.beginPath(); c.moveTo(11.5, -7); c.quadraticCurveTo(14.5, -6.6, 17, -7.2); c.stroke(); // the same mouth from the side: one fang shows
     c.fillStyle = '#fffdf5'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(14.3, -6.8); c.lineTo(16.1, -7); c.lineTo(15.3, -9); c.closePath(); c.fill(); c.stroke();
-    ov(c, 1 + sw * 3, 2, 5.5, 8.5, DD, 0.1); ov(c, 1.6 + sw * 3, 9.6, 3.8, 3, C);
+    ov(c, 1 + sw * 3, 2, 5.6, 8.5, DD, 0.1); ov(c, 1.6 + sw * 3, 9.6, 3.8, 3, C);
   }
   c.restore();
 }
