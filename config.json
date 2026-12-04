@@ -394,7 +394,9 @@
         "damage": 20,
         "radius": 250,
         "freeze_duration": 2.5,
-        "scale": 1.5
+        "scale": 1.5,
+        "height": 1600,
+        "angle": 45
       }
     }
   },

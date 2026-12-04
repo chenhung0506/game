@@ -285,3 +285,17 @@ func TestVulpixStaysHeldUntilRootDurationAfterTheGlaciateBeginsThenWalksFree(t *
 		t.Fatal("Vulpix is still held after root_duration")
 	}
 }
+
+func TestGlaciateMeteorHeightAndAngleAreCheckedAndSentToThePage(t *testing.T) {
+	cfg := DefaultConfig()
+	if m := cfg.Vulpix.Glaciate.Meteor; m.Height != 1600 || m.Angle != 45 {
+		t.Fatalf("defaults height %v angle %v", m.Height, m.Angle)
+	}
+	for _, bad := range [][2]float64{{0, 45}, {1600, 0}, {1600, 91}} {
+		c := DefaultConfig()
+		c.Vulpix.Glaciate.Meteor.Height, c.Vulpix.Glaciate.Meteor.Angle = bad[0], bad[1]
+		if c.validate() == nil {
+			t.Fatalf("height %v angle %v should be refused", bad[0], bad[1])
+		}
+	}
+}

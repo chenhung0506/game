@@ -890,6 +890,8 @@ type Config struct {
 				Radius         float64 `json:"radius"`
 				FreezeDuration float64 `json:"freeze_duration"`
 				Scale          float64 `json:"scale"`
+				Height         float64 `json:"height"` // looks only: how high above the ground it starts, in pixels
+				Angle          float64 `json:"angle"`  // looks only: the angle it comes down at, in degrees above the ground (90: straight down), 1..90
 			} `json:"meteor"`
 		} `json:"glaciate"`
 	} `json:"vulpix"`
@@ -1462,6 +1464,7 @@ func DefaultConfig() Config {
 	c.Vulpix.FreezeBeam.PillarHP = 25
 	c.Vulpix.FreezeBeam.PillarDuration = 8
 	c.Vulpix.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	c.Vulpix.Glaciate.Meteor.Height, c.Vulpix.Glaciate.Meteor.Angle = 1600, 45
 	gl := &c.Vulpix.Glaciate
 	gl.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance, gl.RingScale = 0.8, 4, 12, 300, 300, 1
@@ -1733,6 +1736,9 @@ func (b BurstPunchCfg) validate() error {
 
 // validate checks the whole config: the numbers of every character, and then the Gigantamax Machamp's own (its three skills are checked just like Machamp's).
 func (c Config) validate() error {
+	if m := c.Vulpix.Glaciate.Meteor; m.Height <= 0 || m.Angle < 1 || m.Angle > 90 {
+		return fmt.Errorf("vulpix.glaciate.meteor: height must be above 0 and angle between 1 and 90, got height %v angle %v", m.Height, m.Angle)
+	}
 	if !(c.RingInterruptLoss >= 0 && c.RingInterruptLoss <= 1) {
 		return fmt.Errorf("ring_interrupt_loss must be between 0 and 1, got %v", c.RingInterruptLoss)
 	}

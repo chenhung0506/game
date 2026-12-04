@@ -261,7 +261,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'jstomp') shake = Math.max(shake, 12);
       if (ev.t === 'gslam') shake = 12;
       if (ev.t === 'glaslam') shake = Math.max(shake, 4);
-      if (ev.t === 'glameteor') shake = Math.max(shake, 16);
+      if (ev.t === 'glameteor') shake = Math.max(shake, 34);
       if (ev.t === 'thunder') { shake = 10; flashT = 4 * tvoltCfg.fevery; } // a strike lands: one white and black flash
       if (ev.t === 'explode') shake = 14;
       if (ev.t === 'ult') shake = 10;
@@ -1031,17 +1031,29 @@ function artVulpix(c, x, y, t, pose) {
   if (dir === 2) c.scale(-1, 1);
   if (dir === 0 || dir === 1) {
     const back = dir === 1;
-    if (!back) [[-1, 0], [1, 1]].forEach(([s, k]) => { puff(s * 12, 9.5, 6.6, k, s, false); puff(s * 15, 14, 5.6, k + 2, s, true); puff(s * 10.5, 15.5, 5.2, k + 4, s, false); });
+    const stand = mv > 0.05, rise = stand ? 6.5 : 0; // standing, the haunches and so the tails come up with it
+    if (!back) [[-1, 0], [1, 1]].forEach(([s, k]) => { puff(s * 9.5, 9.5 - rise, 6.6, k, s, false); puff(s * 12.5, 14 - rise, 5.6, k + 2, s, true); puff(s * 8, 15.5 - rise, 5.2, k + 4, s, false); });
     // hind feet and haunches, then the narrow chest
-    o(-8, 19, 3.3, 1.8, BM, 0, null); o(8, 19, 3.3, 1.8, BM, 0, null);
-    o(-7.6, 14.5, 4.4, 5.2, fade(10, 20)); o(7.6, 14.5, 4.4, 5.2, fade(10, 20));
-    o(0, 9, 6.4, 8.6, W);
+    if (!stand) {
+      o(-8, 19, 3.3, 1.8, BM, 0, null); o(8, 19, 3.3, 1.8, BM, 0, null);
+      o(-7.6, 14.5, 4.4, 5.2, fade(10, 20)); o(7.6, 14.5, 4.4, 5.2, fade(10, 20));
+    }
+    if (stand) for (const m of [-1, 1]) { // the hind legs are on the inside, behind the front ones, which hide most of them
+      const lift = Math.max(0, m > 0 ? sw : -sw) * 3;
+      const shape = (line) => { o(m * 3.9, 12.4 - lift * 0.5, 2.7, 5.6 - lift * 0.4, fade(8, 20), 0, line); o(m * 4.1, 18.2 - lift, 3.2, 1.7, BL, 0, line); }; // further away, so its paw stands a little higher than the front one
+      shape(LN); shape(null); o(m * 3.9, 9, 2.4, 2.6, W, 0, null);
+    }
+    if (stand) o(0, 7.6, 5.2, 6.6, W); else o(0, 9, 6.4, 8.6, W); // standing, the belly is drawn up smaller and higher, over the hind legs
+    if (stand) for (const m of [-1, 1]) { // the outer edge of each front leg goes on up to the face, bowing a little outwards, with white filling the chest inside it
+      c.beginPath(); c.moveTo(m * 6.8, 12); c.quadraticCurveTo(m * 8.4, 7, m * 6.2, 2.5); c.lineTo(0, 2.5); c.lineTo(0, 12); c.closePath(); c.fillStyle = W; c.fill();
+      c.strokeStyle = LN; c.lineWidth = 0.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(m * 6.8, 12); c.quadraticCurveTo(m * 8.4, 7, m * 6.2, 2.5); c.stroke();
+    }
     // front legs: long and thin, white fading to blue at the paws, the stepping one lifts
     for (const m of [-1, 1]) {
-      const lift = Math.max(0, m > 0 ? -sw : sw) * 3;
-      const shape = (line) => { o(m * 3.5, 14 - lift * 0.5, 2, 6.6 - lift * 0.4, fade(8, 20), 0, line); o(m * 3.7, 19.4 - lift, 3, 1.8, BL, 0, line); }; // leg and paw are one outlined shape
-      shape(LN); shape(null); o(m * 3.5, 8.4, 1.85, 2.4, W, 0, null); // no line where the paw meets the leg, or where the leg meets the body
-      o(m * 3.7 - 0.9, 19.7 - lift, 0.5, 0.9, LN, 0, null); o(m * 3.7 + 0.9, 19.7 - lift, 0.5, 0.9, LN, 0, null);
+      const lift = Math.max(0, m > 0 ? -sw : sw) * 3, fx = m * (stand ? 4.9 : 3.5); // standing, the front legs are the outer pair
+      const shape = (line) => { o(fx, 14 - lift * 0.5, 2, 6.6 - lift * 0.4, fade(8, 20), 0, line); o(fx + m * 0.2, 19.4 - lift, 3, 1.8, BL, 0, line); }; // leg and paw are one outlined shape
+      shape(LN); shape(null); o(fx, 8.4, 1.85, 2.4, W, 0, null); // no line where the paw meets the leg, or where the leg meets the body
+      o(fx + m * 0.2 - 0.9, 19.7 - lift, 0.5, 0.9, LN, 0, null); o(fx + m * 0.2 + 0.9, 19.7 - lift, 0.5, 0.9, LN, 0, null);
     }
     // the face: wide at the top and coming down to a pointed chin, like a heart
     c.save(); c.scale(0.9, 1); // the face and ears are 0.9 as wide
@@ -1054,11 +1066,13 @@ function artVulpix(c, x, y, t, pose) {
       p([[-1.3, 3], [1.3, 3], [0, 4.4]], NOSE, null); // the little blue nose, and no mouth
     }
     // the tuft of fur on its head: smaller than the face, a pale blue middle, a curl at one side and a lock curling down over the forehead
-    c.save(); c.translate(0, -12); c.scale(0.82, 0.82); c.translate(0, 12);
-    cloud([[-6.4, -13, 4.4], [-1.6, -17, 5.2], [4.6, -16.6, 5], [8.2, -12.6, 4], [0, -12, 5.2], [-4, -10.4, 3.4], [5, -10, 3.4]]);
+    c.save(); c.translate(-0.4, -12); c.scale(0.82, 0.82); c.translate(0, 12); // the whole tuft a little to the left
+    const TW = 0.84; // the tuft is narrower side to side; the two spirals keep their size and only follow their places
+    c.save(); c.scale(TW, 1);
+    cloud([[-6.4, -13, 4.4], [-1.6, -17, 5.2], [4.6, -16.6, 5], [8.2, -12.6, 4], [0, -12, 5.2], [-4, -10.4, 3.4], [5, -10, 3.4], [2.4, -9.2, 4.6]]); // the last circle is the lock the big spiral sits on: the edge of the tuft bulges out round it
     c.globalAlpha = 0.6; o(1, -14.4, 5, 3.4, BL, 0, null); c.globalAlpha = 1;
-    curl(-6.2, -13.6, 2.7, 0.5, 1);
-    cloud([[2.4, -9.2, 3.3]]); curl(2.4, -9.2, 2.2, 1, 1);
+    c.restore();
+    curl(-6.2 * TW, -13.6, 2.7, 0.5, 1); curl(2.4 * TW, -9.2, 3.3, 1, 1); // and its spiral is bigger
     c.restore();
     if (!back) for (const m of [-1, 1]) { // (not seen from behind) the fluff at the root of each ear: a pointed tuft with a notch, turned 45 degrees in, and no line where it joins the face
       c.save(); c.translate(m * 10.5, -9.2); c.scale(m * 0.576, 0.576); c.rotate(-1.222); c.scale(1, 0.68);
@@ -1067,7 +1081,7 @@ function artVulpix(c, x, y, t, pose) {
       c.fillStyle = W; c.strokeStyle = W; c.lineWidth = 3.0; c.fill(); c.stroke();
       c.beginPath(); c.arc(-0.2, 0, 3.4, 0, 7); c.fill(); c.restore();
     }
-    if (back) { cloud([[-8, 14, 6.4], [8, 14, 6.4], [0, 16, 7], [-14, 7, 5.6], [14, 7, 5.6], [0, 9, 6.6], [-11, 17, 5], [11, 17, 5]]); curl(-8, 13, 3.4, 0, 1); curl(8, 13, 3.4, 3, -1); }
+    if (back) { c.save(); c.translate(0, -rise); cloud([[-8, 14, 6.4], [8, 14, 6.4], [0, 16, 7], [-14, 7, 5.6], [14, 7, 5.6], [0, 9, 6.6], [-11, 17, 5], [11, 17, 5]]); curl(-8, 13, 3.4, 0, 1); curl(8, 13, 3.4, 3, -1); c.restore(); }
   } else { // side view, facing right
     const a = sw * 0.7;
     const leg = (x0, ang, w) => { // a thin leg from (x0, 9) down to a blue paw: leg and paw are one outlined shape, with no line where they meet each other or the body
@@ -3559,7 +3573,7 @@ let gvBits = [];
 // Rowlet's Brave Bird. First the rings of the Megaton Punch close in on it; then, as it climbs, a bird made of light grows out of its middle (bigger
 // as the charge goes on) with its head turned to the foe; in the dive that bird is at full size, its head along the way it dives, with a streak of light behind it.
 // The bird flashes between green and black, and the sky flickers between overcast and bright for as long as it lasts (drawBirdSky).
-let glaCfg = { ring: 0.8, dur: 4, radius: 300, rs: 1, fall: 0.8, dmgr: 100, hp: 30, irad: 30, life: 8, scale: 1, mfall: 1, mrad: 0, mscale: 1 }; // Glaciate, from 'hi'
+let glaCfg = { ring: 0.8, dur: 4, radius: 300, rs: 1, fall: 0.8, dmgr: 100, hp: 30, irad: 30, life: 8, scale: 1, mfall: 1, mrad: 0, mscale: 1, mh: 1600, ma: 45 }; // Glaciate, from 'hi'
 let bbCfg = { pull: 0, ring: 0.5, charge: 1.5, rs: 1, ls: 1, lf: 1, dark: 0.5, fevery: 6, falpha: 0.3 }; // from 'hi'
 const BIRD_PAL = [
   { main: '#6ff35a', edge: '#e4ffa8', glow: '90,255,110', ray: 'rgba(110,255,100,.55)', deep: '#1c8a2b' }, // grass green with a pale edge
@@ -5476,7 +5490,7 @@ function drawIcicle(b) {
 // The meteor of Glaciate: one huge ball of ice, jagged like a rock, coming down on the middle at 45 degrees from Vulpix's side with an icy
 // tail streaming up behind it. The ground shows where it will land; its shadow runs ahead of it.
 function drawIceMeteor(ic) {
-  const k = Math.min(1, Math.max(0, 1 - ic.t / Math.max(glaCfg.mfall, 1e-6))), R = glaCfg.mrad, br0 = R * 0.45 * glaCfg.mscale, H = 1600, off = H * (1 - k);
+  const k = Math.min(1, Math.max(0, 1 - ic.t / Math.max(glaCfg.mfall, 1e-6))), R = glaCfg.mrad, br0 = R * 0.45 * glaCfg.mscale, H = glaCfg.mh || 1600, off = H * (1 - k), ang = (glaCfg.ma || 45) * Math.PI / 180;
   const c0 = Math.cos(-ROT), s0 = Math.sin(-ROT), ux = (ic.dx || 0) * c0 - (ic.dy || 0) * s0, sgn = ux < 0 ? -1 : 1; // which side of the screen it comes from
   const br = br0 * airFactor(off * 0.5) / airFactor(0); // the higher it is, the bigger it looks (air_scale), and it lands at its true size
   upright(ic.x, ic.y, () => {
@@ -5485,11 +5499,11 @@ function drawIceMeteor(ic) {
       ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * (0.35 + 0.65 * k), 0, 7); ctx.stroke();
     }
     // its shadow slides along the ground straight under it, small and faint far away, darker and wider as it comes in
-    const sr = br0 * (0.7 + 0.5 * k), sx = sgn * off;
-    const sh = ctx.createRadialGradient(sx, 0, 0, sx, 0, sr * 1.3); sh.addColorStop(0, `rgba(10,30,60,${0.18 + 0.42 * k})`); sh.addColorStop(0.65, `rgba(10,30,60,${0.1 + 0.25 * k})`); sh.addColorStop(1, 'rgba(10,30,60,0)');
+    const sr = br0 * (0.08 + 1.12 * k * k), sx = sgn * off / Math.tan(ang); // from a speck to a full shadow
+    const sh = ctx.createRadialGradient(sx, 0, 0, sx, 0, sr * 1.3); sh.addColorStop(0, `rgba(10,30,60,${0.12 + 0.5 * k})`); sh.addColorStop(0.65, `rgba(10,30,60,${0.06 + 0.3 * k})`); sh.addColorStop(1, 'rgba(10,30,60,0)');
     ctx.save(); ctx.translate(sx, 0); ctx.scale(1, 0.45); ctx.translate(-sx, 0); ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(sx, 0, sr * 1.3, 0, 7); ctx.fill(); ctx.restore();
-    ctx.translate(sgn * off, -off); // the ball: exactly 45 degrees on the screen
-    const bx = sgn * 0.7071, by = -0.7071, len = br * 4.5; // the tail runs back up the way it came
+    ctx.translate(sx, -off); // the ball: down the slope at the angle from the config
+    const bx = sgn * Math.cos(ang), by = -Math.sin(ang), len = br * 4.5; // the tail runs back up the way it came
     for (const [w, col] of [[1.0, 'rgba(120,190,245,0.30)'], [0.7, 'rgba(180,225,255,0.45)'], [0.4, 'rgba(240,252,255,0.7)']]) {
       ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-by * br * w, bx * br * w); ctx.lineTo(bx * len, by * len); ctx.lineTo(by * br * w, -bx * br * w); ctx.closePath(); ctx.fill();
     }
@@ -5509,20 +5523,41 @@ function drawIceMeteor(ic) {
 }
 // The meteor lands: a great frost wave out to its radius, shards thrown up, a white flash at the start.
 function drawMeteorBurst(f) {
-  const k = f.age / 0.9, a = Math.max(0, 1 - k), R = f.r;
-  ctx.save(); ctx.translate(f.x, f.y);
-  ctx.fillStyle = `rgba(200,235,255,${0.35 * a})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
-  if (k < 0.2) { ctx.fillStyle = `rgba(255,255,255,${0.8 * (1 - k / 0.2)})`; ctx.beginPath(); ctx.arc(0, 0, R * 0.7, 0, 7); ctx.fill(); }
-  for (const [col, w] of [[`rgba(40,110,170,${a})`, 14 * a + 2], [`rgba(235,250,255,${a})`, 6 * a + 1]]) {
-    ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * Math.min(1, k * 2.4), 0, 7); ctx.stroke();
-  }
-  ctx.fillStyle = `rgba(235,250,255,${0.9 * a})`;
-  for (let n = 0; n < 22; n++) { // shards
-    const ang = n / 22 * 6.283 + 0.2, rr = R * (0.2 + 0.8 * Math.min(1, k * 1.6)) * (0.7 + 0.3 * (n % 3) / 2), sz = 10 + 8 * (n % 4);
-    ctx.save(); ctx.translate(Math.cos(ang) * rr, Math.sin(ang) * rr); ctx.rotate(ang);
-    ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(-sz * 0.5, sz * 0.35); ctx.lineTo(-sz * 0.5, -sz * 0.35); ctx.closePath(); ctx.fill(); ctx.restore();
-  }
-  ctx.restore();
+  const T = 1.7, k = f.age / T, R = f.r, hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const e = 1 - Math.pow(1 - Math.min(1, f.age / 0.5), 3); // how far the blast has spread: fast, then slowing
+  upright(f.x, f.y, () => {
+    // the crater: a dark, cracked dent that stays and slowly fades
+    const ca = Math.max(0, 1 - Math.max(0, k - 0.35) / 0.65), cr = R * 0.55 * Math.min(1, f.age / 0.12);
+    let g = ctx.createRadialGradient(0, 0, 0, 0, 0, cr); g.addColorStop(0, `rgba(15,45,90,${0.75 * ca})`); g.addColorStop(0.7, `rgba(40,100,160,${0.5 * ca})`); g.addColorStop(1, 'rgba(60,130,190,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, cr, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(230,248,255,${0.9 * ca})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath();
+    for (let n = 0; n < 14; n++) { const a = n / 14 * 6.283 + hash(n) * 0.4, l = R * (0.35 + 0.65 * hash(n + 40)) * e; let x = 0, y = 0; ctx.moveTo(0, 0);
+      for (let j = 1; j <= 4; j++) { const aa = a + (hash(n * 7 + j) - 0.5) * 0.35; x += Math.cos(aa) * l / 4; y += Math.sin(aa) * l / 4; ctx.lineTo(x, y); } }
+    ctx.stroke();
+    // a thick mist of frost and snow thrown up by the hit, rolling out and thinning
+    const ma = Math.max(0, 1 - k * 1.1);
+    for (let n = 0; n < 18; n++) { const a = n / 18 * 6.283 + hash(n + 100), d = R * (0.35 + 0.75 * hash(n + 120)) * e, r = R * (0.12 + 0.14 * hash(n + 140)) * (0.6 + e * 0.8);
+      g = ctx.createRadialGradient(Math.cos(a) * d, Math.sin(a) * d * 0.7 - R * 0.1 * e, 0, Math.cos(a) * d, Math.sin(a) * d * 0.7 - R * 0.1 * e, r); g.addColorStop(0, `rgba(235,248,255,${0.7 * ma})`); g.addColorStop(1, 'rgba(200,230,250,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d * 0.7 - R * 0.1 * e, r, 0, 7); ctx.fill(); }
+    // two shock rings and the great flash
+    const ra = Math.max(0, 1 - k * 1.6);
+    for (const [sc, w, col] of [[1.0, 18, `rgba(40,110,170,${ra})`], [1.0, 8, `rgba(240,252,255,${ra})`], [0.65, 10, `rgba(160,215,250,${ra * 0.8})`]]) { ctx.strokeStyle = col; ctx.lineWidth = w * ra + 1; ctx.beginPath(); ctx.arc(0, 0, R * sc * e, 0, 7); ctx.stroke(); }
+    if (f.age < 0.3) { const fa = 1 - f.age / 0.3; g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.05); g.addColorStop(0, `rgba(255,255,255,${fa})`); g.addColorStop(0.5, `rgba(200,235,255,${0.6 * fa})`); g.addColorStop(1, 'rgba(160,215,250,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, 7); ctx.fill(); }
+    if (f.age < 0.4) { ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - f.age / 0.4)})`; // spikes of light out of the middle
+      for (let n = 0; n < 12; n++) { const a = n / 12 * 6.283, l = R * (n % 2 ? 0.8 : 1.15) * Math.min(1, f.age * 5); ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.08) * R * 0.1, Math.sin(a - 0.08) * R * 0.1); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.lineTo(Math.cos(a + 0.08) * R * 0.1, Math.sin(a + 0.08) * R * 0.1); ctx.closePath(); ctx.fill(); } }
+    // shards of ice thrown out and up, falling back in arcs: 46 small, 10 great chunks
+    for (let n = 0; n < 56; n++) {
+      const big = n >= 46, a = hash(n + 200) * 6.283, v = (big ? 0.5 : 0.35) + (big ? 0.5 : 0.85) * hash(n + 220), life = 0.55 + 0.8 * hash(n + 240), u = f.age / life;
+      if (u > 1) continue;
+      const d = R * v * 1.2 * (1 - Math.pow(1 - u, 2)), hh = R * (big ? 0.8 : 0.55) * (0.5 + hash(n + 260)) * 4 * u * (1 - u), sz = big ? 20 + 18 * hash(n + 280) : 7 + 9 * hash(n + 300);
+      const px = Math.cos(a) * d, py = Math.sin(a) * d * 0.75 - hh;
+      ctx.fillStyle = `rgba(40,100,160,${0.3 * Math.min(1, (1 - u) * 2.5)})`; ctx.beginPath(); ctx.ellipse(px, py + hh, sz * 0.7, sz * 0.22, 0, 0, 7); ctx.fill(); // its shadow stays on the ground below it
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a + u * (3 + 6 * hash(n + 320)) * (n % 2 ? 1 : -1)); ctx.globalAlpha = Math.min(1, (1 - u) * 2.5);
+      ctx.fillStyle = n % 3 ? 'rgba(235,250,255,0.97)' : 'rgba(150,205,245,0.97)'; ctx.strokeStyle = 'rgba(40,110,170,0.9)'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(sz * 0.1, sz * 0.38); ctx.lineTo(-sz * 0.7, sz * 0.15); ctx.lineTo(-sz * 0.5, -sz * 0.3); ctx.lineTo(sz * 0.2, -sz * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  });
 }
 function drawIcicleBurst(f) {
   const k = f.age / 0.45, a = Math.max(0, 1 - k), R = f.r;
@@ -6198,7 +6233,7 @@ function frame() {
     drawVolt();
     drawSlapPips();
     drawVolleyLevel();
-    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? 1.7 : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
