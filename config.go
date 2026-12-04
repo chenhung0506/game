@@ -891,6 +891,8 @@ type Config struct {
 				FreezeDuration float64 `json:"freeze_duration"`
 				Scale          float64 `json:"scale"`
 				Height         float64 `json:"height"` // looks only: how high above the ground it starts, in pixels
+				ShardDuration  float64 `json:"shard_duration"` // looks only: seconds the shards of ice thrown out by the landing last before they are gone
+				CrackDuration  float64 `json:"crack_duration"` // looks only: seconds the crater and the cracks in the ground last
 				Angle          float64 `json:"angle"`  // looks only: the angle it comes down at, in degrees above the ground (90: straight down), 1..90
 			} `json:"meteor"`
 		} `json:"glaciate"`
@@ -1465,6 +1467,7 @@ func DefaultConfig() Config {
 	c.Vulpix.FreezeBeam.PillarDuration = 8
 	c.Vulpix.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	c.Vulpix.Glaciate.Meteor.Height, c.Vulpix.Glaciate.Meteor.Angle = 1600, 45
+	c.Vulpix.Glaciate.Meteor.ShardDuration, c.Vulpix.Glaciate.Meteor.CrackDuration = 4, 5
 	gl := &c.Vulpix.Glaciate
 	gl.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance, gl.RingScale = 0.8, 4, 12, 300, 300, 1
@@ -2362,6 +2365,8 @@ func (c Config) validateSkills() error {
 		{"vulpix.glaciate.meteor.radius", c.Vulpix.Glaciate.Meteor.Radius},
 		{"vulpix.glaciate.meteor.freeze_duration", c.Vulpix.Glaciate.Meteor.FreezeDuration},
 		{"vulpix.glaciate.meteor.scale", c.Vulpix.Glaciate.Meteor.Scale},
+		{"vulpix.glaciate.meteor.shard_duration", c.Vulpix.Glaciate.Meteor.ShardDuration},
+		{"vulpix.glaciate.meteor.crack_duration", c.Vulpix.Glaciate.Meteor.CrackDuration},
 		{"vulpix.glaciate.icicle.slow_duration", c.Vulpix.Glaciate.Icicle.SlowDuration},
 		{"chikorita.ultimate.gain_taken", c.Chikorita.Ultimate.GainTaken},
 		{"chikorita.ultimate.gain_dealt", c.Chikorita.Ultimate.GainDealt},

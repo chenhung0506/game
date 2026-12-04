@@ -291,6 +291,14 @@ func TestGlaciateMeteorHeightAndAngleAreCheckedAndSentToThePage(t *testing.T) {
 	if m := cfg.Vulpix.Glaciate.Meteor; m.Height != 1600 || m.Angle != 45 {
 		t.Fatalf("defaults height %v angle %v", m.Height, m.Angle)
 	}
+	if m := cfg.Vulpix.Glaciate.Meteor; m.ShardDuration != 4 || m.CrackDuration != 5 {
+		t.Fatalf("defaults shard_duration %v crack_duration %v", m.ShardDuration, m.CrackDuration)
+	}
+	cfg.Vulpix.Glaciate.Meteor.ShardDuration = -1
+	if cfg.validate() == nil {
+		t.Fatal("a negative shard_duration should be refused")
+	}
+	cfg = DefaultConfig()
 	for _, bad := range [][2]float64{{0, 45}, {1600, 0}, {1600, 91}} {
 		c := DefaultConfig()
 		c.Vulpix.Glaciate.Meteor.Height, c.Vulpix.Glaciate.Meteor.Angle = bad[0], bad[1]

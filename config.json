@@ -252,7 +252,7 @@
       "max_height": 100,
       "follow_speed": 350,
       "terminal_time": 3, 
-      "ring_duration": 0.6,
+      "ring_duration": 0.7,
       "head_radius": 40,
       "head_width": 50,
       "worm_out_length": 80,
@@ -395,6 +395,8 @@
         "radius": 250,
         "freeze_duration": 2.5,
         "scale": 1.5,
+        "shard_duration": 7,
+        "crack_duration": 3,
         "height": 1600,
         "angle": 45
       }

@@ -3573,7 +3573,7 @@ let gvBits = [];
 // Rowlet's Brave Bird. First the rings of the Megaton Punch close in on it; then, as it climbs, a bird made of light grows out of its middle (bigger
 // as the charge goes on) with its head turned to the foe; in the dive that bird is at full size, its head along the way it dives, with a streak of light behind it.
 // The bird flashes between green and black, and the sky flickers between overcast and bright for as long as it lasts (drawBirdSky).
-let glaCfg = { ring: 0.8, dur: 4, radius: 300, rs: 1, fall: 0.8, dmgr: 100, hp: 30, irad: 30, life: 8, scale: 1, mfall: 1, mrad: 0, mscale: 1, mh: 1600, ma: 45 }; // Glaciate, from 'hi'
+let glaCfg = { ring: 0.8, dur: 4, radius: 300, rs: 1, fall: 0.8, dmgr: 100, hp: 30, irad: 30, life: 8, scale: 1, mfall: 1, mrad: 0, mscale: 1, mh: 1600, ma: 45, msd: 4, mcd: 5 }; // Glaciate, from 'hi'
 let bbCfg = { pull: 0, ring: 0.5, charge: 1.5, rs: 1, ls: 1, lf: 1, dark: 0.5, fevery: 6, falpha: 0.3 }; // from 'hi'
 const BIRD_PAL = [
   { main: '#6ff35a', edge: '#e4ffa8', glow: '90,255,110', ray: 'rgba(110,255,100,.55)', deep: '#1c8a2b' }, // grass green with a pale edge
@@ -5523,37 +5523,41 @@ function drawIceMeteor(ic) {
 }
 // The meteor lands: a great frost wave out to its radius, shards thrown up, a white flash at the start.
 function drawMeteorBurst(f) {
-  const T = 1.7, k = f.age / T, R = f.r, hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
-  const e = 1 - Math.pow(1 - Math.min(1, f.age / 0.5), 3); // how far the blast has spread: fast, then slowing
+  const R = f.r, hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+  const e = 1 - Math.pow(1 - Math.min(1, f.age / 0.5), 3), mk = f.age / 1.7; // how far the blast has spread: fast, then slowing
+  const SD = Math.max(0.2, glaCfg.msd), CD = Math.max(0.2, glaCfg.mcd);
   upright(f.x, f.y, () => {
-    // the crater: a dark, cracked dent that stays and slowly fades
-    const ca = Math.max(0, 1 - Math.max(0, k - 0.35) / 0.65), cr = R * 0.55 * Math.min(1, f.age / 0.12);
-    let g = ctx.createRadialGradient(0, 0, 0, 0, 0, cr); g.addColorStop(0, `rgba(15,45,90,${0.75 * ca})`); g.addColorStop(0.7, `rgba(40,100,160,${0.5 * ca})`); g.addColorStop(1, 'rgba(60,130,190,0)');
+    // the ground splits: a dark, cracked dent and long cracks running out past the edge of the blast, fading over the last third of crack_duration
+    const ca = f.age < CD * 0.65 ? 1 : Math.max(0, 1 - (f.age - CD * 0.65) / (CD * 0.35)), cr = R * 0.6 * Math.min(1, f.age / 0.12);
+    let g = ctx.createRadialGradient(0, 0, 0, 0, 0, cr); g.addColorStop(0, `rgba(15,45,90,${0.8 * ca})`); g.addColorStop(0.7, `rgba(40,100,160,${0.5 * ca})`); g.addColorStop(1, 'rgba(60,130,190,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, cr, 0, 7); ctx.fill();
-    ctx.strokeStyle = `rgba(230,248,255,${0.9 * ca})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.beginPath();
-    for (let n = 0; n < 14; n++) { const a = n / 14 * 6.283 + hash(n) * 0.4, l = R * (0.35 + 0.65 * hash(n + 40)) * e; let x = 0, y = 0; ctx.moveTo(0, 0);
-      for (let j = 1; j <= 4; j++) { const aa = a + (hash(n * 7 + j) - 0.5) * 0.35; x += Math.cos(aa) * l / 4; y += Math.sin(aa) * l / 4; ctx.lineTo(x, y); } }
-    ctx.stroke();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (const [col, w] of [[`rgba(20,60,110,${0.85 * ca})`, 6], [`rgba(230,248,255,${0.9 * ca})`, 2.6]]) { // a dark gap with a pale edge
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+      for (let n = 0; n < 22; n++) { const a = n / 22 * 6.283 + hash(n) * 0.4, l = R * (0.5 + 0.9 * hash(n + 40)) * e; let x = 0, y = 0; ctx.moveTo(0, 0);
+        for (let j = 1; j <= 5; j++) { const aa = a + (hash(n * 7 + j) - 0.5) * 0.45; x += Math.cos(aa) * l / 5; y += Math.sin(aa) * l / 5; ctx.lineTo(x, y);
+          if (j === 3 && n % 3 === 0) { const ba = aa + (n % 2 ? 0.7 : -0.7); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(ba) * l * 0.35, y + Math.sin(ba) * l * 0.35); ctx.moveTo(x, y); } } }
+      ctx.stroke(); }
     // a thick mist of frost and snow thrown up by the hit, rolling out and thinning
-    const ma = Math.max(0, 1 - k * 1.1);
+    const ma = Math.max(0, 1 - mk * 1.1);
     for (let n = 0; n < 18; n++) { const a = n / 18 * 6.283 + hash(n + 100), d = R * (0.35 + 0.75 * hash(n + 120)) * e, r = R * (0.12 + 0.14 * hash(n + 140)) * (0.6 + e * 0.8);
       g = ctx.createRadialGradient(Math.cos(a) * d, Math.sin(a) * d * 0.7 - R * 0.1 * e, 0, Math.cos(a) * d, Math.sin(a) * d * 0.7 - R * 0.1 * e, r); g.addColorStop(0, `rgba(235,248,255,${0.7 * ma})`); g.addColorStop(1, 'rgba(200,230,250,0)');
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d * 0.7 - R * 0.1 * e, r, 0, 7); ctx.fill(); }
     // two shock rings and the great flash
-    const ra = Math.max(0, 1 - k * 1.6);
+    const ra = Math.max(0, 1 - mk * 1.6);
     for (const [sc, w, col] of [[1.0, 18, `rgba(40,110,170,${ra})`], [1.0, 8, `rgba(240,252,255,${ra})`], [0.65, 10, `rgba(160,215,250,${ra * 0.8})`]]) { ctx.strokeStyle = col; ctx.lineWidth = w * ra + 1; ctx.beginPath(); ctx.arc(0, 0, R * sc * e, 0, 7); ctx.stroke(); }
     if (f.age < 0.3) { const fa = 1 - f.age / 0.3; g = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.05); g.addColorStop(0, `rgba(255,255,255,${fa})`); g.addColorStop(0.5, `rgba(200,235,255,${0.6 * fa})`); g.addColorStop(1, 'rgba(160,215,250,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R * 1.05, 0, 7); ctx.fill(); }
     if (f.age < 0.4) { ctx.fillStyle = `rgba(255,255,255,${0.9 * (1 - f.age / 0.4)})`; // spikes of light out of the middle
       for (let n = 0; n < 12; n++) { const a = n / 12 * 6.283, l = R * (n % 2 ? 0.8 : 1.15) * Math.min(1, f.age * 5); ctx.beginPath(); ctx.moveTo(Math.cos(a - 0.08) * R * 0.1, Math.sin(a - 0.08) * R * 0.1); ctx.lineTo(Math.cos(a) * l, Math.sin(a) * l); ctx.lineTo(Math.cos(a + 0.08) * R * 0.1, Math.sin(a + 0.08) * R * 0.1); ctx.closePath(); ctx.fill(); } }
-    // shards of ice thrown out and up, falling back in arcs: 46 small, 10 great chunks
-    for (let n = 0; n < 56; n++) {
-      const big = n >= 46, a = hash(n + 200) * 6.283, v = (big ? 0.5 : 0.35) + (big ? 0.5 : 0.85) * hash(n + 220), life = 0.55 + 0.8 * hash(n + 240), u = f.age / life;
-      if (u > 1) continue;
-      const d = R * v * 1.2 * (1 - Math.pow(1 - u, 2)), hh = R * (big ? 0.8 : 0.55) * (0.5 + hash(n + 260)) * 4 * u * (1 - u), sz = big ? 20 + 18 * hash(n + 280) : 7 + 9 * hash(n + 300);
-      const px = Math.cos(a) * d, py = Math.sin(a) * d * 0.75 - hh;
-      ctx.fillStyle = `rgba(40,100,160,${0.3 * Math.min(1, (1 - u) * 2.5)})`; ctx.beginPath(); ctx.ellipse(px, py + hh, sz * 0.7, sz * 0.22, 0, 0, 7); ctx.fill(); // its shadow stays on the ground below it
-      ctx.save(); ctx.translate(px, py); ctx.rotate(a + u * (3 + 6 * hash(n + 320)) * (n % 2 ? 1 : -1)); ctx.globalAlpha = Math.min(1, (1 - u) * 2.5);
-      ctx.fillStyle = n % 3 ? 'rgba(235,250,255,0.97)' : 'rgba(150,205,245,0.97)'; ctx.strokeStyle = 'rgba(40,110,170,0.9)'; ctx.lineWidth = 1.4; ctx.lineJoin = 'round';
+    // shards of ice thrown high and wide, far past the edge of the blast: they fly, land, lie on the ground and then are gone (shard_duration)
+    for (let n = 0; n < 130; n++) {
+      const big = n >= 100, a = hash(n + 200) * 6.283, v = big ? 0.6 + 0.9 * hash(n + 220) : 0.3 + 1.5 * hash(n + 220), life = SD * (0.7 + 0.3 * hash(n + 240)), ft = 0.5 + 0.6 * hash(n + 250);
+      if (f.age > life) continue;
+      const u = Math.min(1, f.age / ft), d = R * v * 1.25 * (1 - Math.pow(1 - u, 2)), hh = R * (big ? 1.1 : 0.7) * (0.5 + hash(n + 260)) * 4 * u * (1 - u) * (v > 1 ? 1.25 : 1), sz = (big ? 28 + 30 * hash(n + 280) : 10 + 14 * hash(n + 300)) * (0.8 + R / 600);
+      const fade = f.age > life * 0.7 ? Math.max(0, 1 - (f.age - life * 0.7) / (life * 0.3)) : 1, px = Math.cos(a) * d, py = Math.sin(a) * d * 0.75 - hh;
+      ctx.fillStyle = `rgba(40,100,160,${0.3 * fade * Math.min(1, u * 3)})`; ctx.beginPath(); ctx.ellipse(px, py + hh, sz * 0.7, sz * 0.22, 0, 0, 7); ctx.fill(); // its shadow stays on the ground below it
+      ctx.save(); ctx.translate(px, py); ctx.rotate(a + u * (3 + 6 * hash(n + 320)) * (n % 2 ? 1 : -1)); ctx.globalAlpha = fade;
+      ctx.fillStyle = n % 3 ? 'rgba(235,250,255,0.97)' : 'rgba(150,205,245,0.97)'; ctx.strokeStyle = 'rgba(40,110,170,0.9)'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round';
       ctx.beginPath(); ctx.moveTo(sz, 0); ctx.lineTo(sz * 0.1, sz * 0.38); ctx.lineTo(-sz * 0.7, sz * 0.15); ctx.lineTo(-sz * 0.5, -sz * 0.3); ctx.lineTo(sz * 0.2, -sz * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.restore();
     }
@@ -6233,7 +6237,7 @@ function frame() {
     drawVolt();
     drawSlapPips();
     drawVolleyLevel();
-    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? 1.7 : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
