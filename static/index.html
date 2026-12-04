@@ -1702,25 +1702,35 @@ function bezTail(c, p, w0, w1, col) {
   for (let k = 0; k < N; k++) { const a = q(k / N), b = q((k + 1) / N); c.lineWidth = w0 + (w1 - w0) * (k + 0.5) / N; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke(); }
 }
 
+// The non-Gigantamax Charizard's body and head are drawn CZ_K times larger about the feet; the wings keep their size and sit at the (scaled) shoulders.
+const CZ_K = 1.25, CZ_Y = 26;
+const czOn = (c) => { c.translate(0, CZ_Y * (1 - CZ_K)); c.scale(CZ_K, CZ_K); };
+
+// The front view's wing in its own frame (root at 0, 0, the arm going up and out to +x): teal membrane with a scalloped edge, finger bones and an orange rim. The side view draws the same wing.
+function czWing(c, TE) {
+  const TED = '#17606b', RIM = '#e8762a', CLAW = '#f6efd8';
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(18, -17); c.lineTo(41, -35); c.quadraticCurveTo(64, -28, 77, 11); c.lineTo(51, 6); c.lineTo(38, 17); c.lineTo(29, 7); c.lineTo(23, 18); c.lineTo(15, 9); c.lineTo(9, 14); c.lineTo(0, 7); c.closePath();
+  c.fillStyle = TE; c.fill(); c.strokeStyle = TED; c.lineWidth = 1.2; c.stroke();
+  c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.moveTo(4, -2); c.lineTo(20, -15); c.lineTo(39, -30); c.lineTo(46, -8); c.lineTo(22, 2); c.closePath(); c.fill(); // the lit part near the arm
+  c.strokeStyle = TED; c.lineWidth = 1.1; c.beginPath(); for (const [fx, fy] of [[51, 6], [30, 7], [15, 9]]) { c.moveTo(41, -35); c.lineTo(fx, fy); } c.stroke(); // the finger bones
+  for (const [w, col] of [[5, OUTLINE], [3.6, RIM]]) { // the rim: the arm and then the outer edge
+    c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.lineTo(18, -17); c.lineTo(41, -35); c.quadraticCurveTo(64, -28, 77, 11); c.stroke();
+  }
+  ov(c, 42, -36.5, 2.4, 2.4, CLAW);
+}
+
 // Charizard seen from the front: orange body and cream belly, a flame at the tail tip and two big teal wings. The wings beat all
 // the time, a lazy flutter standing and a hard fast beat in flight, with a small fast tremor on top.
 function artCharizardFront(c, x, y, t, flap) {
   const beat = flap ? Math.sin(t * 26) * 0.5 : Math.sin(t * 9) * 0.14;
   const ang = beat + Math.sin(t * 61) * 0.035; // the tremor
   const O = '#f28a30', OD = '#cf5d1f', OL = '#fbb36a', CR = '#f8e2a4', CRD = '#dfb768', TE = '#34a8b6', TED = '#17606b', RIM = '#e8762a', HORN = '#b64a1c', CLAW = '#f6efd8', EYE = '#1f86b8';
-  c.save(); c.translate(x, y);
+  c.save(); c.translate(x, y); czOn(c);
   c.lineJoin = 'round'; c.lineCap = 'round';
   // the wings, behind the body: the arm bone goes up and out to a claw at the tip, the teal membrane hangs from it down to a scalloped edge, and an orange rim runs round the top and the outer edge
   for (const sd of [-1, 1]) {
-    c.save(); c.translate(sd * 7, -9); c.scale(sd, 1); c.rotate(-0.05 - ang);
-    c.beginPath(); c.moveTo(0, 0); c.lineTo(18, -17); c.lineTo(41, -35); c.quadraticCurveTo(64, -28, 77, 11); c.lineTo(51, 6); c.lineTo(38, 17); c.lineTo(29, 7); c.lineTo(23, 18); c.lineTo(15, 9); c.lineTo(9, 14); c.lineTo(0, 7); c.closePath();
-    c.fillStyle = TE; c.fill(); c.strokeStyle = TED; c.lineWidth = 1.2; c.stroke();
-    c.fillStyle = 'rgba(255,255,255,.13)'; c.beginPath(); c.moveTo(4, -2); c.lineTo(20, -15); c.lineTo(39, -30); c.lineTo(46, -8); c.lineTo(22, 2); c.closePath(); c.fill(); // the lit part near the arm
-    c.strokeStyle = TED; c.lineWidth = 1.1; c.beginPath(); for (const [fx, fy] of [[51, 6], [30, 7], [15, 9]]) { c.moveTo(41, -35); c.lineTo(fx, fy); } c.stroke(); // the finger bones
-    for (const [w, col] of [[5, OUTLINE], [3.6, RIM]]) { // the rim: the arm and then the outer edge
-      c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(0, 0); c.lineTo(18, -17); c.lineTo(41, -35); c.quadraticCurveTo(64, -28, 77, 11); c.stroke();
-    }
-    ov(c, 42, -36.5, 2.4, 2.4, CLAW);
+    c.save(); c.translate(sd * 7, -9); c.scale(sd / CZ_K, 1 / CZ_K); c.rotate(-0.05 - ang);
+    czWing(c, TE);
     c.restore();
   }
   // the tail curls up and out to the side, over the wing,, with the flame on its tip
@@ -1766,7 +1776,7 @@ function artCharizardFront(c, x, y, t, flap) {
 function artCharizardBack(c, x, y, t, flap, pose = IDLE) {
   const beat = flap ? Math.sin(t * 26) * 0.5 : Math.sin(t * 9) * 0.14, ang = beat + Math.sin(t * 61) * 0.035, sw = Math.sin(pose.ph) * pose.mv;
   const O = '#f28a30', OD = '#cf5d1f', OL = '#fbb36a', OUT = '#d96a22', RIM = '#f08a3a', EDGE = '#8f3c14', HORN = '#b64a1c', CLAW = '#f6efd8';
-  c.save(); c.translate(x, y); c.lineJoin = 'round'; c.lineCap = 'round';
+  c.save(); c.translate(x, y); czOn(c); c.lineJoin = 'round'; c.lineCap = 'round';
   for (const s of [-1, 1]) { // legs and feet; the one that steps lifts
     const lift = Math.max(0, s * sw) * 3;
     ov(c, s * 10.2, 16.5 - lift * 0.5, 6.6, 8, O); ov(c, s * 11, 23.5 - lift, 6.8, 3.8, OD);
@@ -1780,7 +1790,7 @@ function artCharizardBack(c, x, y, t, flap, pose = IDLE) {
   for (const s of [-1, 1]) { ov(c, s * 14.5, 3, 4, 8, O, s * 0.2); ov(c, s * 14, 12, 3.4, 3, O); } // the arms hang at the sides
   // the wings, over the back: orange outside, with the bones and the rim as in the front
   for (const sd of [-1, 1]) {
-    c.save(); c.translate(sd * 7, -9); c.scale(sd, 1); c.rotate(-0.05 - ang);
+    c.save(); c.translate(sd * 7, -9); c.scale(sd / CZ_K, 1 / CZ_K); c.rotate(-0.05 - ang);
     c.beginPath(); c.moveTo(0, 0); c.lineTo(18, -17); c.lineTo(41, -35); c.quadraticCurveTo(64, -28, 77, 11); c.lineTo(51, 6); c.lineTo(38, 17); c.lineTo(30, 7); c.lineTo(23, 18); c.lineTo(15, 9); c.lineTo(9, 14); c.lineTo(0, 7); c.closePath();
     c.fillStyle = OUT; c.fill(); c.strokeStyle = EDGE; c.lineWidth = 1.2; c.stroke();
     c.fillStyle = 'rgba(90,30,0,.16)'; c.beginPath(); c.moveTo(4, -2); c.lineTo(20, -15); c.lineTo(39, -30); c.lineTo(46, -8); c.lineTo(22, 2); c.closePath(); c.fill();
@@ -2073,6 +2083,7 @@ function artCharizardGmaxView(c, x, y, t, pose) {
 // a hard fast beat in flight (flap), with a small fast tremor on top.
 function artCharizard(c, x, y, t, flap, pose = IDLE) {
   if (pose.gmax) return artCharizardGmaxView(c, x, y, t, pose); // the Gigantamax Charizard (Z) is its own drawing
+  if (flap) pose = { ...pose, mv: 0 }; // in flight the legs and arms hang still (no walking swing, no bob)
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 2 * mv;
   const beat = flap ? Math.sin(t * 26) * 0.5 : Math.sin(t * 9) * 0.14;
   const ang = beat + Math.sin(t * 61) * 0.035; // the tremor
@@ -2105,7 +2116,7 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
     c.strokeStyle = back ? '#e8762a' : '#f08030'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(0, 0); c.lineTo(54, -8); c.stroke();
     ov(c, 55.5, -8.5, 2.8, 2.8, CLAW);
   };
-  c.save(); c.translate(x, y + bob);
+  c.save(); c.translate(x, y + bob); czOn(c);
   c.lineJoin = 'round'; c.lineCap = 'round';
   if (dir === 2) c.scale(-1, 1); // the side view faces right; a left run is it mirrored
   if (dir === 1) {
@@ -2147,8 +2158,9 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
       }
     } else { ov(c, 0, -17.5, 6.4, 7, OD, 0, null); for (let r = 0; r < 3; r++) poly(c, [[-2.4, -21 + r * 4], [0, -23.6 + r * 4], [2.4, -21 + r * 4]], HORN, null); } // the back of the head, with a crest down it
   } else { // side view, facing right
+    const SIDE_H = 1.12; c.translate(0, CZ_Y); c.scale(1, SIDE_H); c.translate(0, -CZ_Y); // the body is taller in side view; the wings undo the stretch
     const a = sw * 0.8;
-    const wingAt = (far) => { c.save(); c.translate(far ? -3 : -1, -9); c.rotate(-2.4 + ang + (far ? 0.18 : 0)); c.scale(0.86, -0.82); wing(false, far); c.restore(); };
+    const wingAt = (far) => { c.save(); c.translate(far ? -3 : -1, -9); c.scale(-0.82, 0.82 / SIDE_H); c.rotate(-0.05 - ang - (far ? 0.18 : 0)); czWing(c, far ? TEF : TE); c.restore(); };
     tail([-8, 13, -22, 23 + sway, -37, 15, -35, -1 + sway], -35, -2 + sway);
     wingAt(true);
     pikaLimb(c, -5, 15, 8, -a, 4.4, OD); claw(-5 + Math.sin(-a) * 8 + 5, 15 + Math.cos(-a) * 8 + 2.4, 1.2, 3);                 // the far leg
@@ -2156,6 +2168,7 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
     ov(c, -1, 5, 12.8, 17.6, O, 0.08);
     ov(c, 5.2, 8, 5.8, 12.5, CR, 0.08);
     c.strokeStyle = CRD; c.lineWidth = 1; for (let r = 0; r < 4; r++) { c.beginPath(); c.moveTo(1.5, 3 + r * 5); c.quadraticCurveTo(5.5, 4.6 + r * 5, 9.5, 3 + r * 5); c.stroke(); }
+    ov(c, -10.6, 13, 3, 6.6, O, 0, null);                                                                                       // hides the body's outline where the tail joins it
     for (let r = 0; r < 3; r++) poly(c, [[-12, -3 + r * 6], [-16, -1 + r * 6], [-12, 2 + r * 6]], OD, null);                   // a ridge down the back
     pikaLimb(c, 2, 15, 8, a, 4.6, O); claw(2 + Math.sin(a) * 8 + 5, 15 + Math.cos(a) * 8 + 2.4, 1.2, 3);                         // the near leg
     ov(c, -1, -9, 6.4, 8, O);                                                                                                    // the neck
@@ -5929,7 +5942,7 @@ function drawPlayer(i, p) {
   if (p.pz > 0) drawParalyzed(d, p);
   // Everything below is upright, with the origin on the ground under the player; the body is at -d.z.
   const top = -d.z;
-  const hudTop = top - (airFactor(d.z) - 1) * 20 * bs - (p.k === 8 && look[i].dir >= 2 ? (isGmax(p) ? 30 : 10) * bs : 0); // Machamp's fists are over its head in side view, so its bars and labels sit higher then
+  const hudTop = top - (airFactor(d.z) - 1) * 20 * bs - (p.k === 2 && !isGmax(p) ? (CZ_K - 1) * 110 * bs : 0) - (p.k === 8 && look[i].dir >= 2 ? (isGmax(p) ? 30 : 10) * bs : 0); // Machamp's fists are over its head in side view, so its bars and labels sit higher then
   upright(d.x, d.y, () => {
     if (hasBeam(p.k) && p.bt > 0) { // glowing orb with radiating lines, growing as the charge fills
       const k = 1 - p.bt / beamCfgOf(p.k).charge, [ax, ay] = rv(p.bx, p.by), ox = ax * 26 * bs, oy = top - 4 * bs + ay * 26 * bs, r = 4 + 12 * k;

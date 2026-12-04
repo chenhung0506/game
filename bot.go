@@ -1282,6 +1282,8 @@ func (b *Bot) charizard(c *bctx) Input {
 			in = c.stay()
 			in.Skill = true
 		}
+	} else if p.FlyCD == 0 && p.FlyT == 0 && p.Z == 0 && p.TossCD == 0 && ts.Reach.hits(f) && c.dist > ts.Length+g.radius(c.fs)-30 && th.kind == thNone && !danger {
+		in.Skill = true // the toss is ready but the foe is out of its reach: fly in first (the toss can start in the air), the flight is faster than walking
 	} else if p.FlyCD == 0 && p.FlyT == 0 && p.Z == 0 && fly.RingCount > 0 && th.kind == thNone && c.dist < fly.RingLength*0.7 && b.rng.Float64() < 0.15 {
 		in.Skill = true // up, and a ring of fire where it comes down
 	}
