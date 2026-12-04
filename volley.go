@@ -2,6 +2,8 @@ package main
 
 import "math"
 
+const volleyRecTime = 0.2 // how long a fist stays out after a punch, for the page
+
 // Ash's volley of punches (see CometPunchV2Cfg): a press throws a run of fists, one after the other, each sliding him along the stick while it comes and landing at its end. A volley that hit
 // someone counts towards the next one's length; the last length in the list is followed by the Burst Punch.
 
@@ -66,7 +68,7 @@ func (g *Game) volleyPunch(i int, in Input) []Event {
 func (g *Game) volleyStrike(i int) []Event {
 	p := &g.P[i]
 	v := g.cfg.Ash.CometPunchV2
-	p.CvRecT = cpunchRecTime
+	p.CvRecT = volleyRecTime
 	ux, uy := p.CvX, p.CvY
 	events := []Event{{T: "cvpunch", S: i, X: p.X, Y: p.Y, DX: ux, DY: uy, R: v.Length, K: p.CvN}}
 	for _, j := range g.foes(i) {

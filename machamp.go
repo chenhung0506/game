@@ -69,10 +69,6 @@ func (g *Game) dropMachamp(i int) {
 	p.KickPhase, p.KickT = kickNone, 0
 	p.UpPhase, p.UpT = upNone, 0
 	p.LpT, p.BpT, p.BpS = 0, 0, 0
-	if p.CbChain {
-		p.endCombo(g.cfg.Ash.ComboPunch.Cooldown)
-	}
-	p.CbT, p.CbQ = 0, false
 	if p.CvT > 0 {
 		p.CvCD = g.cfg.Ash.CometPunchV2.Cooldown
 	}
@@ -111,16 +107,11 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 		}
 	}
 	idle := p.TreePhase == treeNone && p.CometT == 0 && p.RockT == 0 && p.MegaT == 0 && p.MegaJT == 0 && p.KickPhase == kickNone && p.UpPhase == upNone && p.LpT == 0 && p.BpT == 0 && p.BpS == 0 && p.Z == 0
-	cbRooted := false
-	if p.Kind == ash { // his chain of punches (the main button for a person): a swing in progress keeps every other skill of his from starting
-		var ev []Event
-		ev, cbRooted = g.stepComboPunch(i, in, dt, idle)
+	cbRooted := false  // the volley's own rooting
+	if p.Kind == ash { // his volley of punches (the main button for a person): a punch in progress keeps every other skill of his from starting
+		ev, vrooted := g.stepVolley(i, in, dt, idle)
 		events = append(events, ev...)
-		idle = idle && p.CbT == 0
-		var vrooted bool
-		ev, vrooted = g.stepVolley(i, in, dt, idle)
-		events = append(events, ev...)
-		cbRooted = cbRooted || vrooted
+		cbRooted = vrooted
 		idle = idle && p.CvT == 0
 	}
 
@@ -330,7 +321,7 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Comet Punch: run at the opponent, throwing fists ahead ----
-	if in.Comet && idle && p.CometCD == 0 {
+	if in.Comet && p.Kind != ash && idle && p.CometCD == 0 { // Ash has no Comet Punch any more
 		p.CometT, p.CometN, p.CometCD = cp.Duration, 0, cp.Cooldown
 		idle = false
 	}

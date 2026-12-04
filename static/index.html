@@ -166,7 +166,6 @@ let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
 const bpOf = (k) => (k === 7 && abpCfg) || bpCfg;
 let cpvCfg = { dur: 0.2, punches: [2, 3, 4, 5, 6], scale: 1, length: 90 }; // Ash's volley of punches, from 'hi'
-let cpunchCfg = { dur: [0.25, 0.25, 0.25, 0.25], window: 3 }; // Ash's chain of punches, from 'hi'
 let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], aradius: 110, rdur: 0.5, window: 2 }; // Jigglypuff's Slap, from 'hi'
 let frostCfg = { radius: 40, scale: 1, duration: 6, ride: 2 }, stormCfg = { radius: 80, interval: 0.7, strikes: 6 }, fbeamCfg = { len: 450, control: 3, pillar: 24, hp: 25, life: 8, width: 0 }; // Vulpix's, from 'hi'
 let slashCfg = { radius: 8, scale: 0.5, hp: 1 }; // Rowlet's air slash, from 'hi'
@@ -226,7 +225,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpunchCfg = m.cpunch; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -282,7 +281,6 @@ ws.onmessage = (e) => {
       if (ev.t === 'kickhit') shake = 24;
       if (ev.t === 'uphit') shake = 20;
       if (ev.t === 'cvhit') shake = Math.max(shake, 8);
-      if (ev.t === 'cphit') shake = Math.max(shake, ev.k === 3 ? 22 : 6 + 2 * (ev.k || 0));
       if (ev.t === 'slaphit') shake = Math.max(shake, ev.k === 4 ? 26 : 6 + 2 * (ev.k || 0));
       if (ev.t === 'gmax') shake = 30;
       if (ev.t === 'bite') shake = 20;
@@ -1308,16 +1306,11 @@ function artMachamp(c, x, y, t, pose, gmax = false) {
   c.restore();
 }
 
-// Ash's chain of punches as a picture: the right fist throws blows 1 and 3, the left 2 and 4; in the swing it is drawn back, on its way, then at full reach as the blow lands, and afterwards it comes back.
+// Ash's volley of punches as a picture: one fist after the other; in the swing it is drawn back, on its way, then at full reach as the blow lands, and afterwards it comes back.
 function cbPose(p) {
-  if (p.cvt > 0 || p.cvr > 0) { // the volley: one fist after the other, a punch a swing
-    const m = p.cvn % 2 === 0 ? 1 : -1;
-    if (p.cvt > 0) { const k = 1 - p.cvt / Math.max(cpvCfg.dur, 1e-6); return { f: k < 0.4 ? 0 : k < 0.75 ? 1 : 2, m }; }
-    return { f: p.cvr > 0.1 ? 2 : 3, m };
-  }
-  const n = p.cbt > 0 ? p.cbn : p.cbn === 0 ? cpunchCfg.dur.length - 1 : p.cbn - 1, m = n % 2 === 0 ? 1 : -1;
-  if (p.cbt > 0) { const k = 1 - p.cbt / Math.max(cpunchCfg.dur[n] || cpunchCfg.dur[0], 1e-6); return { f: k < 0.4 ? 0 : k < 0.75 ? 1 : 2, m }; }
-  return { f: p.cbr > 0.1 ? 2 : 3, m };
+  const m = p.cvn % 2 === 0 ? 1 : -1;
+  if (p.cvt > 0) { const k = 1 - p.cvt / Math.max(cpvCfg.dur, 1e-6); return { f: k < 0.4 ? 0 : k < 0.75 ? 1 : 2, m }; }
+  return { f: p.cvr > 0.1 ? 2 : 3, m };
 }
 
 // Ash Ketchum of Pallet Town: black spiky hair under a red-and-white cap with the ball badge, a blue jacket with a white collar and sleeves and a grey hem, fingerless black
@@ -1327,7 +1320,7 @@ const ASH = { SKIN: '#f2c9a0', SKIND: '#d9a57c', JEAN: '#3d5a99', JEAND: '#2c437
 
 function artAsh(c, x, y, t, pose) {
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 2 * mv + Math.sin(t * 3) * 0.6;
-  const pn = pose.punch ? ashPunch(t, pose.punch, pose.cb) : null; // pose.punch: 1 comet punch (the jabs), 2 megaton punch (holding the wound-up fist), 3 a blow of the chain (pose.cb: its picture and arm)
+  const pn = pose.punch ? ashPunch(t, pose.punch, pose.cb) : null; // pose.punch: 1 comet punch (the jabs), 2 megaton punch (holding the wound-up fist), 3 a punch of the volley (pose.cb: its picture and arm)
   c.save(); c.translate(x + (pose.punch === 2 ? Math.sin(t * 70) * 0.5 : 0), y + bob);
   if (dir === 2) c.scale(-1, 1);
   if (dir === 2 || dir === 3) ashSide(c, sw, pn); else ashFrontBack(c, sw, dir === 1, pn);
@@ -3080,11 +3073,11 @@ function drawVolleyFist(f) {
 
 // Jigglypuff's combo: while a chain runs, a row of pips under it shows the blows landed (the one swinging now pulses), and a bar the time left to start the next.
 function drawSlapPips() {
-  for (const k of [10, 7]) for (const i of slotsOf(k)) {
-    const p = snap.p[i], d = disp[i], ash = k === 7; // Ash's chain of punches has the same row, in his colours
-    if (!p || !d || d.x === null || !(ash ? p.cbc : p.jpc) || fallen(i)) continue;
-    const bs = radius[k] / REF[k], N = ash ? cpunchCfg.dur.length : (p.jpa ? slapCfg.adur : slapCfg.dur).length, gap = 13, x0 = -(N - 1) * gap / 2, y = 24 * bs;
-    const cn = ash ? p.cbn : p.jpn, ct = ash ? p.cbt : p.slt, cw = ash ? p.cbw : p.jpw, win = ash ? cpunchCfg.window : slapCfg.window, col = ash ? '#ffb43a' : '#ff8fc0';
+  for (const k of [10]) for (const i of slotsOf(k)) {
+    const p = snap.p[i], d = disp[i];
+    if (!p || !d || d.x === null || !p.jpc || fallen(i)) continue;
+    const bs = radius[k] / REF[k], N = (p.jpa ? slapCfg.adur : slapCfg.dur).length, gap = 13, x0 = -(N - 1) * gap / 2, y = 24 * bs;
+    const cn = p.jpn, ct = p.slt, cw = p.jpw, win = slapCfg.window, col = '#ff8fc0';
     upright(d.x, d.y, () => {
       for (let s = 0; s < N; s++) {
         const now = s === cn && ct > 0, done = s < cn;
@@ -4625,7 +4618,7 @@ function drawGmaxBurst(f) {
 }
 // A slap landing on a foe: a white flash, a yellow star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
 function drawSlapHit(f) {
-  const ash = f.t === 'cphit', bw = f.t === 'cvhit', k = f.age / 0.4, a = 1 - k, n = f.k || 0, s = bw ? 1.4 : n === (ash ? 3 : 4) ? 2.1 : 1 + 0.18 * n, ux = f.dx || 0, uy = f.dy || 0, cx = f.x, cy = f.y - (f.z || 0) * 0.5;
+  const ash = false, bw = f.t === 'cvhit', k = f.age / 0.4, a = 1 - k, n = f.k || 0, s = bw ? 1.4 : n === (ash ? 3 : 4) ? 2.1 : 1 + 0.18 * n, ux = f.dx || 0, uy = f.dy || 0, cx = f.x, cy = f.y - (f.z || 0) * 0.5;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   ctx.fillStyle = `rgba(255,255,255,${0.85 * a})`; ctx.beginPath(); ctx.arc(cx, cy, 26 * s * (0.4 + 0.6 * Math.min(1, k * 4)), 0, 7); ctx.fill();
   const R = (18 + 40 * Math.min(1, k * 3)) * s; // the star
@@ -5893,7 +5886,7 @@ function drawPlayer(i, p) {
     gs.mir = lk.dir === 0 ? right : lk.dir === 1 ? !right : false;
   }
   const airK = p.k === 10 && p.jpa && p.slt > 0 ? 1 - p.slt / Math.max(slapCfg.adur[p.jpn] || slapCfg.adur[0], 1e-6) : 0; // how far through an air blow it is: the kick shows only for the second half of its swing, before that it is still waiting for the foe to come up
-  const pose = { dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : (p.cbt > 0 || p.cbr > 0 || p.cvt > 0 || p.cvr > 0) ? 3 : 0) : 0, cb: p.k === 7 && (p.cbt > 0 || p.cbr > 0 || p.cvt > 0 || p.cvr > 0) ? cbPose(p) : null, slap: gs.slap, mir: gs.mir,
+  const pose = { dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : (p.cvt > 0 || p.cvr > 0) ? 3 : 0) : 0, cb: p.k === 7 && (p.cvt > 0 || p.cvr > 0) ? cbPose(p) : null, slap: gs.slap, mir: gs.mir,
     roll: p.k === 10 && p.rlt > 0 ? Math.PI * 2 * (1 - p.rlt / Math.max(slapCfg.rdur, 1e-6)) : -1, stomp: p.k === 10 && !(p.rlt > 0) ? (p.jpa && p.slt > 0 && p.jpn < 2 ? 2 : p.slr > 0 && p.jpp === 1 ? 3 : p.jpa && p.z > 0 && !(p.slr > 0) && (!(p.slt > 0) || (p.jpn === 2 && airK < 0.5)) ? 1 : 0) : 0, // 1 wind-up (in the air between two presses), 2 the strike, 3 squashed on the foe
      kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
@@ -6265,7 +6258,7 @@ function frame() {
     drawVolt();
     drawSlapPips();
     drawVolleyLevel();
-    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'jstomp' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -6283,7 +6276,7 @@ function frame() {
       else if (f.t === 'megahit') drawMegaImpact(f);
       else if (f.t === 'kickhit') drawKickImpact(f);
       else if (f.t === 'uphit') drawUpperHit(f);
-      else if (f.t === 'slaphit' || f.t === 'cphit' || f.t === 'cvhit') drawSlapHit(f);
+      else if (f.t === 'slaphit' || f.t === 'cvhit') drawSlapHit(f);
       else if (f.t === 'cvpunch') drawVolleyFist(f);
       else if (f.t === 'gmax' || f.t === 'gmaxend') drawGmaxBurst(f);
       else if (f.t === 'quake') drawEarthquake(f);

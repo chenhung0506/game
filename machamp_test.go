@@ -15,6 +15,13 @@ func mach(cfg Config, foe int) *Game {
 	return g
 }
 
+// machM is mach with Machamp in slot 0 (Ash no longer has the Comet Punch).
+func machM(cfg Config, foe int) *Game {
+	g := duel(cfg, machamp, foe)
+	g.P[0].HP = g.maxHP(0)
+	return g
+}
+
 // flyer makes slot 1 a Charizard in the air at `height` (it stays there: the flight is long).
 func flyer(cfg Config, height float64) *Game {
 	cfg.Charizard.Fly.Height = height
@@ -192,10 +199,10 @@ func TestBeingFrozenCutsAMachampSkillShort(t *testing.T) {
 
 func TestCometPunchRunsAtTheOpponentThrowingEveryFistAheadOfIt(t *testing.T) {
 	cfg := DefaultConfig()
-	cp := cfg.Ash.CometPunch
-	cfg.Ash.CometPunch.FistDuration = 100 // they stay, so they can be counted
-	cfg.Ash.CometPunch.Damage = 0
-	g := mach(cfg, snorlax)
+	cp := cfg.Machamp.CometPunch
+	cfg.Machamp.CometPunch.FistDuration = 100 // they stay, so they can be counted
+	cfg.Machamp.CometPunch.Damage = 0
+	g := machM(cfg, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 250 // far: the whole run is spent running
 	x0 := g.P[0].X
 	g.P[0].In = Input{Comet: true}
@@ -217,7 +224,7 @@ func TestCometPunchRunsAtTheOpponentThrowingEveryFistAheadOfIt(t *testing.T) {
 		if b.DX < math.Cos(cp.RandomOffsetAngle*math.Pi/180)-1e-9 {
 			t.Fatalf("a fist heads %v,%v, outside +-%v degrees of the run", b.DX, b.DY, cp.RandomOffsetAngle)
 		}
-		if b.X < 300+cp.ScatterMinDistance-1 || d > cp.Distance+cfg.Ash.Radius+cp.ScatterMaxDistance+1 {
+		if b.X < 300+cp.ScatterMinDistance-1 || d > cp.Distance+cfg.Machamp.Radius+cp.ScatterMaxDistance+1 {
 			t.Fatalf("a fist at %v,%v is not ahead of the runner", b.X, b.Y)
 		}
 		if b.HP != cp.HP {
@@ -228,17 +235,17 @@ func TestCometPunchRunsAtTheOpponentThrowingEveryFistAheadOfIt(t *testing.T) {
 
 func TestCometPunchStopsAtTheOpponentsBodyAndEachFistHurtsOnceThenVanishes(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Ash.CometPunch.Knockback = 0 // the opponent stays put, so the stop at its body can be measured
-	cp := cfg.Ash.CometPunch
-	g := mach(cfg, snorlax)
+	cfg.Machamp.CometPunch.Knockback = 0 // the opponent stays put, so the stop at its body can be measured
+	cp := cfg.Machamp.CometPunch
+	g := machM(cfg, snorlax)
 	g.P[1].X, g.P[1].Y = 400, 250 // 100 away: closer than the run is long
 	g.P[0].In = Input{Comet: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 90)
 	gap := g.P[1].X - g.P[0].X
-	if math.Abs(gap-(cfg.Ash.Radius+cfg.Snorlax.Radius)) > 1e-6 {
-		t.Fatalf("stopped %v from the opponent, want its body's edge %v", gap, cfg.Ash.Radius+cfg.Snorlax.Radius)
+	if math.Abs(gap-(cfg.Machamp.Radius+cfg.Snorlax.Radius)) > 1e-6 {
+		t.Fatalf("stopped %v from the opponent, want its body's edge %v", gap, cfg.Machamp.Radius+cfg.Snorlax.Radius)
 	}
 	lost := g.maxHP(1) - g.P[1].HP
 	if lost == 0 || lost%cp.Damage != 0 || lost > cp.Quantity*cp.Damage {
@@ -251,8 +258,8 @@ func TestCometPunchStopsAtTheOpponentsBodyAndEachFistHurtsOnceThenVanishes(t *te
 
 func TestCometPunchRootsMachampAndHasItsOwnCooldownAndHeightBand(t *testing.T) {
 	cfg := DefaultConfig()
-	cp := cfg.Ash.CometPunch
-	g := mach(cfg, snorlax)
+	cp := cfg.Machamp.CometPunch
+	g := machM(cfg, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
 	g.P[0].In = Input{Comet: true, DY: 1} // asking to walk down while it runs at the foe
 	steps(g, 10)
@@ -268,7 +275,7 @@ func TestCometPunchRootsMachampAndHasItsOwnCooldownAndHeightBand(t *testing.T) {
 	}
 	// Above the band a fist passes by.
 	cfg2 := DefaultConfig()
-	g = flyer(cfg2, cfg2.Ash.CometPunch.MaxHeight+30)
+	g = flyer(cfg2, cfg2.Machamp.CometPunch.MaxHeight+30)
 	g.P[1].X, g.P[1].Y = 400, 250
 	g.P[0].In = Input{Comet: true}
 	g.Step(dt)
@@ -281,10 +288,10 @@ func TestCometPunchRootsMachampAndHasItsOwnCooldownAndHeightBand(t *testing.T) {
 
 func TestAFistIsShotDownLikeAFireBallAndShootsBackAtWhatHitsIt(t *testing.T) {
 	cfg := DefaultConfig()
-	g := mach(cfg, pikachu)
+	g := machM(cfg, pikachu)
 	g.P[1].X, g.P[1].Y = 1900, 900
 	g.Balls = []Ball{
-		{K: ballFist, Owner: 0, X: 500, Y: 250, DX: 1, HP: cfg.Ash.CometPunch.HP, Life: 5},
+		{K: ballFist, Owner: 0, X: 500, Y: 250, DX: 1, HP: cfg.Machamp.CometPunch.HP, Life: 5},
 		{K: ballElectro, Owner: 1, X: 503, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
 	}
 	for _, b := range g.Balls {
@@ -292,11 +299,11 @@ func TestAFistIsShotDownLikeAFireBallAndShootsBackAtWhatHitsIt(t *testing.T) {
 	}
 	g.Balls[0].X0, g.Balls[0].Y0, g.Balls[1].X0, g.Balls[1].Y0 = 500, 250, 503, 250
 	g.clashBalls()
-	hurtFist := cfg.Ash.CometPunch.HP - g.Balls[0].HP
+	hurtFist := cfg.Machamp.CometPunch.HP - g.Balls[0].HP
 	if hurtFist != cfg.Pikachu.ElectroBall.ContactDamage {
 		t.Fatalf("the fist lost %d, want the ball's contact damage %d", hurtFist, cfg.Pikachu.ElectroBall.ContactDamage)
 	}
-	if g.Balls[1].HP != cfg.Pikachu.ElectroBall.HP-cfg.Ash.CometPunch.Damage {
+	if g.Balls[1].HP != cfg.Pikachu.ElectroBall.HP-cfg.Machamp.CometPunch.Damage {
 		t.Fatalf("the ball's HP %d, want it worn down by the fist's damage", g.Balls[1].HP)
 	}
 }
@@ -680,6 +687,12 @@ func TestEachBrawlerPlaysByItsOwnNumbers(t *testing.T) {
 				total = f
 			}
 		}
+		if kind == ash { // Ash has no Comet Punch any more
+			if total != 0 {
+				t.Fatalf("kind %d: %d fists, want none", kind, total)
+			}
+			continue
+		}
 		if total == 0 || total > 7 {
 			t.Fatalf("kind %d: %d fists at most, want up to its own 7", kind, total)
 		}
@@ -690,7 +703,7 @@ func TestEachBrawlerPlaysByItsOwnNumbers(t *testing.T) {
 
 // shoved puts a fist of slot 0 and a projectile of slot 1 on top of each other and says how far the projectile ends up from where it was.
 func shoved(cfg Config, kind int, owner int) float64 {
-	g := mach(cfg, snorlax)
+	g := machM(cfg, snorlax)
 	g.Balls = []Ball{
 		{K: ballFist, Owner: 0, X: 500, Y: 300, X0: 500, Y0: 300, HP: 20},
 		{K: kind, Owner: owner, X: 510, Y: 300, X0: 530, Y0: 300, HP: 1000, DX: -1},
@@ -703,7 +716,7 @@ func TestFistShovesProjectilesByTheMassItHasOverThemAndTheConfiguredDistance(t *
 	cfg := DefaultConfig()
 	cfg.Pikachu.ElectroBall.Mass, cfg.Charizard.FireBreath.Mass, cfg.Chikorita.RazorLeaf.Mass, cfg.Rowlet.Arrows.Mass = 50, 20, 20, 20 // as in config.json
 	cfg.Machamp.CometPunch.Mass, cfg.Machamp.CometPunch.BallKnockback = 100, 120
-	cfg.Ash.CometPunch.Mass, cfg.Ash.CometPunch.BallKnockback = 100, 120
+	cfg.Machamp.CometPunch.Mass, cfg.Machamp.CometPunch.BallKnockback = 100, 120
 	for name, c := range map[string]struct {
 		kind int
 		mass float64
@@ -719,7 +732,7 @@ func TestFistShovesProjectilesByTheMassItHasOverThemAndTheConfiguredDistance(t *
 		}
 	}
 	// the distance is the setting: double it and the shove doubles
-	cfg.Ash.CometPunch.BallKnockback = 240
+	cfg.Machamp.CometPunch.BallKnockback = 240
 	if want := 240 * (100 - cfg.Pikachu.ElectroBall.Mass) / 100; math.Abs(shoved(cfg, ballElectro, 1)-want) > 1e-6 {
 		t.Fatalf("with 240: shoved %v, want %v", shoved(cfg, ballElectro, 1), want)
 	}
@@ -728,21 +741,21 @@ func TestFistShovesProjectilesByTheMassItHasOverThemAndTheConfiguredDistance(t *
 func TestFistDoesNotShoveWhatIsNotLighterOrIsItsOwn(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.ElectroBall.Mass, cfg.Charizard.FireBreath.Mass = 50, 20
-	cfg.Ash.CometPunch.BallKnockback = 120
-	cfg.Ash.CometPunch.Mass = cfg.Pikachu.ElectroBall.Mass // as heavy as the ball
+	cfg.Machamp.CometPunch.BallKnockback = 120
+	cfg.Machamp.CometPunch.Mass = cfg.Pikachu.ElectroBall.Mass // as heavy as the ball
 	if got := shoved(cfg, ballElectro, 1); got != 0 {
 		t.Fatalf("an equally heavy fist shoved the ball %v", got)
 	}
-	cfg.Ash.CometPunch.Mass = 100
-	cfg.Ash.CometPunch.BallKnockback = 0
+	cfg.Machamp.CometPunch.Mass = 100
+	cfg.Machamp.CometPunch.BallKnockback = 0
 	if got := shoved(cfg, ballElectro, 1); got != 0 {
 		t.Fatalf("ball_knockback 0 still shoved %v", got)
 	}
-	cfg.Ash.CometPunch.BallKnockback = 120
+	cfg.Machamp.CometPunch.BallKnockback = 120
 	if got := shoved(cfg, ballElectro, 0); got != 0 { // its own player's ball: no clash at all
 		t.Fatalf("a fist shoved its own player's ball %v", got)
 	}
-	cfg.Ash.CometPunch.Mass = 10 // the default: lighter than every projectile
+	cfg.Machamp.CometPunch.Mass = 10 // the default: lighter than every projectile
 	if got := shoved(cfg, ballFire, 1); got != 0 {
 		t.Fatalf("a light fist shoved a fire ball %v", got)
 	}
@@ -751,8 +764,8 @@ func TestFistDoesNotShoveWhatIsNotLighterOrIsItsOwn(t *testing.T) {
 func TestAFistThatLandsPushesTheOpponentBackByTheConfiguredDistance(t *testing.T) {
 	for _, kb := range []float64{10, 40} {
 		cfg := DefaultConfig()
-		cfg.Ash.CometPunch.Knockback = kb
-		g := mach(cfg, snorlax)
+		cfg.Machamp.CometPunch.Knockback = kb
+		g := machM(cfg, snorlax)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 300, 250, 400, 250
 		g.Balls = []Ball{{K: ballFist, Owner: 0, X: 380, Y: 250, DX: 1, HP: 20, Life: 1}}
 		hp := g.P[1].HP
@@ -811,13 +824,13 @@ func TestACometPunchWhileBoundOrParalyzedIsThrownInPlace(t *testing.T) {
 		"bound":     func(p *Player) { p.BoundT = 5 },
 		"paralyzed": func(p *Player) { p.ParalyzeT = 5 },
 	} {
-		g := mach(DefaultConfig(), snorlax)
+		g := machM(DefaultConfig(), snorlax)
 		g.P[1].X, g.P[1].Y = 900, 250
 		pin(&g.P[0])
 		x0 := g.P[0].X
 		g.P[0].In = Input{Comet: true, DX: 1}
 		fists := 0
-		for n := 0; n < int(DefaultConfig().Ash.CometPunch.Duration*tickRate)+2; n++ {
+		for n := 0; n < int(DefaultConfig().Machamp.CometPunch.Duration*tickRate)+2; n++ {
 			g.Step(dt)
 			g.P[0].In = Input{DX: 1}
 			fists = max(fists, fistCount(g))
@@ -830,7 +843,7 @@ func TestACometPunchWhileBoundOrParalyzedIsThrownInPlace(t *testing.T) {
 		}
 	}
 	// free again, it runs as before
-	g := mach(DefaultConfig(), snorlax)
+	g := machM(DefaultConfig(), snorlax)
 	g.P[1].X, g.P[1].Y = 900, 250
 	x0 := g.P[0].X
 	g.P[0].In = Input{Comet: true}

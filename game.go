@@ -68,7 +68,6 @@ type Input struct {
 	Mega    bool `json:"mega"`    // Ash only: Megaton Punch (his ultimate: a person's comes from Ult, see personsInput; it needs the charge full)
 	Tree    bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
 	Volley  bool `json:"volley"`  // Ash only, and only a person's: the volley of punches (the page's main button; personsInput turns Skill into this)
-	CPunch  bool `json:"cpunch"`  // Ash only, and only a person's: the chain of punches (the page's main button; personsInput turns Skill into this)
 	Kick    bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
 	Jump    bool `json:"jump"`    // Jigglypuff only: Jump (cast in the air it stomps a foe there down); its Sing is its ultimate, on Ult
@@ -338,20 +337,6 @@ type Player struct {
 	CometT    float64 `json:"cpt"`
 	CometN    int     `json:"-"`
 	CometCD   float64 `json:"cpcd"`
-	// Ash's chain of punches (see ComboPunchCfg): seconds until the blow in progress lands (rooted), how long the fist stays out for the page, the cooldown, the aim fixed when the blow started,
-	// the blow's index in the chain, whether a chain is running, the seconds of its window left, a press waiting for the blow to land and the key as of last tick.
-	CbT     float64 `json:"cbt"`
-	CbRecT  float64 `json:"cbr"`
-	CbCD    float64 `json:"cbcd"`
-	CbX     float64 `json:"cbx"`
-	CbY     float64 `json:"cby"`
-	CbN     int     `json:"cbn"`
-	CbChain bool    `json:"cbc"`
-	CbWin   float64 `json:"cbw"`
-	CbHits  int     `json:"cbh"`  // blows of the chain that hit and have not been spent yet: they shorten and fatten the next Burst Punch
-	CbHitT  float64 `json:"cbht"` // seconds left to hit again before they are lost
-	CbQ     bool    `json:"-"`
-	CbHeld  bool    `json:"-"`
 	// Ash's volley of punches (see CometPunchV2Cfg): seconds until the punch in progress lands (rooted), how long the fist stays out for the page, the cooldown, the index of the punch in its volley,
 	// the unit direction it was thrown, how many volleys of his have hit (until the Burst Punch), and the bookkeeping: punches still to throw after this one, whether this volley has hit anyone,
 	// whether it is the one the Burst Punch follows, the Burst Punch waiting to start, and the key as of last tick.

@@ -118,15 +118,10 @@ func cmp(a, b int) int {
 	return b
 }
 
-// takeBurstBonus fixes the gathering time and the number of explosions of the Burst Punch p is starting: the stack of hits its combo punches built up (Ash's) is spent on it.
+// takeBurstBonus fixes the gathering time and the number of explosions of the Burst Punch p is starting.
 func (g *Game) takeBurstBonus(p *Player) {
-	bp, cp := g.burstCfg(p.Kind), g.cfg.Ash.ComboPunch
-	n := 0
-	if p.Kind == ash {
-		n, p.CbHits, p.CbHitT = p.CbHits, 0, 0
-	}
-	p.BpCharge = math.Max(0, bp.ChargeDuration-float64(n)*cp.BurstChargeReduction)
-	p.BpCount = min(maxBursts, bp.Count+n*cp.BurstCountBonus)
+	bp := g.burstCfg(p.Kind)
+	p.BpCharge, p.BpCount = bp.ChargeDuration, min(maxBursts, bp.Count)
 }
 
 func (g *Game) finaleUlt(c *burstCast) []Event {
