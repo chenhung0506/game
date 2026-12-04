@@ -212,6 +212,9 @@ func TestClonesSlashWithTheBody(t *testing.T) {
 			t.Fatal("a clone is still running")
 		}
 	}
+	if g.P[1].StunT > 0 {
+		t.Fatal("a clone's cut stunned the foe")
+	}
 }
 
 // The ring part of the gathering can be broken (the charge goes); the charge part cannot.

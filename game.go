@@ -1496,8 +1496,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 				for _, j := range g.foes(b.Owner) { // it passes through: each foe on the way is cut once
 					if foe := &g.P[j]; b.Hits&(1<<j) == 0 && xs.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, b.X, b.Y) <= xs.Radius+g.radius(j) {
 						b.Hits |= 1 << j
-						g.hit(foe, xs.CloneDamage)
-						g.stun(foe, xs.Stun)
+						g.hit(foe, xs.CloneDamage) // a clone's cut does not stun: only the body's does
 						events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: b.DX, DY: b.DY, R: xs.Scale, K: 1})
 					}
 				}
