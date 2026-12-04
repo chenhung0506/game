@@ -865,30 +865,34 @@ function artSnorlax(c, x, y, t, pose) {
   if (dir === 0 || dir === 1) {
     const back = dir === 1;
     ov(c, -11, 17 - Math.max(0, sw) * 3, 7, 4.3, C); ov(c, 11, 17 - Math.max(0, -sw) * 3, 7, 4.3, C);
-    ov(c, 0, 3, 22, 18, D);
-    if (back) ov(c, 0, 3, 14, 11, DD, 0, null); else ov(c, 0, 6, 15, 12, C, 0, null);
     ov(c, -18, -1.6 + sw * 2, 6, 8, D, 0.65); ov(c, 18, -1.6 - sw * 2, 6, 8, D, -0.65); // from high up by the neck, a little short, angled out: the belly is too big for them to hang straight
-    if (!back) { ov(c, -23, 5.2 + sw * 2, 4, 3, C, 0, null); ov(c, 23, 5.2 - sw * 2, 4, 3, C, 0, null); }
-    poly(c, [[-15, -20], [-13, -31], [-6, -24]], D); poly(c, [[15, -20], [13, -31], [6, -24]], D);
+    ov(c, -23, 5.2 + sw * 2, 4, 3, C); ov(c, 23, 5.2 - sw * 2, 4, 3, C);
+    c.fillStyle = D; c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); // one egg: round and fat below, narrowing smoothly up to the neck
+    c.moveTo(0, -11); c.bezierCurveTo(9, -11, 23.5, -0.5, 22, 7); c.bezierCurveTo(22, 14.7, 12.15, 21, 0, 21); c.bezierCurveTo(-12.15, 21, -22, 14.7, -22, 7); c.bezierCurveTo(-23.5, -0.5, -9, -11, 0, -11); c.closePath(); c.fill(); c.stroke();
+    if (back) ov(c, 0, 3, 14, 11, DD, 0, null); else ov(c, 0, 6, 15, 12, C, 0, null);
+    poly(c, [[-14, -16], [-13, -31], [-5, -22]], D); poly(c, [[14, -16], [13, -31], [5, -22]], D); // the bases sink into the head so the ears never float
     ov(c, 0, -13, 16, 12.5, D);
+    poly(c, [[-13.6, -19.3], [-13.2, -24.5], [-8, -25], [-5.5, -22.5], [-8, -20]], D, null); poly(c, [[13.6, -19.3], [13.2, -24.5], [8, -25], [5.5, -22.5], [8, -20]], D, null); // over the seam where each ear meets the head: no line there
     if (!back) {
       ov(c, 0, -10, 11.5, 8, C, 0, null);
+      poly(c, [[-10, -19], [10, -19], [0, -16]], D, null); // the dark arrow on its forehead, pointing down
       c.strokeStyle = K; c.lineWidth = 1.5; c.lineCap = 'round';
       c.beginPath(); c.moveTo(-8, -12); c.lineTo(-3, -12); c.moveTo(3, -12); c.lineTo(8, -12); c.stroke();
-      ov(c, -1.6, -8.6, 0.6, 0.6, K, 0, null); ov(c, 1.6, -8.6, 0.6, 0.6, K, 0, null);
-      c.lineWidth = 1; c.beginPath(); c.arc(0, -7.2, 3.2, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
-      ov(c, 0, -22, 5, 1.2, DD, 0, null);
+      c.lineWidth = 0.8; c.beginPath(); c.moveTo(-5, -6.6); c.quadraticCurveTo(0, -5.9, 5, -6.6); c.stroke(); // a wide, almost flat mouth with two little fangs poking up from the lower jaw
+      for (const fx of [-3.9, 3.9]) { c.fillStyle = '#fffdf5'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(fx - 1, -6.5); c.lineTo(fx + 1, -6.5); c.lineTo(fx, -8.7); c.closePath(); c.fill(); c.stroke(); }
     }
   } else { // side view, facing right
     ov(c, -6 + sw * 4, 17 - Math.max(0, sw) * 2, 7, 4.3, C); ov(c, 6 - sw * 4, 17 - Math.max(0, -sw) * 2, 7, 4.3, C);
     ov(c, -1, 3, 20, 18, D); ov(c, 9, 6, 9, 12, C, 0, null);
     poly(c, [[-4, -20], [-3, -31], [4, -24]], D); poly(c, [[3, -21], [5, -31], [11, -24]], D);
     ov(c, 5, -13, 15, 12.5, D);
+    poly(c, [[-3.5, -23], [-3, -28], [2, -25.5], [2, -22]], D, null); poly(c, [[4, -23.5], [5, -28], [10, -25.5], [9, -21.5]], D, null); // over the seams between the ears and the head
     ov(c, 10, -10, 8.5, 7.5, C, 0, null);
+    poly(c, [[13, -17.5], [18.6, -17.5], [18.6, -14]], D, null); // half of the arrow on its forehead, at the very front of the face (the other half is on the far side)
     c.strokeStyle = K; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(9, -12.5); c.lineTo(14, -12.5); c.stroke();
-    ov(c, 16, -9.5, 0.6, 0.6, K, 0, null);
-    c.lineWidth = 1; c.beginPath(); c.arc(12.5, -7.5, 2.8, 0.1 * Math.PI, 0.75 * Math.PI); c.stroke();
-    ov(c, 1 + sw * 3, 2, 5.5, 8.5, DD, 0.1); ov(c, 1.6 + sw * 3, 9.6, 3.8, 3, C, 0, null);
+    c.lineWidth = 0.8; c.beginPath(); c.moveTo(11.5, -7); c.quadraticCurveTo(14.5, -6.6, 17, -7.2); c.stroke(); // the same mouth from the side: one fang shows
+    c.fillStyle = '#fffdf5'; c.lineWidth = 0.7; c.beginPath(); c.moveTo(14.3, -6.8); c.lineTo(16.1, -7); c.lineTo(15.3, -9); c.closePath(); c.fill(); c.stroke();
+    ov(c, 1 + sw * 3, 2, 5.5, 8.5, DD, 0.1); ov(c, 1.6 + sw * 3, 9.6, 3.8, 3, C);
   }
   c.restore();
 }
