@@ -6585,7 +6585,7 @@ function drawStormSky(dt) {
 }
 
 let lastFrame = performance.now();
-function frame() {
+function frameBody() {
   const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
   drawCooldowns();
   drawCards();
@@ -6697,6 +6697,17 @@ function frame() {
   document.getElementById('repick').style.display = !WATCH && snap && snap.w >= 0 && (!snap.tm || snap.tm.o) ? 'block' : 'none';
 
   bar.innerHTML = waiting ? '等待對手加入… 有人上線就會自動配對<br>（電腦橫式版：在網址後面加上 ?landscape）' : status === '連線中…' ? '' : status;
+}
+// One frame that throws must not stop the game: the next frame is asked for whatever happens (it used to be asked for at the end of the frame, so a
+// single error froze the screen for good), the half-drawn canvas state is dropped, and the error is shown on the screen once so it can be read on a phone.
+let frameErr = '';
+function frame() {
+  try { frameBody(); } catch (e) {
+    cv.width = cv.width; // resets the canvas state (the saves a frame that stopped half-way left open)
+    const msg = `${e && e.message} @ ${(e && e.stack ? e.stack.split('\n')[1] : '') || ''}`.trim();
+    if (msg !== frameErr) { frameErr = msg; console.error(e); }
+    bar.textContent = `畫面錯誤：${msg}`;
+  }
   requestAnimationFrame(frame);
 }
 frame();
