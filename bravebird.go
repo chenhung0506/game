@@ -92,12 +92,13 @@ func (g *Game) launch(f *Player, height, duration float64) {
 	if f.Held || height <= 0 || duration <= 0 {
 		return
 	}
-	f.Held, f.Juggle, f.JuggleT, f.JuggleH, f.VZ = true, true, duration, height, 0
+	f.Held, f.Juggle, f.JuggleT, f.JuggleH, f.VZ, f.JuggleFall = true, true, duration, height, 0, 0
 }
 
 // stepJuggle keeps the bodies that were thrown up in the air: up to the height they were thrown to as fast as a tornado's fall is, there for
 // their `launch_duration` seconds, then down. They are Held all the while, so they cannot move or act.
-func (g *Game) stepJuggle(dt float64) {
+func (g *Game) stepJuggle(dt float64) []Event {
+	var events []Event
 	for i := range g.P {
 		p := &g.P[i]
 		if !p.Juggle {
@@ -117,6 +118,14 @@ func (g *Game) stepJuggle(dt float64) {
 		}
 		if p.Z -= rate * dt; p.Z <= 0 {
 			p.Z, p.Juggle, p.JuggleT, p.Held = 0, false, 0, false
+			if p.JuggleFall > 0 { // a geyser's throw hurts on the landing too
+				done := g.ultimateDamage()
+				g.hit(p, p.JuggleFall)
+				done()
+				events = append(events, Event{T: "slam", X: p.X, Y: p.Y, R: g.radius(i) * 2})
+			}
+			p.JuggleFall = 0
 		}
 	}
+	return events
 }

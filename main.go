@@ -801,6 +801,8 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 			"scale": cfg.Gengar.ShadowBall.BallScale, "slam": cfg.Gengar.ShadowBall.SlamRadius, "ctime": cfg.Gengar.ShadowBall.ChargeTime, "pull": cfg.Gengar.ShadowBall.PullDuration,
 			"orb": cfg.Gengar.ShadowBall.Radius, "orbhp": float64(cfg.Gengar.ShadowBall.HP),
 			"nscale": cfg.Gengar.NightShade.BallScale, "nslam": cfg.Gengar.NightShade.SlamRadius, "nflight": cfg.Gengar.NightShade.Duration, "nlob": cfg.Gengar.NightShade.Height, "sfire": cfg.Gengar.NightShade.GhostFireRadius},
+		"whirl": map[string]float64{"ring": cfg.Gyarados.Whirlpool.RingDuration, "dist": cfg.Gyarados.Whirlpool.Distance, "radius": cfg.Gyarados.Whirlpool.Radius, "dur": cfg.Gyarados.Whirlpool.Duration, "geyser": cfg.Gyarados.Whirlpool.GeyserRadius,
+			"height": cfg.Gyarados.Whirlpool.LaunchHeight, "linger": cfg.Gyarados.Whirlpool.RainLinger, "gscale": cfg.Gyarados.Whirlpool.GeyserScale, "dark": cfg.Gyarados.Whirlpool.SkyDark}, // Gyarados's Rain Whirlpool: the page draws the rain and the whirlpool
 		"wave":    map[string]float64{"width": cfg.Gyarados.Wave.Width, "speed": cfg.Gyarados.Wave.Speed, "distance": cfg.Gyarados.Wave.Distance, "summon": cfg.Gyarados.Wave.SummonDuration},
 		"tail":    map[string]float64{"angle": cfg.Gyarados.TailWhip.Angle, "length": cfg.Gyarados.TailWhip.Length, "stun": cfg.Gyarados.TailWhip.StunDuration, "charge": cfg.Gyarados.TailWhip.ChargeDuration},
 		"frost":   map[string]float64{"radius": cfg.Vulpix.FrostField.Radius, "scale": cfg.Vulpix.FrostField.Scale, "duration": cfg.Vulpix.FrostField.Duration, "ride": cfg.Vulpix.FrostField.SprayDuration},

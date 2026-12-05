@@ -103,15 +103,16 @@ type Player struct {
 	UltT     float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
 	// Brave Bird (Rowlet's ultimate): it is diving (rooted, out of the player's hands) at (BirdTX, BirdTY);
 	// Juggle is a body it threw up: Held in the air for JuggleT more seconds (-1 once they are over and it is coming down).
-	BirdDive bool       `json:"bbd"`
-	BirdTX   float64    `json:"btx"` // where the dive is going (for the page: which way the bird of light faces)
-	BirdTY   float64    `json:"bty"`
-	Juggle   bool       `json:"-"`
-	Tw       spinParams `json:"-"` // what the tornado that holds it does (set when it is caught), and the height it was caught at
-	TwZ0     float64    `json:"-"`
-	TwUlt    bool       `json:"-"` // the tornado that holds it is an ultimate's (its damage is counted as one)
-	JuggleT  float64    `json:"-"`
-	JuggleH  float64    `json:"-"` // the height it was thrown to (Brave Bird's launch_height, the Uppercut's)
+	BirdDive   bool       `json:"bbd"`
+	BirdTX     float64    `json:"btx"` // where the dive is going (for the page: which way the bird of light faces)
+	BirdTY     float64    `json:"bty"`
+	Juggle     bool       `json:"-"`
+	Tw         spinParams `json:"-"` // what the tornado that holds it does (set when it is caught), and the height it was caught at
+	TwZ0       float64    `json:"-"`
+	TwUlt      bool       `json:"-"` // the tornado that holds it is an ultimate's (its damage is counted as one)
+	JuggleT    float64    `json:"-"`
+	JuggleH    float64    `json:"-"` // the height it was thrown to (Brave Bird's launch_height, the Uppercut's)
+	JuggleFall int        `json:"-"` // the damage it takes when it lands from the throw (the Rain Whirlpool's geyser; 0 = none)
 
 	FX           int     `json:"fx"` // last non-zero direction held; a dash with no keys goes this way, and so does the ball
 	FY           int     `json:"fy"`
@@ -581,6 +582,7 @@ type Game struct {
 	Icicles []icicle       // Glaciate's icicles on their way down
 	Casts   []glaciateCast // Glaciates still calling icicles
 	Quakes  []quake        // the earthquakes Snorlax's landings left, still shaking
+	Whirls  []whirlpool    // the Rain Whirlpools Gyarados opened, still dragging and biting
 	Bursts  []burstCast    // the Burst Punches that have come out and are still letting off explosions
 	Wells   []pullWell     // where Shadow Balls burst and are still dragging the opponent in
 	rng     *rand.Rand     // the fire's random spread; tests replace it
@@ -689,7 +691,7 @@ func (g *Game) Reset() {
 		g.P[i] = Player{Kind: g.P[i].Kind, X: x, Y: y, FX: fx, AimX: float64(fx)}
 		g.P[i].HP = g.maxHP(i) // after the swap: a Gigantamax form of the round before (GmaxT) must not set the maximum
 	}
-	g.Balls, g.Frost, g.Fires, g.Ghosts, g.Shadows, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+	g.Balls, g.Frost, g.Fires, g.Ghosts, g.Shadows, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
 	g.UltUsed = [maxSlots]bool{} // a new round, a new match: everyone has their ultimate again (a team match gives it back only to whoever is new, see nextRound)
 	for i := range g.P {
 		if g.P[i].Kind == rowlet {
@@ -1364,6 +1366,7 @@ func (g *Game) Step(dt float64) []Event {
 	g.tickFrost(dt)
 	g.tickFires(dt)
 	g.tickQuakes(dt)
+	events = append(events, g.tickWhirls(dt)...)
 	g.stepGhosts(dt)
 	events = append(events, g.stepShadowBalls(dt)...)
 	g.stepWells(dt)
@@ -1372,7 +1375,7 @@ func (g *Game) Step(dt float64) []Event {
 	events = append(events, g.stepBalls(dt)...)
 	events = append(events, g.stepTwirl(dt)...)
 	events = append(events, g.stepBursts(dt)...)
-	g.stepJuggle(dt)
+	events = append(events, g.stepJuggle(dt)...)
 	g.stepMarks(dt)
 	events = append(events, g.stepArcs(dt)...)
 	for i := range g.P {

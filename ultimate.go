@@ -35,7 +35,7 @@ func (g *Game) inRing(p *Player) bool {
 		return p.UltT > g.cfg.Greninja.GiantShuriken.ChargeDuration
 	case rowlet:
 		return !p.BirdDive && p.UltT > g.cfg.Rowlet.BraveBird.ChargeDuration
-	case snorlax, vulpix, chikorita, machamp, charizard, gengar, jigglypuff: // all their gathering is the ring
+	case snorlax, vulpix, chikorita, machamp, charizard, gengar, jigglypuff, gyarados: // all their gathering is the ring
 		return p.UltT > 0
 	}
 	return false
@@ -123,6 +123,8 @@ func (c Config) ultimateOf(kind int) (Ultimate, bool) {
 		return c.Jigglypuff.Ultimate, true
 	case greninja:
 		return c.Greninja.Ultimate, true
+	case gyarados:
+		return c.Gyarados.Ultimate, true
 	}
 	return Ultimate{}, false
 }
@@ -173,6 +175,9 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	}
 	if ok && p.Kind == snorlax {
 		return g.stepSleep(i, in, u, dt)
+	}
+	if ok && p.Kind == gyarados {
+		return g.stepWhirlCast(i, in, u, dt)
 	}
 	if ok && (p.Kind == machamp || p.Kind == charizard || p.Kind == gengar) {
 		return g.stepGigantamax(i, in, u, dt)

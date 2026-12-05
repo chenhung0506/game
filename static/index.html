@@ -117,7 +117,7 @@ const HELP = [
   '你是梗鬼　移動 WASD　空白鍵＝暗影潛行（潛進地面快速移動一陣子，這時一般招式打不到你，地上會有一大片黑影標出你的位置，碰到黑影的敵人不能出招，潛行中也不能用其他招）　J＝鬼火（朝四面八方放出一圈紫色鬼火，飛出去之後會飛回你身上，你一直走它們就一直追）　K＝影子球（按住 K 或小按鈕選方向，放開才發射；輕點就朝敵人；定身蓄力一下後，球筆直飛出去，碰到敵人、牆或被打爆就爆炸，會把範圍內的敵人往中心吸過去一陣子，並向外炸出一圈不會回頭的紫色火焰；球有血量，敵人的招式和飛行物可以提早打爆它）　L＝極巨化（絕招，蓄能滿了才能用；變成又大又厚的極巨化梗鬼一陣子：空白鍵＝舔舌（定身蓄力一下，舌頭朝敵人伸出去，碰到的敵人受傷、被擊暈、被拉回你身邊，再被你啃一口並再次擊暈；沒碰到舌頭就縮回來）　K＝吞噬（以自己為中心把範圍內的敵人拉過來，更近的範圍內的敵人還不能出招，拉人和沈默的時間各自計算）　J＝鬼火（只朝正前方扇形噴出）；鬼火、潛行與影子球在變身期間換成這三招）',
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
-  '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）',
+  '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
 const SLOTS = 4; // a 2v2 has four characters: the state kept for each is made for all of them
@@ -163,6 +163,7 @@ let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp:
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
+let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
 let gnCfg = { clone: 12, clonehp: 30, xscale: 1, xdist: 320, wscale: 1, wradius: 12, gscale: 1, gradius: 40, gblast: 150, split: 220 }; // Greninja's numbers, from 'hi'
 let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }; // Jigglypuff's Sing, from 'hi'
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
@@ -227,7 +228,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -259,7 +260,7 @@ ws.onmessage = (e) => {
     for (const i of slotsOf(DUMMY)) { const hp = m.p[i].hp; if (dummyHit.hp !== null && hp < dummyHit.hp) { dummyHit.n = dummyHit.hp - hp; dummyHit.at = performance.now(); } dummyHit.hp = hp; }
     if (old) for (const i of slotsOf(7)) { const o = old.p[i].mgt, n = m.p[i].mgt, half = megaCfg.charge - megaCfg.ring; if (o > half && n <= half && n > 0) shake = Math.max(shake, 12); } // the thunder of the charge
     for (const ev of m.e || []) {
-      fx.push({ ...ev, age: 0 });
+      fx.push({ ...ev, age: 0, at: performance.now(), real: ev.t === 'whirl' || ev.t === 'geyser' }); // real: counted in seconds of the clock, not frames (a 120 Hz screen would run it twice as fast)
       if (ev.t === 'slam') shake = 16;
       if (ev.t === 'jslam') shake = Math.max(shake, 26);
       if (ev.t === 'jstomp') shake = Math.max(shake, 12);
@@ -293,6 +294,12 @@ ws.onmessage = (e) => {
       if (ev.t === 'bpfinale') shake = Math.max(shake, 34);
       if (ev.t === 'lpbolt') { shake = 40; flashT = 4 * Math.max(1, tvoltCfg.fevery); }
       if (ev.t === 'evolve') shake = 14;
+      if (ev.t === 'whirlrain') { // the Rain Whirlpool is cast: rain, and the camera goes all the way out (as for a Burst Punch) until the geyser has gone
+        rainUntil = performance.now() + (ev.l || 0) * 1000;
+        burstZoomUntil = Math.max(burstZoomUntil, performance.now() + (whirlCfg.ring + whirlCfg.dur + 1.3) * 1000);
+      }
+      if (ev.t === 'whirl') shake = Math.max(shake, 8);
+      if (ev.t === 'geyser') shake = Math.max(shake, 26);
       if (ev.t === 'leaf') shake = 6;
       if (ev.t === 'airhit') shake = Math.max(shake, 3);
       if (ev.t === 'xslash') { shake = Math.max(shake, ev.k ? 5 : 11); if (!ev.k) setTimeout(() => { shake = Math.max(shake, 11); }, 110); } // the body's: a shake for each of its two cuts
@@ -342,7 +349,7 @@ function setView() {
 }
 // The zoom follows the distance between the farthest two characters (so it works for more than two): at zin or less it is all the way in, at zout
 // or more all the way out, and in between it is that far along (the distance's share of zin..zout); it gets there at zspeed of the whole range per second. The window centres on all of them.
-let burstZoomUntil = 0; // until when the camera stays out for a Burst Punch that has come out (ms, performance.now)
+let burstZoomUntil = 0; // until when the camera stays out for a Burst Punch that has come out, or a Rain Whirlpool (ms, performance.now)
 function updateCamera(dt) {
   let pts = snap ? snap.p.map((p, i) => (disp[i] && disp[i].x !== null ? { x: disp[i].x, y: disp[i].y } : { x: p.x, y: p.y })) : [];
   if (snap && snap.p.length > 2 && snap.p.some((p) => p.hp > 0)) pts = pts.filter((_, i) => snap.p[i].hp > 0); // the camera follows whoever still fights
@@ -636,7 +643,7 @@ const PAD = [
   { main: ['暗影潛行', 'skill'], small: [['鬼火', 'gfire'], ['影子球', 'sball', true]], ult: ['極巨化', 'ult'] }, // Gengar: Z turns it into the Gigantamax Gengar, whose three buttons are the Lick, the Devour and the fan of fire
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
-  { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]] }, // Gyarados; a third entry marks a skill that is aimed with its own button
+  { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
   document.querySelectorAll('.stick, .btn').forEach((el) => el.remove());
@@ -2761,6 +2768,7 @@ function drawTelegraph() {
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
   for (const si of slotsOf(3)) drawGiantCharge(si);
   for (const si of slotsOf(1)) drawSleepCharge(si);
+  for (const si of slotsOf(12)) drawWhirlCharge(si);
   for (const si of slotsOf(10)) drawSingCharge(si);
   if (aiming && AIMED[snap.p[you].k] === aiming.name && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
 }
@@ -3946,6 +3954,100 @@ function drawBirdSky(dt) {
   const bright = !calm.matches && bbCfg.fevery > 0 && (Math.floor(performance.now() / (bbCfg.fevery * 16.7)) & 1) === 1;
   ctx.fillStyle = bright ? `rgba(255,252,228,${bbCfg.falpha * birdSkyK})` : `rgba(8,12,34,${bbCfg.dark * birdSkyK})`;
   ctx.fillRect(0, 0, cv.width, cv.height);
+}
+// ---- Gyarados's Rain Whirlpool (Z) ----
+let rainUntil = 0, rainK = 0; // until when it rains (performance.now), and how far the sky has darkened (0..1)
+const RING_WATER = ['20,90,170', '120,200,255', '60,150,220'];
+function drawWhirlCharge(i) { // Gyarados gathering: water-blue rings close in on it (the gathering is whirlCfg.ring seconds)
+  const p = snap.p[i], d = disp[i];
+  if (!(p.uct > 0)) return;
+  chargeRings(d.x, d.y, whirlCfg.ring > 0 ? 1 - p.uct / whirlCfg.ring : 1, 0.8, RING_WATER);
+}
+// The sky goes dark and rain falls on the screen for as long as the server said (the whirlpool's whole life and a little after).
+function drawRainSky(dt) {
+  const on = performance.now() < rainUntil;
+  rainK = Math.min(1, Math.max(0, rainK + (on ? 1 : -1) * dt / 0.5));
+  if (rainK <= 0) return;
+  ctx.fillStyle = `rgba(10,24,52,${whirlCfg.dark * rainK})`;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  if (calm.matches) return; // reduced motion: dark, but the streaks stay still-ish and few
+  const t = performance.now() / 1000, W = cv.width, H = cv.height, n = 130;
+  ctx.save(); ctx.strokeStyle = `rgba(190,225,255,${0.5 * rainK})`; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath();
+  for (let q = 0; q < n; q++) {
+    const sp = 0.7 + 0.6 * seeded(q + 900), x = (seeded(q) * (W + 80) + t * 120 * sp) % (W + 80) - 40, y = (seeded(q + 500) * H + t * 1100 * sp) % H;
+    ctx.moveTo(x, y); ctx.lineTo(x - 7, y + 22);
+  }
+  ctx.stroke(); ctx.restore();
+}
+// The whirlpool: a disc of dark water with white arms turning round it and drops flowing in along them to the middle, a ring at its rim, and, as the geyser nears, a pulsing
+// circle where it will burst. It goes on turning while the geyser is up (the server's whirlpool is gone then, but the picture lasts WHIRL_AFTER longer) and fades out.
+const WHIRL_AFTER = 1.4; // longer than the geyser (1.2 s) so the whirlpool is still there until the column has gone
+function drawWhirl(f) {
+  const life = f.l || whirlCfg.dur, t = f.age, open = Math.min(1, t / 0.4), R = f.r * open, left = life - t;
+  ctx.save(); ctx.translate(f.x, f.y); ctx.globalAlpha = Math.min(1, Math.max(0, (life + WHIRL_AFTER - t) / 0.4));
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, Math.max(R, 1));
+  g.addColorStop(0, 'rgba(8,40,95,0.75)'); g.addColorStop(0.6, 'rgba(30,110,185,0.5)'); g.addColorStop(1, 'rgba(90,185,235,0.25)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill();
+  ctx.lineCap = 'round';
+  const arm = (a, u) => { const ang = a * Math.PI / 2 + u * 3.4 - t * 5; return [Math.cos(ang) * R * (0.08 + 0.92 * u), Math.sin(ang) * R * (0.08 + 0.92 * u)]; };
+  for (let a = 0; a < 4; a++) {
+    for (const [w, col] of [[7, 'rgba(8,40,95,0.5)'], [3.5, 'rgba(225,245,255,0.8)']]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath();
+      for (let k = 0; k <= 24; k++) { const [x, y] = arm(a, k / 24); ctx[k ? 'lineTo' : 'moveTo'](x, y); }
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.95)'; // drops running in along the arms, from the rim to the middle: this is what drags the foe
+  for (let q = 0; q < 28; q++) { const u = 1 - ((t * 0.9 + q / 28) % 1), [x, y] = arm(q % 4, u); ctx.beginPath(); ctx.arc(x, y, 2 + 3 * u, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(230,248,255,0.9)'; ctx.lineWidth = 3; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -t * 60; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+  if (left > 0 && left < 1.2) { // the geyser is about to burst: the circle it will take fills and pulses
+    const k = 1 - left / 1.2, pulse = 0.5 + 0.5 * Math.sin(t * 22);
+    ctx.fillStyle = `rgba(255,255,255,${0.15 + 0.3 * k * pulse})`; ctx.beginPath(); ctx.arc(0, 0, whirlCfg.geyser, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,255,255,${0.5 + 0.5 * k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, whirlCfg.geyser * (1.15 - 0.15 * k), 0, 7); ctx.stroke();
+  }
+  ctx.restore();
+}
+// The geyser: a column of water shoots straight up the screen from the middle (f.z high; drawn upright, whichever way the court is turned), `geyser_scale` times as wide
+// as the burst, with rings of spray on the ground, a crown of water thrown out and falling back at its top, and drops flying about it.
+function drawGeyser(f) {
+  const sc = whirlCfg.gscale || 1, a = f.age / 1.2, up = Math.min(1, f.age / 0.15), fade = 1 - Math.max(0, (a - 0.55) / 0.45);
+  const H = (f.z || whirlCfg.height) * up * (1 + 0.06 * Math.sin(f.age * 30)), W0 = f.r * 0.9 * sc;
+  ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(-ROT); ctx.globalAlpha = Math.max(0, fade);
+  ctx.strokeStyle = `rgba(230,248,255,${0.9 * (1 - a)})`; ctx.lineWidth = 5;
+  for (const k of [0.5, 0.8, 1.1]) { const rr = f.r * sc * (0.4 + k * a * 1.6); ctx.beginPath(); ctx.ellipse(0, 0, rr, rr * 0.6, 0, 0, 7); ctx.stroke(); } // the rings spreading on the ground
+  // the column is a cylinder lit from the left: across it from deep blue at the dark edge through a bright band to a darker blue on the far side, and along it darker at the
+  // foot and brighter at the top; its foot and its top are ellipses (the court is seen from above) so it reads as round
+  const W1 = W0 * 0.55, ry0 = W0 * 0.3, ry1 = W1 * 0.34;
+  const hg = ctx.createLinearGradient(-W0, 0, W0, 0);
+  hg.addColorStop(0, '#0b3f85'); hg.addColorStop(0.2, '#1f7fd0'); hg.addColorStop(0.42, '#9edcff'); hg.addColorStop(0.55, '#e6f7ff'); hg.addColorStop(0.78, '#3d9ee6'); hg.addColorStop(1, '#0a3a7c');
+  ctx.fillStyle = hg; ctx.strokeStyle = 'rgba(10,55,120,0.95)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(-W0, 0); ctx.quadraticCurveTo(-W0 * 0.66, -H * 0.5, -W1, -H); ctx.lineTo(W1, -H); ctx.quadraticCurveTo(W0 * 0.66, -H * 0.5, W0, 0); ctx.ellipse(0, 0, W0, ry0, 0, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+  const vg = ctx.createLinearGradient(0, 0, 0, -H); // light from above: shade the foot, brighten the top
+  vg.addColorStop(0, 'rgba(0,30,90,0.5)'); vg.addColorStop(0.45, 'rgba(0,30,90,0)'); vg.addColorStop(1, 'rgba(255,255,255,0.35)');
+  ctx.fillStyle = vg; ctx.beginPath(); ctx.moveTo(-W0, 0); ctx.quadraticCurveTo(-W0 * 0.66, -H * 0.5, -W1, -H); ctx.lineTo(W1, -H); ctx.quadraticCurveTo(W0 * 0.66, -H * 0.5, W0, 0); ctx.ellipse(0, 0, W0, ry0, 0, 0, Math.PI); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 3 * sc; ctx.lineCap = 'round'; // bright streaks running up the lit side, and a dark one on the far side
+  for (const [d, col, w] of [[-0.12, 'rgba(255,255,255,0.65)', 3], [0.08, 'rgba(255,255,255,0.45)', 2], [-0.34, 'rgba(180,230,255,0.4)', 2], [0.5, 'rgba(0,40,110,0.35)', 3]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = w * sc; ctx.beginPath();
+    for (let k = 0; k <= 8; k++) { const u = k / 8, wd = W0 + (W1 - W0) * u; ctx[k ? 'lineTo' : 'moveTo'](wd * d * 2 + Math.sin(u * 7 - f.age * 25) * 3 * sc, -H * u); }
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(235,250,255,0.9)'; ctx.beginPath(); ctx.ellipse(0, 0, W0 * 1.05, ry0 * 1.1, 0, 0, Math.PI); ctx.ellipse(0, 0, W0 * 0.9, ry0 * 0.9, 0, Math.PI, 0, true); ctx.fill(); // the foam round its foot
+  // the crown: the water breaks open at the top, a bright foaming cap and jets thrown out each way that arch over and fall
+  const cr = W0 * 0.8;
+  ctx.fillStyle = 'rgba(255,255,255,0.97)'; ctx.strokeStyle = 'rgba(15,70,140,0.95)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(0, -H, cr, cr * 0.38, 0, 0, 7); ctx.fill(); ctx.stroke(); // the foaming rim
+  const tg = ctx.createRadialGradient(0, -H, 0, 0, -H, cr * 0.8);
+  tg.addColorStop(0, '#7fd0ff'); tg.addColorStop(1, '#d8f2ff');
+  ctx.fillStyle = tg; ctx.beginPath(); ctx.ellipse(0, -H, cr * 0.72, cr * 0.26, 0, 0, 7); ctx.fill(); // the water welling up inside it, lit
+  ctx.lineCap = 'round';
+  for (let q = 0; q < 12; q++) {
+    const dir = (q / 11 - 0.5) * 2, reach = cr * (1.2 + 1.1 * seeded(q + 7)), rise = (40 + 50 * seeded(q + 19)) * sc, x1 = dir * reach, yMid = -H - rise, yEnd = -H + 14 * sc + 30 * a;
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.lineWidth = (6 - 2 * Math.abs(dir)) * sc; ctx.beginPath(); ctx.moveTo(dir * cr * 0.4, -H); ctx.quadraticCurveTo(x1 * 0.75, yMid, x1, yEnd); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.97)'; ctx.beginPath(); ctx.arc(x1, yEnd, (4 + 3 * seeded(q + 31)) * sc, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,255,255,0.9)';
+  for (let q = 0; q < 30; q++) { const ang = seeded(q + 60) * 6.28, r = seeded(q + 40) * W0 * 1.6 * (0.4 + a), h = H * (0.15 + 0.95 * seeded(q + 80)) * (1 - 0.4 * a) + 50 * a; ctx.beginPath(); ctx.arc(Math.cos(ang) * r, -h + a * a * 130, (3 + 4 * seeded(q + 120)) * sc, 0, 7); ctx.fill(); }
+  ctx.restore();
 }
 function bbLeaves(ev) { // the landing of Brave Bird: a burst of big leaves (and some earth) from where it came down, thrown high and spread wide, lying about for a while
   const at = { x: ev.x, y: ev.y }, cols = ['#7fe65a', '#4ccf4a', '#2fae3c', '#a6f070'];
@@ -6631,7 +6733,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age += 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'jstomp' || f.t === 'gsplit' || f.t === 'gstarboom' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'jstomp' || f.t === 'gsplit' || f.t === 'gstarboom' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -6669,6 +6771,9 @@ function frameBody() {
       else if (f.t === 'glameteor') drawMeteorBurst(f);
       else if (f.t === 'gwell' || f.t === 'bbwell') drawPullWell(f);
       else if (f.t === 'evolve') drawEvolve(f);
+      else if (f.t === 'whirl') drawWhirl(f);
+      else if (f.t === 'geyser') drawGeyser(f);
+      else if (f.t === 'whirlrain') { /* the sky (drawRainSky) */ }
       else if (f.t === 'gvplant') drawGvRing(f);
       else if (f.t === 'gvrise') drawGvSpikes(f, 0);
       else if (f.t === 'gvslam') drawGvSpikes(f, 1);
@@ -6689,6 +6794,7 @@ function frameBody() {
     ctx.restore();
     drawStormSky(dt);
     drawBirdSky(dt);
+    drawRainSky(dt);
     drawTeamHud();
     drawResult();
   }

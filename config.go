@@ -1008,6 +1008,9 @@ type Config struct {
 			CarryDamage    int     `json:"carry_damage"`
 			LandingDamage  int     `json:"landing_damage"`
 		} `json:"wave"`
+		// Ultimate (Z) is the charge for the Rain Whirlpool (see WhirlpoolCfg).
+		Ultimate  Ultimate     `json:"ultimate"`
+		Whirlpool WhirlpoolCfg `json:"whirlpool"`
 		// Tail whip (K): Gyarados winds up for `charge_duration` seconds, rooted, with the fan it will hit drawn on the
 		// ground for the opponent to see (the aim is fixed when K is pressed; 0 = no wind-up, it hits at once). Then
 		// the opponent in the fan, `angle` degrees wide and up to `length` away, is knocked back `knockback` and
@@ -1506,6 +1509,9 @@ func DefaultConfig() Config {
 	c.Gyarados.TailWhip.Angle, c.Gyarados.TailWhip.Length, c.Gyarados.TailWhip.Knockback = 90, 180, 200
 	c.Gyarados.TailWhip.StunDuration, c.Gyarados.TailWhip.Cooldown = 1.2, 6
 	c.Gyarados.TailWhip.ChargeDuration = 0.5
+	c.Gyarados.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	c.Gyarados.Whirlpool = WhirlpoolCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, RingDuration: 0.8, Distance: 350, Radius: 260, Duration: 4, Gravity: 200,
+		Interval: 0.5, Damage: 3, GeyserRadius: 120, GeyserDamage: 25, LaunchHeight: 320, LaunchDuration: 1, FallDamage: 20, RainLinger: 2, SkyDark: 0.45, GeyserScale: 1}
 	c.Jigglypuff.MaxHP, c.Jigglypuff.WalkSpeed, c.Jigglypuff.Radius = 130, 135, 22
 	c.Greninja.MaxHP, c.Greninja.WalkSpeed, c.Greninja.Radius = 120, 170, 20
 	gn := &c.Greninja
@@ -1919,6 +1925,12 @@ func (c Config) validateSkills() error {
 		{"vulpix.ultimate.max", c.Vulpix.Ultimate.Max, 0},
 		{"gengar.ultimate.max", c.Gengar.Ultimate.Max, 0},
 		{"snorlax.ultimate.max", c.Snorlax.Ultimate.Max, 0},
+		{"gyarados.ultimate.max", c.Gyarados.Ultimate.Max, 0},
+		{"gyarados.whirlpool.radius", c.Gyarados.Whirlpool.Radius, 0},
+		{"gyarados.whirlpool.duration", c.Gyarados.Whirlpool.Duration, 0},
+		{"gyarados.whirlpool.interval", c.Gyarados.Whirlpool.Interval, 0},
+		{"gyarados.whirlpool.geyser_radius", c.Gyarados.Whirlpool.GeyserRadius, 0},
+		{"gyarados.whirlpool.geyser_scale", c.Gyarados.Whirlpool.GeyserScale, 0},
 		{"jigglypuff.ultimate.max", c.Jigglypuff.Ultimate.Max, 0},
 		{"greninja.ultimate.max", c.Greninja.Ultimate.Max, 0},
 		{"snorlax.sleep.sleep_duration", c.Snorlax.Sleep.SleepDuration, 0},
@@ -2341,6 +2353,19 @@ func (c Config) validateSkills() error {
 		{"snorlax.sleep.health_hp", float64(c.Snorlax.Sleep.HealthHP)},
 		{"snorlax.sleep.ring_duration", c.Snorlax.Sleep.RingDuration},
 		{"snorlax.sleep.delay", c.Snorlax.Sleep.Delay},
+		{"gyarados.ultimate.gain_taken", c.Gyarados.Ultimate.GainTaken},
+		{"gyarados.ultimate.gain_dealt", c.Gyarados.Ultimate.GainDealt},
+		{"gyarados.ultimate.gain_per_second", c.Gyarados.Ultimate.GainPerSecond},
+		{"gyarados.ultimate.gain_ultimate_dealt", c.Gyarados.Ultimate.GainUltDealt},
+		{"gyarados.whirlpool.ring_duration", c.Gyarados.Whirlpool.RingDuration},
+		{"gyarados.whirlpool.distance", c.Gyarados.Whirlpool.Distance},
+		{"gyarados.whirlpool.gravity", c.Gyarados.Whirlpool.Gravity},
+		{"gyarados.whirlpool.damage", float64(c.Gyarados.Whirlpool.Damage)},
+		{"gyarados.whirlpool.geyser_damage", float64(c.Gyarados.Whirlpool.GeyserDamage)},
+		{"gyarados.whirlpool.launch_height", c.Gyarados.Whirlpool.LaunchHeight},
+		{"gyarados.whirlpool.launch_duration", c.Gyarados.Whirlpool.LaunchDuration},
+		{"gyarados.whirlpool.fall_damage", float64(c.Gyarados.Whirlpool.FallDamage)},
+		{"gyarados.whirlpool.rain_linger", c.Gyarados.Whirlpool.RainLinger},
 		{"gengar.ultimate.gain_taken", c.Gengar.Ultimate.GainTaken},
 		{"gengar.ultimate.gain_dealt", c.Gengar.Ultimate.GainDealt},
 		{"gengar.ultimate.gain_per_second", c.Gengar.Ultimate.GainPerSecond},
@@ -2498,6 +2523,7 @@ func (c Config) validateSkills() error {
 		"rowlet.tornado":                     c.Rowlet.Tornado.Reach,
 		"rowlet.brave_bird.tornado":          c.Rowlet.BraveBird.Tornado.Reach,
 		"gyarados.wave":                      c.Gyarados.Wave.Reach,
+		"gyarados.whirlpool":                 c.Gyarados.Whirlpool.Reach,
 		"gyarados.tail_whip":                 c.Gyarados.TailWhip.Reach,
 		"machamp.tree_slam":                  c.Machamp.TreeSlam.Reach,
 		"ash.tree_slam":                      c.Ash.TreeSlam.Reach,
@@ -2893,4 +2919,28 @@ func (c *Config) applyHPPercents() {
 			*f.max = 1
 		}
 	}
+}
+
+// WhirlpoolCfg is Gyarados's ultimate, the Rain Whirlpool (Z, once the charge is full; whirlpool.go): the sky darkens and rain begins at the press, Gyarados gathers
+// rooted for `ring_duration` seconds (rings close in on it), and then a whirlpool of `radius` opens on the nearest foe (right on it, or `distance` from Gyarados toward it if it is further). For `duration` seconds it drags the foes
+// in it toward its middle at `gravity` pixels a second and hurts them `damage` every `interval` seconds; then a huge column of water bursts from its middle: the
+// foes in `geyser_radius` of it take `geyser_damage`, are thrown up to `launch_height` and held there `launch_duration` seconds, and take `fall_damage` when they land.
+// The heights it takes hold of are the Reach. `geyser_scale` (how big the column is drawn: its width, spray and crown; the height it throws is launch_height), `rain_linger` (the rain keeps on for that long after the geyser) and `sky_dark` (0..1) only change the picture.
+type WhirlpoolCfg struct {
+	Reach
+	RingDuration   float64 `json:"ring_duration"`
+	Distance       float64 `json:"distance"`
+	Radius         float64 `json:"radius"`
+	Duration       float64 `json:"duration"`
+	Gravity        float64 `json:"gravity"`
+	Interval       float64 `json:"interval"`
+	Damage         int     `json:"damage"`
+	GeyserRadius   float64 `json:"geyser_radius"`
+	GeyserDamage   int     `json:"geyser_damage"`
+	LaunchHeight   float64 `json:"launch_height"`
+	LaunchDuration float64 `json:"launch_duration"`
+	FallDamage     int     `json:"fall_damage"`
+	RainLinger     float64 `json:"rain_linger"`
+	GeyserScale    float64 `json:"geyser_scale"`
+	SkyDark        float64 `json:"sky_dark"`
 }
