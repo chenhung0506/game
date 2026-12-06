@@ -1,5 +1,5 @@
 {
-  "hp": 230,
+  "hp": 240,
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,
   "court": {
@@ -245,7 +245,7 @@
   },
   "chikorita": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "hp_percent": 1.2,
+    "hp_percent": 1.1,
     "walk_speed": 140,
     "radius": 10,
     "leaf_slash": {
@@ -265,10 +265,10 @@
     "razor_leaf": {
       "min_height": 0,
       "max_height": 40,
-      "count": 45,
+      "count": 40,
       "scatter_radius": 150,
       "min_delay": 0.2,
-      "max_delay": 2,
+      "max_delay": 1.7,
       "leaf_hp": 1,
       "speed": 700,
       "radius": 8,
