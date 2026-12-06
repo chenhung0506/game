@@ -1402,3 +1402,12 @@ func TestSnorlaxSleepsWhenHurtChargedAndNothingIsNear(t *testing.T) {
 		t.Fatal("it slept with the opponent right on top of it")
 	}
 }
+
+func TestSnorlaxBeamsAFreeOpponentInTheBeamsLengthWithoutWaitingForAPunch(t *testing.T) {
+	g := snorlaxFacing()
+	g.P[0].X = 900 - 400 // inside the beam, outside the punch
+	g.P[1].PunchCD = 5   // and the punch is cooling down
+	if in, ok := firstAct(newBot(snorlax, 1), g, 1, 30); !ok || !in.Beam {
+		t.Fatalf("decision = %+v (pressed %v), want the Hyper Beam", in, ok)
+	}
+}

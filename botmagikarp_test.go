@@ -152,3 +152,34 @@ func TestAMagikarpBotEvolvesAndFightsAsAGyaradosAgainstTheLiveNumbers(t *testing
 	}
 	t.Logf("the Magikarp bot won %d of 4 against Snorlax", wins)
 }
+
+func TestTheGyaradosBotBeamsAFoeThatCanMoveWhenNothingElseReaches(t *testing.T) {
+	b, g := karpBotScene(350, true) // out of the whip's reach, the wave cooling down, the foe free
+	g.P[0].WaveCD, g.P[0].TailCD = 5, 5
+	in, ok := firstAct(b, g, 0, 8)
+	if !ok || !in.Beam {
+		t.Fatalf("it should beam a free foe within the beam's length: %+v", in)
+	}
+}
+
+func TestTheGyaradosBotCastsTheRainWhirlpoolOnAFoeInReach(t *testing.T) {
+	b, g := karpBotScene(400, true)
+	g.P[0].Charge = g.cfg.Gyarados.Ultimate.Max
+	in, ok := firstAct(b, g, 0, 8)
+	if !ok || !in.Ult {
+		t.Fatalf("it should cast the whirlpool with a full charge: %+v", in)
+	}
+}
+
+func TestTheGyaradosBotKeepsTheWhirlpoolForAFoeInReachAndAFullCharge(t *testing.T) {
+	b, g := karpBotScene(1500, true) // far off
+	g.P[0].Charge = g.cfg.Gyarados.Ultimate.Max
+	if in, ok := firstAct(b, g, 0, 8); ok && in.Ult {
+		t.Fatalf("a foe far out of reach got the whirlpool: %+v", in)
+	}
+	b, g = karpBotScene(400, true)
+	g.P[0].Charge = 10
+	if in, ok := firstAct(b, g, 0, 8); ok && in.Ult {
+		t.Fatalf("it cast the whirlpool without a full charge: %+v", in)
+	}
+}

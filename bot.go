@@ -1039,6 +1039,14 @@ func (b *Bot) snorlax(c *bctx) Input {
 		return in
 	}
 
+	// The beam needs no punch to land first: the further the opponent is, the longer the way round the fan, so it can hardly walk out of it, and a bot that waits for a punch
+	// that cannot reach (or a foe that is out of reach of it) just stands there. Whatever is in the beam's length gets it.
+	if p.BeamCD == 0 && hb.Reach.hits(f) && !danger && c.dist <= hb.Length-50 {
+		in := c.stay()
+		in.Beam = true
+		return in
+	}
+
 	if canJump && !danger && c.dist >= 60 && c.dist <= 330 && f.Z <= jp.Reach.MaxHeight && b.rng.Float64() < 0.25 {
 		in := toward()
 		in.Skill = true

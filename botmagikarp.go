@@ -75,8 +75,15 @@ func (b *Bot) gyarados(c *bctx) Input {
 		in.Tail, in.CastX, in.CastY = true, ax, ay
 		return in
 	}
-	// The beam: a foe that cannot move for a while, within the beam's length.
-	if p.BeamCD == 0 && !danger && hb.Reach.hits(f) && rooted >= 0.8 && c.dist <= hb.Length-30 {
+	// The Rain Whirlpool, once the charge is full: on a foe near enough for it to open on (it opens on the foe, at most `distance` away, and has a radius round it).
+	if wp := gy.Whirlpool; p.Charge >= gy.Ultimate.Max && !danger && wp.Reach.hits(f) && c.dist <= wp.Distance+wp.Radius*0.6 {
+		in := c.stay()
+		in.Ult = true
+		return in
+	}
+	// The beam: any foe within the beam's length. It needs no stun or tail whip to land first: the further the foe, the longer its way round the fan, so it can hardly
+	// walk out of it, and a bot waiting for a whip that cannot reach just stands there.
+	if p.BeamCD == 0 && !danger && hb.Reach.hits(f) && c.dist <= hb.Length-30 {
 		in := c.stay()
 		in.Beam = true
 		return in
