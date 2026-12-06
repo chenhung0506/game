@@ -97,6 +97,9 @@ func (g *Game) explode(c *burstCast) []Event {
 		c.Hits[j]++
 		g.relaunch(foe, math.Min(bp.ExplosionHeight+float64(c.Hits[j]-1)*bp.HeightGain, bp.LaunchCap), bp.LaunchDuration)
 	}
+	if z <= bp.ExplosionRadius { // a clone is on the ground: only the low explosions of the column reach it
+		g.hurtClones(c.Owner, anyReach, bp.ExplosionDamage, circle(x, y, bp.ExplosionRadius))
+	}
 	return []Event{{T: "bpboom", S: c.Owner, X: x, Y: y, Z: z, R: bp.ExplosionRadius}}
 }
 
@@ -139,6 +142,9 @@ func (g *Game) finale(c *burstCast) []Event {
 			continue
 		}
 		g.hit(foe, bp.FinaleDamage)
+	}
+	if z <= bp.FinaleRadius {
+		g.hurtClones(c.Owner, anyReach, bp.FinaleDamage, circle(c.X, c.Y, bp.FinaleRadius))
 	}
 	return []Event{{T: "bpfinale", S: c.Owner, X: c.X, Y: c.Y, Z: z, R: bp.FinaleRadius}}
 }

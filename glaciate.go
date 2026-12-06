@@ -133,6 +133,7 @@ func (g *Game) landIcicle(ic icicle) []Event {
 			g.slow(f, it.SlowDuration, it.Slow)
 		}
 	}
+	g.hurtClones(ic.Owner, gl.Reach, it.Damage, circle(ic.X, ic.Y, it.DamageRadius))
 	pillars := 0
 	for _, b := range g.Balls {
 		if b.K == ballPillar {
@@ -158,5 +159,6 @@ func (g *Game) landMeteor(ic icicle) []Event {
 			}
 		}
 	}
+	g.hurtClones(ic.Owner, gl.Reach, m.Damage, circle(ic.X, ic.Y, m.Radius))
 	return []Event{{T: "glameteor", X: ic.X, Y: ic.Y, R: m.Radius, S: ic.Owner}}
 }

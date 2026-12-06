@@ -213,6 +213,7 @@ func (g *Game) shadowBlast(owner int, x, y float64) []Event {
 			g.hit(foe, sb.Damage)
 		}
 	}
+	g.hurtClones(owner, sb.Reach, sb.Damage, circle(x, y, sb.SlamRadius))
 	if sb.PullDuration > 0 && sb.Gravity > 0 {
 		pr := pullRadius(sb.SlamRadius, sb.GravityRadius) // the pull may reach further than the blast; the page draws the well at the pull's size
 		g.Wells = append(g.Wells, pullWell{Owner: owner, X: x, Y: y, T: sb.PullDuration, R: pr, Gravity: sb.Gravity, Reach: sb.Reach})
@@ -230,6 +231,7 @@ func (g *Game) nightShadeBlast(owner int, x, y float64) []Event {
 			g.hit(foe, ns.Damage)
 		}
 	}
+	g.hurtClones(owner, ns.Reach, ns.Damage, circle(x, y, ns.SlamRadius))
 	hurt := new([maxSlots]bool)
 	for n := 0; n < ns.GhostFireCount; n++ {
 		a := 2 * math.Pi * float64(n) / float64(ns.GhostFireCount)
@@ -280,6 +282,7 @@ func (g *Game) stepGhosts(dt float64) {
 				g.hit(foe, f.Dmg)
 			}
 		}
+		g.hurtClones(f.Owner, f.Reach, f.Dmg, func(x, y, r float64) bool { return segDist(x, y, x0, y0, f.X, f.Y) <= f.R+r })
 		if f.Dist < f.Max-1e-9 { // the last step still gets to hit
 			kept = append(kept, f)
 		}

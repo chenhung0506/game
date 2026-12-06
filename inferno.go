@@ -97,6 +97,7 @@ func (g *Game) firebirdBurst(b *Ball, launch bool) {
 			g.launch(f, in.LaunchHeight, in.LaunchDuration)
 		}
 	}
+	g.hurtClones(b.Owner, in.Reach, in.Damage, circle(b.X, b.Y, in.ExplosionRadius))
 	if in.FireRadius > 0 && in.FireDuration > 0 {
 		g.Fires = append(g.Fires, FireZone{Owner: b.Owner, X: b.X, Y: b.Y, R: in.FireRadius, Left: in.FireDuration, Ult: true, Inf: true})
 		if over := len(g.Fires) - maxFires; over > 0 {

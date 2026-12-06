@@ -439,6 +439,9 @@ func (g *Game) lightningPunch(i int) []Event {
 			hits = append(hits, j)
 		}
 	}
+	g.hurtClones(i, lp.Reach, lp.Damage, func(x, y, r float64) bool {
+		return segDist(x, y, p.X, p.Y, p.X+p.LpX*lp.Distance, p.Y+p.LpY*lp.Distance) <= lp.Radius+r
+	})
 	var struck [maxSlots]bool // the foes the bolts have hurt: each is hurt once
 	for _, j := range hits {
 		foe := &g.P[j]
@@ -577,6 +580,9 @@ func (g *Game) megatonPunch(i int) []Event {
 			hits = append(hits, j)
 		}
 	}
+	g.hurtClones(i, mp.Reach, mp.Damage, func(x, y, r float64) bool {
+		return segDist(x, y, p.X, p.Y, p.X+p.MegaX*mp.Distance, p.Y+p.MegaY*mp.Distance) <= mp.Radius+r
+	})
 	// Ash is carried forward with the fist, and stops against the nearest body that is in the way.
 	adv := math.Min(mp.LungeDistance, mp.Distance)
 	if p.pinned() {
@@ -627,6 +633,11 @@ func (g *Game) smashTree(i int) []Event {
 			g.stun(other, ts.StunDuration)
 			hit = true
 		}
+	}
+	if g.hurtClones(i, ts.Reach, ts.Damage, func(x, y, r float64) bool {
+		return treeHits(p.X, p.Y, p.TreeX, p.TreeY, x, y, r, ts.TrunkLength, ts.TrunkWidth, ts.LeafRadius, ts.LeafAngle)
+	}) {
+		hit = true // a clone cut down counts as a hit too (for Ash's chain of punches)
 	}
 	if hit {
 		g.volleyPoint(p)

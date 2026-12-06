@@ -85,6 +85,7 @@ func (g *Game) volleyStrike(i int) []Event {
 			}
 		}
 	}
+	g.hurtClones(i, v.Reach, v.Damage, fan(p.X, p.Y, ux, uy, v.Length, v.Angle))
 	return events
 }
 

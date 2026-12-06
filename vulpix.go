@@ -77,6 +77,7 @@ func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 						g.hit(f, fs.ExplosionDamage)
 					}
 				}
+				g.hurtClones(i, fs.Reach, fs.ExplosionDamage, circle(p.X, p.Y, fs.ExplosionRadius))
 			}
 		}
 	}

@@ -160,6 +160,9 @@ func (g *Game) stepGiantVine(b *Ball, dt float64) (alive bool, events []Event) {
 					}
 				}
 			}
+			g.hurtClones(b.Owner, gv.Reach, gv.Damage, func(x, y, r float64) bool {
+				return vineHits(b.X, b.Y, b.DX, b.DY, x, y, r, gv.TrunkLength, gv.TrunkWidth, gv.TipWidth)
+			})
 			b.Phase, b.Life = vineLie, gv.Linger
 			events = append(events, Event{T: "gvslam", X: b.X, Y: b.Y, DX: b.DX, DY: b.DY, R: gv.TrunkLength})
 		default:

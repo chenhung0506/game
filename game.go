@@ -2149,6 +2149,7 @@ func (g *Game) stepChikorita(i int, in Input, dt float64) []Event {
 					events = append(events, Event{T: "leaf", X: foe.X, Y: foe.Y})
 				}
 			}
+			g.hurtClones(i, ls.Reach, ls.Damage, circle(p.X, p.Y, ls.SlashRadius))
 		}
 		if p.LeafT < 1e-9 {
 			if p.LeafN++; p.LeafN >= ls.Slashes {
@@ -2225,6 +2226,10 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 				other.BoundT = math.Max(other.BoundT, vw.BindDuration)
 				events = append(events, Event{T: "leaf", X: other.X, Y: other.Y})
 			}
+			g.hurtClones(i, vw.Reach, vw.Damage, func(x, y, r float64) bool { // a clone in the swept fan is cut
+				o, reach, w := &Player{X: x, Y: y}, vw.Length+r, vw.Width+2*r
+				return sweepHits(p, o, p.VineX, p.VineY, prev, p.VineA, reach, w) || sweepHits(p, o, p.VineX, p.VineY, -p.VineA, -prev, reach, w)
+			})
 		}
 	}
 	if p.VineRecT > 0 && p.VineT == 0 {
@@ -2407,6 +2412,9 @@ func (g *Game) tickFires(dt float64) {
 					g.ultNow = false
 					burnt = true
 				}
+			}
+			if g.hurtClones(z.Owner, Reach{MinHeight: 0, MaxHeight: ts.FireMaxHeight}, ts.FireDamage, circle(z.X, z.Y, z.R)) {
+				burnt = true // a clone standing in the fire burns too
 			}
 			if burnt {
 				z.HitCD = ts.FireInterval

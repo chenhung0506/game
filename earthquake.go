@@ -41,6 +41,9 @@ func (g *Game) tickQuakes(dt float64) {
 				g.hit(foe, jp.EarthquakeDamage)
 			}
 		}
+		if shock {
+			g.hurtClones(q.Owner, jp.Reach, jp.EarthquakeDamage, circle(q.X, q.Y, jp.EarthquakeRadius))
+		}
 		if q.Left -= dt; q.Left > 1e-9 {
 			kept = append(kept, q)
 		}

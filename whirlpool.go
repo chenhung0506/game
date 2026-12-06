@@ -90,6 +90,9 @@ func (g *Game) tickWhirls(dt float64) []Event {
 				g.hit(foe, wp.Damage)
 			}
 		}
+		if bite {
+			g.hurtClones(w.Owner, wp.Reach, wp.Damage, circle(w.X, w.Y, wp.Radius))
+		}
 		if w.T += dt; w.T+1e-9 >= wp.Duration {
 			events = append(events, g.geyser(w)...)
 			continue
@@ -116,5 +119,6 @@ func (g *Game) geyser(w whirlpool) []Event {
 			}
 		}
 	}
+	g.hurtClones(w.Owner, wp.Reach, wp.GeyserDamage, circle(w.X, w.Y, wp.GeyserRadius))
 	return []Event{{T: "geyser", X: w.X, Y: w.Y, R: wp.GeyserRadius, Z: wp.LaunchHeight, S: w.Owner}}
 }

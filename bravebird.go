@@ -74,6 +74,7 @@ func (g *Game) diveBird(i int, dt float64) ([]Event, bool) {
 			g.launch(f, bb.LaunchHeight, bb.LaunchDuration)
 		}
 	}
+	g.hurtClones(i, bb.Reach, bb.Damage, circle(p.X, p.Y, bb.ExplosionRadius))
 	if tn := bb.Tornado; tn.Duration > 0 { // a tornado is left where it landed: it does not chase, but takes whoever comes near
 		sp := tn.spin()
 		g.Balls = append(g.Balls, Ball{K: ballTornado, Owner: i, HP: tn.HP, Life: tn.Duration, Still: true, Spin: &sp, Rad: tn.Radius, Scale: tn.Scale, X: p.X, Y: p.Y})

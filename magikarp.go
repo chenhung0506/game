@@ -186,6 +186,10 @@ func (g *Game) surf(i int, step float64) []Event {
 		g.hit(f, wv.Damage)
 		events = append(events, Event{T: "surfhit", X: f.X, Y: f.Y})
 	}
+	g.hurtClones(i, wv.Reach, wv.Damage, func(x, y, r float64) bool { // the front of the wave breaks a clone as it passes it: once, on the tick its front crosses the clone
+		along, across := (x-x0)*ux+(y-y0)*uy, (x-x0)*vx+(y-y0)*vy
+		return along > rg+r && along <= step+rg+r && math.Abs(across) <= wv.Width/2+r
+	})
 	if wall {
 		p.SurfLeft = 0 // the wave breaks on the wall; stepSurf lets go of what it carries, where it is now
 	}

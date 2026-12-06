@@ -244,6 +244,7 @@ func (g *Game) slap(i, n int) []Event {
 			}
 		}
 	}
+	g.hurtClones(i, gr.Reach, gr.Damage[n], fan(p.X, p.Y, ux, uy, gr.Length, gr.Angle))
 	if d := gr.StepDistance[n]; d > 0 {
 		p.StepLeft, p.StepV, p.StepDX, p.StepDY = d, d/slapStepTime, ux, uy
 	}
@@ -317,6 +318,7 @@ func (g *Game) rollKick(i int) []Event {
 		f.ArcOn, f.Held, f.VZ, f.ArcBounce, f.ArcG = true, true, v, 0, jp.SelfGravity
 		f.ArcVX, f.ArcVY = p.RollX*rk.KickDistance/t, p.RollY*rk.KickDistance/t
 	}
+	g.hurtClones(i, rk.Reach, rk.Damage, circle(p.X, p.Y, g.radius(i)+rk.KickRadius))
 	events := []Event{{T: "rollkick", X: p.X, Y: p.Y, R: rk.KickRadius, DX: p.RollX, DY: p.RollY}}
 	if hit {
 		p.SlapRecT, p.JpPose, p.SlapX, p.SlapY = 0.4, 2, p.RollX, p.RollY // for the page: the kick
