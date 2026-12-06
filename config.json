@@ -594,7 +594,7 @@
     "x_slash": { "min_height": 0, "max_height": 60, "cooldown": 5, "distance": 360, "speed": 1400, "radius": 55, "damage": 15, "clone_damage": 5, "bind_duration": 1.2, "scale": 1 },
     "split": { "cooldown": 8, "count": 3, "radius": 180 },
     "shuriken": { "min_height": 0, "max_height": 60, "cooldown": 6, "count": 3, "angle": 12, "speed": 450, "radius": 10, "hp": 4, "damage": 4, "clone_damage": 2, "mass": 20, "scale": 1 },
-    "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 420, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 20, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "scale": 2 }
+    "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 420, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 20, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
   },
   "dummy": {
     "max_hp": 100000,

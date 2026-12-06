@@ -70,6 +70,7 @@ type greninjaCfg struct {
 		ExplosionDamage      int     `json:"explosion_damage"`       // what each giant shuriken the body threw does to every foe in its blast: the body's and each clone's all hurt, so they add up
 		LaunchHeight         float64 `json:"launch_height"`          // how high a foe it blasts is thrown (a foe already in the air from it is only put back to this height)
 		LaunchDuration       float64 `json:"launch_duration"`        // seconds it hangs helpless up there
+		Bind                 float64 `json:"bind_duration"`          // seconds a foe it blasts is held in water: cannot walk or use a movement skill (0 = not)
 		Scale                float64 `json:"scale"`                  // only the size on the page
 	} `json:"giant_shuriken"`
 }
@@ -91,7 +92,7 @@ func (c Config) validateGreninja() error {
 	if !(sh.Count >= 1 && sh.Count <= 20 && sh.Angle >= 0 && sh.Angle <= 90 && sh.Speed > 0 && sh.Radius > 0 && sh.HP >= 1 && sh.Damage >= 0 && sh.CloneDamage >= 0 && sh.Mass >= 0 && sh.Cooldown >= 0 && sh.Scale >= 0 && sh.MinHeight <= sh.MaxHeight) {
 		return fmt.Errorf("greninja.shuriken: count 1..20, angle 0..90, speed, radius and hp above 0, damage, mass and cooldown not negative, min_height not above max_height")
 	}
-	if !(gs.RingDuration >= 0 && gs.ChargeDuration >= 0 && gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.CloneContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.CloneExplosionDamage >= 0 && gs.LaunchHeight >= 0 && gs.LaunchDuration >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
+	if !(gs.RingDuration >= 0 && gs.ChargeDuration >= 0 && gs.Speed > 0 && gs.Radius > 0 && gs.HP >= 1 && gs.Mass >= 0 && gs.ContactDamage >= 0 && gs.CloneContactDamage >= 0 && gs.ExplosionRadius > 0 && gs.ExplosionDamage >= 0 && gs.Bind >= 0 && gs.CloneExplosionDamage >= 0 && gs.LaunchHeight >= 0 && gs.LaunchDuration >= 0 && gs.Scale >= 0 && gs.MinHeight <= gs.MaxHeight) {
 		return fmt.Errorf("greninja.giant_shuriken: speed, radius, explosion_radius and hp above 0, ring_duration and charge_duration not negative, damages, mass, launch_height and launch_duration not negative, min_height not above max_height")
 	}
 	return nil
@@ -285,6 +286,9 @@ func (g *Game) giantBlast(b *Ball) []Event {
 			g.hit(foe, gs.CloneExplosionDamage)
 		} else {
 			g.hit(foe, gs.ExplosionDamage)
+		}
+		if gs.Bind > 0 {
+			foe.BoundT, foe.BoundWater = math.Max(foe.BoundT, gs.Bind), true
 		}
 		g.relaunch(foe, gs.LaunchHeight, gs.LaunchDuration) // up it goes; a second blast only starts the hang over, the height does not add up
 	}

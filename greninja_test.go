@@ -279,3 +279,20 @@ func TestGiantShurikenClashDamageIsTheClonesOwn(t *testing.T) {
 		t.Fatalf("the body's clashes for %d, want 3", got)
 	}
 }
+
+// A giant shuriken's blast holds every foe it hits in water; one out of reach is left alone.
+func TestGiantBlastBindsWhatItHits(t *testing.T) {
+	g := gnGame()
+	g.cfg.Greninja.GiantShuriken.Bind = 1.5
+	b := &Ball{K: ballGiantStar, Owner: 0, X: g.P[1].X, Y: g.P[1].Y}
+	g.giantBlast(b)
+	if p := g.P[1]; p.BoundT < 1.4 || !p.BoundWater || p.StunT > 0 {
+		t.Fatalf("hit foe: BoundT %v water %v stun %v, want a water bind and no stun", p.BoundT, p.BoundWater, p.StunT)
+	}
+	g.P[1].BoundT, g.P[1].BoundWater = 0, false
+	b.X += g.cfg.Greninja.GiantShuriken.ExplosionRadius + 500
+	g.giantBlast(b)
+	if g.P[1].BoundT > 0 {
+		t.Fatal("a foe outside the blast was bound")
+	}
+}
