@@ -34,7 +34,7 @@ type greninjaCfg struct {
 		Radius      float64 `json:"radius"` // how close to a foe's body the slash must pass to cut it (plus the body)
 		Damage      int     `json:"damage"`
 		CloneDamage int     `json:"clone_damage"`  // what the slash of a clone does (the body's is `damage`)
-		Root        float64 `json:"root_duration"` // seconds a foe it cuts is rooted: cannot walk or use a movement skill (0 = not)
+		Bind        float64 `json:"bind_duration"` // seconds a foe it cuts is held in place by water: cannot walk or use a movement skill (0 = not)
 		Scale       float64 `json:"scale"`         // only the size of the X on the page
 	} `json:"x_slash"`
 	Split struct {
@@ -82,7 +82,7 @@ func (c Config) validateGreninja() error {
 	if !(cl.HP >= 1 && cl.Duration > 0 && cl.Max >= 1 && cl.Max <= maxGreninjaThrowers) {
 		return fmt.Errorf("greninja.clone: hp at least 1, duration above 0, max 1..%d", maxGreninjaThrowers)
 	}
-	if !(xs.Distance > 0 && xs.Speed > 0 && xs.Radius > 0 && xs.Damage >= 0 && xs.CloneDamage >= 0 && xs.Root >= 0 && xs.Cooldown >= 0 && xs.Scale >= 0 && xs.MinHeight <= xs.MaxHeight) {
+	if !(xs.Distance > 0 && xs.Speed > 0 && xs.Radius > 0 && xs.Damage >= 0 && xs.CloneDamage >= 0 && xs.Bind >= 0 && xs.Cooldown >= 0 && xs.Scale >= 0 && xs.MinHeight <= xs.MaxHeight) {
 		return fmt.Errorf("greninja.x_slash: distance, speed and radius above 0, damage and cooldown not negative, min_height not above max_height")
 	}
 	if !(sp.Count >= 0 && sp.Count <= maxGreninjaThrowers && sp.Radius > 0 && sp.Cooldown >= 0) {
@@ -195,8 +195,10 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 			if foe := &g.P[j]; p.GrHits&(1<<j) == 0 && xs.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= xs.Radius+g.radius(j) {
 				p.GrHits |= 1 << j
 				g.hit(foe, xs.Damage)
-				foe.BoundT = math.Max(foe.BoundT, xs.Root) // rooted, not stunned: its other skills still work
-				g.addClone(i, p.X, p.Y)                    // a slash that cut someone leaves a clone where it cut
+				if xs.Bind > 0 { // held in place by water, not stunned: its other skills still work
+					foe.BoundT, foe.BoundWater = math.Max(foe.BoundT, xs.Bind), true
+				}
+				g.addClone(i, p.X, p.Y) // a slash that cut someone leaves a clone where it cut
 				events = append(events, Event{T: "xslash", X: foe.X, Y: foe.Y, DX: p.GrDX, DY: p.GrDY, R: xs.Scale})
 			}
 		}

@@ -33,7 +33,7 @@ func TestXSlashLeavesACloneAndAnotherWhenItCuts(t *testing.T) {
 	}
 }
 
-func TestXSlashRootsWhatItCuts(t *testing.T) {
+func TestXSlashBindsWhatItCuts(t *testing.T) {
 	g := gnGame()
 	g.P[1].X = 480
 	g.P[0].In = Input{Skill: true}
@@ -41,8 +41,8 @@ func TestXSlashRootsWhatItCuts(t *testing.T) {
 		g.Step(dt)
 		g.P[0].In = Input{}
 	}
-	if g.P[1].BoundT <= 0 || g.P[1].StunT > 0 {
-		t.Fatal("the foe it cut was not rooted (or was stunned)")
+	if g.P[1].BoundT <= 0 || !g.P[1].BoundWater || g.P[1].StunT > 0 {
+		t.Fatal("the foe it cut was not bound (or was stunned)")
 	}
 }
 
@@ -213,7 +213,7 @@ func TestClonesSlashWithTheBody(t *testing.T) {
 		}
 	}
 	if g.P[1].BoundT > 0 || g.P[1].StunT > 0 {
-		t.Fatal("a clone's cut rooted the foe")
+		t.Fatal("a clone's cut bound the foe")
 	}
 }
 

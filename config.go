@@ -1519,7 +1519,7 @@ func DefaultConfig() Config {
 	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
 	gn.XSlash.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gn.XSlash.Cooldown, gn.XSlash.Distance, gn.XSlash.Speed, gn.XSlash.Radius, gn.XSlash.Damage, gn.XSlash.Scale = 5, 320, 1400, 40, 14, 1
-	gn.XSlash.Root, gn.XSlash.CloneDamage = 0.8, 14
+	gn.XSlash.Bind, gn.XSlash.CloneDamage = 0.8, 14
 	gn.Split.Cooldown, gn.Split.Count, gn.Split.Radius = 8, 3, 220
 	gn.Shuriken.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gn.Shuriken.Cooldown, gn.Shuriken.Count, gn.Shuriken.Angle, gn.Shuriken.Speed, gn.Shuriken.Radius = 6, 3, 12, 520, 12

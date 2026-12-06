@@ -218,7 +218,8 @@ type Player struct {
 	VineY       float64 `json:"vy"`
 	VineHit     bool    `json:"-"`
 	VineCD      float64 `json:"vcd"`
-	BoundT      float64 `json:"bd"` // seconds left bound by a vine: cannot walk or use a movement skill
+	BoundWater  bool    `json:"bw,omitempty"` // the bind is water (Greninja's X Slash), drawn blue instead of as a vine
+	BoundT      float64 `json:"bd"`           // seconds left bound by a vine: cannot walk or use a movement skill
 
 	// Vulpix. Frost Field: seconds of the ride left, where the last bit of frost was laid, the cooldown.
 	FrostT  float64 `json:"yt"`
@@ -1000,6 +1001,9 @@ func (g *Game) Step(dt float64) []Event {
 					*t = 0
 				}
 			}
+		}
+		if p.BoundT == 0 {
+			p.BoundWater = false
 		}
 		if p.SlowT == 0 {
 			p.SlowK = 0
@@ -2223,7 +2227,7 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 				(sweepHits(p, other, p.VineX, p.VineY, prev, p.VineA, reach, w) || sweepHits(p, other, p.VineX, p.VineY, -p.VineA, -prev, reach, w)) {
 				p.VineHit = true
 				g.hit(other, vw.Damage)
-				other.BoundT = math.Max(other.BoundT, vw.BindDuration)
+				other.BoundT, other.BoundWater = math.Max(other.BoundT, vw.BindDuration), false
 				events = append(events, Event{T: "leaf", X: other.X, Y: other.Y})
 			}
 			g.hurtClones(i, vw.Reach, vw.Damage, func(x, y, r float64) bool { // a clone in the swept fan is cut

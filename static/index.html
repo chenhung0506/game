@@ -6303,12 +6303,13 @@ function drawVine(p, d) {
 function drawBound(d, p) {
   const bs = bodyR(p) / REF[p.k];
   upright(d.x, d.y, () => {
-    ctx.strokeStyle = '#3f9a3a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    const w = !!p.bw; // water (Greninja's X Slash): blue rings, not a green vine
+    ctx.strokeStyle = w ? '#3d9be0' : '#3f9a3a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
     for (let i = 0; i < 3; i++) {
       ctx.beginPath(); ctx.ellipse(0, 12 * bs - i * 4 * bs - d.z, 17 * bs, 5 * bs, 0, 0, 7); ctx.stroke();
     }
-    ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#9be37b';
-    ctx.fillText('被纏住！', 0, -d.z - 44 * bs);
+    ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = w ? '#9fd8ff' : '#9be37b';
+    ctx.fillText(w ? '被水困住！' : '被纏住！', 0, -d.z - 44 * bs);
   });
 }
 
