@@ -6300,8 +6300,46 @@ function drawVine(p, d) {
 }
 
 // Bound by a vine: green coils round the feet and a label, while it cannot walk or use a movement skill.
+// Held in place by Greninja's water: a blue bubble round the body with a bright rim, rings of water turning round it,
+// bubbles rising and a pulsing ground pool, so it reads at a glance even on a sandy floor.
+function drawWaterBind(d, p, bs) {
+  const t = performance.now() / 1000, R = bodyR(p) * 1.9;
+  const pulse = calm.matches ? 0 : Math.sin(t * 6) * 0.06;
+  upright(d.x, d.y, () => {
+    const cy = -d.z - R * 0.55;
+    ctx.save();
+    // pool on the ground
+    ctx.fillStyle = 'rgba(40,130,220,0.35)'; ctx.strokeStyle = 'rgba(190,235,255,0.9)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(0, 10 * bs - d.z, R * (1.15 + pulse), R * 0.4, 0, 0, 7); ctx.fill(); ctx.stroke();
+    // the bubble
+    const g = ctx.createRadialGradient(-R * 0.3, cy - R * 0.35, R * 0.1, 0, cy, R * (1 + pulse));
+    g.addColorStop(0, 'rgba(200,240,255,0.55)'); g.addColorStop(0.6, 'rgba(60,150,230,0.4)'); g.addColorStop(1, 'rgba(20,90,200,0.6)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, cy, R * (1 + pulse), 0, 7); ctx.fill();
+    ctx.strokeStyle = '#bfe8ff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 3; ctx.lineCap = 'round'; // the highlight
+    ctx.beginPath(); ctx.arc(0, cy, R * 0.8, Math.PI * 1.1, Math.PI * 1.45); ctx.stroke();
+    // two rings of water turning round it
+    for (let i = 0; i < 2; i++) {
+      const ph = (calm.matches ? 0 : t * (i ? -3 : 3)) + i * 2;
+      ctx.strokeStyle = i ? '#7fd0ff' : '#2e86de'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.ellipse(0, cy + (i ? 0.25 : -0.2) * R, R * 1.1, R * 0.28, 0, ph, ph + Math.PI * 1.3); ctx.stroke();
+    }
+    // bubbles rising
+    ctx.fillStyle = 'rgba(220,245,255,0.85)';
+    for (let i = 0; i < 6; i++) {
+      const u = calm.matches ? i / 6 : (t * 0.8 + i / 6) % 1, x = Math.sin(i * 2.1 + t) * R * 0.7;
+      ctx.beginPath(); ctx.arc(x, cy + R * 0.9 - u * R * 1.9, (2 + (i % 3)) * bs, 0, 7); ctx.fill();
+    }
+    ctx.restore();
+    ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#d6f0ff';
+    ctx.lineWidth = 3; ctx.strokeStyle = '#0b2a4a'; ctx.lineJoin = 'round'; ctx.strokeText('被水困住！', 0, cy - R - 8);
+    ctx.fillText('被水困住！', 0, cy - R - 8);
+  });
+}
+
 function drawBound(d, p) {
   const bs = bodyR(p) / REF[p.k];
+  if (p.bw) { drawWaterBind(d, p, bs); return; }
   upright(d.x, d.y, () => {
     const w = !!p.bw; // water (Greninja's X Slash): blue rings, not a green vine
     ctx.strokeStyle = w ? '#3d9be0' : '#3f9a3a'; ctx.lineWidth = 3; ctx.lineCap = 'round';
