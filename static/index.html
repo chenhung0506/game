@@ -1076,10 +1076,10 @@ function artPikachu(c, x, y, t, pose) {
 // Running Pikachu goes down on all fours: hands and feet both hit the ground, in turn (sw is the stride, -1..1).
 // Seen from the side the diagonal pairs move together; seen from the front or the back the hands and feet
 // come and go alternately, the near pair drawn bigger.
-function pikaLimb(c, x0, y0, len, ang, w, fill) { // a leg or arm hanging at angle ang from (x0, y0), with a paw
+function pikaLimb(c, x0, y0, len, ang, w, fill, line = OUTLINE) { // a leg or arm hanging at angle ang from (x0, y0), with a paw
   const cx = x0 + Math.sin(ang) * len / 2, cy = y0 + Math.cos(ang) * len / 2;
-  ov(c, cx, cy, w, len / 2 + 1, fill, -ang);
-  ov(c, x0 + Math.sin(ang) * len, y0 + Math.cos(ang) * len, w + 0.8, w * 0.8, fill, -ang);
+  ov(c, cx, cy, w, len / 2 + 1, fill, -ang, line);
+  ov(c, x0 + Math.sin(ang) * len, y0 + Math.cos(ang) * len, w + 0.8, w * 0.8, fill, -ang, line);
 }
 function pikaCrawl(c, dir, sw, wag, twitch) {
   const Y = '#f7cf3a', YD = '#d9b030', RED = '#e8362f', BR = '#7a4a1e';
@@ -2423,6 +2423,42 @@ function artCharizardGmaxView(c, x, y, t, pose) {
 // orange outside). Drawn per view like the others: pose.dir 0 front (the original drawing), 1 back, 2 left, 3 right (the side view faces right and is
 // mirrored for left); the legs and arms swing with pose.ph while it runs. The wings beat all the time, a lazy flutter standing and
 // a hard fast beat in flight (flap), with a small fast tremor on top.
+// Charizard's head in profile, facing right, in the build of the front one: angular skull, long muzzle, a dog-like open mouth with fangs and a tongue, a rounded horn swept back.
+function czHeadSide(c, O, OL, OD, LN = OUTLINE) {
+  const BR = '#7a3012';
+  c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  const hornPath = (dx, dy) => { c.beginPath(); c.moveTo(-1 + dx, -23.5 + dy); c.bezierCurveTo(-5 + dx, -27 + dy, -9 + dx, -30 + dy, -14 + dx, -31.4 + dy); }; // a round-ended horn, swept back from the crown
+  for (const [dx, dy] of [[-1.2, 1.4], [0, 0]]) { hornPath(dx, dy); c.strokeStyle = LN; c.lineWidth = 6; c.stroke(); } // the horns' outlines first, under the head
+  const skull = (add) => { if (!add) c.beginPath(); c.moveTo(-8.4, -19.6); c.lineTo(-6.4, -24.2); c.lineTo(1.6, -26); c.lineTo(8.6, -23.8); c.lineTo(12.4, -20.6); c.lineTo(21.6, -18.2); c.quadraticCurveTo(23.8, -17.4, 23.8, -15.2); c.lineTo(22.6, -12.6); c.lineTo(6.2, -11.4); c.lineTo(-1.6, -9.6); c.lineTo(-8, -13.6); c.closePath(); };
+  // the lower jaw swings down on a hinge at the back of the mouth: the dark mouth between it and the upper head, the tongue lolling out over it
+  const th = 0.42, cs = Math.cos(th), sn = Math.sin(th), rot = (x, y) => [x * cs - (y + 10) * sn, -10 + x * sn + (y + 10) * cs];
+    c.save(); c.translate(-3, -2.4); c.translate(0, -10); c.rotate(th); c.translate(0, 10); // the jaw sits up and back
+  c.beginPath(); c.moveTo(4, -11.4); c.bezierCurveTo(9, -15.4, 17, -15.8, 23.6, -10.6); c.bezierCurveTo(18, -12, 12, -11.4, 4, -9.6); c.closePath(); c.fillStyle = '#f0607f'; c.fill(); c.strokeStyle = '#b02a4a'; c.lineWidth = 0.4; c.stroke(); // the tongue, under the jaw
+  c.beginPath(); c.moveTo(2, -10.6); c.lineTo(22.4, -12.2); c.lineTo(23.6, -9.4); c.lineTo(22, -7.8); c.lineTo(9, -7.2); c.bezierCurveTo(5, -7, 1.6, -7.8, -1.8, -9.8); c.closePath();
+  c.fillStyle = OL; c.fill(); c.strokeStyle = LN; c.lineWidth = 0.8; c.stroke();
+  poly(c, [[20.8, -11], [19, -10.6], [20.6, -13.8]], '#f6efd8', 'rgba(90,60,20,.5)'); // a fang up from the lower jaw
+  c.restore();
+  // the skull and the upper jaw over it
+  skull(); c.fillStyle = O; c.fill();
+  c.save(); skull(); c.clip();
+  const sg = c.createLinearGradient(0, -26, 0, -19); sg.addColorStop(0, 'rgba(150,60,15,.34)'); sg.addColorStop(1, 'rgba(150,60,15,0)'); c.fillStyle = sg; c.fillRect(-10, -27, 24, 8); // the darker brow and crown
+  ov(c, 15.6, -15.6, 8.4, 2.6, '#f59a44', -0.12, null); // the paler bridge of the muzzle
+  c.restore();
+  c.beginPath(); c.moveTo(-8, -13.6); c.lineTo(-8.4, -19.6); c.lineTo(-6.4, -24.2); c.lineTo(1.6, -26); c.lineTo(8.6, -23.8); c.lineTo(12.4, -20.6); c.lineTo(21.6, -18.2); c.quadraticCurveTo(23.8, -17.4, 23.8, -15.2); c.lineTo(22.6, -12.6); c.lineTo(6.2, -11.4); // head outline, but not across the neck
+  c.strokeStyle = LN; c.lineWidth = 0.8; c.stroke();
+  c.save(); c.beginPath(); c.rect(-60, -60, 120, 120); skull(true); c.clip('evenodd'); hornPath(-1.2, 1.4); c.strokeStyle = OD; c.lineWidth = 4.6; c.stroke(); c.restore(); // the far horn, a little behind and darker, outside the head only
+  hornPath(0, 0); c.strokeStyle = O; c.lineWidth = 4.6; c.stroke(); // the near horn grows out of the head: no line between them
+  poly(c, [[19.4, -12.4], [17.6, -12.4], [18.6, -9.8]], '#f6efd8', 'rgba(90,60,20,.5)'); // a fang down from the upper jaw
+  c.strokeStyle = '#8a3a14'; c.lineWidth = 0.6; c.beginPath(); c.moveTo(5, -11.6); c.quadraticCurveTo(14, -11.2, 22.4, -12.7); c.stroke(); // the lip line
+  c.strokeStyle = '#8a3a14'; c.lineWidth = 0.4; c.beginPath(); c.moveTo(5, -11.4); c.quadraticCurveTo(2, -13.4, 3.4, -16); c.stroke(); // the crease at the corner of the mouth
+  ov(c, 21.2, -16.4, 0.8, 1.1, OD, -0.3, null); // the nostril
+  // the eye: an almond, white, a blue iris, slanted and angry
+  c.beginPath(); c.moveTo(4.6, -21.4); c.lineTo(12.8, -18.9); c.quadraticCurveTo(11.4, -16.6, 8.6, -16.8); c.quadraticCurveTo(5.4, -17.4, 4.6, -21.4); c.closePath();
+  c.fillStyle = '#fff'; c.fill(); c.save(); c.clip(); ov(c, 9.6, -18.4, 1.9, 2.3, '#1f86b8', 0, null); ov(c, 9.9, -18.4, 0.9, 1.4, '#0e2430', 0, null); ov(c, 10.4, -19.2, 0.5, 0.5, '#fff', 0, null); c.restore();
+  c.strokeStyle = BR; c.lineWidth = 0.7; c.beginPath(); c.moveTo(4.6, -21.4); c.lineTo(12.8, -18.9); c.quadraticCurveTo(11.4, -16.6, 8.6, -16.8); c.quadraticCurveTo(5.4, -17.4, 4.6, -21.4); c.stroke();
+  c.restore();
+}
+
 function artCharizard(c, x, y, t, flap, pose = IDLE) {
   if (pose.gmax) return artCharizardGmaxView(c, x, y, t, pose); // the Gigantamax Charizard (Z) is its own drawing
   if (flap) pose = { ...pose, mv: 0 }; // in flight the legs and arms hang still (no walking swing, no bob)
@@ -2440,8 +2476,8 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
     c.fillStyle = '#ffb21e'; c.beginPath(); c.moveTo(fx - 3.4 * s, fy + 1.5); c.quadraticCurveTo(fx - 4 * s, fy - 6 * fk, fx + lean * 0.7, fy - 13 * fk); c.quadraticCurveTo(fx + 5 * s, fy - 6 * fk, fx + 3.4 * s, fy + 1.5); c.closePath(); c.fill();
     c.fillStyle = '#fff0a0'; c.beginPath(); c.moveTo(fx - 1.7 * s, fy + 1); c.quadraticCurveTo(fx - 2 * s, fy - 3 * fk, fx + lean * 0.4, fy - 7 * fk); c.quadraticCurveTo(fx + 2.6 * s, fy - 3 * fk, fx + 1.7 * s, fy + 1); c.closePath(); c.fill();
   };
-  const tail = (p, fx, fy) => { // a tail along a bezier, thick at the body, outlined, paler along the top, and the flame on its tip
-    bezTail(c, p, 15, 7.4, OUTLINE); bezTail(c, p, 13, 5.6, O); bezTail(c, p, 3.4, 1.6, OL);
+  const tail = (p, fx, fy, ol = OUTLINE, w0 = 15, w1 = 7.4, pale = true) => { // a tail along a bezier, thick at the body, outlined, paler along the top, and the flame on its tip
+    bezTail(c, p, w0, w1, ol); bezTail(c, p, w0 - 2, w1 - 1.6, O); if (pale) bezTail(c, p, 3.4, 1.6, OL);
     flame(fx, fy);
   };
   // a wing in its own frame, the root at (0, 0) and the leading bone along +x; back = seen from behind (the orange outside), far = the one on the other side
@@ -2502,30 +2538,78 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
   } else { // side view, facing right
     const SIDE_H = 1.12; c.translate(0, CZ_Y); c.scale(1, SIDE_H); c.translate(0, -CZ_Y); // the body is taller in side view; the wings undo the stretch
     const a = sw * 0.8;
-    const wingAt = (far) => { c.save(); c.translate(far ? -3 : -1, -9); c.scale(-0.82, 0.82 / SIDE_H); c.rotate(-0.05 - ang - (far ? 0.18 : 0)); czWing(c, far ? TEF : TE); c.restore(); };
-    tail([-8, 13, -22, 23 + sway, -37, 15, -35, -1 + sway], -35, -2 + sway);
+    const wingAt = (far) => { c.save(); c.translate(far ? -3 : -1, -15); c.scale(-0.82, 0.82 / SIDE_H); c.rotate(-0.05 - ang - (far ? 0.18 : 0)); czWing(c, far ? TEF : TE); c.restore(); };
+    const LN = '#6b4318'; // the one outline colour and width (0.8) for the tail, the body, the arms and the legs
+    const tp = [-8, 14.8, -24, 26 + sway, -44, 18, -47, -2 + sway];
+    let TT = null; { const qq = (u) => { const m = 1 - u; return [m*m*m*tp[0] + 3*m*m*u*tp[2] + 3*m*u*u*tp[4] + u*u*u*tp[6], m*m*m*tp[1] + 3*m*m*u*tp[3] + 3*m*u*u*tp[5] + u*u*u*tp[7]]; }; const u = 0.6, a0 = qq(u), a1 = qq(u + 0.02), l = Math.hypot(a1[0]-a0[0], a1[1]-a0[1]), h = (18 + (7.2 - 18) * u) / 2; TT = [a0[0] - (a1[1]-a0[1]) / l * h, a0[1] + (a1[0]-a0[0]) / l * h]; }
+    c.save(); c.beginPath(); c.rect(-120, -120, 240, 240); c.rect(TT[0], -60, 60, TT[1] + 60); c.clip('evenodd'); // no tail above the line where the back meets it
+    const joint = (() => { // where the back meets the tail's top edge: the line between them is the only edge there
+      const bz = (t, k) => { const m = 1 - t, P = [[-4, -13], [-10, -8], [-22, -2], [-21.4, 10]]; return m * m * m * P[0][k] + 3 * m * m * t * P[1][k] + 3 * m * t * t * P[2][k] + t * t * t * P[3][k]; };
+      let t0 = 0; while (t0 < 1 && bz(t0, 1) < 10) t0 += 0.002;
+      const qq = (u) => { const m = 1 - u; return [m * m * m * tp[0] + 3 * m * m * u * tp[2] + 3 * m * u * u * tp[4] + u * u * u * tp[6], m * m * m * tp[1] + 3 * m * m * u * tp[3] + 3 * m * u * u * tp[5] + u * u * u * tp[7]]; };
+      const u = 0.46, a0 = qq(u), a1 = qq(u + 0.02), l = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), h = (18 + (7.2 - 18) * u) / 2;
+      return { B: [bz(t0, 0), bz(t0, 1)], T: [a0[0] - (a1[1] - a0[1]) / l * h, a0[1] + (a1[0] - a0[0]) / l * h] };
+    })();
+    c.save(); c.beginPath(); c.rect(-120, -120, 240, 240); c.moveTo(joint.T[0], joint.T[1]); c.lineTo(joint.B[0], joint.B[1]); c.lineTo(joint.B[0], joint.B[1] - 30); c.lineTo(joint.T[0], joint.T[1] - 30); c.closePath(); c.clip('evenodd'); // no tail above that line
+    tail(tp, -47, -3 + sway, LN, 18, 7.2, false); // no paler stripe on the side tail: the cream underside is its only light part
+    c.restore();
+    c.restore();
+    const tailBelly = () => { // the cream of the belly runs on along the underside of the tail, out to the flame
+      const q = (u) => { const m = 1 - u; return [m * m * m * tp[0] + 3 * m * m * u * tp[2] + 3 * m * u * u * tp[4] + u * u * u * tp[6], m * m * m * tp[1] + 3 * m * m * u * tp[3] + 3 * m * u * u * tp[5] + u * u * u * tp[7]]; };
+      c.lineCap = 'round'; c.strokeStyle = CR; const N = 24;
+      { // on towards the body, along the same line, under the thigh
+        const a = q(0), b = q(0.02), dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1, ux = dx / n, uy = dy / n;
+        let nx = -uy, ny = ux; if (nx * -1 + ny > 0 === false) { nx = -nx; ny = -ny; }
+        const half = 8, off = half * 0.7;
+        c.lineWidth = half * 0.6; c.beginPath(); c.moveTo(a[0] + nx * off - ux * 16, a[1] + ny * off - uy * 16); c.lineTo(a[0] + nx * off, a[1] + ny * off); c.stroke();
+      }
+      for (let k = 0; k < N; k++) {
+        const u0 = k / N * 0.96, u1 = (k + 1) / N * 0.96, a = q(u0), b = q(u1), dx = b[0] - a[0], dy = b[1] - a[1], n = Math.hypot(dx, dy) || 1;
+        let nx = -dy / n, ny = dx / n; if (nx * -1 + ny > 0 === false) { nx = -nx; ny = -ny; } // the outer side, down and to the left
+        const um = (u0 + u1) / 2, half = (16 + (5.6 - 16) * um) / 2, off = half * 0.7, w = half * 0.6;
+        c.lineWidth = w; c.beginPath(); c.moveTo(a[0] + nx * off, a[1] + ny * off); c.lineTo(b[0] + nx * off, b[1] + ny * off); c.stroke();
+      }
+    };
+    tailBelly();
     wingAt(true);
-    pikaLimb(c, -5, 15, 8, -a, 4.4, OD); claw(-5 + Math.sin(-a) * 8 + 5, 15 + Math.cos(-a) * 8 + 2.4, 1.2, 3);                 // the far leg
-    pikaLimb(c, 4, -1, 9, 0.5 + sw * 0.5, 3.2, OD);                                                                              // the far arm
-    ov(c, -1, 5, 12.8, 17.6, O, 0.08);
-    ov(c, 5.2, 8, 5.8, 12.5, CR, 0.08);
-    c.strokeStyle = CRD; c.lineWidth = 1; for (let r = 0; r < 4; r++) { c.beginPath(); c.moveTo(1.5, 3 + r * 5); c.quadraticCurveTo(5.5, 4.6 + r * 5, 9.5, 3 + r * 5); c.stroke(); }
-    ov(c, -10.6, 13, 3, 6.6, O, 0, null);                                                                                       // hides the body's outline where the tail joins it
-    for (let r = 0; r < 3; r++) poly(c, [[-12, -3 + r * 6], [-16, -1 + r * 6], [-12, 2 + r * 6]], OD, null);                   // a ridge down the back
-    pikaLimb(c, 2, 15, 8, a, 4.6, O); claw(2 + Math.sin(a) * 8 + 5, 15 + Math.cos(a) * 8 + 2.4, 1.2, 3);                         // the near leg
-    ov(c, -1, -9, 6.4, 8, O);                                                                                                    // the neck
+    const leg = (dx, sg, fill, claws, dn = 0, thigh = true) => { // a thick shin and a broad flat foot, three white claws at the front; the foot swings with the stride
+      const fx = 4 + dx + sg * 3.6, fy = 29.2 + dn - Math.max(0, sg) * 1.8;
+      const parts = [[fx - 1.6, 24.2 + dn * 0.6, 5.6, 6.4 + dn * 0.4, 0.2], [fx + 1.4, fy - 0.2, 10, 3.9, 0]];
+      if (thigh) parts.unshift([0 + dx + sg * 1.2, 14.2, 9.95, 12.5, 0.3]);
+      for (const [x, y, rx, ry, rt] of parts) ov(c, x, y, rx, ry, fill, rt, LN);     // thigh, shin and foot with their outlines
+      for (const [x, y, rx, ry, rt] of parts) ov(c, x, y, rx - 0.4, ry - 0.4, fill, rt, null);  // then their fills again, so no line runs between them
+      if (claws) for (const [k, ky] of [[0, -1.9], [0.8, 0.3], [0.3, 2.4]]) poly(c, [[fx + 8.8 + k, fy + ky - 1.4], [fx + 8.8 + k, fy + ky + 1.4], [fx + 13.6 + k, fy + ky + 0.7]], '#fbf5e2', 'rgba(90,60,20,.5)');
+    };
+    leg(-6, -a, OD, false, 0, false);                 // the far leg
+    pikaLimb(c, 4, -8, 9, 0.85 + sw * 0.5, 3.2, OD, LN);                                                                              // the far arm
+    const body = () => { c.beginPath(); c.moveTo(-4, -13); c.bezierCurveTo(-10, -8, -22, -2, -21.4, 10); c.bezierCurveTo(-21.2, 17.4, -12, 22.6, -2, 22.6); c.lineTo(7.94, 20.28);
+      c.bezierCurveTo(13.88, 18.84, 15.14, 10.20, 12.80, 3.90); c.bezierCurveTo(10.64, -0.60, 9.74, -6.90, 12.6, -15); c.bezierCurveTo(15.6, -19.2, 18.6, -22.2, 23.8, -22.8); c.lineTo(26.2, -27); c.lineTo(20.6, -31.4); c.bezierCurveTo(10.4, -30, -4.4, -23, -4, -13); c.closePath(); }; // the body: a long neck rising from a heavy chest and rump
+    body(); c.fillStyle = O; c.fill();
+    c.save(); body(); c.clip(); // the cream underside, thin up the throat and broad on the belly, its outer edge the body's own
+    c.beginPath(); c.moveTo(23.4, -31.4); c.lineTo(18.4, -22.8); c.bezierCurveTo(13.2, -22.2, 10.2, -19.2, 7.2, -15); c.bezierCurveTo(5.2, -9, 5.4, -2, 8.2, 3); c.bezierCurveTo(10.2, 8, 9.6, 14.6, 2.4, 19.2); c.lineTo(2.4, 30); c.lineTo(26, 30); c.lineTo(26, -34); c.closePath(); c.fillStyle = CR; c.fill();
+    c.restore();
+    c.save(); c.beginPath(); c.rect(-60, -60, 120, 120); c.rect(-30, 9.6, 26, 40); c.clip('evenodd'); body(); c.strokeStyle = LN; c.lineWidth = 0.8; c.stroke(); c.restore(); // the body's outline stops where the tail starts: one line from rump to tail
+    { // the back turns into the top of the tail along one smooth curve, tangent to both
+      const bz = (t, k) => { const m = 1 - t, P = [[-4, -13], [-10, -8], [-22, -2], [-21.4, 10]]; return m * m * m * P[0][k] + 3 * m * m * t * P[1][k] + 3 * m * t * t * P[2][k] + t * t * t * P[3][k]; };
+      let t0 = 0; while (t0 < 1 && bz(t0, 1) < 10) t0 += 0.002;
+      const Bx = bz(t0, 0), By = bz(t0, 1), dbx = bz(t0 + 0.01, 0) - Bx, dby = bz(t0 + 0.01, 1) - By, dbl = Math.hypot(dbx, dby);
+      const qT = (u) => { const m = 1 - u; return [m * m * m * tp[0] + 3 * m * m * u * tp[2] + 3 * m * u * u * tp[4] + u * u * u * tp[6], m * m * m * tp[1] + 3 * m * m * u * tp[3] + 3 * m * u * u * tp[5] + u * u * u * tp[7]]; };
+      const u0 = 0.46, a0 = qT(u0), a1 = qT(u0 + 0.02), tl = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), tx = (a1[0] - a0[0]) / tl, ty = (a1[1] - a0[1]) / tl, half = (18 + (7.2 - 18) * u0) / 2;
+      const Tx = a0[0] - ty * half, Ty = a0[1] + tx * half; // the top edge of the tail
+      const curve = () => { c.beginPath(); c.moveTo(Bx, By); c.bezierCurveTo(Bx + (Tx - Bx) * 0.3, By + (Ty - By) * 0.3, Bx + (Tx - Bx) * 0.7, By + (Ty - By) * 0.7, Tx, Ty); };
+      curve();
+      for (let u = u0; u >= 0; u -= 0.05) { const e = qT(u), f = qT(u + 0.02), l = Math.hypot(f[0] - e[0], f[1] - e[1]), h = (18 + (7.2 - 18) * u) / 2; c.lineTo(e[0] - (f[1] - e[1]) / l * h, e[1] + (f[0] - e[0]) / l * h); } // on back along the tail's own top edge
+      c.lineTo(-8, 0); c.closePath(); c.fillStyle = O; c.fill();
+      c.beginPath(); for (let u = 0.452; u >= 0; u -= 0.04) { const e = qT(u), f = qT(u + 0.02), l = Math.hypot(f[0] - e[0], f[1] - e[1]), h = (18 + (7.2 - 18) * u) / 2; c[u === 0.452 ? 'moveTo' : 'lineTo'](e[0] - (f[1] - e[1]) / l * h, e[1] + (f[0] - e[0]) / l * h); }
+      c.lineCap = 'butt'; c.strokeStyle = O; c.lineWidth = 1.6; c.stroke(); // the tail's own top outline stops where the back joins it
+      curve(); c.strokeStyle = LN; c.lineWidth = 0.8; c.lineCap = 'round'; c.stroke();
+    }
+    c.save(); c.beginPath(); c.rect(-40, -10, 44, 50); c.clip(); tailBelly(); c.restore();                                                                                    // rump and tail are one: no outline between them
+    leg(0, a, O, true, 2.6);                         // the near leg
     wingAt(false);
-    poly(c, [[-1, -23], [-14, -31], [-10, -22.5], [-4, -19.5]], HORN);                                                           // the horns, swept back
-    poly(c, [[-3, -19], [-16, -22], [-9, -15], [-4, -15]], '#9a3a14');
-    ov(c, 3, -16, 10, 9, O, -0.1);
-    ov(c, 12.6, -14.2, 7.6, 4.8, O);                                                                                              // the snout
-    ov(c, 12, -10.2, 6.4, 2.3, OL);                                                                                               // the lower jaw
-    c.strokeStyle = '#8a3a14'; c.lineWidth = 1; c.beginPath(); c.moveTo(7.5, -11.4); c.quadraticCurveTo(14, -10.2, 19.6, -12); c.stroke();
-    ov(c, 18.6, -16, 0.9, 1.2, OD, 0, null);
-    ov(c, 7.6, -18.2, 2.8, 3.2, '#fff', 0, null); ov(c, 8.4, -17.9, 1.7, 2.3, EYE, 0, null); ov(c, 8.6, -17.8, 0.8, 1.4, '#0e2430', 0, null); ov(c, 9, -18.8, 0.6, 0.6, '#fff', 0, null);
-    c.strokeStyle = '#7a3012'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(4.4, -22.4); c.lineTo(11.4, -20.2); c.stroke();
-    pikaLimb(c, 5, -1, 9, 0.5 - sw * 0.5, 3.4, O);                                                                               // the near arm
-    for (const k of [-1.6, 0, 1.6]) claw(5 + Math.sin(0.5 - sw * 0.5) * 9 + 1 + k, -1 + Math.cos(0.5 - sw * 0.5) * 9 + 2.6, 0.5 + k * 0.2, 3);
+    c.save(); c.translate(24.6, -29); c.rotate(0.12); c.scale(0.9, 0.9); c.translate(-3, 14); czHeadSide(c, O, OL, OD, LN); c.restore();                                                                                                    // the head, redrawn in the style of the front one
+    pikaLimb(c, 5, -8, 9, 0.85 - sw * 0.5, 3.4, O, LN);                                                                               // the near arm
+    { const g = 0.85 - sw * 0.5, hx = 5 + Math.sin(g) * 9 + Math.sin(g) * 3.2, hy = -8 + Math.cos(g) * 9 + Math.cos(g) * 3.2 - 1.2; for (const k of [-1.3, 0, 1.3]) { const bx = hx + Math.cos(g) * k * 1.5, by = hy - Math.sin(g) * k * 1.5, a = g + 0.52 + k * 0.15, px = Math.cos(a) * 1.1, py = -Math.sin(a) * 1.1; poly(c, [[bx - px, by - py], [bx + px, by + py], [bx + Math.sin(a) * 4.6, by + Math.cos(a) * 4.6]], '#fbf5e2', 'rgba(90,60,20,.5)'); } } // the claws at the end of the hand, turned up 30 degrees
   }
   c.restore();
 }
