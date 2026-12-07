@@ -6,6 +6,7 @@
     "mobile": { "min_width": 600, "min_length": 1000, "max_width": 800, "max_length": 1200, "zoom_in_distance": 400, "zoom_out_distance": 400, "zoom_speed": 0.5, "sea_margin": 120, "gigantamax_zoom_out": true },
     "web": { "min_width": 900, "min_length": 1600, "max_width": 1200, "max_length": 2000, "zoom_in_distance": 700, "zoom_out_distance": 1100, "zoom_speed": 0.5, "sea_margin": 300, "gigantamax_zoom_out": true }
   },
+  "dummy": { "max_hp": 100000, "radius": 28 },
   "pikachu": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 0.875,
@@ -96,25 +97,12 @@
     "walk_speed": 120,
     "radius": 30,
     "ice_punch": {
-      "min_height": 0,
-      "max_height": 60,
-      "charge_duration": 0.2,
-      "recharge_duration": 0.5,
-      "cooldown": 5,
-      "speed": 850,
-      "distance": 300,
-      "radius": 60,
-      "freeze_duration": 1.5,
-      "damage": 10,
-      "mass": 150
+      "min_height": 0, "max_height": 60, "charge_duration": 0.2, "recharge_duration": 0.5, "cooldown": 5,
+      "speed": 850, "distance": 300, "radius": 60, "freeze_duration": 1.5, "damage": 10, "mass": 150
     },
     "jump": {
-      "min_height": 0,
-      "max_height": 12,
-      "height": 100,
-      "duration": 1.2,
-      "cooldown": 3,
-      "slam_radius": 150,
+      "min_height": 0, "max_height": 12, "height": 100,
+      "duration": 1.2, "cooldown": 3, "slam_radius": 150,
       "damage": 15,
       "earthquake_radius": 250,
       "earthquake_duration": 5,
@@ -127,7 +115,7 @@
     "hyper_beam": {
       "min_height": 0,
       "max_height": 40,
-      "charge_duration": 0.5,
+      "charge_duration": 0.6,
       "sweep_angle": 50,
       "sweep_duration": 1.2,
       "recharge_duration": 2,
@@ -146,24 +134,19 @@
     "walk_speed": 130,
     "radius": 20,
     "fly": {
-      "duration": 6,
-      "cooldown": 6,
-      "speed": 270,
-      "height": 60,
-      "ring_count": 32,
-      "ring_length": 350
+      "duration": 6, "cooldown": 6, "speed": 270, "height": 60, "ring_count": 32, "ring_length": 350
     },
     "fire_breath": {
       "min_height": 0,
       "max_height": 40,
-      "speed": 255,
+      "speed": 265,
       "radius": 10,
       "hp": 4,
       "damage": 3,
       "cooldown": 8,
       "mass": 20,
-      "duration": 4.5,
-      "quantity": 55,
+      "duration": 4,
+      "quantity": 50,
       "random_offset_angle": 9,
       "length": 500
     },
@@ -212,29 +195,13 @@
         "fire_max_height": 30
       },
       "fire_breath": {
-        "min_height": 0,
-        "max_height": 80,
-        "speed": 275,
-        "radius": 28,
-        "hp": 8,
-        "damage": 4,
-        "cooldown": 7,
-        "mass": 60,
-        "duration": 2.5,
-        "quantity": 20,
-        "random_offset_angle": 9,
-        "length": 650
+        "min_height": 0, "max_height": 80, "speed": 275, "radius": 28, "hp": 8,
+        "damage": 4, "cooldown": 7, "mass": 60, "duration": 2.5, "quantity": 20,
+        "random_offset_angle": 9, "length": 650
       },
       "seismic_toss": {
-        "min_height": 0,
-        "max_height": 60,
-        "speed": 430,
-        "radius": 160,
-        "damage": 30,
-        "cooldown": 7,
-        "length": 450,
-        "high": 400,
-        "mass": 100,
+        "min_height": 0, "max_height": 60, "speed": 430, "radius": 160, "damage": 30,
+        "cooldown": 7, "length": 450, "high": 400, "mass": 100, 
         "fire_radius": 380,
         "fire_duration": 8,
         "fire_damage": 6,
@@ -347,7 +314,7 @@
       "interval": 0.5,
       "damage": 8,
       "strikes": 9,
-      "follow_speed": 85,
+      "follow_speed": 90,
       "cooldown": 9,
       "freeze_hits": 5,
       "freeze_duration": 2.5
@@ -366,7 +333,7 @@
       "width": 40,
       "damage": 3,
       "interval": 0.5,
-      "freeze_hits": 3,
+      "freeze_hits": 4,
       "freeze_duration": 2
     },
     "glaciate": {
@@ -415,15 +382,8 @@
       "duration": 1.2,
       "cooldown": 3.5,
       "slash": {
-        "min_height": 0,
-        "max_height": 15,
-        "count": 6,
-        "speed": 600,
-        "radius": 14,
-        "hp": 4,
-        "damage": 3,
-        "mass": 20,
-        "scale": 1
+        "min_height": 0, "max_height": 15, "count": 5,"speed": 600,
+        "radius": 14, "hp": 4, "damage": 3, "mass": 20, "scale": 1
       }
     },
     "arrows": {
@@ -480,17 +440,8 @@
       "light_scale": 1,
       "leaf_scale": 0.6,
       "tornado": {
-        "min_height": 0,
-        "max_height": 1000,
-        "hp": 50,
-        "radius": 180,
-        "scale": 2,
-        "duration": 3,
-        "spin_interval": 0.5,
-        "spin_damage": 4,
-        "landing_damage": 10,
-        "lift_height": 500,
-        "spin_duration": 3
+        "min_height": 0, "max_height": 1000, "hp": 50, "radius": 180, "scale": 2, "duration": 3,
+        "spin_interval": 0.5, "spin_damage": 4, "landing_damage": 10, "lift_height": 500, "spin_duration": 3
       },
       "sky_dark": 0.45,
       "flash_every": 6,
@@ -596,10 +547,6 @@
     "shuriken": { "min_height": 0, "max_height": 60, "cooldown": 6, "count": 3, "angle": 12, "speed": 450, "radius": 10, "hp": 4, "damage": 4, "clone_damage": 2, "mass": 20, "scale": 1 },
     "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 420, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 20, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
   },
-  "dummy": {
-    "max_hp": 100000,
-    "radius": 28
-  },
   "magikarp": {
     "hp_percent": 1.25,
     "walk_speed": 95,
@@ -640,7 +587,7 @@
       "angle": 110,
       "length": 250,
       "knockback": 140,
-      "stun_duration": 1.3,
+      "stun_duration": 1.5,
       "cooldown": 5
     },
     "whirlpool": {
@@ -665,8 +612,8 @@
     "hyper_beam": {
       "min_height": 0,
       "max_height": 40,
-      "charge_duration": 0.5,
-      "sweep_angle": 38,
+      "charge_duration": 0.6,
+      "sweep_angle": 50,
       "sweep_duration": 1.2,
       "recharge_duration": 2,
       "cooldown": 8,
@@ -941,15 +888,9 @@
     "walk_speed": 155,
     "radius": 18,
     "shadow_sneak": {
-      "min_height": 0,
-      "max_height": 60,
-      "height": -10,
-      "duration": 1.7,
-      "cooldown": 10,
-      "shadow_speed_first_half": 420,
-      "shadow_speed_second_half": 320,
-      "shadow_radius": 135,
-      "silence_duration": 1
+      "min_height": 0, "max_height": 60, "height": -10, "duration": 1.4, "cooldown": 10,
+      "shadow_speed_first_half": 480, "shadow_speed_second_half": 420, "shadow_radius": 140,
+      "silence_duration": 1.6
     },
     "ghost_fire": {
       "min_height": 0,
@@ -959,9 +900,9 @@
       "spread_speed": 650,
       "convergence_speed": 450,
       "damage": 5,
-      "count": 18,
-      "radius": 22,
-      "rehit_interval": 1.5,
+      "count": 16,
+      "radius": 25,
+      "rehit_interval": 1.3,
       "hp": 10,
       "mass": 20
     },
