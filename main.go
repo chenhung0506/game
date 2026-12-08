@@ -740,7 +740,8 @@ func (r *room) step(now time.Time) []byte {
 		W  int          `json:"w"`
 		TM *teamInfo    `json:"tm,omitempty"`
 		EZ [2]int       `json:"ez"`
-	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Ghosts, r.g.Shadows, r.g.Icicles, r.winner, tm, r.g.Ease})
+		TR *Terrain     `json:"tr,omitempty"`
+	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Ghosts, r.g.Shadows, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain})
 	return msg
 }
 

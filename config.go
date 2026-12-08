@@ -515,6 +515,8 @@ type Config struct {
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
 	// ring is done; Pikachu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
 	RingInterruptLoss float64 `json:"ring_interrupt_loss"`
+	// Terrain is the lava, pools and rocks laid at random on the court each round, always in mirrored pairs (see terrain.go).
+	Terrain TerrainCfg `json:"terrain"`
 	// Length runs between the two players (left-right on the web page, up-down on a phone), width
 	// across. A room takes the court of the view its first player opened it in.
 	Court struct {
@@ -1272,6 +1274,7 @@ func DefaultConfig() Config {
 	var c Config
 	c.HP = 100
 	c.RingInterruptLoss = 1
+	c.Terrain = defaultTerrain()
 	c.Court.Mobile = CourtConfig{MinWidth: arenaH, MinLength: arenaW, MaxWidth: arenaH, MaxLength: arenaW, ZoomInDistance: 500, ZoomOutDistance: 800, ZoomSpeed: 0.5} // no zoom: the window is the whole court
 	c.Court.Web = c.Court.Mobile
 	c.Pikachu.MaxHP = maxHP
@@ -1764,6 +1767,9 @@ func (c Config) validate() error {
 	}
 	if !(c.AirScale >= 0 && c.AirScale <= 5) {
 		return fmt.Errorf("air_scale must be between 0 and 5, got %v", c.AirScale)
+	}
+	if err := c.Terrain.validate(); err != nil {
+		return err
 	}
 	if err := c.validateSkills(); err != nil {
 		return err

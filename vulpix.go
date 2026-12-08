@@ -298,6 +298,8 @@ func (g *Game) blockByPillars(i int) {
 func (g *Game) solidBody(b *Ball) (Reach, float64) {
 	fb := g.cfg.Vulpix.FreezeBeam
 	switch {
+	case b.K == ballRock:
+		return rockReach, g.cfg.Terrain.Rock.Radius
 	case b.K == ballStone:
 		rt := g.brawler(b.Owner).RockTomb
 		return rt.Reach, rt.StoneRadius

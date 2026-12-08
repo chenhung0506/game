@@ -712,7 +712,7 @@ func (c *bctx) hazards() []hazard {
 			continue
 		}
 		switch bl.K {
-		case ballPillar, ballGhost: // a ghost flame turns round, so a straight line is wrong for it: see flames
+		case ballPillar, ballRock, ballGhost: // a ghost flame turns round, so a straight line is wrong for it: see flames
 		case ballFist: // a fist hangs where it appeared: it flies nowhere, and the thing to avoid is the one throwing them (see findThreat)
 		case ballFirebird: // its landing is a threat of its own (see the bird of fire's)
 		case ballVolt: // a bolt flies out and then chases, like a tornado

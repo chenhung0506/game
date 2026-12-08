@@ -440,6 +440,8 @@ type Player struct {
 	// Snorlax's Sleep: the seconds of sleep left (0: awake), and the part of an HP the healing has not yet given.
 	SleepT   float64 `json:"slp"`
 	SleepAcc float64 `json:"-"`
+	// The part of an HP the lava has not yet taken.
+	LavaAcc float64 `json:"-"`
 }
 
 // Leaf Slash phases.
@@ -479,6 +481,7 @@ const (
 	ballWater     = 17 // one of Greninja's water shurikens: it flies straight at the foe, hurts what it touches and is spent
 	ballGiantStar = 18 // Greninja's giant water shuriken (its ultimate): it flies on, spinning, and bursts where it is stopped, pushing the foe back
 	ballBubble    = 19 // one of Magikarp's bubbles (Bubble Beam): it flies like a fire ball, then slows and drifts up and pops, knocking back what is near; it has HP like a fire ball
+	ballRock      = 20 // a rock of the court itself (terrain.rock): no owner, blocks everybody and everything, and is worn down by every skill that wears projectiles down
 	ballShadow    = 9  // Gengar's Shadow Ball in charge mode: it flies straight like the Electro Ball, bursts where it is stopped and drags the opponent in; it has HP
 )
 
@@ -582,6 +585,7 @@ type Game struct {
 	P       []Player // slots 0 and 1 are the duel; in a 2v2 slots 2 and 3 join them, so a slot's side is its number mod 2
 	Balls   []Ball
 	Frost   []Frost
+	Terrain *Terrain       // this round's lava and pools (the rocks are balls); nil when there are none
 	Fires   []FireZone     // the ground the Seismic Toss set alight
 	Ghosts  []ghostFire    // Gengar's purple flames
 	Shadows []shadowBall   // Shadow Balls in the air
@@ -681,24 +685,18 @@ func (g *Game) SetKinds(a, b int) {
 
 // Reset starts a round over with the same characters: 400 apart, centred in the arena.
 func (g *Game) Reset() {
-	c := g.court
 	for i := range g.P {
 		if g.P[i].Kind == gyarados {
 			g.P[i].Kind = magikarp // a new round starts from the beginning
 		}
 	}
 	for i := range g.P { // the sides face each other across the middle; in a 2v2 each side's pair stands apart along its line
-		x, fx, y := c.Length/2-spawnHalfGap, 1, c.Width/2
-		if g.side(i) == 1 {
-			x, fx = c.Length/2+spawnHalfGap, -1
-		}
-		if len(g.P) > 2 {
-			y += []float64{-1, 1}[i/2%2] * c.Width / 6
-		}
+		x, y, fx := g.spawnAt(i)
 		g.P[i] = Player{Kind: g.P[i].Kind, X: x, Y: y, FX: fx, AimX: float64(fx)}
 		g.P[i].HP = g.maxHP(i) // after the swap: a Gigantamax form of the round before (GmaxT) must not set the maximum
 	}
 	g.Balls, g.Frost, g.Fires, g.Ghosts, g.Shadows, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+	g.layTerrain()
 	g.UltUsed = [maxSlots]bool{} // a new round, a new match: everyone has their ultimate again (a team match gives it back only to whoever is new, see nextRound)
 	for i := range g.P {
 		if g.P[i].Kind == rowlet {
@@ -795,6 +793,8 @@ func (g *Game) ballRadius(b *Ball) float64 {
 		return g.cfg.Vulpix.FreezeBeam.PillarRadius
 	case ballStone:
 		return g.brawler(b.Owner).RockTomb.StoneRadius
+	case ballRock:
+		return g.cfg.Terrain.Rock.Radius
 	case ballFist:
 		return g.brawler(b.Owner).CometPunch.Radius
 	case ballGhost:
@@ -831,7 +831,7 @@ func (g *Game) ballMass(b *Ball) float64 {
 		return g.cfg.Charizard.Gigantamax.SeismicToss.Mass // heavy: a beam hardly moves it
 	case ballLeaf:
 		return g.cfg.Chikorita.RazorLeaf.Mass
-	case ballPillar, ballStone:
+	case ballPillar, ballStone, ballRock:
 		return pillarMass // a beam or a punch does not push it
 	case ballFist:
 		return g.brawler(b.Owner).CometPunch.Mass
@@ -1329,6 +1329,7 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			v *= float64(100-g.ease(i)) / 100 // the handicap slows every way of walking, flying and steering in the air
 			v *= g.frostFactor(i)             // so does Vulpix's frost, or speeds it up
+			v *= g.waterFactor(i)             // and wading through a pool
 			if p.SlowT > 0 {
 				v *= 1 - p.SlowK // and a slow: an arrow's, or a giant vine's
 			}
@@ -1379,6 +1380,7 @@ func (g *Game) Step(dt float64) []Event {
 	}
 	g.tickFrost(dt)
 	g.tickFires(dt)
+	g.stepTerrain(dt)
 	g.tickQuakes(dt)
 	events = append(events, g.tickWhirls(dt)...)
 	g.stepGhosts(dt)
@@ -1471,7 +1473,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 	var born []Ball // what the balls of this tick give birth to: they are put in after the loop, not in the array it is going through
 	for _, b := range g.Balls {
 		b.X0, b.Y0 = b.X, b.Y
-		if b.K == ballPillar || b.K == ballStone {
+		if solid(b.K) {
 			if b.HP > 0 {
 				b.GrindCD = math.Max(0, b.GrindCD-dt)
 				if !b.Carried && b.Z > 0 { // let go: it comes back down
@@ -1868,7 +1870,7 @@ func (g *Game) ballDamage(b *Ball) int {
 		return g.cfg.Charizard.Gigantamax.Inferno.BallDamage
 	case ballLeaf:
 		return g.cfg.Chikorita.RazorLeaf.Damage
-	case ballPillar, ballStone:
+	case ballPillar, ballStone, ballRock:
 		return pillarBlock
 	case ballFist:
 		return g.brawler(b.Owner).CometPunch.Damage
@@ -1896,8 +1898,8 @@ func (g *Game) ballDamage(b *Ball) int {
 	return g.cfg.Pikachu.ElectroBall.ContactDamage
 }
 
-// solid is whether a ball is a standing obstacle (a pillar or a stone), which other balls and tornadoes pass through.
-func solid(k int) bool { return k == ballPillar || k == ballStone }
+// solid is whether a ball is a standing obstacle (a pillar, a stone or a rock of the court), which other balls and tornadoes pass through.
+func solid(k int) bool { return k == ballPillar || k == ballStone || k == ballRock }
 
 // clashBalls makes projectiles of opposite owners hurt each other: each takes the other's damage off its HP. A
 // fire ball or leaf that runs out of HP is gone at once; an Electro Ball that does explodes on the next step, like

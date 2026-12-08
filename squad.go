@@ -241,7 +241,8 @@ func (s *squad) step(now time.Time) []byte {
 		W  int          `json:"w"`
 		EZ [2]int       `json:"ez"`
 		MX []int        `json:"mx"` // each slot's full HP, which the page draws the bars against
-	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Ghosts, s.g.Shadows, s.g.Icicles, s.winner, s.g.Ease, mx})
+		TR *Terrain     `json:"tr,omitempty"`
+	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Ghosts, s.g.Shadows, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain})
 	return msg
 }
 

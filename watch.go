@@ -123,7 +123,8 @@ func (a *arena) step(now time.Time) (msg []byte, over bool) {
 		IC []icicle     `json:"ic,omitempty"`
 		W  int          `json:"w"`
 		EZ [2]int       `json:"ez"`
-	}{"s", a.g.P, events, a.g.Balls, a.g.Frost, a.g.Fires, a.g.Ghosts, a.g.Shadows, a.g.Icicles, a.winner, a.g.Ease})
+		TR *Terrain     `json:"tr,omitempty"`
+	}{"s", a.g.P, events, a.g.Balls, a.g.Frost, a.g.Fires, a.g.Ghosts, a.g.Shadows, a.g.Icicles, a.winner, a.g.Ease, a.g.Terrain})
 	return msg, over
 }
 

@@ -3116,6 +3116,7 @@ function drawBall(b) {
   if (b.k === 10) { drawAirSlash(b); return; }
   if (b.k === 5) { drawTornado(b); return; }
   if (b.k === 6) { drawStone(b); return; }
+  if (b.k === 20) { drawRock(b); return; }
   if (b.k === 7) { drawCometFist(b); return; }
   if (b.k === 8) { drawGhostFlame(b.x, b.y, b.ug ? ggmaxCfg.fire : gengarCfg.fire); return; } // a Gigantamax Gengar's flame has its own size
   if (b.k === 9) { drawShadowOrb(b); return; }
@@ -5277,8 +5278,17 @@ function drawStone(b) {
   const stoneCfg = stoneCfgs[ownerIdx(b.sd)], r = stoneCfg.radius, age = stoneCfg.life - b.lf, rise = Math.min(1, age / 0.25), sink = Math.min(1, b.lf / 0.8), hpk = Math.max(0, b.hp) / stoneCfg.hp;
   const h = r * 1.9 * rise * (2 - rise) * (0.5 + 0.5 * sink);
   if (h < 1) return;
+  paintBoulder(b.x, b.y, r, h, hpk);
+}
+// A rock of the court (terrain.rock): the same boulder, always full height, with a small HP bar once it has been hit.
+function drawRock(b) {
+  const r = b.r, hpk = Math.max(0, b.hp) / ((snap.tr && snap.tr.rhp) || b.hp || 1);
+  paintBoulder(b.x, b.y, r, r * 1.9, hpk);
+  if (hpk < 1) upright(b.x, b.y, () => { ctx.fillStyle = '#000a'; ctx.fillRect(-r * 0.6, -r * 1.9 - 12, r * 1.2, 4); ctx.fillStyle = hpk > 0.35 ? '#c9d2df' : '#e26a4f'; ctx.fillRect(-r * 0.6, -r * 1.9 - 12, r * 1.2 * hpk, 4); });
+}
+function paintBoulder(x, y, r, h, hpk) {
   const pts = [[-0.95, 0], [-0.8, -0.55], [-0.4, -0.95], [0.1, -1], [0.6, -0.8], [0.95, -0.3], [1, 0]];
-  upright(b.x, b.y, () => {
+  upright(x, y, () => {
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, r * 1.1, r * 0.45, 0, 0, 7); ctx.fill();
     ctx.beginPath(); pts.forEach(([px, py], n) => (n ? ctx.lineTo(px * r, py * h) : ctx.moveTo(px * r, py * h))); ctx.closePath();
     const g = ctx.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, '#b5b0a6'); g.addColorStop(1, '#6f6a62');
@@ -6852,6 +6862,7 @@ function drawResult() {
 // offscreen bitmap (half resolution: it is all soft) and blitted every frame; the court markings are drawn live so they stay crisp.
 // The coast lies COAST units outside the walls, so every spot a fighter can stand on is sand.
 const COAST = 70, SEA_SCALE = 0.5;
+const WET = 30, FOAM = 15, CORNER = 165; // the band of wet sand and the line of foam along the shore, and where the shore's corners are centred: every band round the island is a corner of the same centre, so they stay as far apart in the corners as along the sides (the court's own corner is still on the beach)
 const seaPad = () => cam.margin + 300; // painted a little past what the camera can reach
 let seaArt = null, seaKey = '';
 
@@ -6862,7 +6873,7 @@ function seededRandom(seed) { // mulberry32: both players paint the same island
 // The shore: a rounded rectangle `grow` units outside the walls, pushed further out by a slow wobble (never inwards, so the corners stay sand).
 // Returns points {x, y, nx, ny} (nx, ny the outward normal).
 function coastline(grow, wob) {
-  const x0 = -grow, y0 = -grow, w = arena.w + 2 * grow, h = arena.h + 2 * grow, r = Math.min(220, grow * 3.2), N = 360;
+  const x0 = -grow, y0 = -grow, w = arena.w + 2 * grow, h = arena.h + 2 * grow, r = grow + CORNER, N = 360;
   const sw = w - 2 * r, sh = h - 2 * r, arc = Math.PI * r / 2, per = 2 * sw + 2 * sh + 4 * arc, out = [];
   for (let i = 0; i < N; i++) {
     let s = i / N * per, x, y, nx, ny;
@@ -6952,8 +6963,8 @@ function buildSea() {
   }
   // the beach: wet sand at the waterline, then dry sand, then the sea's foam line on top
   c.fillStyle = '#d9c28c'; tracePath(c, shore); c.fill();
-  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 9; c.stroke();
-  const dry = coastline(COAST - 22, 24); c.fillStyle = '#ecdcab'; tracePath(c, dry); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = FOAM; c.stroke();
+  const dry = coastline(COAST - WET, 24); c.fillStyle = '#ecdcab'; tracePath(c, dry); c.fill();
   c.save(); tracePath(c, dry); c.clip();
   for (let i = 0; i < 40; i++) { // darker and lighter patches of sand
     const x = rnd() * arena.w, y = rnd() * arena.h, r = 120 + rnd() * 220, gr = c.createRadialGradient(x, y, 0, x, y, r);
@@ -6995,6 +7006,139 @@ function drawIsland() {
   ctx.restore();
 }
 
+// The ground the round laid (snap.tr): lava and pools, flat ellipses on the sand under everything else (r is the box the ellipse fits in). A pool at the wall has its
+// middle on it, half in the court and half in the sea; the beach bends in round it and a bay opens to the sea.
+const BAY_RUN = 150, BAY_CURVE = 120, BAY_FLARE = 150; // the bay's water reaches BAY_RUN past the wall (the beach is COAST wide and the shore wobbles out a little more) and fades into the sea; its edges bend out to BAY_FLARE wider than the pool by BAY_CURVE, so they open wide as they meet the shore
+const POOL_COLOR = '#4fc2d2';
+let bayArt = null, bayKey = '';
+const poolEdges = (r) => { // the walls its middle is on
+  const cx = r.x + r.l / 2, cy = r.y + r.w / 2;
+  return { west: cx <= 0.5, east: cx >= arena.w - 0.5, north: cy <= 0.5, south: cy >= arena.h - 0.5 };
+};
+function drawTerrain() {
+  const tr = snap && snap.tr;
+  if (!tr) return;
+  const t = performance.now() / 1000;
+  if ((tr.water || []).some((r) => Object.values(poolEdges(r)).some(Boolean))) { // a layer over the island's, with the beach bent in round the bays
+    const key = JSON.stringify(tr.water) + arena.w + 'x' + arena.h + 'x' + cam.margin;
+    if (bayKey !== key) buildBays(tr.water);
+    const pad = seaPad();
+    ctx.drawImage(bayArt, -pad, -pad, arena.w + 2 * pad, arena.h + 2 * pad);
+  }
+  for (const r of tr.water || []) drawPool(r, t);
+  for (const r of tr.lava || []) drawLava(r, t);
+}
+// The bays, painted once on a layer the size of the sea. Each is a channel from the pool's mouth on the wall out into the shallows; its edges bend wide as they come to the shore, in round corners.
+// The edges are painted the way the coast is (dry sand, a band of wet sand, a line of foam, then water) but only on the beach, inside the shore; the water fades into the sea at its far end.
+function bayEdge(c, k, half) { c.moveTo(0, k * half); c.bezierCurveTo(BAY_CURVE * 0.45, k * half, BAY_CURVE * 0.75, k * (half + BAY_FLARE * 0.3), BAY_CURVE, k * (half + BAY_FLARE)); }
+function bayShape(c, half) {
+  const F = BAY_FLARE, C = BAY_CURVE;
+  c.beginPath(); bayEdge(c, -1, half); c.lineTo(BAY_RUN, -(half + F)); c.lineTo(BAY_RUN, half + F); c.lineTo(C, half + F);
+  c.bezierCurveTo(C * 0.75, half + F * 0.3, C * 0.45, half, 0, half); c.closePath();
+}
+const bayWalls = (r) => { const e = poolEdges(r); return [ // [its middle is on this wall, mouth centre, direction out, half the mouth]
+  [e.west, 0, r.y + r.w / 2, Math.PI, r.w / 2], [e.east, arena.w, r.y + r.w / 2, 0, r.w / 2],
+  [e.north, r.x + r.l / 2, 0, -Math.PI / 2, r.l / 2], [e.south, r.x + r.l / 2, arena.h, Math.PI / 2, r.l / 2]].filter((w) => w[0]); };
+function buildBays(water) {
+  const pad = seaPad(), S = SEA_SCALE, m = 50, F = BAY_FLARE, D = BAY_RUN;
+  bayArt = document.createElement('canvas'); bayArt.width = Math.ceil((arena.w + 2 * pad) * S); bayArt.height = Math.ceil((arena.h + 2 * pad) * S);
+  const L = bayArt.getContext('2d'); L.scale(S, S); L.translate(pad, pad);
+  const shore = coastline(COAST, 34), jobs = []; // bays that meet must not paint over each other's water: every bay's sand first, then every bay's water, then the foam
+  for (const r of water) {
+    for (const [, cx, cy, ang, half] of bayWalls(r)) {
+      const hh = half + F + m;
+      const part = (draw, onlyOnBeach) => jobs.push([jobs.length % 3, () => { // one layer of the bay, drawn upright on its own canvas and then turned into place
+        const tmp = document.createElement('canvas'); tmp.width = Math.ceil((D + m) * S); tmp.height = Math.ceil(2 * hh * S);
+        const c = tmp.getContext('2d'); c.scale(S, S); c.translate(m, hh); c.lineJoin = 'round'; c.lineCap = 'butt'; draw(c);
+        L.save(); if (onlyOnBeach) { tracePath(L, shore); L.clip(); }
+        L.translate(cx, cy); L.rotate(ang); L.drawImage(tmp, -m, -hh, D + m, 2 * hh); L.restore();
+      }]);
+      const edges = (c) => { bayEdge(c, -1, half); c.stroke(); bayEdge(c, 1, half); c.stroke(); };
+      part((c) => { for (const [w, col] of [[2 * (WET + 16), 'rgba(200,170,110,.30)'], [2 * WET, '#d9c28c']]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); edges(c); } }, true); // the beach going wet towards the water
+      part((c) => { // the water, fading into the sea
+        bayShape(c, half); c.fillStyle = POOL_COLOR; c.fill(); c.globalCompositeOperation = 'destination-in';
+        const f = c.createLinearGradient(0, 0, D, 0); f.addColorStop(0, '#000'); f.addColorStop(0.66, '#000'); f.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = f; c.fillRect(-m, -hh, D + m, 2 * hh);
+      }, false);
+      part((c) => { c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = FOAM; c.beginPath(); edges(c); }, true); // the foam line
+    }
+  }
+  jobs.sort((a, b) => a[0] - b[0]).forEach((j) => j[1]());
+  bayKey = JSON.stringify(water) + arena.w + 'x' + arena.h + 'x' + cam.margin;
+}
+// Ripples on the water: the same moving lines in the pool and in its bay.
+function ripples(x0, y0, x1, y1, n, rnd, t, fade) {
+  ctx.lineCap = 'round'; ctx.lineWidth = 3;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + rnd() * (x1 - x0), y = y0 + rnd() * (y1 - y0), l = 26 + rnd() * 36, ph = rnd() * 6.28, f = fade ? fade(x, y) : 1, a = f * (0.16 + 0.2 * (0.5 + 0.5 * Math.sin(t * 1.6 + ph)));
+    if (a <= 0) continue;
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.beginPath(); ctx.moveTo(x - l / 2, y); ctx.quadraticCurveTo(x, y - 7 * Math.sin(t * 1.3 + ph), x + l / 2, y); ctx.stroke();
+  }
+}
+function drawBayRipples(r, t) { // the part of the water past the wall, which the layer painted flat
+  bayWalls(r).forEach(([, cx, cy, ang, half], k) => {
+    const rnd = seededRandom(Math.floor(r.x * 5 + r.y * 3 + r.l + k * 977)), F = BAY_FLARE, D = BAY_RUN;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang); bayShape(ctx, half); ctx.clip();
+    const n = Math.round(2 * (half + F) * D / 6000) + 3;
+    for (let i = 0; i < n; i++) { // each ripple is drawn upright in the world, wherever the bay turns
+      const u = rnd() * D, v = (rnd() * 2 - 1) * (half + F), fade = Math.min(1, Math.max(0, (D - u) / (D * 0.34)));
+      ctx.save(); ctx.translate(u, v); ctx.rotate(-ang); ripples(0, 0, 0, 0, 1, rnd, t + i, () => fade); ctx.restore();
+    }
+    ctx.restore();
+  });
+}
+function ellPath(r, grow) { ctx.beginPath(); ctx.ellipse(r.x + r.l / 2, r.y + r.w / 2, r.l / 2 + grow, r.w / 2 + grow, 0, 0, 7); }
+function drawPool(r, t) {
+  const e = poolEdges(r), atWall = e.west || e.east || e.north || e.south;
+  ctx.save();
+  if (atWall) { ctx.beginPath(); ctx.rect(0, 0, arena.w, arena.h); ctx.clip(); } // what is past the wall is the bay's
+  ellPath(r, WET + 16); ctx.fillStyle = 'rgba(200,170,110,.30)'; ctx.fill(); // the beach going wet round it: the same bands, widths and colours as the bay's edge
+  ellPath(r, WET); ctx.fillStyle = '#d9c28c'; ctx.fill();
+  ellPath(r, 0); ctx.fillStyle = POOL_COLOR; ctx.fill();
+  ellPath(r, 0); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = FOAM; ctx.stroke(); // the foam line
+  ellPath(r, 0); ctx.clip();
+  const g = ctx.createLinearGradient(r.x, r.y, r.x + r.l, r.y + r.w); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,60,100,.22)');
+  ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.l, r.w);
+  ripples(r.x, r.y, r.x + r.l, r.y + r.w, Math.round(r.l * r.w / 6000) + 4, seededRandom(Math.floor(r.x * 7 + r.y * 13 + r.l)), t); // each pool's own ripples, the same for both players
+  ctx.restore();
+  if (atWall) drawBayRipples(r, t);
+}
+// Lava lies in a pit: a round shaft sunk into the sand, seen from a little above. The lava is down at the bottom, so it sits lower on the screen than the rim and
+// the wall of the pit shows above it, in brown, lit at the lip and darker as it goes down. The near edge has no border: there the lava comes right up to the rim.
+function drawLava(r, t) {
+  const rnd = seededRandom(Math.floor(r.x * 11 + r.y * 5 + r.w));
+  const cx = r.x + r.l / 2, cy = r.y + r.w / 2, a = r.l / 2, b = r.w / 2;
+  const depth = Math.min(30, 0.22 * Math.min(r.l, r.w)), dn = toWorld(0, 1), sh = { x: dn.x * depth, y: dn.y * depth }; // how far down the lava lies, on the screen, in world terms
+  const hs = Math.sqrt((a * dn.x) ** 2 + (b * dn.y) ** 2), top = { x: cx - dn.x * hs, y: cy - dn.y * hs }; // the rim's far edge, at the top of the screen
+  const rim = () => { ctx.beginPath(); ctx.ellipse(cx, cy, a, b, 0, 0, 7); };
+  const floor = () => { ctx.beginPath(); ctx.ellipse(cx + sh.x, cy + sh.y, a, b, 0, 0, 7); };
+  ctx.save();
+  rim(); ctx.clip();
+  const wall = ctx.createLinearGradient(top.x, top.y, top.x + sh.x * 1.1, top.y + sh.y * 1.1); // the wall of the pit
+  wall.addColorStop(0, '#a87a47'); wall.addColorStop(0.18, '#8a5a2e'); wall.addColorStop(1, '#4e2c14');
+  ctx.fillStyle = wall; ctx.fillRect(r.x - 2, r.y - 2, r.l + 4, r.w + 4);
+  ctx.strokeStyle = 'rgba(70,38,16,.35)'; ctx.lineWidth = 2; // layers of earth in the wall
+  for (const k of [0.33, 0.66]) { ctx.beginPath(); ctx.ellipse(cx + sh.x * k, cy + sh.y * k, a, b, 0, 0, 7); ctx.stroke(); }
+  floor(); ctx.clip(); // the lava, only where the rim does not hide it
+  const g = ctx.createRadialGradient(cx + sh.x, cy + sh.y, 0, cx + sh.x, cy + sh.y, Math.max(a, b) * 1.05);
+  g.addColorStop(0, '#ffc43a'); g.addColorStop(0.55, '#ff6a1c'); g.addColorStop(1, '#b8280e');
+  ctx.fillStyle = g; ctx.fillRect(r.x - 2, r.y - 2 + Math.min(0, sh.y), r.l + 4 + Math.abs(sh.x), r.w + 4 + Math.abs(sh.y));
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (let i = 0, n = Math.round(r.l * r.w / 9000) + 4; i < n; i++) { // cooling flakes drifting, with bright cracks between
+    const x = r.x + rnd() * r.l, y = r.y + rnd() * r.w, ph = rnd() * 6.28, d = 14 + rnd() * 22, k = 0.5 + 0.5 * Math.sin(t * 0.9 + ph);
+    ctx.fillStyle = `rgba(122,52,18,${0.4 + 0.25 * k})`; ctx.beginPath(); ctx.ellipse(x + Math.sin(t * 0.4 + ph) * 6, y, d, d * 0.6, ph, 0, 7); ctx.fill();
+    ctx.strokeStyle = `rgba(255,236,150,${0.35 + 0.4 * (1 - k)})`; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x - d, y + d * 0.5); ctx.lineTo(x - d * 0.2, y + d * 0.2); ctx.lineTo(x + d * 0.4, y + d * 0.7); ctx.stroke();
+  }
+  for (let i = 0, n = Math.round(r.l * r.w / 14000) + 2; i < n; i++) { // bubbles that swell and burst
+    const ph = rnd() * 6.28, sp = 0.5 + rnd() * 0.5, u = (t * sp + ph) % 1, x = r.x + rnd() * r.l, y = r.y + rnd() * r.w, rad = 3 + 9 * u;
+    ctx.strokeStyle = `rgba(255,240,170,${0.8 * (1 - u)})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rad, 0, 7); ctx.stroke();
+  }
+  const sd = ctx.createLinearGradient(top.x + sh.x, top.y + sh.y, top.x + sh.x * 2.6, top.y + sh.y * 2.6); // the wall's shade on the lava under it
+  sd.addColorStop(0, 'rgba(110,45,14,.6)'); sd.addColorStop(1, 'rgba(110,45,14,0)');
+  ctx.fillStyle = sd; ctx.fillRect(r.x - 2, r.y - 2, r.l + 4, r.w + 4);
+  ctx.restore();
+}
+
 // While a Thousand Volt is on (its gathering, then its bolts out) the sky goes dark, and the screen flashes white and black once for each explosion; while a
 // Thunder is on (from the cast until the last strike) the sky goes dark and the screen flashes once for each strike that lands. For everyone watching.
 // Ash's Megaton Punch makes the sky dark from the start of its gathering, and the screen flashes all through the second half of it (the ball).
@@ -7032,6 +7176,7 @@ function frameBody() {
     ctx.save();
     ctx.transform(...VIEW); // from here on, coordinates are the world's
     drawIsland();
+    drawTerrain();
     for (const g of ghosts) { drawBody(g.k, g.x, g.y, Math.max(g.a, 0), g.z, 0, g.pose); g.a -= 0.04; }
     while (ghosts.length && ghosts[0].a <= 0) ghosts.shift();
     drawTelegraph();
