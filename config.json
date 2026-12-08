@@ -3,8 +3,9 @@
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,
   "terrain": {
+    "mix": [ { "water": true, "lava": true, "weight": 40 }, { "water": true, "lava": false, "weight": 30 }, { "water": false, "lava": true, "weight": 30 } ],
     "center_clear": 30,
-    "lava": { "count": 1, "min_length": 80, "max_length": 160, "min_width": 140, "max_width": 240, "damage_per_second": 12 },
+    "lava": { "count": 1, "min_length": 80, "max_length": 160, "min_width": 140, "max_width": 240, "damage_per_second": 15 },
     "water": { "count": 2, "min_length": 160, "max_length": 260, "min_width": 340, "max_width": 540, "slow": 0.4, "spawn_clear": 20, "edge_snap": 20 },
     "rock": { "count": 3, "radius": 50, "hp": 40 }
   },
@@ -17,7 +18,7 @@
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 0.875,
     "walk_speed": 165,
-    "radius": 9,
+    "radius": 12,
     "volt_tackle": {
       "min_height": 0,
       "max_height": 60,
@@ -138,7 +139,7 @@
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
     "hp_percent": 1.05,
     "walk_speed": 130,
-    "radius": 20,
+    "radius": 18,
     "fly": {
       "duration": 6, "cooldown": 6, "speed": 270, "height": 60, "ring_count": 32, "ring_length": 350
     },

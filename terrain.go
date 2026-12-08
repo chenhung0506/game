@@ -35,8 +35,18 @@ func (z TerrainZoneCfg) validate(name string) error {
 	return nil
 }
 
+// TerrainMix is one kind of round: with or without pools, with or without lava.
+type TerrainMix struct {
+	Water  bool    `json:"water"`
+	Lava   bool    `json:"lava"`
+	Weight float64 `json:"weight"`
+}
+
 // TerrainCfg is the three kinds of ground (config key `terrain`).
 type TerrainCfg struct {
+	// Mix is which kinds of ground a round has besides the rocks (which are always laid): each round picks one entry, with chance weight / the sum of the weights, and lays
+	// the water and the lava it says (each as often as its own `count`). Empty = every round lays all three.
+	Mix []TerrainMix `json:"mix"`
 	// CenterClear keeps the very middle of the court bare: no lava, pool or rock comes within this distance of the middle point (0 = no such zone).
 	CenterClear float64 `json:"center_clear"`
 	// Lava burns a character standing on it at ground level `damage_per_second` HP a second. Not an attack: it gives nobody ultimate charge.
@@ -65,6 +75,19 @@ type TerrainCfg struct {
 }
 
 func (t TerrainCfg) validate() error {
+	if len(t.Mix) > 8 {
+		return fmt.Errorf("terrain.mix has at most 8 entries, got %d", len(t.Mix))
+	}
+	sum := 0.0
+	for _, m := range t.Mix {
+		if !(m.Weight >= 0 && m.Weight <= 1e6) {
+			return fmt.Errorf("terrain.mix weight must be between 0 and 1000000, got %v", m.Weight)
+		}
+		sum += m.Weight
+	}
+	if len(t.Mix) > 0 && !(sum > 0) {
+		return fmt.Errorf("terrain.mix weights add up to 0")
+	}
 	if !(t.CenterClear >= 0 && t.CenterClear <= 1000) {
 		return fmt.Errorf("terrain.center_clear must be between 0 and 1000, got %v", t.CenterClear)
 	}
@@ -187,6 +210,26 @@ func (g *Game) layTerrain() {
 	tc := g.cfg.Terrain
 	if tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
 		return
+	}
+	if len(tc.Mix) > 0 { // this round's kind of ground (tc is a copy): the rocks stay, the water and the lava only if the pick has them
+		sum := 0.0
+		for _, m := range tc.Mix {
+			sum += m.Weight
+		}
+		pick, m := g.rng.Float64()*sum, tc.Mix[len(tc.Mix)-1]
+		for _, c := range tc.Mix {
+			if pick < c.Weight {
+				m = c
+				break
+			}
+			pick -= c.Weight
+		}
+		if !m.Water {
+			tc.Water.Count = 0
+		}
+		if !m.Lava {
+			tc.Lava.Count = 0
+		}
 	}
 	var zones, rocks []Rect                                                      // a rock may stand on lava or in a pool; lava and pools do not overlap each other, and rocks do not overlap each other
 	free := func(r Rect, taken []Rect, mayMeetMirror bool, clear float64) bool { // clear of the spawn points and of what is laid of its kind, and (unless it may) of its own mirror image

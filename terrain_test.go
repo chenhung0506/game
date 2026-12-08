@@ -433,3 +433,50 @@ func TestCenterClearKeepsTheMiddleBare(t *testing.T) {
 		}
 	}
 }
+
+// terrain.mix: the rocks are always there, and each round has the water and the lava its pick says, in the weights given.
+func TestTerrainMixPicksTheKindOfGroundByWeight(t *testing.T) {
+	cfg := terrainConfig()
+	cfg.Terrain.Water.SpawnClear, cfg.Terrain.CenterClear = 20, 0
+	cfg.Terrain.Water.Count, cfg.Terrain.Lava.Count = 1, 1
+	cfg.Terrain.Mix = []TerrainMix{{true, true, 40}, {true, false, 30}, {false, true, 30}}
+	if err := cfg.validate(); err != nil {
+		t.Fatal(err)
+	}
+	var got [4]int // by water*2 + lava
+	const rounds = 2000
+	for seed := uint64(0); seed < rounds; seed++ {
+		g := NewGame(cfg)
+		g.rng = rand.New(rand.NewPCG(seed, 13))
+		g.Reset()
+		rocks := 0
+		for _, b := range g.Balls {
+			if b.K == ballRock {
+				rocks++
+			}
+		}
+		if rocks == 0 {
+			t.Fatalf("seed %d: no rocks", seed)
+		}
+		k := 0
+		if len(g.Terrain.Water) > 0 {
+			k += 2
+		}
+		if len(g.Terrain.Lava) > 0 {
+			k++
+		}
+		got[k]++
+	}
+	for k, want := range map[int]float64{3: 0.4, 2: 0.3, 1: 0.3} {
+		if f := float64(got[k]) / rounds; math.Abs(f-want) > 0.05 {
+			t.Errorf("water %v lava %v in %.2f of the rounds, want about %.2f", k >= 2, k%2 == 1, f, want)
+		}
+	}
+	if got[0] != 0 {
+		t.Errorf("%d rounds with neither", got[0])
+	}
+	cfg.Terrain.Mix = []TerrainMix{{true, true, 0}}
+	if cfg.validate() == nil {
+		t.Error("weights adding up to 0 were accepted")
+	}
+}
