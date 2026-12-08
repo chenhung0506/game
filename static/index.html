@@ -5702,7 +5702,7 @@ function drawSilenced() {
 function artGengar(c, x, y, t, pose) {
   if (pose.gmax) { artGengarGmax(c, x, y, t, pose); return; }
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = Math.sin(t * 3.4) * 1.2 - mv;
-  const P = '#6d4ca3', PD = '#4b3277', PL = '#9373c9', EYE = '#e8362f';
+  const P = '#644497', PD = '#4b3277', PL = '#9373c9', PH = '#553a85', EYE = '#e8362f';
   c.save(); c.translate(x, y + bob);
   if (dir === 2) c.scale(-1, 1);
   if (pose.sneak) {
@@ -5719,12 +5719,14 @@ function artGengar(c, x, y, t, pose) {
   const sp = pts => { c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); pass ? c.fill() : c.stroke(); };
   const side = dir === 2 || dir === 3; // the side view faces right (dir 2 mirrors it)
   for (pass = 0; pass < 2; pass++) {
-    c.fillStyle = P; c.strokeStyle = '#3e2868'; c.lineWidth = 1.6; c.lineJoin = 'round';
+    c.fillStyle = P; c.strokeStyle = '#1f0f38'; c.lineWidth = 2.2; c.lineJoin = 'round';
     if (side) { // after the cartoon: a round body, a row of small spikes down the whole back, two ears, a short arm hanging at the front
       for (const [lx, m] of [[-8, -1], [9, 1]]) { // far leg, near leg: each a tall foot with three toes
         const lf = Math.max(0, sw * m) * 3;
-        so(lx, 12 - lf, 7, 17, 0);
+        c.fillStyle = PH; // feet and toes in the darker purple
+        so(lx, 12 - lf, 6.3, 17, 0);
         for (const k of [-1, 0, 1]) sp([[lx + k * 2.2 - 2.4, 26 - lf], [lx + k * 2.6 + 0.5, 30.5 - lf], [lx + k * 2.2 + 2.4, 26 - lf]]);
+        c.fillStyle = P;
       }
       const ex = y => 1 - 23 * Math.sqrt(Math.max(0, 1 - ((y + 1.5) / 26.5) ** 2)); // the back edge
       for (let y0 = -20; y0 < 21; y0 += 3.8) sp([[ex(y0) + 2, y0], [ex(y0 + 3.8) + 2, y0 + 3.8], [Math.min(ex(y0), ex(y0 + 3.8)) - 5.5, y0 - 0.5]]); // back spikes
@@ -5733,16 +5735,18 @@ function artGengar(c, x, y, t, pose) {
         } else {
       for (const m of [-1, 1]) {
         const lf = Math.max(0, sw * m) * 3, af = sw * m * 2.5;
-        so(m * 13, 12 - lf, 8, 17, 0); // foot
-        for (const k of [-1, 0, 1]) sp([[m * 13 + k * 2.2 - 2.4, 26 - lf], [m * 13 + k * 2.6, 30.5 - lf], [m * 13 + k * 2.2 + 2.4, 26 - lf]]); // three toes joined side by side
+        c.fillStyle = PH; // feet, toes, hands and fingers in the darker purple
+        so(m * 12.3, 12 - lf, 7.2, 17, 0); // foot
+        for (const k of [-1, 0, 1]) sp([[m * 12.3 + k * 2.2 - 2.4, 26 - lf], [m * 12.3 + k * 2.6, 30.5 - lf], [m * 12.3 + k * 2.2 + 2.4, 26 - lf]]); // three toes joined side by side
         c.save(); c.translate(m * 23, 0 + af); c.rotate(m * 0.525); // the raised hand: a palm with three joined fingers pointing up
         so(0, 0, 6.8, 9, 0);
         for (const k of [-1, 0, 1]) sp([[k * 2.86 - 3.08, -4.5], [k * 3.41, -11.74 + (k === 0 ? -0.65 : 0)], [k * 2.86 + 3.08, -4.5]]);
         c.restore();
+        c.fillStyle = P;
       }
       for (const [sx, h] of [[-12, 27], [-6, 32], [0, 36], [6, 32], [12, 27]]) sp([[sx - 6.5, -19], [sx, -h], [sx + 6.5, -19]]); // crown spikes
       for (const m of [-1, 1]) sp([[m * 20, -6], [m * 25, -34], [m * 5, -23]]); // ears
-      so(0, -4, 21, 24, 0); so(0, 6, 22, 19, 0); // body: head and belly in one, tall, round below
+      so(0, -4, 21, 24, 0); so(0, 6, 20, 19, 0); // body: head and belly in one, tall, round below
     }
   }
   const N = null;
@@ -5765,7 +5769,7 @@ function artGengar(c, x, y, t, pose) {
     c.closePath(); c.stroke();
   };
   if (side) { // the arm hangs down the front of the body, with a thin line round it
-    c.fillStyle = P; c.strokeStyle = '#4e3480'; c.lineWidth = 0.8; c.lineJoin = 'round';
+    c.fillStyle = PH; c.strokeStyle = '#1f0f38'; c.lineWidth = 0.8; c.lineJoin = 'round';
     c.beginPath(); c.ellipse(0, 9 + sw * 2, 7, 10.5, -0.12, 0, 7); c.fill(); c.stroke();
     for (const k of [-1, 0, 1]) { c.beginPath(); c.moveTo(0 + k * 3.6 - 2.4, 17 + sw * 2); c.lineTo(0 + k * 4, 22 + sw * 2); c.lineTo(0 + k * 3.6 + 2.4, 17 + sw * 2); c.closePath(); c.fill(); c.stroke(); }
   }
