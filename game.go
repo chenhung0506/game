@@ -271,6 +271,11 @@ type Player struct {
 	HopLeft float64 `json:"ot"`
 	HopCD   float64 `json:"ocd"`
 	Hops    int     `json:"hn"`
+	// Magikarp's Bubble Beam (bubblebeam.go): seconds of the beam left, how many bubbles it has blown, the full duration, the cooldown.
+	BubbleT    float64 `json:"bbt,omitempty"`
+	BubbleN    int     `json:"-"`
+	BubbleLeft float64 `json:"-"`
+	BubbleCD   float64 `json:"bbcd"`
 	// Gyarados: Surf (see stepGyarados). SurfT is the seconds of calling the wave left (rooted), SurfLeft the distance
 	// the wave still runs (> 0 = riding it), SurfX/SurfY the way it runs (unit vector, fixed at the press). WaveCD is
 	// its cooldown, TailCD the tail whip's.
@@ -473,6 +478,7 @@ const (
 	ballClone     = 16 // one of Greninja's clones: it stands still, has HP and a life time, and is thrown with when Greninja throws
 	ballWater     = 17 // one of Greninja's water shurikens: it flies straight at the foe, hurts what it touches and is spent
 	ballGiantStar = 18 // Greninja's giant water shuriken (its ultimate): it flies on, spinning, and bursts where it is stopped, pushing the foe back
+	ballBubble    = 19 // one of Magikarp's bubbles (Bubble Beam): it flies like a fire ball, then slows and drifts up and pops, knocking back what is near; it has HP like a fire ball
 	ballShadow    = 9  // Gengar's Shadow Ball in charge mode: it flies straight like the Electro Ball, bursts where it is stopped and drags the opponent in; it has HP
 )
 
@@ -776,6 +782,8 @@ func (g *Game) ballRadius(b *Ball) float64 {
 	switch b.K {
 	case ballFire:
 		return g.fireBreathOf(b.Ult).Radius
+	case ballBubble:
+		return g.cfg.Magikarp.BubbleBeam.Radius
 	case ballFirebird:
 		return g.cfg.Charizard.Gigantamax.Inferno.Radius
 	case ballLeaf:
@@ -817,6 +825,8 @@ func (g *Game) ballMass(b *Ball) float64 {
 	switch b.K {
 	case ballFire:
 		return g.fireBreathOf(b.Ult).Mass
+	case ballBubble:
+		return g.cfg.Magikarp.BubbleBeam.Mass
 	case ballFirebird:
 		return g.cfg.Charizard.Gigantamax.SeismicToss.Mass // heavy: a beam hardly moves it
 	case ballLeaf:
@@ -972,7 +982,7 @@ func (g *Game) Step(dt float64) []Event {
 				p.VineChargeT, p.VineT, p.VineRecT = 0, 0, 0
 				p.FrostT, p.FBeamT = 0, 0                              // Vulpix's spray and beam stop (a storm already running goes on, like Thunder)
 				p.DriftT, p.TwistT, p.TwistRecT, p.ArrowT = 0, 0, 0, 0 // Rowlet's drift and the tornado's charge stop (a tornado already let go goes on)
-				p.TailT = 0                                            // Gyarados's wind-up stops
+				p.TailT, p.BubbleT = 0, 0                              // Gyarados's wind-up stops, and so does a Magikarp's beam of bubbles
 				g.dropSurf(i)                                          // and it falls off its wave, which lets go of what it swept up
 				g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
 				p.GrDash = 0                                           // Greninja's X Slash run stops
@@ -1735,6 +1745,14 @@ func (g *Game) stepBalls(dt float64) []Event {
 			}
 			continue
 		}
+		if b.K == ballBubble {
+			ev, keep := g.stepBubble(&b, dt)
+			events = append(events, ev...)
+			if keep {
+				kept = append(kept, b)
+			}
+			continue
+		}
 		if b.K == ballFire {
 			if b.HP > 0 {
 				fb := g.fireBreathOf(b.Ult)
@@ -1844,6 +1862,8 @@ func (g *Game) ballDamage(b *Ball) int {
 	switch b.K {
 	case ballFire:
 		return g.fireBreathOf(b.Ult).Damage
+	case ballBubble:
+		return g.cfg.Magikarp.BubbleBeam.Damage
 	case ballFirebird:
 		return g.cfg.Charizard.Gigantamax.Inferno.BallDamage
 	case ballLeaf:

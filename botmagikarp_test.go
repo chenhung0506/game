@@ -28,10 +28,23 @@ func TestTheMagikarpBotHopsTowardsItsEvolutionWhenNothingIsComing(t *testing.T) 
 
 func TestTheMagikarpBotBacksOffAFoeThatIsClose(t *testing.T) {
 	b, g := karpBotScene(200, false)
-	g.P[0].HopCD = 3 // no hop to spend: only the stick
+	g.P[0].HopCD, g.P[0].BubbleCD = 3, 3 // no hop to spend and no beam: only the stick
 	in, _ := firstAct(b, g, 0, 8)
 	if in.DX >= 0 {
-		t.Fatalf("stick (%d,%d): it has nothing that hurts, so it should back away from a foe on its right", in.DX, in.DY)
+		t.Fatalf("stick (%d,%d): it has nothing that hurts right now, so it should back away from a foe on its right", in.DX, in.DY)
+	}
+}
+
+func TestTheMagikarpBotBlowsTheBubbleBeamOnAFoeInReachAndClosesInOtherwise(t *testing.T) {
+	b, g := karpBotScene(250, false)
+	g.P[0].HopCD = 3
+	if in, _ := firstAct(b, g, 0, 8); !in.Fire {
+		t.Fatalf("decision = %+v: want the beam on a foe within the bubbles' reach", in)
+	}
+	b, g = karpBotScene(550, false)
+	g.P[0].HopCD = 3
+	if in, _ := firstAct(b, g, 0, 8); in.Fire || in.DX <= 0 {
+		t.Fatalf("decision = %+v: want it to walk towards a foe out of the bubbles' reach while the beam is ready", in)
 	}
 }
 

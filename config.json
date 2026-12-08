@@ -559,6 +559,24 @@
       "cooldown": 4,
       "air_speed_first_half": 100,
       "air_speed_second_half": 30
+    },
+    "bubble_beam": {
+      "min_height": 0,
+      "max_height": 60,
+      "speed": 300,
+      "radius": 14,
+      "hp": 4,
+      "damage": 3,
+      "cooldown": 6,
+      "mass": 20,
+      "duration": 2,
+      "quantity": 12,
+      "random_offset_angle": 12,
+      "fly_length": 250,
+      "slow_duration": 0.8,
+      "rise_height": 30,
+      "explosion_radius": 80,
+      "knockback": 60
     }
   },
   "gyarados": {

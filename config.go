@@ -331,6 +331,29 @@ type FireBreathCfg struct {
 	Length            float64 `json:"length"`              // how far a fire ball flies
 }
 
+// BubbleBeamCfg is Magikarp's Bubble Beam: it works like Fire Breath (for `duration` seconds it blows `quantity` bubbles, evenly spaced,
+// each at the opponent's position when it leaves the mouth, turned by a random angle within +-random_offset_angle; one that touches the
+// opponent hurts it and pops), but a bubble that has flown `fly_length` slows down over `slow_duration` seconds to a stop while it
+// drifts up `rise_height`, and then pops: everyone within `explosion_radius` of it is knocked back `knockback`. The opponent's skills
+// wear a bubble's HP down, and one that is shot down is gone without popping.
+type BubbleBeamCfg struct {
+	Reach
+	Speed             float64 `json:"speed"`
+	Radius            float64 `json:"radius"`
+	HP                int     `json:"hp"`
+	Damage            int     `json:"damage"`              // per bubble that touches the opponent
+	Cooldown          float64 `json:"cooldown"`            // counted from the start of the beam
+	Mass              float64 `json:"mass"`                // see hyper_beam.mass
+	Duration          float64 `json:"duration"`            // seconds the beam lasts
+	Quantity          int     `json:"quantity"`            // bubbles in one beam
+	RandomOffsetAngle float64 `json:"random_offset_angle"` // degrees: each bubble is turned by a random angle in [-this, +this]
+	FlyLength         float64 `json:"fly_length"`          // how far a bubble flies at full speed before it slows down
+	SlowDuration      float64 `json:"slow_duration"`       // seconds it takes to slow to a stop (rising as it does) before it pops
+	RiseHeight        float64 `json:"rise_height"`         // how high it has drifted up when it pops (looks only: nothing is hit by height)
+	ExplosionRadius   float64 `json:"explosion_radius"`    // whoever is this close to a popping bubble (plus its body) is knocked back
+	Knockback         float64 `json:"knockback"`
+}
+
 // SeismicTossCfg is Charizard's Seismic Toss: Charizard, on fire, runs `length` along the aim at `speed`. The body it touches (within
 // `radius`) is caught and cannot move or act: Charizard flies up `high` with it, then slams it down for
 // `damage`, with the same shock as Snorlax's landing (drawn `radius` wide). The rise and the fall go at `speed`.
@@ -981,6 +1004,7 @@ type Config struct {
 			AirSpeedFirstHalf    float64 `json:"air_speed_first_half"`
 			AirSpeedSecondHalf   float64 `json:"air_speed_second_half"`
 		} `json:"jump"`
+		BubbleBeam BubbleBeamCfg `json:"bubble_beam"` // the small button (J): see BubbleBeamCfg
 	} `json:"magikarp"`
 	Gyarados struct {
 		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
@@ -1499,6 +1523,11 @@ func DefaultConfig() Config {
 	c.Magikarp.MaxHP, c.Magikarp.WalkSpeed, c.Magikarp.Radius, c.Magikarp.EvolveHops = 70, 150, 10, 5
 	c.Magikarp.Jump.Height, c.Magikarp.Jump.Duration, c.Magikarp.Jump.HighestPointDuration, c.Magikarp.Jump.Cooldown = 200, 2, 1, 3
 	c.Magikarp.Jump.AirSpeedFirstHalf, c.Magikarp.Jump.AirSpeedSecondHalf = 200, 100
+	mbb := &c.Magikarp.BubbleBeam
+	mbb.Reach = anyHeight
+	mbb.Speed, mbb.Radius, mbb.HP, mbb.Damage, mbb.Cooldown, mbb.Mass = 300, 14, 4, 3, 6, 20
+	mbb.Duration, mbb.Quantity, mbb.RandomOffsetAngle = 2, 12, 12
+	mbb.FlyLength, mbb.SlowDuration, mbb.RiseHeight, mbb.ExplosionRadius, mbb.Knockback = 250, 0.8, 30, 80, 60
 	c.Gyarados.MaxHP, c.Gyarados.WalkSpeed, c.Gyarados.Radius = 170, 130, 36
 	c.Gyarados.HyperBeam = c.Snorlax.HyperBeam // to start from: Snorlax's, which can then be told apart
 	c.Gyarados.Wave.Reach = Reach{MinHeight: 0, MaxHeight: 60}
@@ -1910,6 +1939,13 @@ func (c Config) validateSkills() error {
 		{"magikarp.jump.duration", c.Magikarp.Jump.Duration, 0},
 		{"magikarp.jump.air_speed_first_half", c.Magikarp.Jump.AirSpeedFirstHalf, 0},
 		{"magikarp.jump.air_speed_second_half", c.Magikarp.Jump.AirSpeedSecondHalf, 0},
+		{"magikarp.bubble_beam.speed", c.Magikarp.BubbleBeam.Speed, 0},
+		{"magikarp.bubble_beam.radius", c.Magikarp.BubbleBeam.Radius, 0},
+		{"magikarp.bubble_beam.hp", float64(c.Magikarp.BubbleBeam.HP), 0},
+		{"magikarp.bubble_beam.duration", c.Magikarp.BubbleBeam.Duration, 0},
+		{"magikarp.bubble_beam.quantity", float64(c.Magikarp.BubbleBeam.Quantity), 0},
+		{"magikarp.bubble_beam.slow_duration", c.Magikarp.BubbleBeam.SlowDuration, 0},
+		{"magikarp.bubble_beam.explosion_radius", c.Magikarp.BubbleBeam.ExplosionRadius, 0},
 		{"pikachu.thousand_volt.ring_radius", c.Pikachu.ThousandVolt.RingRadius, 0},
 		{"pikachu.thousand_volt.spread_speed", c.Pikachu.ThousandVolt.SpreadSpeed, 0},
 		{"pikachu.thousand_volt.count", float64(c.Pikachu.ThousandVolt.Count), 0},
@@ -2234,6 +2270,12 @@ func (c Config) validateSkills() error {
 		{"vulpix.frost_field.contact_damage", float64(c.Vulpix.FrostField.ContactDamage)},
 		{"magikarp.jump.highest_point_duration", c.Magikarp.Jump.HighestPointDuration},
 		{"magikarp.jump.cooldown", c.Magikarp.Jump.Cooldown},
+		{"magikarp.bubble_beam.damage", float64(c.Magikarp.BubbleBeam.Damage)},
+		{"magikarp.bubble_beam.cooldown", c.Magikarp.BubbleBeam.Cooldown},
+		{"magikarp.bubble_beam.mass", c.Magikarp.BubbleBeam.Mass},
+		{"magikarp.bubble_beam.fly_length", c.Magikarp.BubbleBeam.FlyLength},
+		{"magikarp.bubble_beam.rise_height", c.Magikarp.BubbleBeam.RiseHeight},
+		{"magikarp.bubble_beam.knockback", c.Magikarp.BubbleBeam.Knockback},
 		{"gyarados.wave.damage", float64(c.Gyarados.Wave.Damage)},
 		{"gyarados.wave.cooldown", c.Gyarados.Wave.Cooldown},
 		{"gyarados.wave.summon_duration", c.Gyarados.Wave.SummonDuration},
@@ -2508,6 +2550,7 @@ func (c Config) validateSkills() error {
 		"snorlax.hyper_beam":                 c.Snorlax.HyperBeam.Reach,
 		"gyarados.hyper_beam":                c.Gyarados.HyperBeam.Reach,
 		"charizard.fire_breath":              c.Charizard.FireBreath.Reach,
+		"magikarp.bubble_beam":               c.Magikarp.BubbleBeam.Reach,
 		"charizard.seismic_toss":             c.Charizard.SeismicToss.Reach,
 		"charizard.gigantamax.inferno":       c.Charizard.Gigantamax.Inferno.Reach,
 		"chikorita.leaf_slash":               c.Chikorita.LeafSlash.Reach,
@@ -2629,6 +2672,9 @@ func (c Config) validateSkills() error {
 	}
 	if a := c.Charizard.FireBreath.RandomOffsetAngle; !(a >= 0 && a <= 90) { // 0 = every fire ball flies straight at the target
 		return fmt.Errorf("charizard.fire_breath.random_offset_angle must be between 0 and 90, got %v", a)
+	}
+	if a := c.Magikarp.BubbleBeam.RandomOffsetAngle; !(a >= 0 && a <= 90) {
+		return fmt.Errorf("magikarp.bubble_beam.random_offset_angle must be between 0 and 90, got %v", a)
 	}
 	return nil
 }

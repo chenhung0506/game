@@ -5,7 +5,7 @@ import "math"
 // The Magikarp bot, and the Gyarados it turns into (one Bot plays both: the kind it was made for stays magikarp, the
 // body it steers is what decides, see Decide).
 //
-// Magikarp has nothing that hurts, so it keeps its distance, walking round the foe, and uses its jump two ways: to go
+// Magikarp's only attack is the Bubble Beam, so it keeps its distance, walking round the foe (closing in only to blow the beam when it is ready), and uses its jump two ways: to go
 // over what is about to hit it, and, when nothing is coming, to count landings towards the evolution as soon as it can.
 //
 // Gyarados surfs at the foe (straight at it: the wave runs where the foe stood at the press), always when the foe
@@ -31,8 +31,18 @@ func (b *Bot) magikarp(c *bctx) Input {
 	}
 	tx, ty := -c.uy*b.strafe, c.ux*b.strafe
 	var in Input
+	bb := g.cfg.Magikarp.BubbleBeam
+	reach := bb.FlyLength + bb.Speed*bb.SlowDuration/2 // as far as a bubble goes before it pops
+	ready := p.BubbleCD == 0 && p.BubbleT == 0 && p.HopLeft == 0 && bb.Reach.hits(f)
 	switch {
-	case c.dist < 420: // it cannot hurt the foe: back off
+	case p.BubbleT > 0: // a beam is on: keep it aimed from a distance
+		in = c.move(tx, ty)
+	case ready && c.dist > reach*0.8: // the beam is ready: close in until the bubbles reach
+		in = c.move(c.ux+tx*0.3, c.uy+ty*0.3)
+	case ready:
+		in = c.move(tx, ty)
+		in.Fire = true
+	case c.dist < 420: // nothing else hurts the foe: back off
 		in = c.move(-c.ux+tx*0.4, -c.uy+ty*0.4)
 	case c.dist > 620:
 		in = c.move(c.ux+tx*0.3, c.uy+ty*0.3)

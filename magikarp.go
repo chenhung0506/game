@@ -33,15 +33,16 @@ func (g *Game) stepMagikarp(i int, in Input, dt float64) []Event {
 			p.HopCD = 0
 		}
 	}
+	events = append(events, g.stepBubbleBeam(i, in, dt)...)
 	if p.Held { // caught: whoever holds it decides its height, and the jump does not count
 		p.HopLeft = 0
-		return nil
+		return events
 	}
 	if in.Skill && p.HopLeft == 0 && p.HopCD == 0 {
 		p.HopLeft, p.HopCD = mj.Duration, mj.Cooldown
 	}
 	if p.HopLeft == 0 {
-		return nil
+		return events
 	}
 	if p.HopLeft -= dt; p.HopLeft < 1e-9 { // down
 		p.HopLeft, p.Z = 0, 0
