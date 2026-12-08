@@ -2087,7 +2087,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.lineJoin = 'round'; c.lineCap = 'round';
   // the wings, behind the body: the arm bone goes up and out to a claw at the tip, the teal membrane hangs from it down to a scalloped edge, and an orange rim runs round the top and the outer edge
   for (const sd of [-1, 1]) {
-    c.save(); c.translate(sd * 7, -6.4); c.scale(sd / CZ_K, 1 / CZ_K); c.rotate(-0.05 - ang);
+    c.save(); c.translate(sd * 7, -3.4); c.scale(sd / CZ_K, 1 / CZ_K); c.rotate(-0.05 - ang);
     czWing(c, TE);
     c.restore();
   }
@@ -2115,9 +2115,10 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.fillStyle = CR; c.beginPath(); c.moveTo(-4.8, -30); c.lineTo(4.8, -30); c.bezierCurveTo(4.8, -6, 8, -3, 8, 8); c.bezierCurveTo(8, 17, 5.2, 22, 5.2, 30); c.lineTo(-5.2, 30); c.bezierCurveTo(-5.2, 22, -8, 17, -8, 8); c.bezierCurveTo(-8, -3, -4.8, -6, -4.8, -22); c.closePath(); c.fill(); c.restore();
   c.restore();
   // legs: the thigh the body's orange, the shin and foot darker; the feet lift in turn when walking
-  c.save(); c.translate(0, 14); c.scale(1.1, 1.1); c.translate(0, -14); // the legs 1.1 times as big
+  c.save(); c.translate(0, 14); c.scale(1.32, 1.32); c.translate(0, -14); // the legs 1.32 times as big
   for (const s of [-1, 1]) {
     const lift = Math.max(0, sw * s) * 3.4;
+    c.save(); c.translate(-s * 1.2, 0); // the legs a little closer together
     // a dark line on the outer side only (thigh, shin, foot), none where the leg joins the body or the other parts
     const outer = (cx, cy, rx, ry, d0, d1) => { c.beginPath(); for (let d = d0; d <= d1; d += 5) { const r = d * Math.PI / 180, px = cx + s * rx * Math.cos(r), py = cy + ry * Math.sin(r); d === d0 ? c.moveTo(px, py) : c.lineTo(px, py); } c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke(); };
     ov(c, s * 10.8, 23.8 - lift * 0.8, 4.66, 4.37, OD); outer(s * 10.8, 23.8 - lift * 0.8, 4.66, 4.37, -50, 60); // the shin's outer line goes under the foot and the thigh
@@ -2125,11 +2126,12 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
     ov(c, s * 10.2, 17.8 - lift * 0.5, 5.94, 7.26, O, 0, null); // the shin, the foot over it, then the thigh over the shin
     outer(s * 10.2, 17.8 - lift * 0.5, 5.94, 7.26, -45, 50); outer(s * 11, 27.4 - lift, 6.46, 3.23, -30, 100);
     for (const k of [-3, 0, 3]) poly(c, [[s * 11 + k - 1.1, 28.8 - lift], [s * 11 + k + 1.1, 28.8 - lift], [s * 11 + k + k * 0.1, 31.6 - lift]], CLAW, 'rgba(90,60,20,.5)');
+    c.restore();
   }
   c.restore();
   // the arms: an upper arm out to the elbow, a forearm back in, and a paw with its claws, held up in front of the chest
   for (const s of [-1, 1]) {
-    c.save(); c.translate(0, 0.6); c.translate(s * 9, -3); c.scale(0.9, 0.9); c.translate(-s * 9, 3); // each arm 0.9 times its size, about the shoulder
+    c.save(); c.translate(0, 0.6); c.translate(s * 9, -3); c.scale(1.08, 1.08); c.translate(-s * 9, 3); // each arm 1.08 times its size, about the shoulder
     const ar = -sw * s * 2.4, sx = s * 9, sy = -3, ex = s * 13.9, ey = 2.3 + ar * 0.5, hx = s * 11.3, hy = 7.5 + ar; // the arms swing against the legs
     ov(c, (sx + ex) / 2, (sy + ey) / 2, 6.6, 3.8, O, Math.atan2(ey - sy, ex - sx)); ov(c, (ex + hx) / 2, (ey + hy) / 2, 6.8, 3.6, O, Math.atan2(hy - ey, hx - ex));
     ov(c, ex, ey, 4.1, 4.1, O, 0, null); ov(c, hx, hy, 4.2, 3.6, O);
@@ -2138,7 +2140,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
     c.restore();
   }
   c.restore();
-  c.save(); c.translate(0, 1.5); c.translate(0, -10); c.scale(1.408, 1.408); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
+  c.save(); c.translate(0, 4.5); c.translate(0, -10); c.scale(1.408, 1.408); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
   c.restore();
 }
 
