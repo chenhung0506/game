@@ -5688,18 +5688,69 @@ function artGengar(c, x, y, t, pose) {
     c.restore(); return;
   }
   const back = dir === 1;
-  if (dir === 2 || dir === 3) c.scale(0.9, 1);
-  ov(c, -8, 22 - Math.max(0, sw) * 3, 6, 4, PD); ov(c, 8, 22 - Math.max(0, -sw) * 3, 6, 4, PD); // feet
-  for (const m of [-1, 1]) ov(c, m * 20, 7 + sw * m * 2.5, 5, 8.5, P, m * 0.35); // arms
-  for (const m of [-1, 0, 1]) poly(c, [[m * 12 - 4, 0], [m * 12 + 1, -17 - (m === 0 ? 3 : 0)], [m * 12 + 5, 0]], PD); // spikes along the back
-  ov(c, 0, 7, 19, 17, P); // body: head and belly in one
-  poly(c, [[-15, -6], [-17, -24], [-6, -12]], P); poly(c, [[15, -6], [17, -24], [6, -12]], P); // the ears
-  if (!back) {
-    ov(c, 0, 13, 11, 7, PL, 0, null);
-    for (const m of [-1, 1]) { ov(c, m * 7.5, -1, 4.8, 3.4, '#fff', m * 0.28); ov(c, m * 7.5, -0.6, 2.6, 2.6, EYE, 0, null); } // slanting red eyes
-    c.fillStyle = '#2b1442'; c.strokeStyle = '#1a0a2b'; c.lineWidth = 1.2; c.beginPath();
-    c.moveTo(-10, 6); c.quadraticCurveTo(0, 20, 10, 6); c.quadraticCurveTo(0, 9, -10, 6); c.closePath(); c.fill(); c.stroke(); // the grin
-    c.fillStyle = '#fff'; for (const tx of [-6, -2, 2, 6]) { c.beginPath(); c.moveTo(tx - 1.5, 7.2); c.lineTo(tx + 1.5, 7.2); c.lineTo(tx, 11); c.closePath(); c.fill(); }
+  // One flat purple silhouette: pass 0 strokes every part in the outline colour, pass 1 fills them all again, so only the edge against the
+  // background keeps a line (none between legs, arms, ears, spikes and body). The line matches the one round the teeth.
+  let pass = 0;
+  const so = (x, y, rx, ry, rot) => { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); pass ? c.fill() : c.stroke(); };
+  const sp = pts => { c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); pass ? c.fill() : c.stroke(); };
+  const side = dir === 2 || dir === 3; // the side view faces right (dir 2 mirrors it)
+  for (pass = 0; pass < 2; pass++) {
+    c.fillStyle = P; c.strokeStyle = '#3e2868'; c.lineWidth = 1.6; c.lineJoin = 'round';
+    if (side) { // after the cartoon: a round body, a row of small spikes down the whole back, two ears, a short arm hanging at the front
+      for (const [lx, m] of [[-8, -1], [9, 1]]) { // far leg, near leg: each a tall foot with three toes
+        const lf = Math.max(0, sw * m) * 3;
+        so(lx, 12 - lf, 7, 17, 0);
+        for (const k of [-1, 0, 1]) sp([[lx + k * 2.2 - 2.4, 26 - lf], [lx + k * 2.6 + 0.5, 30.5 - lf], [lx + k * 2.2 + 2.4, 26 - lf]]);
+      }
+      const ex = y => 1 - 23 * Math.sqrt(Math.max(0, 1 - ((y + 1.5) / 26.5) ** 2)); // the back edge
+      for (let y0 = -20; y0 < 21; y0 += 3.8) sp([[ex(y0) + 2, y0], [ex(y0 + 3.8) + 2, y0 + 3.8], [Math.min(ex(y0), ex(y0 + 3.8)) - 5.5, y0 - 0.5]]); // back spikes
+      sp([[-14, -16], [-8, -34], [1, -21]]); sp([[2, -20], [9, -35], [17, -17]]); // two ears
+      so(1, -1.5, 23, 26.5, 0); // one smooth ellipse, so the front line has no kink
+        } else {
+      for (const m of [-1, 1]) {
+        const lf = Math.max(0, sw * m) * 3, af = sw * m * 2.5;
+        so(m * 13, 12 - lf, 8, 17, 0); // foot
+        for (const k of [-1, 0, 1]) sp([[m * 13 + k * 2.2 - 2.4, 26 - lf], [m * 13 + k * 2.6, 30.5 - lf], [m * 13 + k * 2.2 + 2.4, 26 - lf]]); // three toes joined side by side
+        c.save(); c.translate(m * 23, 0 + af); c.rotate(m * 0.525); // the raised hand: a palm with three joined fingers pointing up
+        so(0, 0, 6.8, 9, 0);
+        for (const k of [-1, 0, 1]) sp([[k * 2.86 - 3.08, -4.5], [k * 3.41, -11.74 + (k === 0 ? -0.65 : 0)], [k * 2.86 + 3.08, -4.5]]);
+        c.restore();
+      }
+      for (const [sx, h] of [[-12, 27], [-6, 32], [0, 36], [6, 32], [12, 27]]) sp([[sx - 6.5, -19], [sx, -h], [sx + 6.5, -19]]); // crown spikes
+      for (const m of [-1, 1]) sp([[m * 20, -6], [m * 25, -34], [m * 5, -23]]); // ears
+      so(0, -4, 21, 24, 0); so(0, 6, 22, 19, 0); // body: head and belly in one, tall, round below
+    }
+  }
+  const N = null;
+  const eye = () => { // red eye: straight brow sloping down toward the middle, round belly below, black slit near the inner corner
+    c.fillStyle = EYE; c.beginPath(); c.moveTo(-7, -4.5); c.lineTo(6.5, 1.5); c.quadraticCurveTo(5, 8, -1, 7.5); c.quadraticCurveTo(-8, 6, -7, -4.5); c.closePath(); c.fill();
+    ov(c, 1.8, 2.8, 1.4, 3.4, '#1a0a2b', 0, N); ov(c, 2, 1.9, 0.7, 1.7, '#fff', 0, N);
+  };
+  const mouth = () => {
+    const top = x => 3.57 - (Math.abs(x) / 17) ** 2 * 3.57, bot = x => top(x) + 12 * (1 - (Math.abs(x) / 17) ** 4) * (0.95 - 0.05 * Math.abs(x) / 17); // mouth edges: corners curl up and come to a point
+    c.save(); c.beginPath(); c.moveTo(-17, top(-17));
+    for (let x = -17; x <= 17; x += 1) c.lineTo(x, top(x));
+    for (let x = 17; x >= -17; x -= 1) c.lineTo(x, bot(x));
+    c.closePath(); c.fillStyle = '#fff'; c.fill(); c.clip();
+    c.strokeStyle = '#2b1442'; c.lineWidth = 0.6; c.beginPath();
+    for (let k = 1; k <= 5; k++) { const tx = -17 + k * 34 / 6; c.moveTo(tx, 0); c.lineTo(tx, 30); }
+    c.stroke(); c.restore();
+    c.strokeStyle = '#2b1442'; c.lineWidth = 0.8; c.lineJoin = 'miter'; c.miterLimit = 10; c.beginPath(); c.moveTo(-17, top(-17));
+    for (let x = -17; x <= 17; x += 1) c.lineTo(x, top(x));
+    for (let x = 17; x >= -17; x -= 1) c.lineTo(x, bot(x));
+    c.closePath(); c.stroke();
+  };
+  if (side) { // the arm hangs down the front of the body, with a thin line round it
+    c.fillStyle = P; c.strokeStyle = '#4e3480'; c.lineWidth = 0.8; c.lineJoin = 'round';
+    c.beginPath(); c.ellipse(0, 9 + sw * 2, 7, 10.5, -0.12, 0, 7); c.fill(); c.stroke();
+    for (const k of [-1, 0, 1]) { c.beginPath(); c.moveTo(0 + k * 3.6 - 2.4, 17 + sw * 2); c.lineTo(0 + k * 4, 22 + sw * 2); c.lineTo(0 + k * 3.6 + 2.4, 17 + sw * 2); c.closePath(); c.fill(); c.stroke(); }
+  }
+  if (side) { // face on the front (right) half: one eye, the grin squeezed to fit
+    c.save(); c.translate(12, -14); c.scale(1.1, 1.1); eye(); c.restore(); // one of the front eyes
+    c.save(); c.beginPath(); c.ellipse(1, -1.5, 23, 26.5, 0, 0, 7); c.clip(); c.translate(25, 0); c.scale(1.1, 1.1); c.beginPath(); c.rect(-40, -10, 40, 60); c.clip(); mouth(); c.restore(); // cut by the body edge, so the upper lip reaches it and the lower one stops at it // the left half of the front grin: wide end out at the front, the pointed corner in
+  } else if (!back) {
+    for (const m of [-1, 1]) { c.save(); c.translate(m * 9, -12); c.scale(-m * 1.1, 1.1); eye(); c.restore(); }
+    mouth();
   }
   c.restore();
 }
@@ -7022,6 +7073,7 @@ function frameBody() {
       else if (f.t === 'infboom' || f.t === 'infpop') drawInfernoBoom(f);
       else if (f.t === 'ult') drawUltRing(f);
       else if (f.t === 'airhit' || f.t === 'waterhit') drawAirHit(f);
+      else if (f.t === 'bubblepop') drawBubblePop(f);
       else if (f.t === 'xslash') drawXSlash(f);
       else if (f.t === 'gsplit') drawGnSplit(f);
       else if (f.t === 'gstarboom') drawGnBoom(f);
@@ -7044,7 +7096,6 @@ function frameBody() {
       else if (f.t === 'lpunch') drawLightningFist(f);
       else if (f.t === 'lpbolt') drawLightningBolt(f);
       else if (f.t === 'gslam') drawGhostSlam(f);
-      else if (f.t === 'bubblepop') drawBubblePop(f);
       else if (f.t === 'lickhit') drawLickHit(f);
       else if (f.t === 'bite') drawBiteFx(f);
       else if (f.t === 'glacast') drawGlaciateArea(f);
