@@ -1,0 +1,76 @@
+name: Deploy
+
+# Manual only: Actions tab -> Deploy -> Run workflow (works from the GitHub mobile site).
+# Same steps as ./deploy.sh: test, then pull origin/main on the server and recreate the game container.
+# To deploy on every merge instead, add:  push: { branches: [main] }
+# (do not do that while you also run ./deploy.sh after each push: the container would be recreated twice).
+on:
+  workflow_dispatch:
+    inputs:
+      skip_tests:
+        description: Skip go vet / go test
+        type: boolean
+        default: false
+
+# Two deploys at once would race on the server's `git pull` and `docker-compose up`.
+concurrency:
+  group: deploy-game
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Deploy only what is on main, same rule as deploy.sh.
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Test
+        if: ${{ !inputs.skip_tests }}
+        run: |
+          go vet ./...
+          go test -race -timeout 300s ./...
+
+      - name: Set up SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Deploy
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          SHA: ${{ github.sha }}
+        run: |
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes "deployer@$HOST" "set -e
+          cd ~/game
+          git pull --ff-only
+          test \"\$(git rev-parse HEAD)\" = '$SHA' || { echo 'server is not at the commit being deployed' >&2; exit 1; }
+          cd ~/reverse-proxy/docker
+          /usr/local/bin/docker-compose up -d --build --force-recreate game
+          sleep 4
+          docker ps --filter name=^game\$ --format '{{.Names}} {{.Status}}'
+          docker logs --tail 2 game 2>&1
+          docker image prune -f >/dev/null || true
+          docker builder prune -f --filter until=24h >/dev/null || true" 2> >(grep -v bashrc >&2)
+
+      - name: Health check
+        run: |
+          for _ in 1 2 3 4 5; do
+            if curl -fsS --max-time 5 https://game.linch.uk/health; then echo; echo "deployed $GITHUB_SHA"; exit 0; fi
+            sleep 2
+          done
+          echo "deployed, but /health did not answer" >&2
+          exit 1
