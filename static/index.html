@@ -2078,7 +2078,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.lineJoin = 'round'; c.lineCap = 'round';
   // the wings, behind the body: the arm bone goes up and out to a claw at the tip, the teal membrane hangs from it down to a scalloped edge, and an orange rim runs round the top and the outer edge
   for (const sd of [-1, 1]) {
-    c.save(); c.translate(sd * 7, -9); c.scale(sd / CZ_K, 1 / CZ_K); c.rotate(-0.05 - ang);
+    c.save(); c.translate(sd * 7, -6.4); c.scale(sd / CZ_K, 1 / CZ_K); c.rotate(-0.05 - ang);
     czWing(c, TE);
     c.restore();
   }
@@ -2089,7 +2089,8 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.fillStyle = '#ffd84a'; c.beginPath(); c.moveTo(tx - 2.5, ty + 1); c.quadraticCurveTo(tx - 3, ty - 5 * fk, tx + 1, ty - 10 * fk); c.quadraticCurveTo(tx + 4, ty - 5 * fk, tx + 2.5, ty + 1); c.closePath(); c.fill();
   // the body, legs and arms a little bigger than before, about the hips so the neck stays under the head
   c.save(); c.translate(0, 14); c.scale(1.12, 1.12); c.translate(0, -14);
-  // the body: a slim egg, with the cream belly running up the chest and the throat
+  // the body: a slim egg, with the cream belly running up the chest and the throat; the torso is squashed (about the hips) so it is shorter
+  c.save(); c.translate(0, 14); c.scale(1, 0.88); c.translate(0, -14);
   ov(c, 0, 14, 16.4, 8.5, O); // the hips, round near the legs
   // neck, chest and belly in one: the sides run from under the head in one smooth curve out to the hips, and the cream down the front is one piece too, from the throat to the flat bottom of the belly
   const chest = () => { c.beginPath(); c.moveTo(-5.4, -17); c.lineTo(5.4, -17); c.bezierCurveTo(5.4, -7, 17, -3, 16.4, 14); c.lineTo(-16.4, 14); c.bezierCurveTo(-17, -3, -5.4, -7, -5.4, -17); c.closePath(); };
@@ -2098,6 +2099,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   ov(c, 0, 14, 12, 7.4, O, 0, null); // over the seam between the chest and the hips
   c.save(); chest(); c.moveTo(16.4, 14); c.ellipse(0, 14, 16.4, 8.5, 0, 0, 7); c.clip();
   c.fillStyle = CR; c.beginPath(); c.moveTo(-3.4, -17); c.lineTo(3.4, -17); c.bezierCurveTo(3.4, -6, 8, -3, 8, 8); c.bezierCurveTo(8, 17, 5.2, 22, 5.2, 30); c.lineTo(-5.2, 30); c.bezierCurveTo(-5.2, 22, -8, 17, -8, 8); c.bezierCurveTo(-8, -3, -3.4, -6, -3.4, -17); c.closePath(); c.fill(); c.restore();
+  c.restore();
   // legs: the thigh the body's orange, the shin and foot darker; the feet lift in turn when walking
   c.save(); c.translate(0, 14); c.scale(1.1, 1.1); c.translate(0, -14); // the legs 1.1 times as big
   for (const s of [-1, 1]) {
@@ -2109,7 +2111,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.restore();
   // the arms: an upper arm out to the elbow, a forearm back in, and a paw with its claws, held up in front of the chest
   for (const s of [-1, 1]) {
-    c.save(); c.translate(0, -2); c.translate(s * 9, -3); c.scale(0.9, 0.9); c.translate(-s * 9, 3); // each arm 0.9 times its size, about the shoulder
+    c.save(); c.translate(0, 0.6); c.translate(s * 9, -3); c.scale(0.9, 0.9); c.translate(-s * 9, 3); // each arm 0.9 times its size, about the shoulder
     const ar = -sw * s * 2.4, sx = s * 9, sy = -3, ex = s * 13.9, ey = 2.3 + ar * 0.5, hx = s * 11.3, hy = 7.5 + ar; // the arms swing against the legs
     ov(c, (sx + ex) / 2, (sy + ey) / 2, 6.6, 3.8, O, Math.atan2(ey - sy, ex - sx)); ov(c, (ex + hx) / 2, (ey + hy) / 2, 6.8, 3.6, O, Math.atan2(hy - ey, hx - ex));
     ov(c, ex, ey, 4.1, 4.1, O, 0, null); ov(c, hx, hy, 4.2, 3.6, O); // the elbow, and the paw
@@ -2117,7 +2119,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
     c.restore();
   }
   c.restore();
-  c.save(); c.translate(0, -4.4); czHeadFront(c); c.restore(); // the head a little higher
+  c.save(); c.translate(0, -1.5); c.translate(0, -10); c.scale(1.08, 1.08); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
   c.restore();
 }
 
