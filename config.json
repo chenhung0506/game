@@ -98,7 +98,7 @@
     "radius": 30,
     "ice_punch": {
       "min_height": 0, "max_height": 60, "charge_duration": 0.2, "recharge_duration": 0.5, "cooldown": 5,
-      "speed": 850, "distance": 300, "radius": 60, "freeze_duration": 1.5, "damage": 10, "mass": 150
+      "speed": 850, "distance": 300, "radius": 55, "freeze_duration": 1.7, "damage": 10, "mass": 150
     },
     "jump": {
       "min_height": 0, "max_height": 12, "height": 100,
@@ -154,7 +154,7 @@
       "min_height": 0,
       "max_height": 40,
       "speed": 400,
-      "radius": 80,
+      "radius": 75,
       "damage": 30,
       "cooldown": 7,
       "length": 330,
@@ -200,7 +200,7 @@
         "random_offset_angle": 9, "length": 650
       },
       "seismic_toss": {
-        "min_height": 0, "max_height": 60, "speed": 430, "radius": 160, "damage": 30,
+        "min_height": 0, "max_height": 60, "speed": 430, "radius": 60, "damage": 30,
         "cooldown": 7, "length": 450, "high": 400, "mass": 100, 
         "fire_radius": 380,
         "fire_duration": 8,
@@ -563,7 +563,7 @@
   },
   "gyarados": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "hp_percent": 2.5,
+    "hp_percent": 2,
     "walk_speed": 130,
     "radius": 75,
     "wave": {
