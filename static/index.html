@@ -2092,26 +2092,26 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
     c.restore();
   }
   // the tail curls up and out to the side, over the wing,, with the flame on its tip
-  bezTail(c, [6, 16, 22, 24, 34, 12, 30, -3], 12.6, 5.6, OUTLINE); bezTail(c, [6, 16, 22, 24, 34, 12, 30, -3], 10.6, 4.2, O); // the paler stripe runs only along the lower edge of the tail, as on the side view
-  { const P = [6, 16, 22, 24, 34, 12, 30, -3], q = (u) => { const m = 1 - u; return [m * m * m * P[0] + 3 * m * m * u * P[2] + 3 * m * u * u * P[4] + u * u * u * P[6], m * m * m * P[1] + 3 * m * m * u * P[3] + 3 * m * u * u * P[5] + u * u * u * P[7]]; };
+  bezTail(c, [6, 16, 24, 28, 41, 14, 36, -11], 19.2, 6.4, OUTLINE); bezTail(c, [6, 16, 24, 28, 41, 14, 36, -11], 17, 4.8, O); // the paler stripe runs only along the lower edge of the tail, as on the side view
+  { const P = [6, 16, 24, 28, 41, 14, 36, -11], q = (u) => { const m = 1 - u; return [m * m * m * P[0] + 3 * m * m * u * P[2] + 3 * m * u * u * P[4] + u * u * u * P[6], m * m * m * P[1] + 3 * m * m * u * P[3] + 3 * m * u * u * P[5] + u * u * u * P[7]]; };
     c.strokeStyle = OL; c.lineCap = 'round';
-    for (let k = 0; k < 16; k++) { const u0 = 0.1 + k * 0.05, u1 = u0 + 0.05, um = (u0 + u1) / 2, a0 = q(u0), a1 = q(u1), l = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), nx = -(a1[1] - a0[1]) / l, ny = (a1[0] - a0[0]) / l, ws = 2.8 - 1.8 * um, off = (10.6 - 6.4 * um) / 2 - ws / 2 - 0.25;
+    for (let k = 0; k < 16; k++) { const u0 = 0.1 + k * 0.05, u1 = u0 + 0.05, um = (u0 + u1) / 2, a0 = q(u0), a1 = q(u1), l = Math.hypot(a1[0] - a0[0], a1[1] - a0[1]), nx = -(a1[1] - a0[1]) / l, ny = (a1[0] - a0[0]) / l, ws = 4.2 - 3.2 * um, off = (17 - 12.2 * um) / 2 - ws / 2 - 0.25;
       c.lineWidth = ws; c.beginPath(); c.moveTo(a0[0] + nx * off, a0[1] + ny * off); c.lineTo(a1[0] + nx * off, a1[1] + ny * off); c.stroke(); } }
-  const fk = 1 + 0.22 * Math.sin(t * 31) + 0.12 * Math.sin(t * 47), tx = 30, ty = -4;
+  const fk = 1 + 0.22 * Math.sin(t * 31) + 0.12 * Math.sin(t * 47), tx = 36, ty = -12;
   c.fillStyle = '#ff7a1a'; c.beginPath(); c.moveTo(tx - 5, ty + 2); c.quadraticCurveTo(tx - 6, ty - 8 * fk, tx + 1, ty - 17 * fk); c.quadraticCurveTo(tx + 7, ty - 8 * fk, tx + 5, ty + 2); c.closePath(); c.fill();
   c.fillStyle = '#ffd84a'; c.beginPath(); c.moveTo(tx - 2.5, ty + 1); c.quadraticCurveTo(tx - 3, ty - 5 * fk, tx + 1, ty - 10 * fk); c.quadraticCurveTo(tx + 4, ty - 5 * fk, tx + 2.5, ty + 1); c.closePath(); c.fill();
   // the body, legs and arms a little bigger than before, about the hips so the neck stays under the head
   c.save(); c.translate(0, 14); c.scale(1.12, 1.12); c.translate(0, -14);
   // the body: a slim egg, with the cream belly running up the chest and the throat; the torso is squashed (about the hips) so it is shorter
   c.save(); c.translate(0, 14); c.scale(1, 0.8); c.translate(0, -14);
-  ov(c, 0, 14, 16.4, 8.5, O); // the hips, round near the legs
+  ov(c, 0, 18, 16.4, 8.5, O); // the hips, round near the legs
   // neck, chest and belly in one: the sides run from under the head in one smooth curve out to the hips, and the cream down the front is one piece too, from the throat to the flat bottom of the belly
-  const chest = () => { c.beginPath(); c.moveTo(-7.6, -30); c.lineTo(7.6, -30); c.bezierCurveTo(7.6, -7, 17, -3, 16.4, 14); c.lineTo(-16.4, 14); c.bezierCurveTo(-17, -3, -7.6, -7, -7.6, -30); c.closePath(); };
+  const chest = () => { c.beginPath(); c.moveTo(-7.6, -30); c.lineTo(7.6, -30); c.bezierCurveTo(7.6, -7, 17, -3, 16.4, 18); c.lineTo(-16.4, 18); c.bezierCurveTo(-17, -3, -7.6, -7, -7.6, -30); c.closePath(); };
   c.fillStyle = O; c.strokeStyle = OUTLINE; c.lineWidth = 0.8; chest(); c.fill();
   
-  c.beginPath(); c.moveTo(-7.6, -30); c.bezierCurveTo(-7.6, -7, -17, -3, -16.4, 14); c.moveTo(7.6, -30); c.bezierCurveTo(7.6, -7, 17, -3, 16.4, 14); c.stroke();
-  ov(c, 0, 14, 12, 7.4, O, 0, null); // over the seam between the chest and the hips
-  c.save(); chest(); c.moveTo(16.4, 14); c.ellipse(0, 14, 16.4, 8.5, 0, 0, 7); c.clip();
+  c.beginPath(); c.moveTo(-7.6, -30); c.bezierCurveTo(-7.6, -7, -17, -3, -16.4, 18); c.moveTo(7.6, -30); c.bezierCurveTo(7.6, -7, 17, -3, 16.4, 18); c.stroke();
+  ov(c, 0, 18, 12, 7.4, O, 0, null); // over the seam between the chest and the hips
+  c.save(); chest(); c.moveTo(16.4, 18); c.ellipse(0, 18, 16.4, 8.5, 0, 0, 7); c.clip();
   c.fillStyle = CR; c.beginPath(); c.moveTo(-4.8, -30); c.lineTo(4.8, -30); c.bezierCurveTo(4.8, -6, 8, -3, 8, 8); c.bezierCurveTo(8, 17, 5.2, 22, 5.2, 30); c.lineTo(-5.2, 30); c.bezierCurveTo(-5.2, 22, -8, 17, -8, 8); c.bezierCurveTo(-8, -3, -4.8, -6, -4.8, -22); c.closePath(); c.fill(); c.restore();
   c.restore();
   // legs: the thigh the body's orange, the shin and foot darker; the feet lift in turn when walking
