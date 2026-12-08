@@ -66,7 +66,7 @@ func TestTerrainIsMirroredClearOfSpawnsAndNeverOverlaps(t *testing.T) {
 		for _, set := range [][]Rect{rects, rocksAt} {
 			for a := range set {
 				for b := a + 1; b < len(set); b++ {
-					if set[a].overlaps(set[b]) {
+					if set[a].overlaps(set[b]) && g.mirror(set[a]) != set[b] { // a pool may meet its own mirror image
 						t.Fatalf("seed %d: %v overlaps %v", seed, set[a], set[b])
 					}
 				}
@@ -292,6 +292,9 @@ func TestTerrainConfigIsChecked(t *testing.T) {
 		"rock hp":      func(c *Config) { c.Terrain.Rock.HP = 0 },
 		"rock count":   func(c *Config) { c.Terrain.Rock.Count = -1 },
 		"water widths": func(c *Config) { c.Terrain.Water.MinWidth = 0 },
+		"center clear": func(c *Config) { c.Terrain.CenterClear = -1 },
+		"water clear":  func(c *Config) { c.Terrain.Water.SpawnClear = -1 },
+		"edge snap":    func(c *Config) { c.Terrain.Water.EdgeSnap = -1 },
 	} {
 		cfg := DefaultConfig()
 		edit(&cfg)
@@ -334,5 +337,99 @@ func TestARockOnLavaIsNotBurntButSkillsStillHurtIt(t *testing.T) {
 	steps(g, 30)
 	if g.Balls[0].HP >= 30 {
 		t.Fatalf("a fire ball did not hurt the rock on lava: HP %d", g.Balls[0].HP)
+	}
+}
+
+// A pool may lie across the middle, running into its own mirror image (and so be one pool); lava and rocks still may not, and a pool still keeps off the spawn points.
+func TestAPoolMayRunIntoItsMirrorImage(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Terrain.Water.Count, cfg.Terrain.Water.SpawnClear = 1, 60
+	cfg.Terrain.Water.MinWidth, cfg.Terrain.Water.MaxWidth, cfg.Terrain.Water.MinLength, cfg.Terrain.Water.MaxLength = 240, 440, 160, 260
+	across := 0
+	for seed := uint64(0); seed < 300; seed++ {
+		g := NewGame(cfg)
+		g.rng = rand.New(rand.NewPCG(seed, 5))
+		g.Reset()
+		for _, r := range g.Terrain.Water {
+			for i := range g.P {
+				if sx, sy, _ := g.spawnAt(i); r.near(sx, sy, 60) {
+					t.Fatalf("seed %d: pool %v on spawn %d", seed, r, i)
+				}
+			}
+		}
+		if len(g.Terrain.Water) == 2 && g.Terrain.Water[0].overlaps(g.Terrain.Water[1]) {
+			across++
+		}
+	}
+	if across < 3 {
+		t.Fatalf("a pool ran into its mirror image in only %d of 300 rounds", across)
+	}
+	cfg.Terrain.Water.Count, cfg.Terrain.Lava.Count = 0, 1
+	for seed := uint64(0); seed < 100; seed++ {
+		g := NewGame(cfg)
+		g.rng = rand.New(rand.NewPCG(seed, 5))
+		g.Reset()
+		if l := g.Terrain.Lava; len(l) == 2 && l[0].overlaps(l[1]) {
+			t.Fatalf("seed %d: lava %v runs into its mirror image", seed, l)
+		}
+	}
+}
+
+// edge_snap 0 never moves a pool onto an edge.
+func TestWaterEdgeSnapZeroNeverMovesAPool(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Terrain.Water.Count, cfg.Terrain.Water.EdgeSnap = 1, 0
+	laid := 0
+	for seed := uint64(0); seed < 100; seed++ {
+		g := NewGame(cfg)
+		g.rng = rand.New(rand.NewPCG(seed, 9))
+		g.Reset()
+		for _, r := range g.Terrain.Water {
+			laid++
+			if r.X < 0 || r.Y < 0 || r.X+r.L > g.court.Length || r.Y+r.W > g.court.Width {
+				t.Fatalf("seed %d: pool %v was moved onto an edge with edge_snap 0", seed, r)
+			}
+		}
+	}
+	if laid < 100 {
+		t.Fatalf("only %d pools laid in 100 rounds", laid)
+	}
+}
+
+// center_clear keeps lava, pools and rocks off the middle of the court; without it they do lie there now and then.
+func TestCenterClearKeepsTheMiddleBare(t *testing.T) {
+	const d = 90.0
+	for _, clear := range []float64{0, d} {
+		cfg := terrainConfig()
+		cfg.Terrain.Water.SpawnClear, cfg.Terrain.Water.EdgeSnap = 20, 10
+		cfg.Terrain.Water.Count, cfg.Terrain.Lava.Count, cfg.Terrain.Rock.Count = 3, 3, 6
+		cfg.Terrain.CenterClear = clear
+		onMiddle := 0
+		for seed := uint64(0); seed < 300; seed++ {
+			g := NewGame(cfg)
+			g.rng = rand.New(rand.NewPCG(seed, 11))
+			g.Reset()
+			cx, cy := g.court.Length/2, g.court.Width/2
+			var at []Rect
+			at = append(at, g.Terrain.Lava...)
+			at = append(at, g.Terrain.Water...)
+			for _, b := range g.Balls {
+				if b.K == ballRock {
+					at = append(at, Rect{b.X - b.Rad, b.Y - b.Rad, 2 * b.Rad, 2 * b.Rad})
+				}
+			}
+			for _, r := range at {
+				if r.nearEllipse(cx, cy, d-5) {
+					onMiddle++
+					break
+				}
+			}
+		}
+		if clear == 0 && onMiddle == 0 {
+			t.Fatal("without center_clear nothing ever lay on the middle: the test does not cover it")
+		}
+		if clear > 0 && onMiddle != 0 {
+			t.Fatalf("center_clear %v: ground within the zone in %d of 300 rounds", clear, onMiddle)
+		}
 	}
 }

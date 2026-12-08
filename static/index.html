@@ -7025,7 +7025,9 @@ function drawTerrain() {
     const pad = seaPad();
     ctx.drawImage(bayArt, -pad, -pad, arena.w + 2 * pad, arena.h + 2 * pad);
   }
-  for (const r of tr.water || []) drawPool(r, t);
+  const pools = tr.water || [];
+  for (const r of pools) drawPool(r, t, 0, pools); // the beach round every pool first, then the water, so a pool that runs into another (its mirror image) is one water
+  for (const r of pools) drawPool(r, t, 1, pools);
   for (const r of tr.lava || []) drawLava(r, t);
 }
 // The bays, painted once on a layer the size of the sea. Each is a channel from the pool's mouth on the wall out into the shallows; its edges bend wide as they come to the shore, in round corners.
@@ -7088,14 +7090,23 @@ function drawBayRipples(r, t) { // the part of the water past the wall, which th
   });
 }
 function ellPath(r, grow) { ctx.beginPath(); ctx.ellipse(r.x + r.l / 2, r.y + r.w / 2, r.l / 2 + grow, r.w / 2 + grow, 0, 0, 7); }
-function drawPool(r, t) {
+function drawPool(r, t, pass, all) {
   const e = poolEdges(r), atWall = e.west || e.east || e.north || e.south;
   ctx.save();
   if (atWall) { ctx.beginPath(); ctx.rect(0, 0, arena.w, arena.h); ctx.clip(); } // what is past the wall is the bay's
-  ellPath(r, WET + 16); ctx.fillStyle = 'rgba(200,170,110,.30)'; ctx.fill(); // the beach going wet round it: the same bands, widths and colours as the bay's edge
-  ellPath(r, WET); ctx.fillStyle = '#d9c28c'; ctx.fill();
+  if (pass === 0) {
+    ellPath(r, WET + 16); ctx.fillStyle = 'rgba(200,170,110,.30)'; ctx.fill(); // the beach going wet round it: the same bands, widths and colours as the bay's edge
+    ellPath(r, WET); ctx.fillStyle = '#d9c28c'; ctx.fill();
+    ctx.restore();
+    return;
+  }
   ellPath(r, 0); ctx.fillStyle = POOL_COLOR; ctx.fill();
-  ellPath(r, 0); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = FOAM; ctx.stroke(); // the foam line
+  ctx.save(); // the foam line only where no other pool's water is: where two pools run together there is no shore between them
+  ctx.beginPath(); ctx.rect(-1e5, -1e5, 2e5, 2e5);
+  for (const o of all) if (o !== r) { ctx.moveTo(o.x + o.l, o.y + o.w / 2); ctx.ellipse(o.x + o.l / 2, o.y + o.w / 2, o.l / 2, o.w / 2, 0, 0, 7); }
+  ctx.clip('evenodd');
+  ellPath(r, 0); ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = FOAM; ctx.stroke();
+  ctx.restore();
   ellPath(r, 0); ctx.clip();
   const g = ctx.createLinearGradient(r.x, r.y, r.x + r.l, r.y + r.w); g.addColorStop(0, 'rgba(255,255,255,.22)'); g.addColorStop(0.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(10,60,100,.22)');
   ctx.fillStyle = g; ctx.fillRect(r.x, r.y, r.l, r.w);

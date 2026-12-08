@@ -3,8 +3,9 @@
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,
   "terrain": {
+    "center_clear": 30,
     "lava": { "count": 1, "min_length": 80, "max_length": 160, "min_width": 140, "max_width": 240, "damage_per_second": 12 },
-    "water": { "count": 2, "min_length": 160, "max_length": 260, "min_width": 240, "max_width": 440, "slow": 0.4 },
+    "water": { "count": 2, "min_length": 160, "max_length": 260, "min_width": 340, "max_width": 540, "slow": 0.4, "spawn_clear": 20, "edge_snap": 20 },
     "rock": { "count": 3, "radius": 50, "hp": 40 }
   },
   "court": {

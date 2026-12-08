@@ -7,7 +7,7 @@ import (
 
 // The court's terrain: every round (Reset) lays lava, pools and rocks at random, each placed together with its mirror
 // image through the middle of the court (a point reflection, so what is top-left also appears bottom-right) and so the
-// two sides get the same ground. Spawn points are kept clear, and lava, pools and rocks each keep clear of their own kind.
+// two sides get the same ground. Spawn points are kept clear, and lava, pools and rocks each keep clear of their own kind. A pool may run into its own mirror image (the two are then one pool across the middle).
 //
 // Lava and pools are flat ellipses (Terrain, sent with every snapshot): a character standing on them at ground level
 // burns, or is slowed. Skills fly over them untouched. A rock is a ball (ballRock, in Game.Balls) with no owner, which
@@ -37,6 +37,8 @@ func (z TerrainZoneCfg) validate(name string) error {
 
 // TerrainCfg is the three kinds of ground (config key `terrain`).
 type TerrainCfg struct {
+	// CenterClear keeps the very middle of the court bare: no lava, pool or rock comes within this distance of the middle point (0 = no such zone).
+	CenterClear float64 `json:"center_clear"`
 	// Lava burns a character standing on it at ground level `damage_per_second` HP a second. Not an attack: it gives nobody ultimate charge.
 	Lava struct {
 		TerrainZoneCfg
@@ -47,6 +49,11 @@ type TerrainCfg struct {
 	Water struct {
 		TerrainZoneCfg
 		Slow float64 `json:"slow"`
+		// SpawnClear is how far from a spawn point (the box's edge to the point) a pool stays: the other ground keeps 150 clear, but a pool that may lie
+		// across the middle needs less than that between the two spawn points (they are 400 apart). 0 lets a pool lie right up to one.
+		SpawnClear float64 `json:"spawn_clear"`
+		// EdgeSnap is how near an edge of the court a pool's box has to come to be moved onto that edge (see above); 0 never moves one.
+		EdgeSnap float64 `json:"edge_snap"`
 	} `json:"water"`
 	// Rock is a solid disc of `radius` and `hp` that nothing passes: not characters, not skills. Whatever wears projectiles down wears it down, and
 	// once its HP is gone it breaks and the way is open. `count` rocks are laid, each mirrored.
@@ -58,11 +65,20 @@ type TerrainCfg struct {
 }
 
 func (t TerrainCfg) validate() error {
+	if !(t.CenterClear >= 0 && t.CenterClear <= 1000) {
+		return fmt.Errorf("terrain.center_clear must be between 0 and 1000, got %v", t.CenterClear)
+	}
 	if err := t.Lava.validate("lava"); err != nil {
 		return err
 	}
 	if err := t.Water.validate("water"); err != nil {
 		return err
+	}
+	if !(t.Water.EdgeSnap >= 0 && t.Water.EdgeSnap <= 1000) {
+		return fmt.Errorf("terrain.water.edge_snap must be between 0 and 1000, got %v", t.Water.EdgeSnap)
+	}
+	if !(t.Water.SpawnClear >= 0 && t.Water.SpawnClear <= 1000) {
+		return fmt.Errorf("terrain.water.spawn_clear must be between 0 and 1000, got %v", t.Water.SpawnClear)
 	}
 	if !(t.Lava.DamagePerSecond >= 0 && t.Lava.DamagePerSecond <= 1000) {
 		return fmt.Errorf("terrain.lava.damage_per_second must be between 0 and 1000, got %v", t.Lava.DamagePerSecond)
@@ -81,6 +97,7 @@ func defaultTerrain() (t TerrainCfg) {
 	t.Lava.DamagePerSecond = 10
 	t.Water.TerrainZoneCfg = TerrainZoneCfg{MinLength: 250, MaxLength: 400, MinWidth: 200, MaxWidth: 300}
 	t.Water.Slow = 0.4
+	t.Water.SpawnClear, t.Water.EdgeSnap = terrainClear, waterEdgeSnap
 	t.Rock.Radius, t.Rock.HP = 40, 30
 	return t // no count: a config that says nothing has a bare court
 }
@@ -120,6 +137,12 @@ func (r Rect) has(x, y float64) bool {
 
 func (r Rect) overlaps(o Rect) bool {
 	return r.X < o.X+o.L && o.X < r.X+r.L && r.Y < o.Y+o.W && o.Y < r.Y+r.W
+}
+
+// nearEllipse is whether the point is within about d of the ellipse that fits the rectangle (the ellipse grown by d all round).
+func (r Rect) nearEllipse(x, y, d float64) bool {
+	dx, dy := (x-r.X-r.L/2)/(r.L/2+d), (y-r.Y-r.W/2)/(r.W/2+d)
+	return dx*dx+dy*dy <= 1
 }
 
 // near is whether the point is within d of the rectangle.
@@ -165,15 +188,18 @@ func (g *Game) layTerrain() {
 	if tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
 		return
 	}
-	var zones, rocks []Rect                   // a rock may stand on lava or in a pool; lava and pools do not overlap each other, and rocks do not overlap each other
-	free := func(r Rect, taken []Rect) bool { // clear of the spawn points and of what is laid of its kind, and of its own mirror image
+	var zones, rocks []Rect                                                      // a rock may stand on lava or in a pool; lava and pools do not overlap each other, and rocks do not overlap each other
+	free := func(r Rect, taken []Rect, mayMeetMirror bool, clear float64) bool { // clear of the spawn points and of what is laid of its kind, and (unless it may) of its own mirror image
 		m := g.mirror(r)
-		if r.overlaps(m) {
+		if !mayMeetMirror && r.overlaps(m) {
+			return false
+		}
+		if d := g.cfg.Terrain.CenterClear; d > 0 && r.nearEllipse(g.court.Length/2, g.court.Width/2, d) { // its mirror image is as near the middle as it is
 			return false
 		}
 		for _, o := range [2]Rect{r, m} {
 			for i := range g.P {
-				if sx, sy, _ := g.spawnAt(i); o.near(sx, sy, terrainClear) {
+				if sx, sy, _ := g.spawnAt(i); o.near(sx, sy, clear) {
 					return false
 				}
 			}
@@ -186,27 +212,31 @@ func (g *Game) layTerrain() {
 		return true
 	}
 	lay := func(z TerrainZoneCfg, water bool) []Rect {
+		clear := terrainClear
+		if water {
+			clear = tc.Water.SpawnClear
+		}
 		var out []Rect
 		for n := 0; n < z.Count; n++ {
 			for try := 0; try < terrainTries; try++ {
 				l := math.Min(math.Round(z.MinLength+g.rng.Float64()*(z.MaxLength-z.MinLength)), g.court.Length)
 				w := math.Min(math.Round(z.MinWidth+g.rng.Float64()*(z.MaxWidth-z.MinWidth)), g.court.Width)
 				r := Rect{math.Round(g.rng.Float64() * (g.court.Length - l)), math.Round(g.rng.Float64() * (g.court.Width - w)), l, w}
-				if water { // near an edge its middle moves onto the wall: half of it is in the court and half in the sea, which it joins
-					if r.X < waterEdgeSnap {
+				if water && tc.Water.EdgeSnap > 0 { // near an edge its middle moves onto the wall: half of it is in the court and half in the sea, which it joins
+					if r.X < tc.Water.EdgeSnap {
 						r.X = -r.L / 2
 					}
-					if g.court.Length-(r.X+r.L) < waterEdgeSnap {
+					if g.court.Length-(r.X+r.L) < tc.Water.EdgeSnap {
 						r.X = g.court.Length - r.L/2
 					}
-					if r.Y < waterEdgeSnap {
+					if r.Y < tc.Water.EdgeSnap {
 						r.Y = -r.W / 2
 					}
-					if g.court.Width-(r.Y+r.W) < waterEdgeSnap {
+					if g.court.Width-(r.Y+r.W) < tc.Water.EdgeSnap {
 						r.Y = g.court.Width - r.W/2
 					}
 				}
-				if free(r, zones) {
+				if free(r, zones, water, clear) { // a pool may run into its own mirror image: the two make one pool across the middle
 					m := g.mirror(r)
 					zones = append(zones, r, m)
 					out = append(out, r, m)
@@ -223,7 +253,7 @@ func (g *Game) layTerrain() {
 			x := math.Round(rr + g.rng.Float64()*(g.court.Length-2*rr))
 			y := math.Round(rr + g.rng.Float64()*(g.court.Width-2*rr))
 			r := Rect{x - rr, y - rr, 2 * rr, 2 * rr}
-			if free(r, rocks) {
+			if free(r, rocks, false, terrainClear) {
 				m := g.mirror(r)
 				rocks = append(rocks, r, m)
 				for _, c := range [2]Rect{r, m} {
