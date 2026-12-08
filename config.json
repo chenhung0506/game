@@ -6,8 +6,8 @@
     "mix": [ { "water": true, "lava": true, "weight": 40 }, { "water": true, "lava": false, "weight": 30 }, { "water": false, "lava": true, "weight": 30 } ],
     "center_clear": 30,
     "lava": { "count": 1, "min_length": 80, "max_length": 160, "min_width": 140, "max_width": 240, "damage_per_second": 15 },
-    "water": { "count": 2, "min_length": 160, "max_length": 260, "min_width": 340, "max_width": 540, "slow": 0.4, "spawn_clear": 20, "edge_snap": 20 },
-    "rock": { "count": 3, "radius": 50, "hp": 40 }
+    "water": { "count": 2, "min_length": 140, "max_length": 220, "min_width": 350, "max_width": 470, "slow": 0.4, "spawn_clear": 20, "edge_snap": 20 },
+    "rock": { "count": 3, "radius": 50, "hp": 30 }
   },
   "court": {
     "mobile": { "min_width": 600, "min_length": 1000, "max_width": 800, "max_length": 1200, "zoom_in_distance": 400, "zoom_out_distance": 400, "zoom_speed": 0.5, "sea_margin": 120, "gigantamax_zoom_out": true },
