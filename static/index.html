@@ -1987,13 +1987,13 @@ function czWing(c, TE) {
 // Charizard's head from the front, drawn on its own from the reference picture (also the outline the back view uses): an angular head, wide at the brows and
 // flaring to a point on each cheek, narrowing to the chin; two long horns that bow up and out; a long muzzle with the nostrils near the top; an open mouth like a dog's,
 // its line running back past the muzzle to the corners; narrow blue eyes under heavy brows that slant down to the middle. Lines are thin and symmetric.
-const CZ_FACE = 0.84;
+const CZ_FACE = 0.92;
 function czHeadPath(c, add) { // add: keep the path being built (for a clip that cuts the head out) instead of starting a new one
   if (!add) c.beginPath();
   c.moveTo(0, -35);
   c.bezierCurveTo(3.4, -35, 6.2, -34.4, 8, -32.6); c.lineTo(8.4, -28); c.lineTo(10.6, -22.4); c.lineTo(8.6, -18.6); // the sides of the skull line up with the outer lines of the horns
-  c.bezierCurveTo(6, -16.8, 4.7, -14.4, 4.3, -11.8); c.quadraticCurveTo(4.1, -10, 3.1, -10); // the jaw drops straight down and turns under the chin
-  c.lineTo(-3.1, -10); c.quadraticCurveTo(-4.1, -10, -4.3, -11.8); c.bezierCurveTo(-4.7, -14.4, -6, -16.8, -8.6, -18.6);
+  c.bezierCurveTo(5.2, -16.8, 3.9, -14.4, 3.5, -11.8); c.quadraticCurveTo(3.3, -10, 2.4, -10); // the jaw drops straight down and turns under the chin
+  c.lineTo(-2.4, -10); c.quadraticCurveTo(-3.3, -10, -3.5, -11.8); c.bezierCurveTo(-3.9, -14.4, -5.2, -16.8, -8.6, -18.6);
   c.lineTo(-10.6, -22.4); c.lineTo(-8.4, -28); c.lineTo(-8, -32.6);
   c.bezierCurveTo(-6.2, -34.4, -3.4, -35, 0, -35); c.closePath();
 }
@@ -2026,12 +2026,12 @@ function czHeadFront(c) {
   c.save(); czHeadPath(c); c.clip(); const fg = c.createLinearGradient(0, -35, 0, -28); fg.addColorStop(0, 'rgba(150,60,15,0)'); fg.addColorStop(1, 'rgba(150,60,15,.16)'); c.fillStyle = fg; c.beginPath(); c.moveTo(-9, -36); c.lineTo(9, -36); c.lineTo(8.4, -32.8); c.lineTo(1.2, -26.8); c.lineTo(-1.2, -26.8); c.lineTo(-8.4, -32.8); c.closePath(); c.fill(); c.restore(); // the forehead between the brows, darker, drawn over the horn roots so it runs on into them with no step
   c.save(); c.scale(0.92, 1); // the mouth, upper and lower, a little narrower
   // the mouth, open like a dog's: dark red, the pink tongue on the floor of it, a small fang each side at the front and one each side below
-  const mouth = () => { c.beginPath(); c.moveTo(-6.2, -19.6); c.bezierCurveTo(-5.9, -19.6, -5.2, -19.4, -4.7, -19); c.lineTo(-4.6, -16.6); c.quadraticCurveTo(-4.5, -15.8, -3.8, -15.8); c.lineTo(3.8, -15.8); c.quadraticCurveTo(4.5, -15.8, 4.6, -16.6); c.lineTo(4.7, -19); c.bezierCurveTo(5.2, -19.4, 5.9, -19.6, 6.2, -19.6); c.bezierCurveTo(5.4, -17.6, 4.2, -14.6, 3.5, -12.8); c.quadraticCurveTo(3.3, -11.1, 2.6, -11.1); c.lineTo(-2.6, -11.1); c.quadraticCurveTo(-3.3, -11.1, -3.5, -12.8); c.bezierCurveTo(-4.2, -14.6, -5.4, -17.6, -6.2, -19.6); c.closePath(); };
+  const mouth = () => { c.beginPath(); c.moveTo(-6.2, -19.6); c.bezierCurveTo(-5.9, -19.6, -5.2, -19.4, -4.7, -19); c.lineTo(-4.6, -16.6); c.quadraticCurveTo(-4.5, -15.8, -3.8, -15.8); c.lineTo(3.8, -15.8); c.quadraticCurveTo(4.5, -15.8, 4.6, -16.6); c.lineTo(4.7, -19); c.bezierCurveTo(5.2, -19.4, 5.9, -19.6, 6.2, -19.6); c.bezierCurveTo(4.9, -17.6, 3.6, -14.6, 2.9, -12.8); c.quadraticCurveTo(2.7, -11.1, 2, -11.1); c.lineTo(-2, -11.1); c.quadraticCurveTo(-2.7, -11.1, -2.9, -12.8); c.bezierCurveTo(-3.6, -14.6, -4.9, -17.6, -6.2, -19.6); c.closePath(); };
   mouth(); c.fillStyle = '#6e0f1c'; c.fill(); c.strokeStyle = DK; c.lineWidth = 0.4; c.stroke();
   c.save(); mouth(); c.clip();
-  ov(c, 0, -11.9, 2.3, 1.8, '#f0607a', 0, null); ov(c, 0, -12.5, 1.3, 0.55, '#ff9aaa', 0, null); c.strokeStyle = '#b8324a'; c.lineWidth = 0.25; c.beginPath(); c.moveTo(0, -13.4); c.lineTo(0, -11.9); c.stroke();
+  ov(c, 0, -11.9, 1.8, 1.8, '#f0607a', 0, null); ov(c, 0, -12.5, 1, 0.55, '#ff9aaa', 0, null); c.strokeStyle = '#b8324a'; c.lineWidth = 0.25; c.beginPath(); c.moveTo(0, -13.4); c.lineTo(0, -11.9); c.stroke();
   c.restore();
-  for (const s of [-1, 1]) poly(c, [[s * 3.4, -12.8], [s * 2.5, -11.15], [s * 3, -13.6]], '#fffaf0', 'rgba(90,60,20,.5)');
+  for (const s of [-1, 1]) poly(c, [[s * 2.8, -12.8], [s * 1.9, -11.15], [s * 2.4, -13.6]], '#fffaf0', 'rgba(90,60,20,.5)');
   // the upper mouth goes over the lower: the muzzle's tip, then the upper fangs, are drawn over the tongue and the lower fangs
   // the muzzle: long and pale, narrow between the eyes and wider at the mouth, the nostrils high on it
   const muzzle = () => { c.beginPath(); c.moveTo(-1.6, -26.8); c.lineTo(-4.2, -21.3); c.quadraticCurveTo(-4.9, -19.9, -4.9, -18.8); c.lineTo(-4.7, -17); c.quadraticCurveTo(-4.5, -15.4, -3.7, -15.4); c.lineTo(3.7, -15.4); c.quadraticCurveTo(4.5, -15.4, 4.7, -17); c.lineTo(4.9, -18.8); c.quadraticCurveTo(4.9, -19.9, 4.2, -21.3); c.lineTo(1.6, -26.8); c.closePath(); };
@@ -2048,18 +2048,17 @@ function czHeadFront(c) {
   // the line of the mouth goes on past the corner and up the cheek
   c.save(); czHeadPath(c); c.clip(); c.strokeStyle = DK; c.lineWidth = 0.4;
   for (const s of [-1, 1]) {
-    c.beginPath(); c.moveTo(s * 5.7, -19.7); c.bezierCurveTo(s * 7, -20, s * 7.5, -21, s * 7.7, -22.8); c.stroke();
     c.strokeStyle = 'rgba(120,45,10,.6)'; c.lineWidth = 0.35;
-    c.beginPath(); c.moveTo(s * 6.6, -24.4); c.quadraticCurveTo(s * 8.2, -23.6, s * 9, -22); c.stroke(); // under the eye, out to the cheek spike
     c.beginPath(); c.moveTo(s * 3.2, -33.8); c.quadraticCurveTo(s * 5, -33, s * 6.4, -31.8); c.stroke(); // the horn root
     c.strokeStyle = DK; c.lineWidth = 0.4;
   }
   c.restore();
   // the eyes: narrow, the outer corner raised, tucked right under the heavy brows that slant down to the middle
   for (const s of [-1, 1]) {
-    const eye = () => { c.beginPath(); c.moveTo(s * 2.1, -24.4); c.lineTo(s * 7.3, -27.9); c.quadraticCurveTo(s * 5.6, -21, s * 2.1, -24.4); c.closePath(); };
+    // the eyes follow a reference: rounded at the inner end, the lid rising to a sharp outer corner, a blunt slanted outer edge, the bottom a slow curve (the other eye is its mirror)
+    const eye = () => { c.beginPath(); c.moveTo(s * 2.1, -24); c.quadraticCurveTo(s * 2, -25, s * 3.4, -25.6); c.lineTo(s * 7.3, -27.9); c.lineTo(s * 6.5, -23.7); c.quadraticCurveTo(s * 4.2, -22.1, s * 2.9, -23); c.quadraticCurveTo(s * 2, -23.3, s * 2.1, -24); c.closePath(); };
     c.save(); eye(); c.fillStyle = '#fff'; c.fill(); c.clip();
-    ov(c, s * 4.3, -25, 1.9, 1.9, EYE, 0, null); ov(c, s * 4.3, -25, 0.95, 1.35, '#0e2430', 0, null); ov(c, s * 5, -25.6, 0.42, 0.42, '#fff', 0, null);
+    ov(c, s * 3.9, -24.5, 2, 2.1, EYE, 0, null); ov(c, s * 3.7, -24.4, 1, 1.45, '#0e2430', 0, null); ov(c, s * 4.5, -25.1, 0.42, 0.42, '#fff', 0, null);
     c.restore();
     c.fillStyle = 'rgba(255,222,170,.3)'; c.beginPath(); c.moveTo(s * 7.9, -32.5); c.lineTo(s * 1.2, -26.8); c.lineTo(s * 2.1, -24.4); c.lineTo(s * 7.3, -27.9); c.lineTo(s * 8.4, -28.4); c.lineTo(s * 8.4, -30.5); c.closePath(); c.fill(); // the paler skin above the eye, up to the dark forehead (no brow line)
     eye(); c.strokeStyle = DK; c.lineWidth = 0.4; c.stroke();
