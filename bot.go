@@ -1139,8 +1139,11 @@ func (b *Bot) ash(c *bctx) Input {
 		in.Kick = true
 		return in
 	}
-	if bp := g.cfg.Machamp.Gigantamax.BurstPunch; p.gigantamax() && p.BpCD == 0 && p.Z == 0 && !danger && c.dist <= bp.Distance+bp.Radius*0.7 && b.rng.Float64() < 0.6 { // the Burst Punch: the foe is inside the cylinder it will burst in
+	if bp := g.cfg.Machamp.Gigantamax.BurstPunch; p.gigantamax() && p.BpCD == 0 && p.Z == 0 && !danger && c.burstGap(bp) <= bp.Distance+bp.Radius*0.7 && (p.LpCD > 0 || c.rootedFor() >= bp.SlideDuration+bp.ChargeDuration) && b.rng.Float64() < 0.6 { // the Burst Punch (with the Lightning Punch ready it waits until that has pinned the foe down): the foe will be inside the cylinder it bursts in once the slide has taken it as near as it goes
 		in := c.stay()
+		if bp.SlideDistance > 0 && bp.SlideDuration > 0 {
+			in = c.move(c.ux, c.uy) // the slide goes along the stick: at the foe, not away from it
+		}
 		in.Skill = true
 		return in
 	}
@@ -1456,4 +1459,12 @@ func (b *Bot) gengarGmax(c *bctx, danger bool) Input {
 		return c.move(c.ux+tx*0.3, c.uy+ty*0.3)
 	}
 	return c.move(tx, ty)
+}
+
+// burstGap is how far the foe is from the Burst Punch's caster once its slide (toward the foe, a fixed distance) is over.
+func (c *bctx) burstGap(bp BurstPunchCfg) float64 {
+	if bp.SlideDistance > 0 && bp.SlideDuration > 0 {
+		return math.Abs(c.dist - bp.SlideDistance)
+	}
+	return c.dist
 }

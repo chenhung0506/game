@@ -1411,3 +1411,37 @@ func TestSnorlaxBeamsAFreeOpponentInTheBeamsLengthWithoutWaitingForAPunch(t *tes
 		t.Fatalf("decision = %+v (pressed %v), want the Hyper Beam", in, ok)
 	}
 }
+
+func TestGmaxMachampSlidesTowardTheFoeIntoItsBurstPunch(t *testing.T) {
+	cfg := DefaultConfig()
+	bp := &cfg.Machamp.Gigantamax.BurstPunch
+	bp.SlideDistance, bp.SlideDuration = 250, 0.25
+	for _, dx := range []float64{-300, 300} { // the foe on either side: the stick must point at it so the slide closes in
+		g := duel(cfg, machamp, snorlax)
+		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 1000, 500, 1000+dx, 500
+		g.P[0].GmaxT, g.P[0].LpCD = 10, 99 // the Lightning Punch is spent
+		g.P[1].JumpCD = 99
+		in, ok := firstAct(newBot(machamp, 1), g, 0, 300)
+		if !ok || !in.Skill || float64(in.DX)*dx <= 0 {
+			t.Fatalf("foe at %+v: decision = %+v (pressed %v), want the Burst Punch with the stick toward the foe", dx, in, ok)
+		}
+	}
+}
+
+func TestGmaxMachampPinsTheFoeWithTheLightningPunchBeforeTheBurstPunch(t *testing.T) {
+	cfg := DefaultConfig()
+	bp := &cfg.Machamp.Gigantamax.BurstPunch
+	bp.SlideDistance, bp.SlideDuration, bp.ChargeDuration = 250, 0.25, 0.5
+	cfg.Machamp.Gigantamax.LightningPunch.Distance = 350
+	g := duel(cfg, machamp, snorlax)
+	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 1000, 500, 1400, 500 // out of the Lightning Punch's reach, in the Burst Punch's
+	g.P[0].GmaxT = 10
+	g.P[1].JumpCD = 99
+	if in, ok := firstAct(newBot(machamp, 1), g, 0, 300); ok && in.Skill {
+		t.Fatalf("decision = %+v: the Burst Punch should wait while the Lightning Punch is ready and the foe is free", in)
+	}
+	g.P[1].ParalyzeT = 2 // the lightning has pinned it
+	if in, ok := firstAct(newBot(machamp, 1), g, 0, 300); !ok || !in.Skill {
+		t.Fatalf("decision = %+v (pressed %v), want the Burst Punch on a pinned foe", in, ok)
+	}
+}
