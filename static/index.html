@@ -1987,7 +1987,7 @@ function czWing(c, TE) {
 // Charizard's head from the front, drawn on its own from the reference picture (also the outline the back view uses): an angular head, wide at the brows and
 // flaring to a point on each cheek, narrowing to the chin; two long horns that bow up and out; a long muzzle with the nostrils near the top; an open mouth like a dog's,
 // its line running back past the muzzle to the corners; narrow blue eyes under heavy brows that slant down to the middle. Lines are thin and symmetric.
-const CZ_FACE = 0.92;
+const CZ_FACE = 1.0;
 function czHeadPath(c, add) { // add: keep the path being built (for a clip that cuts the head out) instead of starting a new one
   if (!add) c.beginPath();
   c.moveTo(0, -35);
