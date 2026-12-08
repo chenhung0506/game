@@ -42,16 +42,12 @@ func (g *Game) inRing(p *Player) bool {
 }
 
 // refundRing gives slot i back most of its charge when its gathering is broken inside `ring_duration`: (1 - ring_interrupt_loss) x max, and the
-// ultimate is not used up. Call it before the gathering state is cleared. With a loss of 1 nothing is given back. `wipe` is a break by a Surf wave or
-// a Seismic Toss: the charge goes to 0 whatever the loss is, and the ultimate can be charged again from nothing.
-func (g *Game) refundRing(i int, wipe bool) {
+// ultimate is not used up. Call it before the gathering state is cleared. With a loss of 1 nothing is given back. Every break is the same, a Surf wave or a Seismic Toss
+// included.
+func (g *Game) refundRing(i int) {
 	p := &g.P[i]
 	u, ok := g.cfg.ultimateOf(p.Kind)
 	if !ok || !g.inRing(p) {
-		return
-	}
-	if wipe {
-		p.Charge, g.UltUsed[i] = 0, false
 		return
 	}
 	if g.cfg.RingInterruptLoss >= 1 {
