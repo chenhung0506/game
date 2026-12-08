@@ -531,6 +531,15 @@ function drawCards() {
     c.save(); c.translate(cvs.width / 2, cvs.height / 2 + (k === 2 ? 22 : 6)); c.scale(k === 2 ? 1.6 : 2.4, k === 2 ? 1.6 : 2.4); // the big wings need room
     art(c, k, 0, 0, t, k === 2 && Math.sin(t * 0.8) > 0.2 ? 1 : 0); // Charizard now and then beats its wings hard
     c.restore();
+    if (k === 1) { // Snorlax standing about: a few Zs drift up from its head
+      c.save(); c.textAlign = 'center'; c.lineJoin = 'round';
+      for (let n = 0; n < 3; n++) {
+        const ph = (t * 0.5 + n / 3) % 1, x = cvs.width * 0.62 + ph * 18 + Math.sin(ph * 6 + n) * 3, y = cvs.height * 0.34 - ph * 28, fs = 9 + 11 * ph;
+        c.font = `bold ${fs}px system-ui`; c.lineWidth = 3; c.strokeStyle = `rgba(20,40,70,${1 - ph})`; c.fillStyle = `rgba(200,230,255,${1 - ph * 0.8})`;
+        c.strokeText('Z', x, y); c.fillText('Z', x, y);
+      }
+      c.restore();
+    }
   });
 }
 

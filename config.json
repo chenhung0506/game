@@ -175,12 +175,12 @@
       "inferno": {
         "min_height": 0,
         "max_height": 60,
-        "summon_duration": 1.8,
+        "summon_duration": 1.2,
         "sky_height": 250,
-        "dive_speed": 400,
-        "lock_distance": 750,
+        "dive_speed": 350,
+        "lock_distance": 350,
         "explosion_radius": 220,
-        "damage": 30,
+        "damage": 25,
         "launch_height": 150,
         "launch_duration": 0.8,
         "cooldown": 14,
@@ -548,35 +548,35 @@
     "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 420, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 20, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
   },
   "magikarp": {
-    "hp_percent": 1.25,
+    "hp_percent": 1.20,
     "walk_speed": 95,
     "radius": 10,
     "evolve_hops": 3,
     "jump": {
-      "height": 160,
-      "duration": 0.9,
+      "height": 140,
+      "duration": 0.7,
       "highest_point_duration": 0.3,
-      "cooldown": 4,
+      "cooldown": 6,
       "air_speed_first_half": 100,
       "air_speed_second_half": 30
     },
     "bubble_beam": {
       "min_height": 0,
       "max_height": 60,
-      "speed": 300,
+      "speed": 250,
       "radius": 14,
       "hp": 4,
-      "damage": 3,
+      "damage": 1,
       "cooldown": 6,
       "mass": 20,
       "duration": 2,
-      "quantity": 12,
-      "random_offset_angle": 12,
+      "quantity": 50,
+      "random_offset_angle": 15,
       "fly_length": 250,
-      "slow_duration": 0.8,
-      "rise_height": 30,
+      "slow_duration": 0.7,
+      "rise_height": 50,
       "explosion_radius": 80,
-      "knockback": 60
+      "knockback": 10
     }
   },
   "gyarados": {
@@ -867,7 +867,7 @@
       "lightning_punch": {
         "min_height": 0,
         "max_height": 200,
-        "charge_duration": 1,
+        "charge_duration": 0.8,
         "distance": 350,
         "radius": 120,
         "damage": 15,
