@@ -157,6 +157,7 @@ type Player struct {
 	PunchDY      float64 `json:"udy"`
 	PunchCD      float64 `json:"pcd"` // counted from the moment the charge starts
 	PunchID      int     `json:"-"`   // counts the punches, so one punch hits a ball once
+	AtkID        int     `json:"-"`   // the number (Game.newAttack) of the Volt Tackle dash or the lick going on, so it hurts a solid once
 	PunchHit     bool    `json:"-"`
 	FrozenT      float64 `json:"fz"` // seconds left frozen: no moving, no skills
 
@@ -532,7 +533,8 @@ type Ball struct {
 	AnchorX   float64         `json:"ax,omitempty"` // thousand volt: where it finished flying out, which the line to its Pikachu runs through
 	AnchorY   float64         `json:"ay,omitempty"`
 	Hits      int             `json:"-"`            // thousand volt: how many times it has touched a foe or a pillar, stone or rock of theirs
-	SolidCD   float64         `json:"-"`            // thousand volt: until it may wear down a pillar, stone or rock again (rehit_interval)
+	SolidCD   float64         `json:"-"`            // thousand volt: until it may wear down a pillar, stone or rock again (rehit_interval); a solid: until a beam may hurt it again
+	LastAtk   int             `json:"-"`            // a solid: the last one-shot attack (Game.newAttack) that hurt it
 	SolidHit  bool            `json:"-"`            // thousand volt: it has touched one already (with rehit_interval 0 that is the only time)
 	Burst     *[maxSlots]bool `json:"-"`            // thousand volt: the foes the explosions of its cast have hurt already (shared by the bolts of one cast)
 	Prey      int             `json:"-"`            // tornado: the slot it holds plus one (0: not recorded, whichever foe it is holding)
@@ -593,6 +595,7 @@ const (
 const maxSlots = 4
 
 type Game struct {
+	atkSeq  int           // the last number newAttack gave
 	ultNow  bool          // the damage being dealt is an ultimate's (ultimateDamage)
 	ultLost [maxSlots]int // per slot, the HP it lost this tick to ultimates
 	hpAdj   [maxSlots]int // per slot, the HP this tick's change of form added or took away (rescaleHP)
@@ -1065,7 +1068,7 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			n := math.Hypot(dx, dy)
 			p.DashX, p.DashY = dx/n, dy/n
-			p.DashT, p.VoltHit = vt.Duration, false
+			p.DashT, p.VoltHit, p.AtkID = vt.Duration, false, g.newAttack()
 			if p.VoltLeft == 0 {
 				p.VoltLeft, p.VoltT = vt.MaxUses, vt.UseWindow
 			}
@@ -1318,6 +1321,7 @@ func (g *Game) Step(dt float64) []Event {
 			if p.DashT -= step; p.DashT < 1e-9 {
 				p.DashT = 0
 			}
+			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.Damage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r }) // the body wears down what it runs into
 			for _, j := range g.foes(i) {
 				if foe := &g.P[j]; !p.VoltHit && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
 					events = append(events, g.contact(i, j, vt.Mass)...)
@@ -1497,6 +1501,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 		if solid(b.K) {
 			if b.HP > 0 {
 				b.GrindCD = math.Max(0, b.GrindCD-dt)
+				b.SolidCD = math.Max(0, b.SolidCD-dt)
 				if !b.Carried && b.Z > 0 { // let go: it comes back down
 					b.Z = math.Max(0, b.Z-g.cfg.Rowlet.Tornado.LiftHeight/twirlFallTime*dt)
 				}

@@ -109,12 +109,15 @@ func (g *Game) stepLick(i int, dt float64) ([]Event, bool) {
 			p.LickX, p.LickY = ux, uy // the tongue follows the foe while it gathers
 		}
 		if p.LickT -= dt; p.LickT < 1e-9 {
-			p.LickPhase, p.LickT = lickOut, 0
+			p.LickPhase, p.LickT, p.AtkID = lickOut, 0, g.newAttack()
 			events = append(events, Event{T: "lick", X: p.X, Y: p.Y, R: lk.Length, DX: p.LickX, DY: p.LickY, S: i})
 		}
 	}
 	if p.LickPhase == lickOut {
 		p.LickD = math.Min(p.LickD+lk.Speed*dt, lk.Length)
+		g.hurtSolidsOnce(i, p.AtkID, lk.Reach, lk.Damage, func(x, y, r float64) bool { // the tongue wears down what it touches on the way out, once
+			return segDist(x, y, p.X, p.Y, p.X+p.LickX*p.LickD, p.Y+p.LickY*p.LickD) <= lk.Width/2+r
+		})
 		if j, ok := g.tongueTouches(i, p.LickD); ok {
 			events = append(events, g.lickHit(i, j)...)
 		} else if p.LickD >= lk.Length-1e-9 {

@@ -599,11 +599,11 @@
       "speed": 550,
       "distance": 800,
       "width": 180,
-      "damage": 15,
       "lift_height": 60,
       "carry_interval": 0.3,
       "carry_damage": 3,
-      "landing_damage": 15
+      "damage": 5,
+      "landing_damage": 10
     },
     "tail_whip": {
       "min_height": 0,
@@ -613,7 +613,8 @@
       "length": 250,
       "knockback": 140,
       "stun_duration": 1.5,
-      "cooldown": 5
+      "cooldown": 5,
+      "damage": 10
     },
     "whirlpool": {
       "min_height": 0,

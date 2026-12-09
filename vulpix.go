@@ -66,6 +66,9 @@ func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 			if touched {
 				g.hit(foe, fs.ContactDamage)
 			}
+			if g.hurtSolids(i, fs.Reach, fs.ContactDamage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= fs.Radius+r }) {
+				touched = true // an iceberg that runs into a pillar, stone or rock bursts on it as on a body
+			}
 			if p.FrostT -= step; touched || p.FrostT < 1e-9 {
 				p.FrostT = 0
 				events = append(events, Event{T: "iceburst", X: p.X, Y: p.Y, R: fs.ExplosionRadius})
@@ -166,6 +169,13 @@ func (g *Game) beamHits(i int) []Event {
 			first, at = j, t
 		}
 	}
+	end := at
+	if first < 0 {
+		end = l
+	}
+	g.hurtSolidsEvery(i, fb.Reach, fb.Damage, fb.Interval, func(x, y, r float64) bool { // the beam wears down what stands in its band, as far as it reaches
+		return segDist(x, y, p.X, p.Y, p.X+ux*end, p.Y+uy*end) <= fb.Width/2+r
+	})
 	if first < 0 {
 		return nil
 	}

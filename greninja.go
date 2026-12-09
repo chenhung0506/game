@@ -277,6 +277,11 @@ func (g *Game) giantBlast(b *Ball) []Event {
 	gs := g.cfg.Greninja.GiantShuriken
 	defer g.ultimateDamage()()
 	events := []Event{{T: "gstarboom", X: b.X, Y: b.Y, R: gs.ExplosionRadius}}
+	boom := gs.ExplosionDamage
+	if b.Clone {
+		boom = gs.CloneExplosionDamage
+	}
+	g.hurtSolids(b.Owner, gs.Reach, boom, circle(b.X, b.Y, gs.ExplosionRadius))
 	for _, j := range g.foes(b.Owner) {
 		foe := &g.P[j]
 		if !gs.Reach.hits(foe) || math.Hypot(foe.X-b.X, foe.Y-b.Y) > gs.ExplosionRadius+g.radius(j) {

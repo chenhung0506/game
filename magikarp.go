@@ -139,10 +139,12 @@ func (g *Game) whip(i int) []Event {
 		dx, dy := other.X-p.X, other.Y-p.Y
 		d := math.Hypot(dx, dy)
 		if tw.Reach.hits(other) && d <= tw.Length+g.radius(j) && (d < 1e-9 || (dx*ux+dy*uy)/d >= math.Cos(tw.Angle/2*math.Pi/180)) {
+			g.hit(other, tw.Damage)
 			g.knockBack(p.X, p.Y, other, tw.Knockback, ux, uy)
 			g.stun(other, tw.StunDuration)
 		}
 	}
+	g.hurtClones(i, tw.Reach, tw.Damage, fan(p.X, p.Y, ux, uy, tw.Length, tw.Angle))
 	return []Event{{T: "tail", X: p.X, Y: p.Y, R: tw.Length, DX: ux, DY: uy}}
 }
 

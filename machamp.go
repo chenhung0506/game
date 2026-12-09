@@ -416,6 +416,7 @@ func (g *Game) lightningPunch(i int) []Event {
 		x, y := foe.X, foe.Y // the bolt comes down where the fist found it
 		g.hit(foe, lp.Damage)
 		foe.ParalyzeT = math.Max(foe.ParalyzeT, lp.ParalyzeDuration)
+		g.hurtSolids(i, lp.Reach, lp.LightningDamage, circle(x, y, lp.LightningRadius))
 		events = append(events, Event{T: "lpbolt", S: i, X: x, Y: y, R: lp.LightningRadius, DX: p.LpX, DY: p.LpY})
 		for _, k := range g.foes(i) {
 			if f2 := &g.P[k]; !struck[k] && lp.Reach.hits(f2) && math.Hypot(f2.X-x, f2.Y-y) <= lp.LightningRadius+g.radius(k) {

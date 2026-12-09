@@ -1049,6 +1049,7 @@ type Config struct {
 			Knockback      float64 `json:"knockback"`
 			StunDuration   float64 `json:"stun_duration"`
 			Cooldown       float64 `json:"cooldown"`
+			Damage         int     `json:"damage"` // what the fan takes off the opponent in it, and off a clone, pillar, stone or rock in it
 		} `json:"tail_whip"`
 		// Its Hyper Beam (J): the same skill as Snorlax's, with numbers of its own.
 		HyperBeam HyperBeamCfg `json:"hyper_beam"`
@@ -2225,6 +2226,7 @@ func (c Config) validateSkills() error {
 		{"gyarados.tail_whip.knockback", c.Gyarados.TailWhip.Knockback},
 		{"gyarados.tail_whip.stun_duration", c.Gyarados.TailWhip.StunDuration},
 		{"gyarados.tail_whip.cooldown", c.Gyarados.TailWhip.Cooldown},
+		{"gyarados.tail_whip.damage", float64(c.Gyarados.TailWhip.Damage)},
 		{"gyarados.tail_whip.charge_duration", c.Gyarados.TailWhip.ChargeDuration},
 		{"machamp.tree_slam.jump_height", c.Machamp.TreeSlam.JumpHeight},
 		{"ash.tree_slam.jump_height", c.Ash.TreeSlam.JumpHeight},
