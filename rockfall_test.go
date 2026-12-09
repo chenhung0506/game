@@ -148,3 +148,33 @@ func TestRockfallEachLandingSendsOutItsOwnNumberOfShards(t *testing.T) {
 		}
 	}
 }
+
+func TestShardsHaveHPAndAreShotDownByTheFoesAreaSkills(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Golem.RockFall.RingDuration = 0
+	cfg.Golem.RockFall.ShardCount = []int{4, 0, 0, 0, 0}
+	cfg.Golem.RockFall.ShardHP = 2
+	g := rockfallGame(cfg)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].In = Input{Ult: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	for n := 0; n < 100 && len(g.Shards) == 0; n++ {
+		g.Step(dt)
+	}
+	if len(g.Shards) != 4 || g.Shards[0].HP != 2 {
+		t.Fatalf("shards %+v, want 4 with 2 HP", g.Shards)
+	}
+	steps(g, 10) // the four have left the landing by now
+	x, y := g.Shards[0].X, g.Shards[0].Y
+	if g.hurtClones(0, groundReach, 5, circle(x, y, 10)) {
+		t.Fatal("a Golem's own skill hurt its own shard")
+	}
+	if !g.hurtClones(1, groundReach, 5, circle(x, y, 10)) {
+		t.Fatal("the foe's skill did not reach the shard")
+	}
+	g.Step(dt)
+	if len(g.Shards) != 3 {
+		t.Fatalf("%d shards left, want the shot down one gone", len(g.Shards))
+	}
+}

@@ -597,28 +597,29 @@ const (
 const maxSlots = 4
 
 type Game struct {
-	atkSeq  int           // the last number newAttack gave
-	ultNow  bool          // the damage being dealt is an ultimate's (ultimateDamage)
-	ultLost [maxSlots]int // per slot, the HP it lost this tick to ultimates
-	hpAdj   [maxSlots]int // per slot, the HP this tick's change of form added or took away (rescaleHP)
-	gmaxCfg *BrawlerCfg   // Machamp's numbers as the Gigantamax Machamp, built when first needed (brawlerP)
-	cfg     Config
-	court   CourtSize
-	P       []Player // slots 0 and 1 are the duel; in a 2v2 slots 2 and 3 join them, so a slot's side is its number mod 2
-	Balls   []Ball
-	Frost   []Frost
-	Terrain *Terrain       // this round's lava and pools (the rocks are balls); nil when there are none
-	Fires   []FireZone     // the ground the Seismic Toss set alight
-	Shards  []rockShard    // the stone shards a Rock Slide boulder sent out
-	Rocks   []rockBall     // Rock Slide boulders in the air
-	UltUsed [maxSlots]bool // slots whose character has used its ultimate (a Z skill or a Gigantamax) since it came out: it has only the one, so its charge does not fill again
-	Icicles []icicle       // Glaciate's icicles on their way down
-	Casts   []glaciateCast // Glaciates still calling icicles
-	Quakes  []quake        // the earthquakes Snorlax's landings left, still shaking
-	Whirls  []whirlpool    // the Rain Whirlpools Gyarados opened, still dragging and biting
-	Bursts  []burstCast    // the Burst Punches that have come out and are still letting off explosions
-	Wells   []pullWell     // where Shadow Balls burst and are still dragging the opponent in
-	rng     *rand.Rand     // the fire's random spread; tests replace it
+	atkSeq   int           // the last number newAttack gave
+	inShards bool          // stepShards is running: its shards hurt no shard
+	ultNow   bool          // the damage being dealt is an ultimate's (ultimateDamage)
+	ultLost  [maxSlots]int // per slot, the HP it lost this tick to ultimates
+	hpAdj    [maxSlots]int // per slot, the HP this tick's change of form added or took away (rescaleHP)
+	gmaxCfg  *BrawlerCfg   // Machamp's numbers as the Gigantamax Machamp, built when first needed (brawlerP)
+	cfg      Config
+	court    CourtSize
+	P        []Player // slots 0 and 1 are the duel; in a 2v2 slots 2 and 3 join them, so a slot's side is its number mod 2
+	Balls    []Ball
+	Frost    []Frost
+	Terrain  *Terrain       // this round's lava and pools (the rocks are balls); nil when there are none
+	Fires    []FireZone     // the ground the Seismic Toss set alight
+	Shards   []rockShard    // the stone shards a Rock Slide boulder sent out
+	Rocks    []rockBall     // Rock Slide boulders in the air
+	UltUsed  [maxSlots]bool // slots whose character has used its ultimate (a Z skill or a Gigantamax) since it came out: it has only the one, so its charge does not fill again
+	Icicles  []icicle       // Glaciate's icicles on their way down
+	Casts    []glaciateCast // Glaciates still calling icicles
+	Quakes   []quake        // the earthquakes Snorlax's landings left, still shaking
+	Whirls   []whirlpool    // the Rain Whirlpools Gyarados opened, still dragging and biting
+	Bursts   []burstCast    // the Burst Punches that have come out and are still letting off explosions
+	Wells    []pullWell     // where Shadow Balls burst and are still dragging the opponent in
+	rng      *rand.Rand     // the fire's random spread; tests replace it
 	// Ease is each player's handicap in percent (a multiple of easeStep, at most easeMax): its HP and its
 	// walking speed are cut by that much. It survives Reset. Only slots 0 and 1 have one; a teammate has none.
 	Ease [2]int

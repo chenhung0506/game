@@ -670,13 +670,13 @@ func TestRockSlideShardsBounceOffTheBorderAndStones(t *testing.T) {
 	cfg := DefaultConfig()
 	g := gol(cfg, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
-	g.Shards = []rockShard{{Owner: 0, X: 20, Y: 400, DX: -1, Max: 300, Speed: 600, R: 10}}
+	g.Shards = []rockShard{{Owner: 0, X: 20, Y: 400, DX: -1, Max: 300, Speed: 600, R: 10, HP: 1}}
 	g.Step(dt)
 	steps(g, 3)
 	if len(g.Shards) != 1 || g.Shards[0].DX <= 0 || g.Shards[0].X < 0 {
 		t.Fatalf("shards %+v: should have bounced off the left border", g.Shards)
 	}
-	g.Shards = []rockShard{{Owner: 0, X: 300, Y: 600, DX: 1, Max: 300, Speed: 600, R: 10}}
+	g.Shards = []rockShard{{Owner: 0, X: 300, Y: 600, DX: 1, Max: 300, Speed: 600, R: 10, HP: 1}}
 	g.Balls = append(g.Balls, Ball{K: ballStone, Owner: 1, Side: 2, X: 400, Y: 600, HP: 100, Life: 20})
 	steps(g, 3)
 	if len(g.Shards) != 1 || g.Shards[0].DX >= 0 {

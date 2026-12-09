@@ -45,6 +45,7 @@ type golemCfg struct {
 		ShardSpreadDistance float64 `json:"shard_spread_distance"`
 		ShardCount          int     `json:"shard_count"`
 		ShardDamage         int     `json:"shard_damage"`
+		ShardHP             int     `json:"shard_hp"`             // a shard has this much HP and is shot down by the area, line and body skills of the foe (at least 1)
 		ChargeTime          float64 `json:"charge_time"`          // seconds the boulder spins over its head before it is thrown (0: thrown at once)
 		ShardArmDelay       float64 `json:"shard_arm_delay"`      // seconds after landing during which the shards hurt nobody
 		ShardRehit          float64 `json:"shard_rehit_interval"` // seconds before one shard can hurt the same foe again (0: once a shard)
@@ -82,6 +83,7 @@ type RockFallCfg struct {
 	ShardRadius         float64 `json:"shard_radius"`
 	ShardSpreadDistance float64 `json:"shard_spread_distance"`
 	ShardDamage         int     `json:"shard_damage"`
+	ShardHP             int     `json:"shard_hp"`             // a shard has this much HP and is shot down by the area, line and body skills of the foe (at least 1)
 	ShardArmDelay       float64 `json:"shard_arm_delay"`      // seconds after landing during which the shards hurt nobody
 	ShardRehit          float64 `json:"shard_rehit_interval"` // seconds before one shard can hurt the same foe again (0: once a shard)
 	// Only the picture: black bolts from the sky onto the Golem from the moment it begins to gather, as Thousand Volt's (seconds since then to the
@@ -129,7 +131,7 @@ func (c *Config) defaultGolem() {
 	rs.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	rs.BallScale, rs.Damage, rs.Height, rs.Duration, rs.Cooldown, rs.SlamRadius, rs.Speed = 1, 25, 150, 0.9, 6, 110, 500
 	rs.ShardSpreadSpeed, rs.ShardRadius, rs.ShardSpreadDistance, rs.ShardCount, rs.ShardDamage = 260, 20, 220, 10, 5
-	rs.ShardArmDelay, rs.ShardRehit, rs.ChargeTime = 0, 0, 0
+	rs.ShardArmDelay, rs.ShardRehit, rs.ChargeTime, rs.ShardHP = 0, 0, 0, 1
 	rt := &gl.RockTomb
 	rt.Enabled = true
 	rt.Reach = Reach{MinHeight: 0, MaxHeight: 60}
@@ -148,7 +150,7 @@ func (c *Config) defaultGolem() {
 	rf.LaunchDistance = []float64{150, 200, 250, 300, 500}
 	rf.Radius = []float64{100, 120, 140, 170, 230}
 	rf.ShardCount = []int{0, 0, 0, 0, 0}
-	rf.ShardSpreadSpeed, rf.ShardRadius, rf.ShardSpreadDistance, rf.ShardDamage = 260, 20, 220, 1
+	rf.ShardSpreadSpeed, rf.ShardRadius, rf.ShardSpreadDistance, rf.ShardDamage, rf.ShardHP = 260, 20, 220, 1, 1
 	rf.BoltStart, rf.BoltCount, rf.BoltInterval, rf.BoltOffsets = 0.6, 0, 0.2, []float64{0}
 }
 
@@ -163,8 +165,8 @@ func (c Config) validateGolem() error {
 	if !(rs.Duration > 0 && rs.Speed > 0 && rs.SlamRadius > 0 && rs.BallScale >= 0 && rs.Damage >= 0 && rs.Height >= 0 && rs.Cooldown >= 0 && rs.MinHeight <= rs.MaxHeight) {
 		return fmt.Errorf("golem.rock_slide: duration, speed and slam_radius above 0, ball_scale, damage, height and cooldown not negative, min_height not above max_height")
 	}
-	if !(rs.ShardCount >= 0 && rs.ShardCount <= 100 && rs.ShardSpreadSpeed >= 0 && rs.ShardRadius >= 0 && rs.ShardSpreadDistance >= 0 && rs.ShardDamage >= 0 && rs.ShardArmDelay >= 0 && rs.ShardRehit >= 0 && rs.ChargeTime >= 0) {
-		return fmt.Errorf("golem.rock_slide: shard_count 0..100, the other shard numbers not negative")
+	if !(rs.ShardCount >= 0 && rs.ShardCount <= 100 && rs.ShardSpreadSpeed >= 0 && rs.ShardRadius >= 0 && rs.ShardSpreadDistance >= 0 && rs.ShardDamage >= 0 && rs.ShardArmDelay >= 0 && rs.ShardRehit >= 0 && rs.ChargeTime >= 0 && rs.ShardHP >= 1) {
+		return fmt.Errorf("golem.rock_slide: shard_count 0..100, the other shard numbers not negative, shard_hp at least 1")
 	}
 	if !(rt.AimSpeed >= 0 && rt.AimRange >= 0 && rt.AimDuration > 0 && rt.JumpSpeed > 0 && rt.JumpHeight >= 0 && rt.Damage >= 0 && rt.LaunchHeight >= 0 && rt.LaunchDuration >= 0 &&
 		rt.Count >= 0 && rt.Count <= 100 && rt.RingRadius >= 0 && rt.Cooldown >= 0 && rt.StoneRadius > 0 && rt.StoneHP >= 1 && rt.StoneDuration > 0 && rt.MinHeight <= rt.MaxHeight) {
@@ -175,8 +177,8 @@ func (c Config) validateGolem() error {
 	if !(len(rf.Height) == n && len(rf.Speed) == n && len(rf.Duration) == n && len(rf.Damage) == n && len(rf.LaunchDistance) == n && len(rf.Radius) == n && len(rf.ShardCount) == n) {
 		return fmt.Errorf("golem.rock_fall: height, speed, duration, damage, launch_distance, radius and shard_count each need exactly %d entries", n)
 	}
-	if !(rf.RingDuration >= 0 && rf.MinHeight <= rf.MaxHeight && rf.BoltStart >= 0 && rf.BoltCount >= 0 && rf.BoltCount <= 20 && rf.BoltInterval >= 0 && rf.ShardSpreadSpeed >= 0 && rf.ShardRadius >= 0 && rf.ShardSpreadDistance >= 0 && rf.ShardDamage >= 0 && rf.ShardArmDelay >= 0 && rf.ShardRehit >= 0) {
-		return fmt.Errorf("golem.rock_fall: ring_duration, bolt_start and bolt_interval not negative, bolt_count 0..20, min_height not above max_height")
+	if !(rf.RingDuration >= 0 && rf.MinHeight <= rf.MaxHeight && rf.BoltStart >= 0 && rf.BoltCount >= 0 && rf.BoltCount <= 20 && rf.BoltInterval >= 0 && rf.ShardSpreadSpeed >= 0 && rf.ShardRadius >= 0 && rf.ShardSpreadDistance >= 0 && rf.ShardDamage >= 0 && rf.ShardArmDelay >= 0 && rf.ShardRehit >= 0 && rf.ShardHP >= 1) {
+		return fmt.Errorf("golem.rock_fall: ring_duration, bolt_start and bolt_interval not negative, bolt_count 0..20, shard_hp at least 1, min_height not above max_height")
 	}
 	for k := 0; k < n; k++ {
 		if !(rf.Height[k] >= 0 && rf.Speed[k] >= 0 && rf.Duration[k] > 0 && rf.Damage[k] >= 0 && rf.LaunchDistance[k] >= 0 && rf.Radius[k] > 0 && rf.ShardCount[k] >= 0 && rf.ShardCount[k] <= 100) {
@@ -198,6 +200,7 @@ type rockShard struct {
 	Max   float64           `json:"-"` // how far out it goes
 	Speed float64           `json:"-"`
 	R     float64           `json:"r"` // for the page: how big to draw it
+	HP    int               `json:"-"` // shot down when it is 0 or less
 	Ult   bool              `json:"-"` // Rockfall's: its damage is an ultimate's
 	Dmg   int               `json:"-"`
 	Reach Reach             `json:"-"`
@@ -430,7 +433,7 @@ func (g *Game) rockSlideBlast(owner int, x, y float64) []Event {
 		a := 2 * math.Pi * float64(n) / float64(rs.ShardCount)
 		ux, uy := math.Cos(a), math.Sin(a)
 		g.addShard(rockShard{Owner: owner, X: x, Y: y, DX: ux, DY: uy, Max: rs.ShardSpreadDistance, Speed: rs.ShardSpreadSpeed,
-			R: rs.ShardRadius, Dmg: rs.ShardDamage, Reach: rs.Reach, Arm: rs.ShardArmDelay, Rehit: rs.ShardRehit})
+			R: rs.ShardRadius, HP: rs.ShardHP, Dmg: rs.ShardDamage, Reach: rs.Reach, Arm: rs.ShardArmDelay, Rehit: rs.ShardRehit})
 	}
 	return events
 }
@@ -477,7 +480,12 @@ func (g *Game) bounceShard(f *rockShard) {
 // stepShards flies the shards a boulder sent out; each shard hurts a foe once.
 func (g *Game) stepShards(dt float64) {
 	kept := g.Shards[:0]
+	g.inShards = true // a shard does not wear down the foe's shards
+	defer func() { g.inShards = false }()
 	for _, f := range g.Shards {
+		if f.HP <= 0 {
+			continue // shot down
+		}
 		x0, y0 := f.X, f.Y
 		step := math.Min(f.Speed*dt, f.Max-f.Dist)
 		f.X, f.Y, f.Dist = f.X+f.DX*step, f.Y+f.DY*step, f.Dist+step
@@ -596,7 +604,7 @@ func (g *Game) rockFallLanding(i, k int) []Event {
 	for n := 0; n < rf.ShardCount[k]; n++ {
 		a := 2 * math.Pi * float64(n) / float64(rf.ShardCount[k])
 		g.addShard(rockShard{Owner: i, X: p.X, Y: p.Y, DX: math.Cos(a), DY: math.Sin(a), Max: rf.ShardSpreadDistance, Speed: rf.ShardSpreadSpeed,
-			R: rf.ShardRadius, Dmg: rf.ShardDamage, Reach: rf.Reach, Arm: rf.ShardArmDelay, Rehit: rf.ShardRehit, Ult: true})
+			R: rf.ShardRadius, HP: rf.ShardHP, Dmg: rf.ShardDamage, Reach: rf.Reach, Arm: rf.ShardArmDelay, Rehit: rf.ShardRehit, Ult: true})
 	}
 	return events
 }

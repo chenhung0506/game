@@ -29,6 +29,14 @@ func (g *Game) hurtBalls(owner int, reach Reach, dmg int, touches func(x, y, r f
 			hit = true
 		}
 	}
+	if clones && !g.inShards { // the shards of the foes' Golem are shot down by what reaches the ground
+		for k := range g.Shards {
+			if f := &g.Shards[k]; f.HP > 0 && g.side(f.Owner) != g.side(owner) && touches(f.X, f.Y, f.R) {
+				f.HP -= dmg
+				hit = true
+			}
+		}
+	}
 	return hit
 }
 
