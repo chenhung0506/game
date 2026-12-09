@@ -66,7 +66,7 @@
   #easebox { margin: 0 0 12px; text-align: center; line-height: 1.6; display: none; }
   #easebox input { width: 220px; vertical-align: middle; }
   #easemsg { font-size: 12px; opacity: .75; }
-  #playmodes, #modes, #teambar, #tools, #botpick { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
+  #playgroups, #playmodes, #modes, #teambar, #tools, #botpick { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
   #botpick { display: none; }
   #teambar { margin: 12px 0 0; }
   #pick button, #repick, #exitdummy { font: bold 15px system-ui; padding: 9px 16px; border-radius: 10px; border: 2px solid #3d4a40; background: #1b1f27; color: #eee; cursor: pointer; }
@@ -86,7 +86,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playmodes"><button data-play="computer">打電腦</button><button data-play="player">打玩家</button><button data-play="dummy">打木樁</button><button data-play="squad">2v2</button><button data-play="vs2">1v2</button><button data-play="watch">看電腦對戰</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">打玩家</button><button data-play="squad" data-group="online">2v2</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -156,6 +156,7 @@ const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big 
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
 const DUMMY = 14; // the practice dummy (only the computer's)
 const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
+const GROUP = PLAY === 'player' || PLAY === 'squad' ? 'online' : 'solo'; // the pick screen has two groups: alone (against computers or the dummy) and online (against people)
 const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
 let maxHp = [100, 100, 120, 110, 100, 100]; // each character's full HP, from 'hi'
 let ballCfg = { radius: 14, hp: 30, charge: 0.5, scale: 1 }; // Electro Ball, from 'hi'
@@ -433,7 +434,8 @@ function showPick() {
   document.getElementById('easeBtn').classList.toggle('on', amt > 0);
   document.getElementById('easebox').style.display = easeOpen ? 'block' : 'none';
   document.getElementById('easemsg').textContent = (soloMode ? `你的血量增加 ${amt}%（最高 300%）` : `你的血量和移動速度減少 ${amt}%`) + (!soloMode && ease[1 - me] ? `　對手放水 ${ease[1 - me]}%` : '') + '（開打前設定）';
-  for (const b of document.querySelectorAll('#playmodes button')) b.classList.toggle('on', b.dataset.play === PLAY);
+  for (const b of document.querySelectorAll('#playmodes button')) { b.classList.toggle('on', b.dataset.play === PLAY); b.style.display = b.dataset.group === GROUP ? '' : 'none'; }
+  for (const b of document.querySelectorAll('#playgroups button')) b.classList.toggle('on', b.dataset.group === GROUP);
   document.getElementById('fullbox').style.display = PLAY === 'dummy' ? 'block' : 'none';
   document.getElementById('tools').style.display = squadMode && !soloMode ? 'none' : ''; // a 2v2 has no computer to pick and no handicap; a 1v2 has the extra-HP slider
   document.getElementById('modes').style.display = PLAY === 'player' && !squadMode ? '' : 'none'; // single or team match is for people; the computer and the dummy are single bouts // no team match against a dummy
@@ -505,6 +507,7 @@ const send = (o) => { if (ws.readyState === 1) ws.send(JSON.stringify(o)); };
 const easeEl = document.getElementById('ease');
 easeEl.oninput = () => { document.getElementById('easeval').textContent = easeEl.value + '%'; };
 easeEl.onchange = () => send(soloMode ? { bonus: +easeEl.value } : { ease: +easeEl.value });
+for (const b of document.querySelectorAll('#playgroups button')) b.onclick = () => { if (b.dataset.group === GROUP) return; const q = new URLSearchParams(location.search); q.set('play', b.dataset.group === 'solo' ? 'computer' : 'player'); location.search = q.toString(); }; // a group opens on its first way to play
 for (const b of document.querySelectorAll('#playmodes button')) b.onclick = () => { if (b.dataset.play === PLAY) return; const q = new URLSearchParams(location.search); q.set('play', b.dataset.play); location.search = q.toString(); }; // a way to play is a different kind of room: connect again
 document.getElementById('mSingle').onclick = () => send({ team: false });
 document.getElementById('mTeam').onclick = () => send({ team: true });
@@ -2146,7 +2149,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
     c.restore();
   }
   c.restore();
-  c.save(); c.translate(0, 8); c.translate(0, -10); c.scale(1.788864, 1.788864); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
+  c.save(); c.translate(0, 8); c.translate(0, -10); c.scale(1.70368, 1.70368); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
   c.restore();
 }
 
