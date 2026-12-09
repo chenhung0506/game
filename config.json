@@ -985,7 +985,7 @@
   },
   "golem": {
     "hp_percent": 1.6,
-    "walk_speed": 100,
+    "walk_speed": 90,
     "radius": 30,
     "roll": {
       "min_height": 0,

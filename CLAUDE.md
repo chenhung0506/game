@@ -328,3 +328,8 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - `go test` 一律加 `-timeout 100s`（改按鍵對應時，舊測試的 `for` 迴圈會卡住整個測試）。改技能的按鍵或對應時，先去改 `kick_test.go` 這類測試。
 - 用 python 批次改程式時，`gofmt` 會重排 struct 欄位的對齊，用整行當 anchor 會失敗：先 `sed -n` 看實際文字，用短一點的字串或 regex。
 - 回報用繁體中文，先講結果和要注意的事。使用者說「commit & deploy」才 commit：逐檔 `git add`（不要 `-A`）、commit 前用 json 比對 `config.json` 與 HEAD，把使用者自己改過的數值列在回報裡；commit 訊息結尾加 Co-Authored-By；之後跑 `./deploy.sh` 並回報 hash 與 `/health`。使用者常在我們講話時自己改 `config.json`，所以每次 commit 前都要重新比對。
+
+## 固態物（冰柱、石頭、場地岩石）被誰磨掉
+
+- 木木梟龍捲風（含神鳥猛攻留下的）會磨對手的所有固態物：冰柱照舊被捲上天並每 `spin_interval` 扣 `spin_damage`；石頭與場地岩石留在原地只扣血（`grindPillars`）。
+- 千萬伏特的閃電不再和固態物對撞（`clashBalls` 跳過），改成碰到對手的固態物就直接扣 `contact_damage`、算一次 `Ball.Hits`（和打到人一樣累計 `hits_to_explode`，滿了當場爆炸），閃電繼續飛、HP 不變；間隔看 `rehit_interval`，0＝只碰一次（`stepVoltBolt`）。

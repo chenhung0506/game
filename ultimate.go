@@ -285,6 +285,21 @@ func (g *Game) stepVoltBolt(b *Ball, dt float64) (bool, []Event) {
 			b.Hits++
 		}
 	}
+	// A pillar, stone or rock of the foe's it touches loses the bolt's contact damage, and the touch counts toward hits_to_explode like one on a foe; the bolt flies on.
+	b.SolidCD = hitCDTick(b.SolidCD, dt)
+	if b.SolidCD <= 1e-9 && (!b.SolidHit || tv.RehitInterval > 0) {
+		touched := false
+		for k := range g.Balls {
+			if s := &g.Balls[k]; solid(s.K) && s.HP > 0 && !s.Wait && g.side(s.Owner) != g.side(b.Owner) && segDist(s.X, s.Y, x0, y0, b.X, b.Y) <= tv.Radius+g.ballRadius(s) {
+				s.HP -= tv.ContactDamage
+				touched = true
+			}
+		}
+		if touched {
+			b.SolidHit, b.SolidCD = true, hitCDNext(b.SolidCD, tv.RehitInterval)
+			b.Hits++
+		}
+	}
 	if b.Life -= dt; b.Life > 1e-9 && !(tv.HitsToExplode > 0 && b.Hits >= tv.HitsToExplode) {
 		return true, nil
 	}

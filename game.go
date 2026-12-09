@@ -531,7 +531,9 @@ type Ball struct {
 	Idx       int             `json:"ix,omitempty"` // thousand volt: which bolt of the cast it is (the client colours it by this)
 	AnchorX   float64         `json:"ax,omitempty"` // thousand volt: where it finished flying out, which the line to its Pikachu runs through
 	AnchorY   float64         `json:"ay,omitempty"`
-	Hits      int             `json:"-"`            // thousand volt: how many times it has touched a foe
+	Hits      int             `json:"-"`            // thousand volt: how many times it has touched a foe or a pillar, stone or rock of theirs
+	SolidCD   float64         `json:"-"`            // thousand volt: until it may wear down a pillar, stone or rock again (rehit_interval)
+	SolidHit  bool            `json:"-"`            // thousand volt: it has touched one already (with rehit_interval 0 that is the only time)
 	Burst     *[maxSlots]bool `json:"-"`            // thousand volt: the foes the explosions of its cast have hurt already (shared by the bolts of one cast)
 	Prey      int             `json:"-"`            // tornado: the slot it holds plus one (0: not recorded, whichever foe it is holding)
 	Still     bool            `json:"-"`            // tornado: it stands where it is (Brave Bird's), it does not chase
@@ -1941,7 +1943,7 @@ func (g *Game) clashBalls() {
 		}
 		for j := i + 1; j < len(g.Balls); j++ {
 			b := &g.Balls[j]
-			if b.HP <= 0 || b.Wait || g.side(a.Owner) == g.side(b.Owner) || (solid(a.K) && (solid(b.K) || b.K == ballTornado)) || (a.K == ballTornado && solid(b.K)) {
+			if b.HP <= 0 || b.Wait || g.side(a.Owner) == g.side(b.Owner) || (solid(a.K) && (solid(b.K) || b.K == ballTornado)) || (a.K == ballTornado && solid(b.K)) || (a.K == ballVolt && solid(b.K)) || (solid(a.K) && b.K == ballVolt) { // (a bolt wears a solid down itself, in stepVoltBolt)
 				continue
 			}
 			// b stands still at its start; a moves by the difference of their moves.

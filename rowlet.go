@@ -221,7 +221,7 @@ func (g *Game) grindPillars(dt float64) {
 	tn := g.cfg.Rowlet.Tornado
 	for j := range g.Balls {
 		p := &g.Balls[j]
-		if p.K != ballPillar || p.HP <= 0 {
+		if !solid(p.K) || p.HP <= 0 {
 			continue
 		}
 		var held *Ball
@@ -241,6 +241,13 @@ func (g *Game) grindPillars(dt float64) {
 		}
 		if held == nil {
 			p.Carried = false
+			continue
+		}
+		if p.K != ballPillar { // a stone or a rock of the court is worn down where it stands, not lifted
+			if p.GrindCD == 0 {
+				p.HP -= tn.SpinDamage
+				p.GrindCD = tn.SpinInterval
+			}
 			continue
 		}
 		p.Carried = true

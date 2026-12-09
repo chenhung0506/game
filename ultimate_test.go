@@ -605,3 +605,31 @@ func TestThousandVoltLiftsPikachuToJumpHeightAndKeepsItThereUntilTheBoltsAreDone
 		t.Fatalf("after the bolts are gone Z is %v, want 0", g.P[0].Z)
 	}
 }
+
+func TestAThousandVoltBoltWearsDownASolidAndCountsTowardExploding(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.ThousandVolt.HitsToExplode = 2
+	cfg.Pikachu.ThousandVolt.RehitInterval = 0.5
+	cfg.Pikachu.ThousandVolt.ContactDamage = 7
+	g := duel(cfg, pikachu, snorlax)
+	g.Balls = append(g.Balls,
+		Ball{K: ballVolt, Owner: 0, X: 300, Y: 400, X0: 300, Y0: 400, HP: 30, Life: 5, Burst: &[maxSlots]bool{}},
+		Ball{K: ballPillar, Owner: 1, X: 300, Y: 400, HP: 100, Life: 20})
+	g.Step(dt)
+	if p := ballsOfKind(g, ballPillar); len(p) != 1 || p[0].HP != 93 {
+		t.Fatalf("pillar %+v, want HP 93 (the bolt's contact damage) and nothing else", p)
+	}
+	if v := ballsOfKind(g, ballVolt); len(v) != 1 || v[0].Hits != 1 || v[0].HP != 30 {
+		t.Fatalf("bolt %+v, want it flying on with one hit and its HP", v)
+	}
+	steps(g, int(0.5*tickRate)+2)
+	v0 := ballsOfKind(g, ballVolt)
+	if len(v0) != 1 || v0[0].Hits != 1 {
+		t.Fatalf("bolt %+v, want one hit still (it flew away from the pillar)", v0)
+	}
+	v0[0].X, v0[0].Y = 300, 400 // back onto the pillar
+	g.Step(dt)
+	if v := ballsOfKind(g, ballVolt); len(v) != 0 {
+		t.Fatalf("bolt %+v, want it burst on its second touch", v)
+	}
+}

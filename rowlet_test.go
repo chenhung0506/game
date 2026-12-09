@@ -754,3 +754,20 @@ func TestATornadoCarriesPillarsUpWithItKeepsHurtingThemAndDropsThemWhenItIsGone(
 		t.Fatalf("pillar z=%v, want it back on the ground", p.Z)
 	}
 }
+
+func TestATornadoWearsDownStonesAndRocksWhereTheyStand(t *testing.T) {
+	cfg := rowletConfig()
+	cfg.Rowlet.Tornado.Speed = 1
+	tn := cfg.Rowlet.Tornado
+	g := duel(cfg, rowlet, vulpix)
+	g.Balls = append(g.Balls,
+		Ball{K: ballTornado, Owner: 0, X: 500, Y: 250, HP: tn.HP, Left: 500, Life: 8},
+		Ball{K: ballStone, Owner: 1, X: 520, Y: 250, HP: 100, Life: 20},
+		Ball{K: ballRock, Owner: -1, X: 480, Y: 250, HP: 100, Life: 20})
+	g.Step(dt)
+	for _, k := range []int{ballStone, ballRock} {
+		if bs := ballsOfKind(g, k); len(bs) != 1 || bs[0].HP != 100-tn.SpinDamage || bs[0].Z != 0 {
+			t.Fatalf("kind %d: %+v, want HP %d and left on the ground", k, bs, 100-tn.SpinDamage)
+		}
+	}
+}
