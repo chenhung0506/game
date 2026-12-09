@@ -221,13 +221,22 @@ func (g *Game) comboStrike(i int) []Event {
 	return events
 }
 
+// slapStartSwing is how many palm swings the chain has shown before blow n; its parity says which hand opens blow n (even: right).
+func slapStartSwing(hits []int, n int) int {
+	s := 0
+	for _, h := range hits[:n] {
+		s += h
+	}
+	return s
+}
+
 // slap is a hand coming down: everyone in the fan fixed when the swing started is hurt, knocked back and stunned.
 func (g *Game) slap(i, n int) []Event {
 	p := &g.P[i]
 	gr := g.cfg.Jigglypuff.Combo.Ground
 	p.SlapRecT, p.JpPose = 0.2, 0 // for the page: the hand is down (0: the right hand did it)
-	if n == 1 || n == 2 || n == 3 {
-		p.JpPose = 3 // the left hand did (the last of the quick right-left pair, for blows 3 and 4)
+	if last := slapStartSwing(gr.Hits, n) + gr.Hits[n] - 1; last%2 == 1 {
+		p.JpPose = 3 // the left hand did the last swing of this blow (the hands alternate through the whole chain)
 	}
 	ux, uy := p.SlapX, p.SlapY
 	var events []Event
@@ -418,6 +427,14 @@ func (c Config) validateJigglypuff() error {
 			if !(v >= 0) || math.IsInf(v, 0) {
 				return fmt.Errorf("jigglypuff.%s must not be negative, got %v", l.name, v)
 			}
+		}
+	}
+	if len(gr.Hits) != 5 {
+		return fmt.Errorf("jigglypuff.combo.ground.hits must have 5 entries, got %d", len(gr.Hits))
+	}
+	for _, h := range gr.Hits {
+		if h < 1 || h > 6 {
+			return fmt.Errorf("jigglypuff.combo.ground.hits entries must be 1..6, got %d", h)
 		}
 	}
 	for name, d := range map[string][]int{"combo.ground.damage": gr.Damage, "combo.air.damage": ar.Damage} {

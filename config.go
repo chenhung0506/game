@@ -1532,6 +1532,7 @@ func DefaultConfig() Config {
 	gr.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gr.Duration, gr.Damage, gr.Knockback = []float64{0.25, 0.25, 0.3, 0.3, 0.45}, []int{8, 8, 10, 10, 20}, []float64{10, 10, 10, 10, 260}
 	gr.StepDistance = []float64{0, 0, 0, 0, 0}
+	gr.Hits = []int{1, 1, 2, 2, 1}
 	gr.PalmScale = 1
 	gr.Angle, gr.Length = 110, 110
 	gr.StunDuration = []float64{0.5, 0.5, 0.5, 0.5, 0.5}
@@ -2778,6 +2779,7 @@ type jigglypuffCfg struct {
 			Reach
 			Duration      []float64 `json:"duration"`
 			Damage        []int     `json:"damage"`
+			Hits          []int     `json:"hits"` // how many palm swings each blow shows (1..6); the hands alternate right, left, right... across the whole chain, so no hand swings twice in a row; the damage still lands once, at the end of the blow
 			Knockback     []float64 `json:"knockback"`
 			StepDistance  []float64 `json:"step_distance"`
 			PalmScale     float64   `json:"palm_scale"`

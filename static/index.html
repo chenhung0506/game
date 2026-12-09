@@ -171,7 +171,7 @@ let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
 const bpOf = (k) => (k === 7 && abpCfg) || bpCfg;
 let cpvCfg = { dur: 0.2, punches: [2, 3, 4, 5, 6], scale: 1, length: 90 }; // Ash's volley of punches, from 'hi'
-let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], aradius: 110, rdur: 0.5, window: 2 }; // Jigglypuff's Slap, from 'hi'
+let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], hits: [1, 1, 2, 2, 1], aradius: 110, rdur: 0.5, window: 2 }; // Jigglypuff's Slap, from 'hi'
 let frostCfg = { radius: 40, scale: 1, duration: 6, ride: 2 }, stormCfg = { radius: 80, interval: 0.7, strikes: 6 }, fbeamCfg = { len: 450, control: 3, pillar: 24, hp: 25, life: 8, width: 0 }; // Vulpix's, from 'hi'
 let slashCfg = { radius: 8, scale: 0.5, hp: 1 }; // Rowlet's air slash, from 'hi'
 let arrowCfg = { radius: 8, hp: 2, slow: 2, count: 5, angle: 12, charge: 0.5, scale: 1 }, tornadoCfg = { radius: 50, hp: 40, charge: 0.4, lift: 200, scale: 1 }; // Rowlet's, from 'hi'
@@ -3865,14 +3865,21 @@ function drawTailWhip(f) {
 
 // Jigglypuff's ground blows: a big black-and-white flickering palm sweeps across the fan the blow hits (a right hand from its right side to its left, a left hand the other way), leaving afterimages,
 // and stays a moment where it landed. `palm_scale` (hi.slap.pscale) sizes it; 0 = none. Only the picture: the hit is the server's fan.
+// Which swing of ground blow n is showing at progress kk (0..1) of that blow: the hands alternate right, left... through the whole chain (config combo.ground.hits swings per blow).
+function slapSwing(n, kk) {
+  const hits = slapCfg.hits || [1, 1, 2, 2, 1];
+  let start = 0; for (let i = 0; i < n; i++) start += hits[i] || 1;
+  const h = hits[n] || 1, x = Math.min(Math.max(kk, 0), 0.9999) * h, s = Math.floor(x);
+  return { right: (start + s) % 2 === 0, sub: x - s };
+}
 function drawSlapPalm(p, d) {
   if (!p || !(slapCfg.pscale > 0) || p.jpa || !d || d.x === null) return;
   const dur = Math.max(slapCfg.dur[p.jpn] || slapCfg.dur[0], 1e-6), half = slapCfg.angle / 2 * Math.PI / 180, base = Math.atan2(p.sly, p.slx);
   let right, s, fade = 1;
   if (p.slt > 0) {
-    const kk = 1 - p.slt / dur, dbl = p.jpn === 2 || p.jpn === 3, sub = dbl ? (kk * 2) % 1 : kk;
+    const sw = slapSwing(p.jpn, 1 - p.slt / dur), sub = sw.sub;
     if (sub < 0.5) return; // still raised: the palm shows as the swing comes down
-    right = p.jpn === 0 || p.jpn === 4 || (dbl && kk < 0.5);
+    right = sw.right;
     s = (sub - 0.5) / 0.5;
   } else if (p.slr > 0 && (p.jpp === 0 || p.jpp === 3)) {
     right = p.jpp !== 3; s = 1; fade = Math.min(1, p.slr / 0.2);
@@ -6900,9 +6907,9 @@ function drawPlayer(i, p) {
   if (p.k === 10 && !p.jpa && (p.slt > 0 || (p.slr > 0 && (p.jpp === 0 || p.jpp === 3)))) {
     let right = true, ph = 3;
     if (p.slt > 0) {
-      const kk = 1 - p.slt / Math.max(slapCfg.dur[p.jpn] || slapCfg.dur[0], 1e-6), dbl = p.jpn === 2 || p.jpn === 3;
-      right = p.jpn === 0 || p.jpn === 4 || (dbl && kk < 0.5);
-      ph = (dbl ? (kk * 2) % 1 : kk) < 0.5 ? 1 : 2; // raised first, then coming down (22.5)
+      const sw = slapSwing(p.jpn, 1 - p.slt / Math.max(slapCfg.dur[p.jpn] || slapCfg.dur[0], 1e-6));
+      right = sw.right;
+      ph = sw.sub < 0.5 ? 1 : 2; // raised first, then coming down (22.5)
     } else right = p.jpp !== 3; // the follow-through (45) of the blow that just landed
     gs.slap = ph;
     gs.mir = lk.dir === 0 ? right : lk.dir === 1 ? !right : false;

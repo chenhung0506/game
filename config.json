@@ -468,10 +468,11 @@
       "ground": {
         "min_height": 0,
         "max_height": 60,
-        "duration": [0.2, 0.2, 0.3, 0.3, 0.5],
+        "duration": [0.3, 0.3, 0.5, 0.5, 0.4],
         "damage": [3, 3, 5, 5, 5],
+        "hits": [2, 2, 3, 3, 1],
         "knockback": [40, 40, 35, 35, 280],
-        "step_distance": [50, 50, 60, 60, 110],
+        "step_distance": [50, 50, 70, 110, 110],
         "palm_scale": 1,
         "lunge_distance": 100,
         "angle": 110,
