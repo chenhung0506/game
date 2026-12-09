@@ -428,7 +428,7 @@ func TestTheBotNoticesAThreatOnlyAfterItsReactionTime(t *testing.T) {
 
 func TestOnlyTheCharactersWithABotCanBePlayedByTheComputer(t *testing.T) {
 	for k := 0; k < kinds; k++ {
-		if got, want := botCanPlay(k), k == pikachu || k == snorlax || k == chikorita || k == ash || k == machamp || k == charizard || k == vulpix || k == gengar || k == rowlet || k == jigglypuff || k == greninja || k == magikarp; got != want {
+		if got, want := botCanPlay(k), k == pikachu || k == snorlax || k == chikorita || k == ash || k == machamp || k == charizard || k == vulpix || k == gengar || k == rowlet || k == jigglypuff || k == greninja || k == magikarp || k == golem; got != want {
 			t.Errorf("botCanPlay(%d) = %v, want %v", k, got, want)
 		}
 	}
@@ -465,7 +465,8 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 		{gengar, pikachu}, {pikachu, gengar}, {gengar, snorlax}, {snorlax, gengar}, {gengar, chikorita}, {gengar, ash}, {gengar, charizard}, {gengar, gengar},
 		{chikorita, rowlet}, {rowlet, pikachu}, {pikachu, rowlet}, {rowlet, snorlax}, {snorlax, rowlet}, {rowlet, chikorita}, {rowlet, ash}, {ash, rowlet}, {rowlet, charizard}, {rowlet, gengar}, {rowlet, rowlet},
 		{jigglypuff, pikachu}, {pikachu, jigglypuff}, {jigglypuff, snorlax}, {snorlax, jigglypuff}, {jigglypuff, gengar}, {rowlet, jigglypuff}, {jigglypuff, jigglypuff},
-		{greninja, pikachu}, {pikachu, greninja}, {greninja, snorlax}, {snorlax, greninja}, {greninja, ash}, {greninja, gengar}, {greninja, greninja}}
+		{greninja, pikachu}, {pikachu, greninja}, {greninja, snorlax}, {snorlax, greninja}, {greninja, ash}, {greninja, gengar}, {greninja, greninja},
+		{golem, pikachu}, {pikachu, golem}, {golem, snorlax}, {golem, charizard}, {golem, gengar}, {golem, rowlet}, {golem, golem}}
 	for _, pr := range pairs {
 		wins, timeouts, total := [2]int{}, 0, 0.0
 		const n = 20
@@ -485,7 +486,7 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 	}
 }
 
-var NAMEOF = [...]string{"Pikachu", "Snorlax", "Charizard", "Chikorita", "Vulpix", "Rowlet", "Magikarp", "Ash", "Machamp", "Gengar", "Jigglypuff", "Greninja"}
+var NAMEOF = [...]string{"Pikachu", "Snorlax", "Charizard", "Chikorita", "Vulpix", "Rowlet", "Magikarp", "Ash", "Machamp", "Gengar", "Jigglypuff", "Greninja", "Golem"}
 
 // ---- in a room ----
 

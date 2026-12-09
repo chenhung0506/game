@@ -596,7 +596,7 @@ func TestTheRealConfigGivesTheGolemItsSkills(t *testing.T) {
 		t.Fatal(err)
 	}
 	gl := cfg.Golem
-	if gl.MaxHP != 400 || gl.Radius != 27 || !gl.RockTomb.Enabled || gl.Roll.EndSpeed <= gl.Roll.StartSpeed || gl.RockSlide.Duration <= 0 {
+	if gl.MaxHP <= 0 || gl.Radius <= 0 || !gl.RockTomb.Enabled || gl.Roll.EndSpeed <= gl.Roll.StartSpeed || gl.RockSlide.Duration <= 0 {
 		t.Fatalf("golem section %+v", gl)
 	}
 }

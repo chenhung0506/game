@@ -80,6 +80,11 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 			in.Skill = true // the slash runs the way out
 			return in, true
 		}
+	case golem:
+		if p.GolRollCD == 0 && p.GolRollT == 0 && p.RockPh == 0 && p.Z == 0 {
+			in.Skill = true // the roll, along the way out
+			return in, true
+		}
 	case jigglypuff:
 		if p.RollCD == 0 && p.Z == 0 && !p.JpFly && p.SlapT == 0 && p.RollT == 0 {
 			in.Roll = true // along the aim (the way out), the exact angle

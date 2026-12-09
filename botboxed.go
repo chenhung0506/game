@@ -22,6 +22,7 @@ var breakKeys = map[int][]func(*Input){
 	machamp:   {func(in *Input) { in.Comet = true }, func(in *Input) { in.Skill = true }, func(in *Input) { in.Kick = true }},
 	gengar:    {func(in *Input) { in.GFire = true }, func(in *Input) { in.SBall = true }, func(in *Input) { in.Skill = true }},
 	greninja:  {func(in *Input) { in.Star = true }, func(in *Input) { in.Skill = true }}, // the shurikens wear a pillar down
+	golem:     {func(in *Input) { in.Rock = true }},                                      // the Rock Tomb jumps over them, to the foe
 	magikarp:  {func(in *Input) { in.Skill = true }},                                     // nothing that hurts: the jump, along the stick, goes over the band the solids block
 	gyarados:  {func(in *Input) { in.Beam = true }},                                      // the beam hits what it sweeps (the wave and the tail hurt only bodies)
 }

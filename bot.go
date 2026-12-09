@@ -21,7 +21,7 @@ const (
 )
 
 // botKinds are the characters a Bot can play so far.
-var botKinds = []int{pikachu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp} // a magikarp bot goes on as the Gyarados it evolves into
+var botKinds = []int{pikachu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem} // a magikarp bot goes on as the Gyarados it evolves into
 
 func botCanPlay(kind int) bool {
 	for _, k := range botKinds {
@@ -66,6 +66,9 @@ func (b *Bot) Decide(g *Game, me int) Input {
 	if b.kind == vulpix && g.P[me].FBeamT > 0 {
 		return b.steerBeam(g, me) // the beam's end is chased on every tick, not every botEvery: a sidestep is only a few ticks long
 	}
+	if b.kind == golem && g.P[me].RockPh == 1 {
+		return b.steerTomb(g, me) // the ring is walked over the foe on every tick, like the freeze beam's end
+	}
 	if b.ticks%botEvery != 0 {
 		return b.held // the skill keys are not held: they were pressed once, on the tick they were decided
 	}
@@ -104,6 +107,8 @@ func (b *Bot) Decide(g *Game, me int) Input {
 		in = b.jigglypuff(c)
 	case greninja:
 		in = b.greninja(c)
+	case golem:
+		in = b.golem(c)
 	case magikarp:
 		in = b.magikarp(c) // and the Gyarados it turns into
 	}

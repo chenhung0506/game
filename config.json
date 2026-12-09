@@ -99,18 +99,18 @@
   },
   "snorlax": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "sleep": { "ring_duration": 0.5, "sleep_duration": 9, "delay": 1, "health_hp": 270 },
-    "hp_percent": 1.25,
+    "sleep": { "ring_duration": 0.5, "sleep_duration": 10, "delay": 1, "health_hp": 200 },
+    "hp_percent": 1.2,
     "walk_speed": 120,
     "radius": 30,
     "ice_punch": {
-      "min_height": 0, "max_height": 60, "charge_duration": 0.2, "recharge_duration": 0.5, "cooldown": 5,
+      "min_height": 0, "max_height": 60, "charge_duration": 0.3, "recharge_duration": 0.5, "cooldown": 5,
       "speed": 850, "distance": 300, "radius": 55, "freeze_duration": 1.7, "damage": 10, "mass": 150
     },
     "jump": {
       "min_height": 0, "max_height": 12, "height": 100,
       "duration": 1.2, "cooldown": 3, "slam_radius": 150,
-      "damage": 15,
+      "damage": 10,
       "earthquake_radius": 250,
       "earthquake_duration": 5,
       "earthquake_damage": 2,
@@ -127,17 +127,17 @@
       "sweep_duration": 1.2,
       "recharge_duration": 2,
       "cooldown": 8,
-      "damage": 5,
+      "damage": 4,
       "knockback": 20,
       "hit_interval": 0.05,
       "mass": 130,
-      "length": 650,
-      "width": 85
+      "length": 600,
+      "width": 95
     }
   },
   "charizard": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
-    "hp_percent": 1.05,
+    "hp_percent": 1.1,
     "walk_speed": 130,
     "radius": 18,
     "fly": {
@@ -160,8 +160,8 @@
     "seismic_toss": {
       "min_height": 0,
       "max_height": 40,
-      "speed": 400,
-      "radius": 75,
+      "speed": 380,
+      "radius": 65,
       "damage": 25,
       "cooldown": 7,
       "length": 330,
@@ -169,15 +169,15 @@
       "mass": 100,
       "fire_radius": 200,
       "fire_duration": 6,
-      "fire_damage": 3,
+      "fire_damage": 2,
       "fire_interval": 0.5,
       "fire_max_height": 12
     },
     "gigantamax": {
       "ring_duration": 1.5,
-      "hp_percent": 2.45,
+      "hp_percent": 2,
       "walk_speed": 200,
-      "radius": 50,
+      "radius": 55,
       "duration": 10,
       "inferno": {
         "min_height": 0,
@@ -185,7 +185,7 @@
         "summon_duration": 1.2,
         "sky_height": 250,
         "dive_speed": 350,
-        "lock_distance": 350,
+        "lock_distance": 300,
         "explosion_radius": 220,
         "damage": 25,
         "launch_height": 150,
@@ -202,16 +202,16 @@
         "fire_max_height": 30
       },
       "fire_breath": {
-        "min_height": 0, "max_height": 80, "speed": 275, "radius": 28, "hp": 8,
-        "damage": 4, "cooldown": 7, "mass": 60, "duration": 2.5, "quantity": 20,
+        "min_height": 0, "max_height": 80, "speed": 270, "radius": 28, "hp": 8,
+        "damage": 3, "cooldown": 7, "mass": 60, "duration": 2.5, "quantity": 20,
         "random_offset_angle": 9, "length": 650
       },
       "seismic_toss": {
-        "min_height": 0, "max_height": 60, "speed": 430, "radius": 60, "damage": 30,
+        "min_height": 0, "max_height": 60, "speed": 430, "radius": 60, "damage": 25,
         "cooldown": 7, "length": 450, "high": 400, "mass": 100, 
         "fire_radius": 380,
         "fire_duration": 8,
-        "fire_damage": 6,
+        "fire_damage": 4,
         "fire_interval": 0.5,
         "fire_max_height": 30
       }
@@ -642,12 +642,12 @@
       "sweep_duration": 1.2,
       "recharge_duration": 2,
       "cooldown": 8,
-      "damage": 5,
+      "damage": 4,
       "knockback": 20,
       "hit_interval": 0.05,
       "mass": 130,
-      "length": 650,
-      "width": 85
+      "length": 600,
+      "width": 95
     }
   },
   "ash": {
@@ -984,9 +984,9 @@
     }
   },
   "golem": {
-    "hp_percent": 1.6667,
-    "walk_speed": 120,
-    "radius": 27,
+    "hp_percent": 1.6,
+    "walk_speed": 100,
+    "radius": 30,
     "roll": {
       "min_height": 0,
       "max_height": 12,
