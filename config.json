@@ -1017,8 +1017,8 @@
       "shard_count": 12,
       "charge_time": 0.4,
       "shard_arm_delay": 0.3,
-      "shard_rehit_interval": 0.5,
-      "shard_damage": 1
+      "shard_rehit_interval": 3,
+      "shard_damage": 2
     },
     "rock_tomb": {
       "enabled": true,
@@ -1053,7 +1053,14 @@
       "bolt_start": 0.2,
       "bolt_count": 6,
       "bolt_interval": 0.2,
-      "bolt_offsets": [60, -60, -120, 120, 60, -60]
+      "bolt_offsets": [60, -60, -120, 120, 60, -60],
+      "shard_count": [4, 6, 8, 10, 12],
+      "shard_spread_speed": 450,
+      "shard_radius": 20,
+      "shard_spread_distance": 2400,
+      "shard_damage": 1,
+      "shard_arm_delay": 0.3,
+      "shard_rehit_interval": 1
     }
   }
 }

@@ -118,3 +118,33 @@ func TestRockfallConfigNeedsFiveEntriesInEveryList(t *testing.T) {
 		t.Fatal("a short list was accepted")
 	}
 }
+
+func TestRockfallEachLandingSendsOutItsOwnNumberOfShards(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Golem.RockFall.RingDuration = 0
+	cfg.Golem.RockFall.ShardCount = []int{3, 0, 5, 0, 7}
+	cfg.Golem.RockFall.ShardRadius = 33
+	g := rockfallGame(cfg)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].In = Input{Ult: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	var counts []int
+	last := 0
+	for n := 0; n < 600 && (g.P[0].FallN > 0 || n < 2); n++ {
+		before := g.P[0].FallN
+		g.Step(dt)
+		if g.P[0].FallN != before && len(g.Shards) != last {
+			counts = append(counts, len(g.Shards)-last)
+		}
+		last = len(g.Shards)
+	}
+	if len(counts) < 2 || counts[0] != 3 || counts[1] != 5 {
+		t.Fatalf("shards added at each landing %v, want 3 then 5 (the 2nd landing sends none)", counts)
+	}
+	for _, s := range g.Shards {
+		if s.R != 33 || !s.Ult {
+			t.Fatalf("shard %+v: want the Rockfall's radius and an ultimate's damage", s)
+		}
+	}
+}
