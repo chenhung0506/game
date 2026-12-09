@@ -75,6 +75,12 @@ type RockFallCfg struct {
 	Damage         []int     `json:"damage"`
 	LaunchDistance []float64 `json:"launch_distance"`
 	Radius         []float64 `json:"radius"`
+	// Only the picture: black bolts from the sky onto the Golem from the moment it begins to gather, as Thousand Volt's (seconds since then to the
+	// first, how many, between two, and each one's sideways start in pixels, the n-th using the n-th, round again if short).
+	BoltStart    float64   `json:"bolt_start"`
+	BoltCount    int       `json:"bolt_count"`
+	BoltInterval float64   `json:"bolt_interval"`
+	BoltOffsets  []float64 `json:"bolt_offsets"`
 }
 
 // RockTombCfg is the Golem's Rock Tomb (K): pressing it makes the Golem spin on the spot (for at most `aim_duration` seconds) and the
@@ -101,12 +107,6 @@ type RockTombCfg struct {
 	StoneRadius    float64 `json:"stone_radius"`
 	StoneHP        int     `json:"stone_hp"`
 	StoneDuration  float64 `json:"stone_duration"`
-	// Only the picture: black bolts from the sky onto the Golem while it aims, as Thousand Volt's (seconds since the aim began to the
-	// first, how many, between two, and each one's sideways start in pixels, the n-th using the n-th, round again if short).
-	BoltStart    float64   `json:"bolt_start"`
-	BoltCount    int       `json:"bolt_count"`
-	BoltInterval float64   `json:"bolt_interval"`
-	BoltOffsets  []float64 `json:"bolt_offsets"`
 }
 
 // defaultGolem fills in the Golem's numbers (the Rock Slide and the Rock Tomb are what the Night Shade and Ash's Rock Tomb were).
@@ -127,7 +127,6 @@ func (c *Config) defaultGolem() {
 	rt.RingRadius, rt.Cooldown = 300, 12
 	rt.AimSpeed, rt.AimRange, rt.AimDuration, rt.JumpSpeed, rt.JumpHeight = 400, 600, 4, 900, 200
 	rt.Damage, rt.LaunchHeight, rt.LaunchDuration = 30, 150, 1.5
-	rt.BoltStart, rt.BoltCount, rt.BoltInterval, rt.BoltOffsets = 0.6, 0, 0.2, []float64{0}
 	rt.Count, rt.StoneRadius, rt.StoneHP, rt.StoneDuration = 24, 60, 100, 8
 	gl.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	rf := &gl.RockFall
@@ -139,6 +138,7 @@ func (c *Config) defaultGolem() {
 	rf.Damage = []int{10, 12, 15, 20, 35}
 	rf.LaunchDistance = []float64{150, 200, 250, 300, 500}
 	rf.Radius = []float64{100, 120, 140, 170, 230}
+	rf.BoltStart, rf.BoltCount, rf.BoltInterval, rf.BoltOffsets = 0.6, 0, 0.2, []float64{0}
 }
 
 const maxRockShards = 400 // bounds the shards on the court, whatever the config says
@@ -156,16 +156,16 @@ func (c Config) validateGolem() error {
 		return fmt.Errorf("golem.rock_slide: shard_count 0..100, the other shard numbers not negative")
 	}
 	if !(rt.AimSpeed >= 0 && rt.AimRange >= 0 && rt.AimDuration > 0 && rt.JumpSpeed > 0 && rt.JumpHeight >= 0 && rt.Damage >= 0 && rt.LaunchHeight >= 0 && rt.LaunchDuration >= 0 &&
-		rt.Count >= 0 && rt.Count <= 100 && rt.RingRadius >= 0 && rt.Cooldown >= 0 && rt.StoneRadius > 0 && rt.StoneHP >= 1 && rt.StoneDuration > 0 && rt.MinHeight <= rt.MaxHeight && rt.BoltStart >= 0 && rt.BoltCount >= 0 && rt.BoltCount <= 20 && rt.BoltInterval >= 0) {
-		return fmt.Errorf("golem.rock_tomb: bolt_start and bolt_interval not negative, bolt_count 0..20; aim_duration, jump_speed, stone_radius and stone_duration above 0, count 0..100, stone_hp at least 1, the other numbers not negative, min_height not above max_height")
+		rt.Count >= 0 && rt.Count <= 100 && rt.RingRadius >= 0 && rt.Cooldown >= 0 && rt.StoneRadius > 0 && rt.StoneHP >= 1 && rt.StoneDuration > 0 && rt.MinHeight <= rt.MaxHeight) {
+		return fmt.Errorf("golem.rock_tomb: aim_duration, jump_speed, stone_radius and stone_duration above 0, count 0..100, stone_hp at least 1, the other numbers not negative, min_height not above max_height")
 	}
 	rf := gl.RockFall
 	n := rockFallBounces
 	if !(len(rf.Height) == n && len(rf.Speed) == n && len(rf.Duration) == n && len(rf.Damage) == n && len(rf.LaunchDistance) == n && len(rf.Radius) == n) {
 		return fmt.Errorf("golem.rock_fall: height, speed, duration, damage, launch_distance and radius each need exactly %d entries", n)
 	}
-	if !(rf.RingDuration >= 0 && rf.MinHeight <= rf.MaxHeight) {
-		return fmt.Errorf("golem.rock_fall: ring_duration not negative, min_height not above max_height")
+	if !(rf.RingDuration >= 0 && rf.MinHeight <= rf.MaxHeight && rf.BoltStart >= 0 && rf.BoltCount >= 0 && rf.BoltCount <= 20 && rf.BoltInterval >= 0) {
+		return fmt.Errorf("golem.rock_fall: ring_duration, bolt_start and bolt_interval not negative, bolt_count 0..20, min_height not above max_height")
 	}
 	for k := 0; k < n; k++ {
 		if !(rf.Height[k] >= 0 && rf.Speed[k] >= 0 && rf.Duration[k] > 0 && rf.Damage[k] >= 0 && rf.LaunchDistance[k] >= 0 && rf.Radius[k] > 0) {
