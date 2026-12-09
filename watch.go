@@ -112,19 +112,19 @@ func (a *arena) step(now time.Time) (msg []byte, over bool) {
 		over = true
 	}
 	msg, _ = json.Marshal(struct {
-		T  string       `json:"t"`
-		P  []Player     `json:"p"`
-		E  []Event      `json:"e,omitempty"`
-		B  []Ball       `json:"b,omitempty"`
-		F  []Frost      `json:"f,omitempty"`
-		FZ []FireZone   `json:"fz,omitempty"`
-		GH []ghostFire  `json:"gh,omitempty"`
-		SB []shadowBall `json:"sb,omitempty"`
-		IC []icicle     `json:"ic,omitempty"`
-		W  int          `json:"w"`
-		EZ [2]int       `json:"ez"`
-		TR *Terrain     `json:"tr,omitempty"`
-	}{"s", a.g.P, events, a.g.Balls, a.g.Frost, a.g.Fires, a.g.Ghosts, a.g.Shadows, a.g.Icicles, a.winner, a.g.Ease, a.g.Terrain})
+		T  string      `json:"t"`
+		P  []Player    `json:"p"`
+		E  []Event     `json:"e,omitempty"`
+		B  []Ball      `json:"b,omitempty"`
+		F  []Frost     `json:"f,omitempty"`
+		FZ []FireZone  `json:"fz,omitempty"`
+		SD []rockShard `json:"sd,omitempty"`
+		RK []rockBall  `json:"rk,omitempty"`
+		IC []icicle    `json:"ic,omitempty"`
+		W  int         `json:"w"`
+		EZ [2]int      `json:"ez"`
+		TR *Terrain    `json:"tr,omitempty"`
+	}{"s", a.g.P, events, a.g.Balls, a.g.Frost, a.g.Fires, a.g.Shards, a.g.Rocks, a.g.Icicles, a.winner, a.g.Ease, a.g.Terrain})
 	return msg, over
 }
 

@@ -238,7 +238,7 @@ func TestTheBotRunsAwayFromAMegatonPunchThatIsGathering(t *testing.T) {
 
 func TestTheBotKeepsOutOfGhostFireFarBetterThanOneThatWalksStraightAtGengar(t *testing.T) {
 	cfg := DefaultConfig()
-	for _, kind := range []int{pikachu, snorlax, chikorita, ash} {
+	for _, kind := range []int{pikachu, snorlax, chikorita} { // Ash is out: it used to jump over the flames with its Rock Tomb, and that jump is the Golem's now
 		walked, dodged := 0, 0
 		for _, d := range []float64{120, 180, 240, 320} {
 			for seed := uint64(1); seed <= 4; seed++ {
@@ -370,18 +370,18 @@ func TestBeingStunnedInTheMiddleOfTheLeapBringsItDownAndCancelsThePunch(t *testi
 }
 
 func TestAPersonsKeysMeanTheirOwnCharactersSkills(t *testing.T) {
-	// Ash: the main button (sent as Skill) is the volley of punches, K (sent as Comet) the High Jump Kick, the second one the tree, Z the Megaton Punch, and the rock has no button.
+	// Ash: the main button (sent as Skill) is the volley of punches, K (sent as Comet) the High Jump Kick, the second one the tree, Z the Megaton Punch.
 	in := personsInput(ash, Input{Skill: true, Tree: true, Comet: true, Rock: true, Ult: true, Kick: true, Mega: true})
-	if !in.Volley || !in.Kick || !in.Skill || in.Comet || !in.Mega || in.Rock || in.Tree {
+	if !in.Volley || !in.Kick || !in.Skill || in.Comet || !in.Mega || in.Tree {
 		t.Fatalf("Ash: %+v", in)
 	}
 	in = personsInput(ash, Input{Skill: true})
 	if !in.Volley || in.Kick || in.Skill || in.Mega {
 		t.Fatalf("Ash, only the main button: %+v", in)
 	}
-	// Machamp: Skill is the Uppercut and K (sent as Rock) the High Jump Kick; the others are left as they were (and the computer's Kick, Tree and Night Shade are not a person's)
-	in = personsInput(machamp, Input{Skill: true, Tree: true, Kick: true, Mega: true, Rock: true, Shade: true, DX: 7})
-	if !in.Skill || !in.Kick || in.Tree || !in.Mega || in.Rock || in.Shade || in.DX != 1 { // the K button (Rock) is its kick, and the Rock Tomb has no key
+	// Machamp: Skill is the Uppercut and K (sent as Rock) the High Jump Kick; the others are left as they were (and the computer's Kick and Tree are not a person's)
+	in = personsInput(machamp, Input{Skill: true, Tree: true, Kick: true, Mega: true, Rock: true, DX: 7})
+	if !in.Skill || !in.Kick || in.Tree || !in.Mega || in.Rock || in.DX != 1 { // the K button (Rock) is its kick, and the Rock Tomb has no key
 		t.Fatalf("Machamp: %+v", in)
 	}
 }

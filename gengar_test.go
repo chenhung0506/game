@@ -182,12 +182,62 @@ func TestTheShadowDoesNotSilenceAnOpponentOutOfItsBandAndSilenceLingersBriefly(t
 	}
 }
 
-func TestGengarUsesNoOtherSkillWhileUnderTheGround(t *testing.T) {
+func countGhostFlames(g *Game) int {
+	n := 0
+	for _, b := range g.Balls {
+		if b.K == ballGhost {
+			n++
+		}
+	}
+	return n
+}
+
+func TestGengarUsesNoSkillButGhostFireWhileUnderTheGround(t *testing.T) {
 	g := gen(DefaultConfig(), snorlax)
 	gpress(g, Input{Skill: true})
-	gpress(g, Input{GFire: true, SBall: true})
-	if len(g.Ghosts) != 0 || len(g.Shadows) != 0 {
-		t.Fatal("it cast a skill from under the ground")
+	gpress(g, Input{SBall: true})
+	if g.P[0].SBallT != 0 || g.P[0].SBallCD != 0 || len(g.Balls) != 0 {
+		t.Fatal("it cast a Shadow Ball from under the ground")
+	}
+}
+
+func TestGhostFireFromUnderTheGroundSendsTheFlamesOutAndTheSneakGoesOn(t *testing.T) {
+	cfg := DefaultConfig()
+	ss, gf := cfg.Gengar.ShadowSneak, cfg.Gengar.GhostFire
+	g := gen(cfg, snorlax)
+	gpress(g, Input{Skill: true})
+	left := g.P[0].SneakT
+	gpress(g, Input{GFire: true})
+	if got := countGhostFlames(g); got != gf.Count {
+		t.Fatalf("%d flames, want %d", got, gf.Count)
+	}
+	if g.P[0].GFireCD <= 0 {
+		t.Fatal("Ghost Fire's cooldown did not start")
+	}
+	if g.P[0].SneakT <= 0 || g.P[0].Z != ss.Height || g.P[0].SneakT >= left {
+		t.Fatalf("sneak %v (was %v) Z %v: the sneak should go on counting down below the ground", g.P[0].SneakT, left, g.P[0].Z)
+	}
+	gpress(g, Input{GFire: true}) // on cooldown: nothing more
+	if got := countGhostFlames(g); got > gf.Count {
+		t.Fatalf("%d flames after a second press on cooldown", got)
+	}
+}
+
+func TestGhostFireFromUnderTheGroundHurtsAnOpponentInTheRing(t *testing.T) {
+	cfg := DefaultConfig()
+	g := gen(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 300+cfg.Gengar.GhostFire.RingRadius*0.5, 250
+	hp := g.P[1].HP
+	gpress(g, Input{Skill: true})
+	gpress(g, Input{GFire: true})
+	for n := 0; n < 60 && g.P[1].HP == hp; n++ {
+		g.Step(dt)
+	}
+	if g.P[1].HP >= hp {
+		t.Fatal("the flames cast from under the ground did not hurt the opponent")
+	}
+	if g.P[0].Z >= 0 {
+		t.Fatal("it came up")
 	}
 }
 
@@ -378,114 +428,18 @@ func TestGhostFireRehitIntervalLetsOneFlameHurtAgain(t *testing.T) {
 
 // ---- Shadow Ball ----
 
-func TestNightShadeLandsOnTheOpponentWhenNoAimWasChosenAndHurtsOnlyWhenItLands(t *testing.T) {
-	cfg := DefaultConfig()
-	sb := cfg.Gengar.NightShade
-	g := gen(cfg, snorlax)
-	g.P[1].X, g.P[1].Y = 300+300, 250 // within the range
-	hp := g.P[1].HP
-	gpress(g, Input{Shade: true})
-	if len(g.Shadows) != 1 || math.Abs(g.Shadows[0].TX-g.P[1].X) > 1e-6 {
-		t.Fatalf("balls %+v, want one to land on the opponent at %v", g.Shadows, g.P[1].X)
-	}
-	for n := 0; n < int(sb.Duration*tickRate)-3; n++ {
-		g.Step(dt)
-		if g.P[1].HP != hp {
-			t.Fatal("hurt before the ball landed")
-		}
-	}
-	if z := g.Shadows[0].Z; z <= 0 || z > sb.Height+1e-6 {
-		t.Fatalf("height %v in flight, want it up in the air", z)
-	}
-	steps(g, 8)
-	if g.P[1].HP >= hp {
-		t.Fatal("the ball did not hurt where it landed")
-	}
-	if len(g.Shadows) != 0 {
-		t.Fatal("the ball is still in the air")
-	}
-}
-
-func TestNightShadeAtAnOpponentOutOfRangeLandsAsFarAsItGoes(t *testing.T) {
-	cfg := DefaultConfig()
-	sb := cfg.Gengar.NightShade
-	g := gen(cfg, snorlax)
-	g.P[1].X, g.P[1].Y = 300+sb.Speed*sb.Duration+500, 250
-	gpress(g, Input{Shade: true})
-	if got := g.Shadows[0].TX - 300; math.Abs(got-sb.Speed*sb.Duration) > 1e-6 {
-		t.Fatalf("lands %v away, want the range %v", got, sb.Speed*sb.Duration)
-	}
-}
-
-func TestNightShadeWithAnAimLandsAtMaxRangeThatWay(t *testing.T) {
-	cfg := DefaultConfig()
-	sb := cfg.Gengar.NightShade
-	g := gen(cfg, snorlax)
-	g.P[0].X, g.P[0].Y = 800, 500
-	g.P[1].X, g.P[1].Y = 1500, 500 // the opponent is to the right, the aim is up
-	gpress(g, Input{Shade: true, CastX: 0, CastY: -3})
-	b := g.Shadows[0]
-	if math.Abs(b.TX-800) > 1e-6 || math.Abs((500-b.TY)-math.Min(500, sb.Speed*sb.Duration)) > 1e-6 {
-		t.Fatalf("lands at %v,%v, want straight up from 800,500 as far as the range or the wall", b.TX, b.TY)
-	}
-}
-
-func TestNightShadeFlamesSpreadOutAndDoNotComeBack(t *testing.T) {
-	cfg := DefaultConfig()
-	sb := cfg.Gengar.NightShade
-	g := gen(cfg, snorlax)
-	g.P[1].X, g.P[1].Y = 2000, 900
-	gpress(g, Input{Shade: true})
-	for len(g.Ghosts) == 0 && len(g.Shadows) > 0 {
-		g.Step(dt)
-	}
-	if len(g.Ghosts) != sb.GhostFireCount {
-		t.Fatalf("%d flames, want %d", len(g.Ghosts), sb.GhostFireCount)
-	}
-	tx, ty := g.Ghosts[0].X, g.Ghosts[0].Y
-	for n := 0; n < int((sb.GhostFireSpreadDistance/sb.GhostFireSpreadSpeed)*tickRate)+5; n++ {
-		g.Step(dt)
-		for _, f := range g.Ghosts {
-			if math.Hypot(f.X-tx, f.Y-ty) > sb.GhostFireSpreadDistance+1 {
-				t.Fatalf("a flame went %v out, past %v", math.Hypot(f.X-tx, f.Y-ty), sb.GhostFireSpreadDistance)
-			}
-		}
-	}
-	if len(g.Ghosts) != 0 {
-		t.Fatalf("%d flames left after they had spread their distance", len(g.Ghosts))
-	}
-}
-
-func TestNightShadeCooldownAndGhostFireCooldownAreTheirOwn(t *testing.T) {
-	g := gen(DefaultConfig(), snorlax)
-	g.P[1].X, g.P[1].Y = 2000, 900
-	gpress(g, Input{Shade: true})
-	gpress(g, Input{Shade: true})
-	if len(g.Shadows) != 1 {
-		t.Fatalf("%d balls: a second one came during the cooldown", len(g.Shadows))
-	}
-	gpress(g, Input{GFire: true}) // the other skill has not been used
-	if flames(g) == 0 {
-		t.Fatal("Ghost Fire shared the Shadow Ball's cooldown")
-	}
-}
-
 func TestGengarIsPickableAndItsConfigIsValidated(t *testing.T) {
 	r := teamRoom()
 	if !r.choose(0, gengar) {
 		t.Fatal("a person could not pick Gengar")
 	}
 	for name, mut := range map[string]func(c *Config){
-		"gengar.max_hp":                       func(c *Config) { c.Gengar.MaxHP = 0 },
-		"gengar.shadow_sneak.duration":        func(c *Config) { c.Gengar.ShadowSneak.Duration = 0 },
-		"gengar.shadow_sneak.shadow_radius":   func(c *Config) { c.Gengar.ShadowSneak.ShadowRadius = 0 },
-		"gengar.ghost_fire.count":             func(c *Config) { c.Gengar.GhostFire.Count = 0 },
-		"gengar.shadow_ball.speed":            func(c *Config) { c.Gengar.ShadowBall.Speed = 0 },
-		"gengar.night_shade.duration":         func(c *Config) { c.Gengar.NightShade.Duration = 0 },
-		"gengar.night_shade.speed":            func(c *Config) { c.Gengar.NightShade.Speed = 0 },
-		"gengar.night_shade.ghost_fire_count": func(c *Config) { c.Gengar.NightShade.GhostFireCount = -1 },
-		"gengar.night_shade.height band":      func(c *Config) { c.Gengar.NightShade.MinHeight, c.Gengar.NightShade.MaxHeight = 50, 10 },
-		"gengar.ghost_fire":                   func(c *Config) { c.Gengar.GhostFire.MinHeight, c.Gengar.GhostFire.MaxHeight = 50, 10 },
+		"gengar.max_hp":                     func(c *Config) { c.Gengar.MaxHP = 0 },
+		"gengar.shadow_sneak.duration":      func(c *Config) { c.Gengar.ShadowSneak.Duration = 0 },
+		"gengar.shadow_sneak.shadow_radius": func(c *Config) { c.Gengar.ShadowSneak.ShadowRadius = 0 },
+		"gengar.ghost_fire.count":           func(c *Config) { c.Gengar.GhostFire.Count = 0 },
+		"gengar.shadow_ball.speed":          func(c *Config) { c.Gengar.ShadowBall.Speed = 0 },
+		"gengar.ghost_fire":                 func(c *Config) { c.Gengar.GhostFire.MinHeight, c.Gengar.GhostFire.MaxHeight = 50, 10 },
 	} {
 		c := DefaultConfig()
 		mut(&c)
@@ -499,54 +453,9 @@ func TestGengarIsPickableAndItsConfigIsValidated(t *testing.T) {
 		t.Fatalf("min_height -20 refused: %v", err)
 	}
 	c = DefaultConfig()
-	c.Gengar.NightShade.GhostFireCount = 0 // the blast alone, without flames
-	if err := c.validate(); err != nil {
-		t.Fatalf("no flames refused: %v", err)
-	}
-	c = DefaultConfig()
 	c.Gengar.ShadowSneak.Height = 5
 	if err := c.validate(); err == nil {
 		t.Fatal("a sneak that goes up in the air was accepted")
-	}
-}
-
-func TestANightShadesFlamesHurtTheOpponentOnlyOnceBetweenThem(t *testing.T) {
-	cfg := DefaultConfig()
-	sb := &cfg.Gengar.NightShade
-	sb.Damage, sb.GhostFireCount, sb.GhostFireRadius, sb.GhostFireDamage = 0, 36, 60, 7
-	g := gen(cfg, snorlax)
-	g.P[1].X, g.P[1].Y = 300+300, 250
-	g.Shadows = []shadowBall{{Owner: 0, X: 300, Y: 250, X0: 300, Y0: 250, TX: 300 + 300 - 160, TY: 250}} // lands 160 short of it: outside the blast
-	hp := g.P[1].HP
-	steps(g, int(sb.Duration*tickRate)+int(sb.GhostFireSpreadDistance/sb.GhostFireSpreadSpeed*tickRate)+10)
-	if lost := hp - g.P[1].HP; lost != 7 {
-		t.Fatalf("lost %d, want exactly one hit of 7 from 36 flames that all reached it", lost)
-	}
-}
-
-func TestNightShadeLandsAsFarAsTheAimIsLongAndNoFartherThanItsRange(t *testing.T) {
-	cfg := DefaultConfig()
-	reach := cfg.Gengar.NightShade.Speed * cfg.Gengar.NightShade.Duration
-	for _, c := range []struct{ cast, share float64 }{{0.5, 0.5}, {0.25, 0.25}, {1, 1}, {3, 1}} {
-		g := gen(cfg, snorlax)
-		g.P[1].X, g.P[1].Y = 300+reach/2, 250 // the opponent stands right in the way: it must not pull the ball
-		g.P[0].X, g.P[0].Y = 300, 250
-		gpress(g, Input{Shade: true, CastX: c.cast, CastY: 0})
-		if want := 300 + reach*c.share; math.Abs(g.Shadows[0].TX-want) > 1e-6 || g.Shadows[0].TY != 250 {
-			t.Fatalf("cast %v lands at %v,%v, want %v,250", c.cast, g.Shadows[0].TX, g.Shadows[0].TY, want)
-		}
-	}
-}
-
-func TestNightShadeAimedNearTheOpponentStaysWhereAimedAndIsNotPulledOntoIt(t *testing.T) {
-	cfg := DefaultConfig()
-	reach := cfg.Gengar.NightShade.Speed * cfg.Gengar.NightShade.Duration
-	g := gen(cfg, snorlax)
-	g.P[0].X, g.P[0].Y = 300, 250
-	g.P[1].X, g.P[1].Y = 300+reach/2, 250+40 // a little off the line of the aim
-	gpress(g, Input{Shade: true, CastX: 0.5, CastY: 0})
-	if b := g.Shadows[0]; math.Abs(b.TX-(300+reach/2)) > 1e-6 || b.TY != 250 {
-		t.Fatalf("lands at %v,%v, want %v,250 where it was aimed, not on the opponent", b.TX, b.TY, 300+reach/2)
 	}
 }
 

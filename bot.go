@@ -1112,19 +1112,13 @@ func (b *Bot) chikorita(c *bctx) Input {
 
 // ---- Ash ----
 
-// Ash (and Machamp, who has the same three skills) is a brawler with a trap. The Rock Tomb raises a ring of stones
-// round where it lands that the opponent cannot walk through and Ash can, so it jumps at the opponent to land with
-// it inside the ring, and then, with the opponent shut in, it runs at it with the Comet Punch or smashes the tree
-// down on it. Outside a ring it still punches and smashes, but only when it has the chance.
+// Ash (and Machamp, who has the same skills) is a brawler: it punches, smashes and kicks whenever it has the chance.
 func (b *Bot) ash(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	bc := g.brawler(c.me)
-	ts, cp, rt := bc.TreeSlam, bc.CometPunch, bc.RockTomb
+	ts, cp := bc.TreeSlam, bc.CometPunch
 	if p.FrozenT > 0 || p.Held || p.StunT > 0 || p.TreePhase != treeNone || p.CometT > 0 || p.MegaT > 0 || p.MegaJT > 0 || p.KickPhase != kickNone || p.UpPhase != upNone || p.LpT > 0 || p.BpT > 0 || p.BpS > 0 {
 		return c.stay() // rooted, or it moves itself
-	}
-	if p.RockT > 0 {
-		return c.move(c.ux, c.uy) // steer the jump so it comes down on the opponent
 	}
 	if p.CvT > 0 || p.CvLeft > 0 || p.BurstQ {
 		return c.move(c.ux, c.uy) // a volley slides along the stick: keep it on the opponent for the next punch
@@ -1133,7 +1127,7 @@ func (b *Bot) ash(c *bctx) Input {
 	if th.kind != thNone && th.eta <= botHorizon {
 		return c.move(th.ax, th.ay)
 	}
-	danger := f.Kind == rowlet && f.ArrowT > 0
+	danger := f.Kind == rowlet && f.ArrowT > 0 || f.TreePhase == treeSmash || f.TreePhase == treeSwing                                                         // arrows, or a tree about to come down: nothing that closes in
 	if lp := g.cfg.Machamp.Gigantamax.LightningPunch; p.gigantamax() && p.LpCD == 0 && p.Z == 0 && lp.Reach.hits(f) && c.dist <= lp.Distance*0.85 && !danger { // the Lightning Punch: it gathers on the spot with the fist on the foe
 		in := c.stay()
 		in.Kick = true
@@ -1151,21 +1145,6 @@ func (b *Bot) ash(c *bctx) Input {
 		in := c.stay()
 		in.Ult = true
 		return in
-	}
-
-	// Is the opponent shut in? The ring is the stones that are still standing: it is inside when it is nearer their middle than they are.
-	var n int
-	var mx, my float64
-	for i := range c.balls {
-		if bl := &c.balls[i]; bl.K == ballStone && bl.Owner == c.me && bl.HP > 0 {
-			n++
-			mx, my = mx+bl.X, my+bl.Y
-		}
-	}
-	trapped := false
-	if n >= rt.Count/2 {
-		mx, my = mx/float64(n), my/float64(n)
-		trapped = math.Hypot(f.X-mx, f.Y-my)+c.fr < rt.RingRadius-rt.StoneRadius*0.5
 	}
 
 	// The Megaton Punch goes where the opponent is as it starts: it is for one that cannot move out of the way, and now and then for one that may not.
@@ -1196,32 +1175,6 @@ func (b *Bot) ash(c *bctx) Input {
 	upperIn := func() Input {
 		in := c.move(c.ux, c.uy)
 		in.Skill = true
-		return in
-	}
-	if trapped {
-		switch {
-		case volley && !danger:
-			return volleyIn()
-		case punch && !danger:
-			in := c.stay()
-			in.Comet = true
-			return in
-		case smash && !danger:
-			in := c.move(c.ux, c.uy)
-			in.Skill = true // the jump takes it onto the opponent, and the tree comes down on it
-			return in
-		case upper && !danger && c.dist > 100:
-			return upperIn()
-		case kick && !danger && c.dist > 120 && c.dist <= hk.SlideDistance+hk.KickDistance*0.6: // in the ring the opponent cannot step out of the way
-			return kickIn()
-		case c.dist > 100:
-			return c.move(c.ux, c.uy) // the ring is its to walk in: close in while the skills are charging
-		}
-		return c.stay()
-	}
-	if rt.Enabled && p.Kind != machamp && p.RockCD == 0 && !danger && rt.Reach.hits(f) && c.dist <= rt.RingRadius*0.5 && b.rng.Float64() < 0.7 {
-		in := c.move(c.ux, c.uy)
-		in.Rock = true
 		return in
 	}
 	if volley && !danger && b.rng.Float64() < 0.6 {
@@ -1374,10 +1327,15 @@ func (b *Bot) gengar(c *bctx) Input {
 		return c.stay()
 	}
 	if p.SneakT > 0 { // under the ground: it can only walk, and walks at the opponent to put its shadow on it
+		in := c.move(-c.uy*b.strafe, c.ux*b.strafe)
 		if c.dist > ss.ShadowRadius*0.5 {
-			return c.move(c.ux, c.uy)
+			in = c.move(c.ux, c.uy)
 		}
-		return c.move(-c.uy*b.strafe, c.ux*b.strafe)
+		// Ghost Fire works under the ground too, and nothing at height 0 can answer it there: fire as soon as it is ready and the opponent is in the ring
+		if p.GFireCD == 0 && gf.Reach.hits(f) && c.dist <= gf.RingRadius*0.8 {
+			in.GFire = true
+		}
+		return in
 	}
 	danger := f.Kind == rowlet && f.ArrowT > 0
 	if p.GmaxT == 0 && p.Charge >= g.cfg.Gengar.Ultimate.Max && !danger && p.Z == 0 && p.SBallT == 0 && c.dist <= 600 { // the ultimate, as soon as it is charged and the opponent is in reach

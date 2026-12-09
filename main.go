@@ -728,20 +728,20 @@ func (r *room) step(now time.Time) []byte {
 		}
 	}
 	msg, _ := json.Marshal(struct {
-		T  string       `json:"t"`
-		P  []Player     `json:"p"`
-		E  []Event      `json:"e,omitempty"`
-		B  []Ball       `json:"b,omitempty"`
-		F  []Frost      `json:"f,omitempty"`
-		FZ []FireZone   `json:"fz,omitempty"`
-		GH []ghostFire  `json:"gh,omitempty"`
-		SB []shadowBall `json:"sb,omitempty"`
-		IC []icicle     `json:"ic,omitempty"`
-		W  int          `json:"w"`
-		TM *teamInfo    `json:"tm,omitempty"`
-		EZ [2]int       `json:"ez"`
-		TR *Terrain     `json:"tr,omitempty"`
-	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Ghosts, r.g.Shadows, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain})
+		T  string      `json:"t"`
+		P  []Player    `json:"p"`
+		E  []Event     `json:"e,omitempty"`
+		B  []Ball      `json:"b,omitempty"`
+		F  []Frost     `json:"f,omitempty"`
+		FZ []FireZone  `json:"fz,omitempty"`
+		SD []rockShard `json:"sd,omitempty"`
+		RK []rockBall  `json:"rk,omitempty"`
+		IC []icicle    `json:"ic,omitempty"`
+		W  int         `json:"w"`
+		TM *teamInfo   `json:"tm,omitempty"`
+		EZ [2]int      `json:"ez"`
+		TR *Terrain    `json:"tr,omitempty"`
+	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Shards, r.g.Rocks, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain})
 	return msg
 }
 
@@ -749,32 +749,31 @@ func (r *room) step(now time.Time) []byte {
 // the view the room was opened from.
 func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 	hb, gb, th, fb, ts := cfg.Snorlax.HyperBeam, cfg.Gyarados.HyperBeam, cfg.Pikachu.Thunder, cfg.Charizard.FireBreath, cfg.Charizard.SeismicToss // tunable, so the client takes them from here instead of hard-coding
-	brawl := func(b BrawlerCfg) (tree, fist, stone map[string]float64) {                                                                          // what the page draws of Ash's and of Machamp's tree, fists and stones
+	brawl := func(b BrawlerCfg) (tree, fist map[string]float64) {                                                                                 // what the page draws of Ash's and of Machamp's tree and fists
 		return map[string]float64{"len": b.TreeSlam.TrunkLength, "w": b.TreeSlam.TrunkWidth, "scale": b.TreeSlam.TrunkScale, "leaf": b.TreeSlam.LeafRadius, "leafscale": b.TreeSlam.LeafScale, "angle": b.TreeSlam.LeafAngle, "charge": b.TreeSlam.ChargeDuration, "swing": b.TreeSlam.SwingDuration, "dist": b.TreeSlam.JumpDistance, "jump": b.TreeSlam.JumpDuration},
-			map[string]float64{"radius": b.CometPunch.Radius, "hp": float64(b.CometPunch.HP), "life": b.CometPunch.FistDuration},
-			map[string]float64{"radius": b.RockTomb.StoneRadius, "hp": float64(b.RockTomb.StoneHP), "life": b.RockTomb.StoneDuration}
+			map[string]float64{"radius": b.CometPunch.Radius, "hp": float64(b.CometPunch.HP), "life": b.CometPunch.FistDuration}
 	}
-	aTree, aFist, aStone := brawl(cfg.Ash)
-	mTree, mFist, mStone := brawl(cfg.Machamp)
+	aTree, aFist := brawl(cfg.Ash)
+	mTree, mFist := brawl(cfg.Machamp)
 	gm := cfg.Machamp // as the Gigantamax Machamp: its Comet Punch is its own
 	gm.CometPunch = cfg.Machamp.Gigantamax.CometPunch
-	_, gFist, _ := brawl(gm)
-	tree, comet, rock := cfg.Ash.TreeSlam, cfg.Ash.CometPunch, cfg.Ash.RockTomb
+	_, gFist := brawl(gm)
+	tree, comet, rock := cfg.Ash.TreeSlam, cfg.Ash.CometPunch, cfg.Golem.RockTomb
 	cc := cfg.courtConfigFor(mode)
 	hi, _ := json.Marshal(map[string]any{
 		"t": "hi", "you": idx, "arena": map[string]float64{"w": court.Length, "h": court.Width}, // the x and y extents
 		"air": cfg.AirScale,
 		"cam": map[string]float64{"minw": cc.MinLength, "minh": cc.MinWidth, "maxw": cc.MaxLength, "maxh": cc.MaxWidth, "zin": cc.ZoomInDistance, "zout": cc.ZoomOutDistance, "zspeed": cc.ZoomSpeed, "margin": cc.SeaMargin, "gz": b2f(cc.GigantamaxZoomOut)}, // the camera window and its zoom
-		// per kind: pikachu, snorlax, charizard, chikorita, vulpix, rowlet, magikarp, ash, machamp, gengar, jigglypuff, greninja and the gyarados magikarp becomes
-		"radius": []float64{cfg.Pikachu.Radius, cfg.Snorlax.Radius, cfg.Charizard.Radius, cfg.Chikorita.Radius, cfg.Vulpix.Radius, cfg.Rowlet.Radius, cfg.Magikarp.Radius, cfg.Ash.Radius, cfg.Machamp.Radius, cfg.Gengar.Radius, cfg.Jigglypuff.Radius, cfg.Greninja.Radius, cfg.Gyarados.Radius, cfg.Dummy.Radius},
-		"maxhp":  []int{cfg.Pikachu.MaxHP, cfg.Snorlax.MaxHP, cfg.Charizard.MaxHP, cfg.Chikorita.MaxHP, cfg.Vulpix.MaxHP, cfg.Rowlet.MaxHP, cfg.Magikarp.MaxHP, cfg.Ash.MaxHP, cfg.Machamp.MaxHP, cfg.Gengar.MaxHP, cfg.Jigglypuff.MaxHP, cfg.Greninja.MaxHP, cfg.Gyarados.MaxHP, cfg.Dummy.MaxHP},
+		// per kind: pikachu, snorlax, charizard, chikorita, vulpix, rowlet, magikarp, ash, machamp, gengar, jigglypuff, greninja, golem and the gyarados magikarp becomes
+		"radius": []float64{cfg.Pikachu.Radius, cfg.Snorlax.Radius, cfg.Charizard.Radius, cfg.Chikorita.Radius, cfg.Vulpix.Radius, cfg.Rowlet.Radius, cfg.Magikarp.Radius, cfg.Ash.Radius, cfg.Machamp.Radius, cfg.Gengar.Radius, cfg.Jigglypuff.Radius, cfg.Greninja.Radius, cfg.Golem.Radius, cfg.Gyarados.Radius, cfg.Dummy.Radius},
+		"maxhp":  []int{cfg.Pikachu.MaxHP, cfg.Snorlax.MaxHP, cfg.Charizard.MaxHP, cfg.Chikorita.MaxHP, cfg.Vulpix.MaxHP, cfg.Rowlet.MaxHP, cfg.Magikarp.MaxHP, cfg.Ash.MaxHP, cfg.Machamp.MaxHP, cfg.Gengar.MaxHP, cfg.Jigglypuff.MaxHP, cfg.Greninja.MaxHP, cfg.Golem.MaxHP, cfg.Gyarados.MaxHP, cfg.Dummy.MaxHP},
 		"evolve": cfg.Magikarp.EvolveHops,
 		"gr": map[string]any{"clone": cfg.Greninja.Clone.Duration, "xscale": cfg.Greninja.XSlash.Scale, "xdist": cfg.Greninja.XSlash.Distance, "wscale": cfg.Greninja.Shuriken.Scale, "wradius": cfg.Greninja.Shuriken.Radius,
 			"clonehp": cfg.Greninja.Clone.HP, "ring": cfg.Greninja.GiantShuriken.RingDuration, "charge": cfg.Greninja.GiantShuriken.ChargeDuration, "gscale": cfg.Greninja.GiantShuriken.Scale, "gradius": cfg.Greninja.GiantShuriken.Radius, "gblast": cfg.Greninja.GiantShuriken.ExplosionRadius, "split": cfg.Greninja.Split.Radius},
 		"sing":     map[string]any{"charge": cfg.Jigglypuff.Sing.RingDuration, "scale": cfg.Jigglypuff.Sing.Scale, "radius": cfg.Jigglypuff.Sing.Radius, "marks": cfg.Jigglypuff.Sing.MarksToSleep, "sleep": cfg.Jigglypuff.Sing.SleepDuration, "ring": cfg.Jigglypuff.Sing.RingRadius},
 		"cpv":      map[string]any{"dur": cfg.Ash.CometPunchV2.Duration, "punches": cfg.Ash.CometPunchV2.Punches, "scale": cfg.Ash.CometPunchV2.FistScale, "length": cfg.Ash.CometPunchV2.Length},
 		"slap":     map[string]any{"adur": cfg.Jigglypuff.Combo.Air.Duration, "pscale": cfg.Jigglypuff.Combo.Ground.PalmScale, "angle": cfg.Jigglypuff.Combo.Ground.Angle, "length": cfg.Jigglypuff.Combo.Ground.Length, "dur": cfg.Jigglypuff.Combo.Ground.Duration, "aradius": cfg.Jigglypuff.Combo.Air.Radius, "rdur": cfg.Jigglypuff.RollKick.rollTime(), "window": cfg.Jigglypuff.Combo.UseWindow},
-		"tree":     []map[string]float64{aTree, mTree}, // per brawler: Ash, Machamp (the same for "fist" and "stone")
+		"tree":     []map[string]float64{aTree, mTree}, // per brawler: Ash, Machamp (the same for "fist")
 		"fist":     []map[string]float64{aFist, mFist},
 		"gfist":    gFist, // the fists of the Gigantamax Machamp
 		"kicktext": map[string]map[string]string{"ash": {"slide": cfg.Ash.HighJumpKick.SlideText, "kick": cfg.Ash.HighJumpKick.KickText}, "machamp": {"slide": cfg.Machamp.HighJumpKick.SlideText, "kick": cfg.Machamp.HighJumpKick.KickText}},
@@ -796,12 +795,14 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 		"gvine": map[string]float64{"warn": b2f(cfg.Chikorita.GiantVines.ShowWarning), "hw": cfg.Chikorita.GiantVines.HeadWidth, "wo": cfg.Chikorita.GiantVines.WormOut, "wi": cfg.Chikorita.GiantVines.WormIn, "hr": cfg.Chikorita.GiantVines.HeadRadius, "len": cfg.Chikorita.GiantVines.TrunkLength, "w": cfg.Chikorita.GiantVines.TrunkWidth, "rs": cfg.Chikorita.GiantVines.RingScale, "tw": cfg.Chikorita.GiantVines.TipWidth,
 			"scale": cfg.Chikorita.GiantVines.TrunkScale, "charge": cfg.Chikorita.GiantVines.ChargeDuration, "swing": cfg.Chikorita.GiantVines.SwingDuration, "linger": cfg.Chikorita.GiantVines.Linger, "ring": cfg.Chikorita.GiantVines.RingRadius, "rd": cfg.Chikorita.GiantVines.RingDuration},
 		"mega":  map[string]any{"crack": cfg.Ash.MegatonPunch.CrackDuration, "cfade": cfg.Ash.MegatonPunch.CrackFade, "charge": cfg.Ash.MegatonPunch.RingDuration + cfg.Ash.MegatonPunch.BallDuration, "ring": cfg.Ash.MegatonPunch.RingDuration, "bstart": cfg.Ash.MegatonPunch.BoltStart, "bcount": cfg.Ash.MegatonPunch.BoltCount, "bint": cfg.Ash.MegatonPunch.BoltInterval, "boffs": cfg.Ash.MegatonPunch.BoltOffsets, "dist": cfg.Ash.MegatonPunch.Distance, "radius": cfg.Ash.MegatonPunch.Radius, "fwscale": cfg.Ash.MegatonPunch.BallFollowScale, "fwdur": cfg.Ash.MegatonPunch.BallFollowDuration, "htscale": cfg.Ash.MegatonPunch.BallHitScale, "htdur": cfg.Ash.MegatonPunch.BallHitDuration, "fevery": float64(cfg.Ash.MegatonPunch.FlashEvery), "rscale": cfg.Ash.MegatonPunch.RingScale, "bscale": cfg.Ash.MegatonPunch.BallScale, "fscale": cfg.Ash.MegatonPunch.FistScale, "iscale": cfg.Ash.MegatonPunch.ImpactScale, "warn": b2f(cfg.Ash.MegatonPunch.ShowWarning), "text": b2f(cfg.Ash.MegatonPunch.ShowText), "fstart": cfg.Ash.MegatonPunch.FistStart, "fend": cfg.Ash.MegatonPunch.FistEnd},
-		"stone": []map[string]float64{aStone, mStone},
+		"stone": map[string]float64{"radius": cfg.Golem.RockTomb.StoneRadius, "hp": float64(cfg.Golem.RockTomb.StoneHP), "life": cfg.Golem.RockTomb.StoneDuration}, // the Golem's Rock Tomb stones
 		"gengar": map[string]float64{"shadow": cfg.Gengar.ShadowSneak.ShadowRadius, "depth": cfg.Gengar.ShadowSneak.Height, "sneak": cfg.Gengar.ShadowSneak.Duration,
 			"fire": cfg.Gengar.GhostFire.Radius, "ring": cfg.Gengar.GhostFire.RingRadius, "gfire": cfg.Gengar.Gigantamax.GhostFire.Radius,
 			"scale": cfg.Gengar.ShadowBall.BallScale, "slam": cfg.Gengar.ShadowBall.SlamRadius, "ctime": cfg.Gengar.ShadowBall.ChargeTime, "pull": cfg.Gengar.ShadowBall.PullDuration,
 			"orb": cfg.Gengar.ShadowBall.Radius, "orbhp": float64(cfg.Gengar.ShadowBall.HP),
-			"nscale": cfg.Gengar.NightShade.BallScale, "nslam": cfg.Gengar.NightShade.SlamRadius, "nflight": cfg.Gengar.NightShade.Duration, "nlob": cfg.Gengar.NightShade.Height, "sfire": cfg.Gengar.NightShade.GhostFireRadius},
+			"sfire": cfg.Gengar.ShadowBall.Radius},
+		"golem": map[string]float64{"rstart": cfg.Golem.Roll.StartSpeed, "rend": cfg.Golem.Roll.EndSpeed, "rdur": cfg.Golem.Roll.Duration,
+			"sscale": cfg.Golem.RockSlide.BallScale, "sslam": cfg.Golem.RockSlide.SlamRadius, "sflight": cfg.Golem.RockSlide.Duration, "slob": cfg.Golem.RockSlide.Height, "sshard": cfg.Golem.RockSlide.ShardRadius}, // the Golem's Roll and Rock Slide, for the page
 		"whirl": map[string]float64{"ring": cfg.Gyarados.Whirlpool.RingDuration, "dist": cfg.Gyarados.Whirlpool.Distance, "radius": cfg.Gyarados.Whirlpool.Radius, "dur": cfg.Gyarados.Whirlpool.Duration, "geyser": cfg.Gyarados.Whirlpool.GeyserRadius,
 			"height": cfg.Gyarados.Whirlpool.LaunchHeight, "linger": cfg.Gyarados.Whirlpool.RainLinger, "gscale": cfg.Gyarados.Whirlpool.GeyserScale, "dark": cfg.Gyarados.Whirlpool.SkyDark}, // Gyarados's Rain Whirlpool: the page draws the rain and the whirlpool
 		"wave":    map[string]float64{"width": cfg.Gyarados.Wave.Width, "speed": cfg.Gyarados.Wave.Speed, "distance": cfg.Gyarados.Wave.Distance, "summon": cfg.Gyarados.Wave.SummonDuration},
@@ -835,7 +836,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 			"fly": cfg.Charizard.Fly.Cooldown, "fire": fb.Cooldown, "bubble": cfg.Magikarp.BubbleBeam.Cooldown, "toss": ts.Cooldown, "leaf": cfg.Chikorita.LeafSlash.Cooldown, "razor": cfg.Chikorita.RazorLeaf.Cooldown, "vine": cfg.Chikorita.VineWhip.Cooldown,
 			"frost": cfg.Vulpix.FrostField.Cooldown, "storm": cfg.Vulpix.IceStorm.Cooldown, "fbeam": cfg.Vulpix.FreezeBeam.Cooldown,
 			"drift": cfg.Rowlet.Tailwind.Cooldown, "arrow": cfg.Rowlet.Arrows.Cooldown, "twister": cfg.Rowlet.Tornado.Cooldown,
-			"mega": cfg.Ash.MegatonPunch.Cooldown, "tree": tree.Cooldown, "comet": comet.Cooldown, "rock": rock.Cooldown, "slap": cfg.Jigglypuff.Combo.Cooldown, "gx": cfg.Greninja.XSlash.Cooldown, "gs": cfg.Greninja.Split.Cooldown, "gw": cfg.Greninja.Shuriken.Cooldown, "abp": cfg.Ash.BurstPunch.Cooldown, "cpv": cfg.Ash.CometPunchV2.Cooldown, "roll": cfg.Jigglypuff.RollKick.Cooldown, "jjump": cfg.Jigglypuff.Jump.Cooldown, "gsneak": cfg.Gengar.ShadowSneak.Cooldown, "glick": cfg.Gengar.Gigantamax.Lick.Cooldown, "gdevour": cfg.Gengar.Gigantamax.Devour.Cooldown, "gfire": cfg.Gengar.GhostFire.Cooldown, "ggfire": cfg.Gengar.Gigantamax.GhostFire.Cooldown, "sball": cfg.Gengar.ShadowBall.Cooldown, "kick": cfg.Machamp.HighJumpKick.Cooldown, "akick": cfg.Ash.HighJumpKick.Cooldown, "mcomet": cfg.Machamp.CometPunch.Cooldown, "mrock": cfg.Machamp.RockTomb.Cooldown, "upper": cfg.Machamp.Uppercut.Cooldown, "glp": cfg.Machamp.Gigantamax.LightningPunch.Cooldown, "gbp": cfg.Machamp.Gigantamax.BurstPunch.Cooldown, "mkick": cfg.Machamp.HighJumpKick.Cooldown, "hop": cfg.Magikarp.Jump.Cooldown, "wave": cfg.Gyarados.Wave.Cooldown, "tail": cfg.Gyarados.TailWhip.Cooldown},
+			"mega": cfg.Ash.MegatonPunch.Cooldown, "tree": tree.Cooldown, "comet": comet.Cooldown, "rock": rock.Cooldown, "slap": cfg.Jigglypuff.Combo.Cooldown, "gx": cfg.Greninja.XSlash.Cooldown, "gs": cfg.Greninja.Split.Cooldown, "gw": cfg.Greninja.Shuriken.Cooldown, "abp": cfg.Ash.BurstPunch.Cooldown, "cpv": cfg.Ash.CometPunchV2.Cooldown, "roll": cfg.Jigglypuff.RollKick.Cooldown, "jjump": cfg.Jigglypuff.Jump.Cooldown, "gsneak": cfg.Gengar.ShadowSneak.Cooldown, "glick": cfg.Gengar.Gigantamax.Lick.Cooldown, "gdevour": cfg.Gengar.Gigantamax.Devour.Cooldown, "gfire": cfg.Gengar.GhostFire.Cooldown, "ggfire": cfg.Gengar.Gigantamax.GhostFire.Cooldown, "sball": cfg.Gengar.ShadowBall.Cooldown, "kick": cfg.Machamp.HighJumpKick.Cooldown, "akick": cfg.Ash.HighJumpKick.Cooldown, "mcomet": cfg.Machamp.CometPunch.Cooldown, "groll": cfg.Golem.Roll.Cooldown, "gslide": cfg.Golem.RockSlide.Cooldown, "upper": cfg.Machamp.Uppercut.Cooldown, "glp": cfg.Machamp.Gigantamax.LightningPunch.Cooldown, "gbp": cfg.Machamp.Gigantamax.BurstPunch.Cooldown, "mkick": cfg.Machamp.HighJumpKick.Cooldown, "hop": cfg.Magikarp.Jump.Cooldown, "wave": cfg.Gyarados.Wave.Cooldown, "tail": cfg.Gyarados.TailWhip.Cooldown},
 	})
 	return hi
 }
@@ -941,15 +942,14 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 
 // personsInput is what a person's keys mean for the character they play. The page sends the same keys for everyone, and the server
 // keeps those that fit. Machamp's person kicks with Skill. Ash's main button is the High Jump Kick (the page sends it as Skill), his two
-// small ones the Tree Slam (Tree) and the Comet Punch, and Z the Megaton Punch (Ult); the Rock Tomb has no button, and the rest is the computer's.
+// small ones the Tree Slam (Tree) and the Comet Punch, and Z the Megaton Punch (Ult); the rest is the computer's. The Golem's keys (Skill, Slide, Rock) are kept as they come.
 func personsInput(kind int, in Input) Input {
 	in.DX, in.DY = clampDir(in.DX), clampDir(in.DY)
-	in.Shade = false // Night Shade has no key yet
 	in.Kick = false
 	if kind == ash { // the main button is the volley of punches, J the tree, K the High Jump Kick (the page sends it as Comet), L the Megaton Punch
-		in.Volley, in.Skill, in.Mega, in.Rock, in.Kick, in.Comet = in.Skill, in.Tree, in.Ult, false, in.Comet, false
+		in.Volley, in.Skill, in.Mega, in.Kick, in.Comet = in.Skill, in.Tree, in.Ult, in.Comet, false
 	}
-	if kind == machamp { // the main button is the Uppercut (Skill); the High Jump Kick is on the K button, which the page sends as Rock; the Rock Tomb is not used
+	if kind == machamp { // the main button is the Uppercut (Skill); the High Jump Kick is on the K button, which the page sends as Rock
 		in.Kick, in.Rock = in.Rock, false
 	}
 	in.Tree = false

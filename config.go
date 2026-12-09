@@ -1064,11 +1064,6 @@ type Config struct {
 	// back to it at `convergence_speed`, following it wherever it goes; each hurts the opponent at most once (`damage`) if it touches it (`radius`).
 	// A flame is a projectile in Game.Balls with `hp` and `mass`: the opponent's balls and skills wear it down and a flame
 	// wears them down by its `damage`, as fire balls do.
-	// Shadow Ball (K, aimed like the Vine Whip) lobs a ball `height` high that takes `duration` seconds to come down, at most
-	// `speed` x `duration` away, on the opponent unless an aim was chosen; where it lands it hurts the opponent in
-	// `slam_radius` (`damage`), and sends `ghost_fire_count` purple flames out `ghost_fire_spread_distance` at `ghost_fire_spread_speed`
-	// that do not come back (`ghost_fire_radius` big). They have no HP, and the whole burst hurts the opponent at most once (`ghost_fire_damage`),
-	// however many of them touch it. `ball_scale` only makes the drawn ball bigger.
 	Gengar struct {
 		MaxHP       int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
 		HPPercent   float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
@@ -1106,26 +1101,6 @@ type Config struct {
 			// The reach of the pull that drags the opponent in, from the middle of the burst (plus its body), on its own: it may be wider than the blast. 0: the same as slam_radius.
 			GravityRadius float64 `json:"gravity_radius"`
 		} `json:"shadow_ball"`
-		// Night Shade: the lobbed ball Shadow Ball used to be, kept for a skill to come (no key or button is bound to it yet; the
-		// server runs it when an input says `shade`, which a person's never does). A ball is lobbed `speed` x `duration` out at most,
-		// flies `duration` seconds in an arc `height` high and where it comes down hurts what is within `slam_radius` of it for
-		// `damage`, once, and sends `ghost_fire_count` flames out that do not come back (`ghost_fire_spread_speed` fast, `ghost_fire_spread_distance`
-		// far, `ghost_fire_radius` wide, `ghost_fire_damage` between them for the opponent, once). `ball_scale` only makes the drawn ball bigger.
-		NightShade struct {
-			Reach
-			BallScale               float64 `json:"ball_scale"`
-			Damage                  int     `json:"damage"`
-			Height                  float64 `json:"height"`
-			Duration                float64 `json:"duration"`
-			Cooldown                float64 `json:"cooldown"`
-			SlamRadius              float64 `json:"slam_radius"`
-			Speed                   float64 `json:"speed"`
-			GhostFireSpreadSpeed    float64 `json:"ghost_fire_spread_speed"`
-			GhostFireRadius         float64 `json:"ghost_fire_radius"`
-			GhostFireSpreadDistance float64 `json:"ghost_fire_spread_distance"`
-			GhostFireCount          int     `json:"ghost_fire_count"`
-			GhostFireDamage         int     `json:"ghost_fire_damage"`
-		} `json:"night_shade"`
 		// Ultimate (Z) is the charge for the Gigantamax Gengar below; Gigantamax is what it turns into (see GengarGmaxCfg).
 		Ultimate   Ultimate      `json:"ultimate"`
 		Gigantamax GengarGmaxCfg `json:"gigantamax"`
@@ -1141,6 +1116,8 @@ type Config struct {
 	Jigglypuff jigglypuffCfg `json:"jigglypuff"`
 	// Greninja: a ninja that fights with clones (see greninjaCfg).
 	Greninja greninjaCfg `json:"greninja"`
+	// Golem: a rock that rolls (see golemCfg).
+	Golem golemCfg `json:"golem"`
 	// The practice dummy (the mode "打木樁"): a stump that stands still and never hits back (a blow can still knock it back, and it stays where it lands), with `max_hp` so high that a practice
 	// session does not end it, `radius` wide. It is only ever the computer's, in a room opened for practice.
 	Dummy struct {
@@ -1249,25 +1226,6 @@ type BrawlerCfg struct {
 		BallHitDuration    float64   `json:"ball_hit_duration"`    // ...and how long the burst lasts
 		FlashEvery         int       `json:"flash_every"`          // Ash only: while the ball swells (`ball_duration`) the screen flashes white, clear, black, clear, each for this many frames; 0 = no flashing (looks only)
 	} `json:"megaton_punch"`
-	// Rock Tomb (K): Machamp jumps `height` up for `duration` seconds, steered in the air at `air_speed_first_half`
-	// then `air_speed_second_half`, and the landing raises `count` stones in a ring `ring_radius` from where it lands
-	// (those that would be outside the court are left out). A stone is a solid disc of `stone_radius` for the
-	// opponent (not for Machamp) at heights inside min_height..max_height, has `stone_hp`, and is worn down like a
-	// projectile; it crumbles after `stone_duration` seconds.
-	RockTomb struct {
-		Reach
-		Enabled            bool    `json:"enabled"` // false: nobody uses it (a person has no key for it and the computer never starts it)
-		RingRadius         float64 `json:"ring_radius"`
-		Height             float64 `json:"height"`
-		Duration           float64 `json:"duration"`
-		Cooldown           float64 `json:"cooldown"` // counted from the take-off
-		AirSpeedFirstHalf  float64 `json:"air_speed_first_half"`
-		AirSpeedSecondHalf float64 `json:"air_speed_second_half"`
-		Count              int     `json:"count"`
-		StoneRadius        float64 `json:"stone_radius"`
-		StoneHP            int     `json:"stone_hp"`
-		StoneDuration      float64 `json:"stone_duration"`
-	} `json:"rock_tomb"`
 }
 
 func DefaultConfig() Config {
@@ -1546,6 +1504,7 @@ func DefaultConfig() Config {
 		Interval: 0.5, Damage: 3, GeyserRadius: 120, GeyserDamage: 25, LaunchHeight: 320, LaunchDuration: 1, FallDamage: 20, RainLinger: 2, SkyDark: 0.45, GeyserScale: 1}
 	c.Jigglypuff.MaxHP, c.Jigglypuff.WalkSpeed, c.Jigglypuff.Radius = 130, 135, 22
 	c.Greninja.MaxHP, c.Greninja.WalkSpeed, c.Greninja.Radius = 120, 170, 20
+	c.defaultGolem()
 	gn := &c.Greninja
 	gn.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
@@ -1609,12 +1568,6 @@ func DefaultConfig() Config {
 	cp.BallKnockback, cp.Knockback = 120, 10
 	cp.Duration, cp.Quantity, cp.RandomOffsetAngle, cp.Distance = 1.5, 24, 40, 300
 	cp.ScatterMinDistance, cp.ScatterMaxDistance, cp.FistDuration, cp.ScatterNearBias = 20, 90, 0.2, 1
-	rt := &c.Ash.RockTomb
-	rt.Enabled = true
-	rt.Reach = Reach{MinHeight: 0, MaxHeight: 60}
-	rt.RingRadius, rt.Height, rt.Duration, rt.Cooldown = 500, 80, 0.8, 12
-	rt.AirSpeedFirstHalf, rt.AirSpeedSecondHalf = 150, 100
-	rt.Count, rt.StoneRadius, rt.StoneHP, rt.StoneDuration = 24, 60, 100, 8
 	g := &c.Gengar
 	g.MaxHP, g.WalkSpeed, g.Radius = 110, 155, 18
 	ss := &g.ShadowSneak
@@ -1628,10 +1581,6 @@ func DefaultConfig() Config {
 	sb.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	sb.BallScale, sb.Damage, sb.Cooldown, sb.SlamRadius, sb.Speed = 1, 25, 6, 110, 500
 	sb.ChargeTime, sb.Radius, sb.HP, sb.Mass, sb.Gravity, sb.PullDuration = 0.8, 30, 30, 50, 250, 1
-	ns := &g.NightShade
-	ns.Reach = Reach{MinHeight: 0, MaxHeight: 60}
-	ns.BallScale, ns.Damage, ns.Height, ns.Duration, ns.Cooldown, ns.SlamRadius, ns.Speed = 1, 25, 150, 0.9, 6, 110, 500
-	ns.GhostFireSpreadSpeed, ns.GhostFireRadius, ns.GhostFireSpreadDistance, ns.GhostFireCount, ns.GhostFireDamage = 260, 20, 220, 10, 5
 	g.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	gg := &g.Gigantamax // the ultimate: a great shadow-sunk body that licks its prey in, devours what is near and breathes its fire forward
 	gg.RingDuration, gg.MaxHP, gg.WalkSpeed, gg.Radius, gg.Duration = 1.2, 330, 140, 40, 15
@@ -1662,7 +1611,6 @@ func DefaultConfig() Config {
 	c.Machamp.CometPunchV2 = c.Ash.CometPunchV2 // not used by Machamp: filled so the file's check is the same
 	c.Machamp.CometPunch.Quantity, c.Machamp.CometPunch.HP, c.Machamp.CometPunch.Cooldown, c.Machamp.CometPunch.BallKnockback = 20, 16, 9, 100
 	c.Machamp.CometPunch.Knockback = 8
-	c.Machamp.RockTomb.RingRadius, c.Machamp.RockTomb.Count, c.Machamp.RockTomb.StoneHP, c.Machamp.RockTomb.StoneDuration, c.Machamp.RockTomb.Cooldown = 450, 20, 80, 7, 14
 	gm := &c.Machamp.Gigantamax // the ultimate: bigger, tougher and harder-hitting than Machamp
 	gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration = 190, 125, 40, 15
 	gm.CometPunch = c.Machamp.CometPunch
@@ -2014,6 +1962,9 @@ func (c Config) validateSkills() error {
 		{"greninja.max_hp", float64(c.Greninja.MaxHP), 0},
 		{"greninja.walk_speed", c.Greninja.WalkSpeed, 0},
 		{"greninja.radius", c.Greninja.Radius, 0},
+		{"golem.max_hp", float64(c.Golem.MaxHP), 0},
+		{"golem.walk_speed", c.Golem.WalkSpeed, 0},
+		{"golem.radius", c.Golem.Radius, 0},
 		{"jigglypuff.walk_speed", c.Jigglypuff.WalkSpeed, 0},
 		{"jigglypuff.radius", c.Jigglypuff.Radius, 0},
 		{"gengar.walk_speed", c.Gengar.WalkSpeed, 0},
@@ -2029,13 +1980,6 @@ func (c Config) validateSkills() error {
 		{"gengar.shadow_ball.ball_scale", c.Gengar.ShadowBall.BallScale, 0},
 		{"gengar.shadow_ball.slam_radius", c.Gengar.ShadowBall.SlamRadius, 0},
 		{"gengar.shadow_ball.speed", c.Gengar.ShadowBall.Speed, 0},
-		{"gengar.night_shade.ball_scale", c.Gengar.NightShade.BallScale, 0},
-		{"gengar.night_shade.duration", c.Gengar.NightShade.Duration, 0},
-		{"gengar.night_shade.slam_radius", c.Gengar.NightShade.SlamRadius, 0},
-		{"gengar.night_shade.speed", c.Gengar.NightShade.Speed, 0},
-		{"gengar.night_shade.ghost_fire_spread_speed", c.Gengar.NightShade.GhostFireSpreadSpeed, 0},
-		{"gengar.night_shade.ghost_fire_radius", c.Gengar.NightShade.GhostFireRadius, 0},
-		{"gengar.night_shade.ghost_fire_spread_distance", c.Gengar.NightShade.GhostFireSpreadDistance, 0},
 		{"gengar.shadow_ball.radius", c.Gengar.ShadowBall.Radius, 0},
 		{"gengar.shadow_ball.hp", float64(c.Gengar.ShadowBall.HP), 0},
 		{"ash.radius", c.Ash.Radius, 0},
@@ -2077,16 +2021,6 @@ func (c Config) validateSkills() error {
 		{"ash.comet_punch.quantity", float64(c.Ash.CometPunch.Quantity), 0},
 		{"machamp.comet_punch.fist_duration", c.Machamp.CometPunch.FistDuration, 0},
 		{"ash.comet_punch.fist_duration", c.Ash.CometPunch.FistDuration, 0},
-		{"machamp.rock_tomb.duration", c.Machamp.RockTomb.Duration, 0},
-		{"ash.rock_tomb.duration", c.Ash.RockTomb.Duration, 0},
-		{"machamp.rock_tomb.count", float64(c.Machamp.RockTomb.Count), 0},
-		{"ash.rock_tomb.count", float64(c.Ash.RockTomb.Count), 0},
-		{"machamp.rock_tomb.stone_radius", c.Machamp.RockTomb.StoneRadius, 0},
-		{"ash.rock_tomb.stone_radius", c.Ash.RockTomb.StoneRadius, 0},
-		{"machamp.rock_tomb.stone_hp", float64(c.Machamp.RockTomb.StoneHP), 0},
-		{"ash.rock_tomb.stone_hp", float64(c.Ash.RockTomb.StoneHP), 0},
-		{"machamp.rock_tomb.stone_duration", c.Machamp.RockTomb.StoneDuration, 0},
-		{"ash.rock_tomb.stone_duration", c.Ash.RockTomb.StoneDuration, 0},
 		{"rowlet.fly_high", c.Rowlet.FlyHigh, 0},
 		{"machamp.uppercut.rush_distance", c.Machamp.Uppercut.RushDistance, 0},
 		{"machamp.gigantamax.lightning_punch.distance", c.Machamp.Gigantamax.LightningPunch.Distance, 0},
@@ -2479,11 +2413,6 @@ func (c Config) validateSkills() error {
 		{"gengar.ghost_fire.damage", float64(c.Gengar.GhostFire.Damage)},
 		{"gengar.ghost_fire.mass", c.Gengar.GhostFire.Mass},
 		{"gengar.shadow_ball.damage", float64(c.Gengar.ShadowBall.Damage)},
-		{"gengar.night_shade.damage", float64(c.Gengar.NightShade.Damage)},
-		{"gengar.night_shade.height", c.Gengar.NightShade.Height},
-		{"gengar.night_shade.cooldown", c.Gengar.NightShade.Cooldown},
-		{"gengar.night_shade.ghost_fire_count", float64(c.Gengar.NightShade.GhostFireCount)}, // none is allowed: the blast alone
-		{"gengar.night_shade.ghost_fire_damage", float64(c.Gengar.NightShade.GhostFireDamage)},
 		{"gengar.shadow_ball.cooldown", c.Gengar.ShadowBall.Cooldown},
 		{"gengar.shadow_ball.charge_time", c.Gengar.ShadowBall.ChargeTime},
 		{"gengar.shadow_ball.mass", c.Gengar.ShadowBall.Mass},
@@ -2501,16 +2430,6 @@ func (c Config) validateSkills() error {
 		{"ash.comet_punch.distance", c.Ash.CometPunch.Distance},
 		{"machamp.comet_punch.scatter_min_distance", c.Machamp.CometPunch.ScatterMinDistance},
 		{"ash.comet_punch.scatter_min_distance", c.Ash.CometPunch.ScatterMinDistance},
-		{"machamp.rock_tomb.ring_radius", c.Machamp.RockTomb.RingRadius},
-		{"ash.rock_tomb.ring_radius", c.Ash.RockTomb.RingRadius},
-		{"machamp.rock_tomb.height", c.Machamp.RockTomb.Height},
-		{"ash.rock_tomb.height", c.Ash.RockTomb.Height},
-		{"machamp.rock_tomb.cooldown", c.Machamp.RockTomb.Cooldown},
-		{"ash.rock_tomb.cooldown", c.Ash.RockTomb.Cooldown},
-		{"machamp.rock_tomb.air_speed_first_half", c.Machamp.RockTomb.AirSpeedFirstHalf},
-		{"ash.rock_tomb.air_speed_first_half", c.Ash.RockTomb.AirSpeedFirstHalf},
-		{"machamp.rock_tomb.air_speed_second_half", c.Machamp.RockTomb.AirSpeedSecondHalf},
-		{"ash.rock_tomb.air_speed_second_half", c.Ash.RockTomb.AirSpeedSecondHalf},
 		{"vulpix.frost_field.explosion_radius", c.Vulpix.FrostField.ExplosionRadius},
 		{"vulpix.frost_field.explosion_damage", float64(c.Vulpix.FrostField.ExplosionDamage)},
 	} {
@@ -2580,16 +2499,16 @@ func (c Config) validateSkills() error {
 		"machamp.comet_punch":                c.Machamp.CometPunch.Reach,
 		"ash.comet_punch":                    c.Ash.CometPunch.Reach,
 		"ash.megaton_punch":                  c.Ash.MegatonPunch.Reach,
-		"machamp.rock_tomb":                  c.Machamp.RockTomb.Reach,
 		"machamp.uppercut":                   c.Machamp.Uppercut.Reach,
 		"machamp.gigantamax.lightning_punch": c.Machamp.Gigantamax.LightningPunch.Reach,
 		"gengar.shadow_sneak":                c.Gengar.ShadowSneak.Reach,
 		"gengar.ghost_fire":                  c.Gengar.GhostFire.Reach,
 		"gengar.shadow_ball":                 c.Gengar.ShadowBall.Reach,
-		"gengar.night_shade":                 c.Gengar.NightShade.Reach,
+		"golem.roll":                         c.Golem.Roll.Reach,
+		"golem.rock_slide":                   c.Golem.RockSlide.Reach,
+		"golem.rock_tomb":                    c.Golem.RockTomb.Reach,
 		"gengar.gigantamax.lick":             c.Gengar.Gigantamax.Lick.Reach,
 		"gengar.gigantamax.devour":           c.Gengar.Gigantamax.Devour.Reach,
-		"ash.rock_tomb":                      c.Ash.RockTomb.Reach,
 	} {
 		if !(r.MinHeight >= -minHeightFloor && r.MaxHeight >= r.MinHeight) { // also rejects NaN
 			return fmt.Errorf("%s: need %v <= min_height <= max_height, got %v and %v", name, -minHeightFloor, r.MinHeight, r.MaxHeight)
@@ -2661,6 +2580,9 @@ func (c Config) validateSkills() error {
 	if err := c.validateJigglypuff(); err != nil {
 		return err
 	}
+	if err := c.validateGolem(); err != nil {
+		return err
+	}
 	if err := c.validateGreninja(); err != nil {
 		return err
 	}
@@ -2718,6 +2640,8 @@ func (c Config) maxHPOf(kind int) int {
 		return c.Jigglypuff.MaxHP
 	case greninja:
 		return c.Greninja.MaxHP
+	case golem:
+		return c.Golem.MaxHP
 	case gyarados:
 		return c.Gyarados.MaxHP
 	case dummy:
@@ -2750,6 +2674,8 @@ func (c Config) walkSpeedOf(kind int) float64 {
 		return c.Jigglypuff.WalkSpeed
 	case greninja:
 		return c.Greninja.WalkSpeed
+	case golem:
+		return c.Golem.WalkSpeed
 	case gyarados:
 		return c.Gyarados.WalkSpeed
 	case dummy:
@@ -2782,6 +2708,8 @@ func (c Config) radiusOf(kind int) float64 {
 		return c.Jigglypuff.Radius
 	case greninja:
 		return c.Greninja.Radius
+	case golem:
+		return c.Golem.Radius
 	case gyarados:
 		return c.Gyarados.Radius
 	case dummy:
@@ -2821,9 +2749,6 @@ func (b *BrawlerCfg) validate(name string) error {
 		return fmt.Errorf("%s.comet_punch.scatter_near_bias must be between 1 and 10, got %v", name, cp.ScatterNearBias)
 	} else if !(cp.RandomOffsetAngle >= 0 && cp.RandomOffsetAngle <= 90) {
 		return fmt.Errorf("%s.comet_punch.random_offset_angle must be between 0 and 90, got %v", name, cp.RandomOffsetAngle)
-	}
-	if n := b.RockTomb.Count; n > 100 {
-		return fmt.Errorf("%s.rock_tomb.count must be at most 100, got %d", name, n)
 	}
 	return nil
 }
@@ -2950,7 +2875,7 @@ func (c *Config) hpFields() []struct {
 		{&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
 		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
 		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
-		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},

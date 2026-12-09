@@ -846,7 +846,7 @@ func TestPlayerSnapshotCarriesBeamState(t *testing.T) {
 	}
 	var m map[string]any
 	json.Unmarshal(b, &m)
-	for _, k := range []string{"x", "y", "z", "hp", "bt", "st", "rt", "bx", "by", "ba", "tn", "ti", "sx", "sy", "dcd", "bcd", "jcd", "tcd", "kt", "ecd", "fx", "fy", "ut", "ud", "ur", "udx", "udy", "pcd", "fz", "ax", "ay"} {
+	for _, k := range []string{"x", "y", "z", "hp", "bt", "st", "rt", "bx", "by", "ba", "tn", "ti", "sx", "sy", "dcd", "bcd", "jcd", "tcd", "kt", "ecd", "fx", "fy", "ut", "ud", "ur", "udx", "udy", "pcd", "fz", "ax", "ay", "gort", "gorx", "gory", "gorcd", "rscd"} {
 		if _, ok := m[k]; !ok {
 			t.Errorf("snapshot is missing %q: %s", k, b)
 		}

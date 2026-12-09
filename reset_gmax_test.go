@@ -19,10 +19,9 @@ func TestResetWhileGigantamaxStartsAtTheOrdinaryMaxHP(t *testing.T) {
 	}
 }
 
-// Machamp has neither the Tree Slam nor the Rock Tomb, whatever the config says about the Rock Tomb.
+// Machamp has neither the Tree Slam nor the Rock Tomb (that is the Golem's now).
 func TestMachampHasNoRockTombOrTreeSlam(t *testing.T) {
-	cfg := DefaultConfig() // the default has the Rock Tomb enabled
-	cfg.Machamp.RockTomb.Enabled = true
+	cfg := DefaultConfig()
 	g := duel(cfg, machamp, pikachu)
 	g.P[0].In = Input{Rock: true, Skill: false}
 	steps(g, 3)

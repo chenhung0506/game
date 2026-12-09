@@ -229,20 +229,20 @@ func (s *squad) step(now time.Time) []byte {
 		mx[i] = s.g.maxHP(i)
 	}
 	msg, _ := json.Marshal(struct {
-		T  string       `json:"t"`
-		P  []Player     `json:"p"`
-		E  []Event      `json:"e,omitempty"`
-		B  []Ball       `json:"b,omitempty"`
-		F  []Frost      `json:"f,omitempty"`
-		FZ []FireZone   `json:"fz,omitempty"`
-		GH []ghostFire  `json:"gh,omitempty"`
-		SB []shadowBall `json:"sb,omitempty"`
-		IC []icicle     `json:"ic,omitempty"`
-		W  int          `json:"w"`
-		EZ [2]int       `json:"ez"`
-		MX []int        `json:"mx"` // each slot's full HP, which the page draws the bars against
-		TR *Terrain     `json:"tr,omitempty"`
-	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Ghosts, s.g.Shadows, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain})
+		T  string      `json:"t"`
+		P  []Player    `json:"p"`
+		E  []Event     `json:"e,omitempty"`
+		B  []Ball      `json:"b,omitempty"`
+		F  []Frost     `json:"f,omitempty"`
+		FZ []FireZone  `json:"fz,omitempty"`
+		SD []rockShard `json:"sd,omitempty"`
+		RK []rockBall  `json:"rk,omitempty"`
+		IC []icicle    `json:"ic,omitempty"`
+		W  int         `json:"w"`
+		EZ [2]int      `json:"ez"`
+		MX []int       `json:"mx"` // each slot's full HP, which the page draws the bars against
+		TR *Terrain    `json:"tr,omitempty"`
+	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Shards, s.g.Rocks, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain})
 	return msg
 }
 
@@ -287,7 +287,6 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 		}
 		in := m.Input
 		in.DX, in.DY = clampDir(in.DX), clampDir(in.DY)
-		in.Shade = false
 		in.Kick = false
 		slot := squadSlot(idx)
 		if s.g.P[slot].Kind == ash {

@@ -310,123 +310,6 @@ func TestAFistIsShotDownLikeAFireBallAndShootsBackAtWhatHitsIt(t *testing.T) {
 
 // ---- Rock Tomb ----
 
-func TestRockTombJumpsAndSteersFasterOrSlowerByHalvesAndRaisesTheRingOnLanding(t *testing.T) {
-	cfg := DefaultConfig()
-	rt := cfg.Ash.RockTomb
-	cfg.Ash.RockTomb.AirSpeedFirstHalf, cfg.Ash.RockTomb.AirSpeedSecondHalf = 300, 60
-	g := mach(cfg, snorlax)
-	g.P[0].X, g.P[0].Y = 1000, 500
-	g.P[1].X, g.P[1].Y = 1900, 900
-	g.P[0].In = Input{Rock: true, DX: 1}
-	var first, second, peak float64
-	ticks := int(math.Round(rt.Duration * tickRate))
-	for n := 1; n <= ticks; n++ {
-		x := g.P[0].X
-		g.Step(dt)
-		peak = math.Max(peak, g.P[0].Z)
-		if d := g.P[0].X - x; n <= ticks/2-1 {
-			first = d / dt
-		} else if n > ticks/2+1 && n < ticks {
-			second = d / dt
-		}
-	}
-	if math.Abs(first-300) > 1e-6 || math.Abs(second-60) > 1e-6 {
-		t.Fatalf("air speeds %v then %v, want 300 then 60", first, second)
-	}
-	if math.Abs(peak-rt.Height) > rt.Height*0.05 {
-		t.Fatalf("peak %v, want about %v", peak, rt.Height)
-	}
-	if g.P[0].Z != 0 || g.P[0].RockT != 0 {
-		t.Fatalf("Z %v RockT %v after the jump", g.P[0].Z, g.P[0].RockT)
-	}
-	if n := stoneCount(g); n != rt.Count {
-		t.Fatalf("%d stones, want %d", n, rt.Count)
-	}
-	for _, b := range g.Balls {
-		if b.K != ballStone {
-			continue
-		}
-		if d := math.Hypot(b.X-g.P[0].X, b.Y-g.P[0].Y); math.Abs(d-rt.RingRadius) > cfg.Ash.WalkSpeed*dt+1e-6 { // centred on where it was a tick before it stood
-			t.Fatalf("a stone %v from Machamp, want %v", d, rt.RingRadius)
-		}
-		if b.HP != rt.StoneHP || math.Abs(b.Life-rt.StoneDuration) > dt+1e-9 { // it has already ticked once, on the landing step
-			t.Fatalf("stone HP %d life %v, want %d and %v", b.HP, b.Life, rt.StoneHP, rt.StoneDuration)
-		}
-	}
-}
-
-func TestRockTombLeavesOutStonesThatWouldBeOutsideTheCourt(t *testing.T) {
-	cfg := DefaultConfig()
-	g := mach(cfg, snorlax)
-	g.P[0].X, g.P[0].Y = 100, 500 // near the left wall: the left of the ring is outside
-	g.P[1].X, g.P[1].Y = 1900, 900
-	g.P[0].In = Input{Rock: true}
-	steps(g, int(cfg.Ash.RockTomb.Duration*tickRate)+2)
-	n := stoneCount(g)
-	if n == 0 || n >= cfg.Ash.RockTomb.Count {
-		t.Fatalf("%d stones, want some but not all", n)
-	}
-	for _, b := range g.Balls {
-		if b.K == ballStone && (b.X < 0 || b.X > g.court.Length || b.Y < 0 || b.Y > g.court.Width) {
-			t.Fatalf("a stone outside the court at %v,%v", b.X, b.Y)
-		}
-	}
-}
-
-func TestStonesBlockTheOpponentButNotMachampOrWhatFliesOverThem(t *testing.T) {
-	cfg := DefaultConfig()
-	rt := cfg.Ash.RockTomb
-	g := mach(cfg, snorlax)
-	g.Balls = []Ball{{K: ballStone, Owner: 0, X: 600, Y: 250, HP: rt.StoneHP, Life: 5}}
-	g.P[1].X, g.P[1].Y = 600+rt.StoneRadius+cfg.Snorlax.Radius+30, 250 // to its right, walking left into it
-	g.P[1].In = Input{DX: -1}
-	steps(g, 60)
-	if gap := math.Hypot(g.P[1].X-600, g.P[1].Y-250); gap < rt.StoneRadius+cfg.Snorlax.Radius-1e-6 {
-		t.Fatalf("the opponent walked into the stone: %v from its middle", gap)
-	}
-	g.P[0].X, g.P[0].Y = 600+rt.StoneRadius+cfg.Ash.Radius+30, 250
-	g.P[0].In = Input{DX: -1}
-	steps(g, 60)
-	if g.P[0].X > 600 {
-		t.Fatalf("Machamp is held by its own stone at %v", g.P[0].X)
-	}
-	// Above the band a body passes over.
-	g = flyer(cfg, rt.MaxHeight+20)
-	g.Balls = []Ball{{K: ballStone, Owner: 0, X: 600, Y: 250, HP: rt.StoneHP, Life: 5}}
-	g.P[1].X, g.P[1].Y = 600+rt.StoneRadius+cfg.Charizard.Radius+30, 250
-	g.P[1].In = Input{DX: -1}
-	steps(g, 60)
-	if g.P[1].X > 600 {
-		t.Fatal("the stone held something above its band")
-	}
-}
-
-func TestAStoneCrumblesWhenItsTimeIsUpAndIsWornDownByProjectiles(t *testing.T) {
-	cfg := DefaultConfig()
-	cfg.Ash.RockTomb.StoneDuration = 1
-	g := mach(cfg, snorlax)
-	g.P[1].X, g.P[1].Y = 1900, 900
-	g.Balls = []Ball{{K: ballStone, Owner: 0, X: 600, Y: 250, HP: 100, Life: 1}}
-	steps(g, tickRate+2)
-	if stoneCount(g) != 0 {
-		t.Fatal("the stone outlived stone_duration")
-	}
-	// A projectile that runs into it is spent, and the stone loses that projectile's damage.
-	g = mach(cfg, pikachu)
-	g.Balls = []Ball{
-		{K: ballStone, Owner: 0, X: 600, Y: 250, HP: 100, Life: 5},
-		{K: ballElectro, Owner: 1, X: 603, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
-	}
-	g.Balls[0].X0, g.Balls[0].Y0, g.Balls[1].X0, g.Balls[1].Y0 = 600, 250, 603, 250
-	g.clashBalls()
-	if g.Balls[0].HP != 100-cfg.Pikachu.ElectroBall.ContactDamage {
-		t.Fatalf("stone HP %d, want it to lose the ball's damage", g.Balls[0].HP)
-	}
-	if g.Balls[1].HP > 0 {
-		t.Fatalf("the ball kept %d HP after hitting a stone", g.Balls[1].HP)
-	}
-}
-
 func TestOnlyOneMachampSkillRunsAtATime(t *testing.T) {
 	g := mach(DefaultConfig(), snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
@@ -441,7 +324,7 @@ func TestOnlyOneMachampSkillRunsAtATime(t *testing.T) {
 // ---- config, snapshot, picking ----
 
 func TestMachampIsPickableAndGyaradosIsStillOnlyAForm(t *testing.T) {
-	if kinds != 12 || greninja != 11 || ash != 7 || machamp != 8 || gengar != 9 || jigglypuff != 10 || gyarados != 12 || forms != 13 {
+	if kinds != 13 || golem != 12 || greninja != 11 || ash != 7 || machamp != 8 || gengar != 9 || jigglypuff != 10 || gyarados != 13 || forms != 14 {
 		t.Fatalf("kinds %d ash %d gyarados %d forms %d", kinds, ash, gyarados, forms)
 	}
 	r := teamRoom()
@@ -468,30 +351,22 @@ func TestAPersonCanPickAshAndTheComputerCanToo(t *testing.T) {
 
 func TestMachampConfigIsValidated(t *testing.T) {
 	for name, mut := range map[string]func(c *Config){
-		"jump distance":    func(c *Config) { c.Ash.TreeSlam.JumpDistance = 0 },
-		"jump duration":    func(c *Config) { c.Ash.TreeSlam.JumpDuration = 0 },
-		"trunk length":     func(c *Config) { c.Ash.TreeSlam.TrunkLength = 0 },
-		"trunk width":      func(c *Config) { c.Ash.TreeSlam.TrunkWidth = 0 },
-		"leaf radius":      func(c *Config) { c.Ash.TreeSlam.LeafRadius = 0 },
-		"leaf angle":       func(c *Config) { c.Ash.TreeSlam.LeafAngle = 361 },
-		"trunk scale":      func(c *Config) { c.Ash.TreeSlam.TrunkScale = 0 },
-		"fist hp":          func(c *Config) { c.Ash.CometPunch.HP = 0 },
-		"fist quantity":    func(c *Config) { c.Ash.CometPunch.Quantity = 0 },
-		"too many fists":   func(c *Config) { c.Ash.CometPunch.Quantity = 201 },
-		"scatter order":    func(c *Config) { c.Ash.CometPunch.ScatterMaxDistance = c.Ash.CometPunch.ScatterMinDistance - 1 },
-		"offset angle":     func(c *Config) { c.Ash.CometPunch.RandomOffsetAngle = 91 },
-		"fist duration":    func(c *Config) { c.Ash.CometPunch.FistDuration = 0 },
-		"rock duration":    func(c *Config) { c.Ash.RockTomb.Duration = 0 },
-		"stone radius":     func(c *Config) { c.Ash.RockTomb.StoneRadius = 0 },
-		"stone hp":         func(c *Config) { c.Ash.RockTomb.StoneHP = 0 },
-		"stone duration":   func(c *Config) { c.Ash.RockTomb.StoneDuration = 0 },
-		"too many stones":  func(c *Config) { c.Ash.RockTomb.Count = 101 },
-		"stone band":       func(c *Config) { c.Ash.RockTomb.MaxHeight = -1 },
-		"ring radius":      func(c *Config) { c.Ash.RockTomb.RingRadius = -1 },
-		"tree band":        func(c *Config) { c.Ash.TreeSlam.MinHeight = 90 },
-		"ash max hp":       func(c *Config) { c.Ash.MaxHP = 0 },
-		"punch cooldown":   func(c *Config) { c.Ash.CometPunch.Cooldown = -1 },
-		"air speed second": func(c *Config) { c.Ash.RockTomb.AirSpeedSecondHalf = -1 },
+		"jump distance":  func(c *Config) { c.Ash.TreeSlam.JumpDistance = 0 },
+		"jump duration":  func(c *Config) { c.Ash.TreeSlam.JumpDuration = 0 },
+		"trunk length":   func(c *Config) { c.Ash.TreeSlam.TrunkLength = 0 },
+		"trunk width":    func(c *Config) { c.Ash.TreeSlam.TrunkWidth = 0 },
+		"leaf radius":    func(c *Config) { c.Ash.TreeSlam.LeafRadius = 0 },
+		"leaf angle":     func(c *Config) { c.Ash.TreeSlam.LeafAngle = 361 },
+		"trunk scale":    func(c *Config) { c.Ash.TreeSlam.TrunkScale = 0 },
+		"fist hp":        func(c *Config) { c.Ash.CometPunch.HP = 0 },
+		"fist quantity":  func(c *Config) { c.Ash.CometPunch.Quantity = 0 },
+		"too many fists": func(c *Config) { c.Ash.CometPunch.Quantity = 201 },
+		"scatter order":  func(c *Config) { c.Ash.CometPunch.ScatterMaxDistance = c.Ash.CometPunch.ScatterMinDistance - 1 },
+		"offset angle":   func(c *Config) { c.Ash.CometPunch.RandomOffsetAngle = 91 },
+		"fist duration":  func(c *Config) { c.Ash.CometPunch.FistDuration = 0 },
+		"tree band":      func(c *Config) { c.Ash.TreeSlam.MinHeight = 90 },
+		"ash max hp":     func(c *Config) { c.Ash.MaxHP = 0 },
+		"punch cooldown": func(c *Config) { c.Ash.CometPunch.Cooldown = -1 },
 	} {
 		c := DefaultConfig()
 		mut(&c)
@@ -610,9 +485,7 @@ func TestMachampValidatesItsOwnSectionToo(t *testing.T) {
 	for name, mut := range map[string]func(c *Config){
 		"leaf angle":     func(c *Config) { c.Machamp.TreeSlam.LeafAngle = 361 },
 		"too many fists": func(c *Config) { c.Machamp.CometPunch.Quantity = 201 },
-		"too many rocks": func(c *Config) { c.Machamp.RockTomb.Count = 101 },
 		"max hp":         func(c *Config) { c.Machamp.MaxHP = 0 },
-		"stone hp":       func(c *Config) { c.Machamp.RockTomb.StoneHP = 0 },
 	} {
 		c := DefaultConfig()
 		mut(&c)
@@ -626,8 +499,7 @@ func TestMachampIsAshWithNumbersALittleLower(t *testing.T) {
 	c := DefaultConfig()
 	a, m := c.Ash, c.Machamp
 	if !(m.MaxHP < a.MaxHP && m.WalkSpeed < a.WalkSpeed && m.TreeSlam.Damage < a.TreeSlam.Damage && m.TreeSlam.Cooldown > a.TreeSlam.Cooldown &&
-		m.TreeSlam.TrunkLength < a.TreeSlam.TrunkLength && m.CometPunch.Quantity < a.CometPunch.Quantity && m.RockTomb.Count < a.RockTomb.Count &&
-		m.RockTomb.Cooldown > a.RockTomb.Cooldown && m.RockTomb.StoneHP < a.RockTomb.StoneHP) {
+		m.TreeSlam.TrunkLength < a.TreeSlam.TrunkLength && m.CometPunch.Quantity < a.CometPunch.Quantity) {
 		t.Fatalf("Machamp %+v is not a notch below Ash %+v", m, a)
 	}
 	if c.maxHPOf(machamp) != m.MaxHP || c.maxHPOf(ash) != a.MaxHP || c.walkSpeedOf(machamp) != m.WalkSpeed || c.radiusOf(machamp) != m.Radius {
@@ -645,8 +517,6 @@ func TestEachBrawlerPlaysByItsOwnNumbers(t *testing.T) {
 		}
 		own.TreeSlam.Damage, other.TreeSlam.Damage = 11, 77
 		own.CometPunch.Quantity, other.CometPunch.Quantity = 7, 150
-		own.RockTomb.Count, other.RockTomb.Count = 6, 60
-		own.RockTomb.RingRadius, other.RockTomb.RingRadius = 300, 400
 		// the tree (Ash's) or the kick (Machamp's)
 		g := duel(cfg, kind, snorlax)
 		g.P[0].HP, g.P[1].HP = g.maxHP(0), g.maxHP(1)
@@ -662,19 +532,6 @@ func TestEachBrawlerPlaysByItsOwnNumbers(t *testing.T) {
 		}
 		if got := hp - g.P[1].HP; got != want {
 			t.Fatalf("kind %d: the skill did %d, want its own %d", kind, got, want)
-		}
-		// the stones
-		g = duel(cfg, kind, snorlax)
-		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 500, 5000, 5000
-		g.P[0].In = Input{Rock: true}
-		for n := 0; n < 60; n++ { // jump and land
-			g.Step(dt)
-			g.P[0].In = Input{}
-		}
-		if got := stoneCount(g); kind == machamp && got != 0 { // Machamp has no Rock Tomb
-			t.Fatalf("kind %d: %d stones, want none", kind, got)
-		} else if kind == ash && (got < 1 || got > 6) {
-			t.Fatalf("kind %d: %d stones, want at most its own 6", kind, got)
 		}
 		// the fists
 		g = duel(cfg, kind, snorlax)
@@ -785,37 +642,6 @@ func TestAFistThatLandsPushesTheOpponentBackByTheConfiguredDistance(t *testing.T
 	g.stepBalls(dt)
 	if g.P[1].X != 400 {
 		t.Fatalf("a held body was pushed to %v", g.P[1].X)
-	}
-}
-
-// A ring of stones whose band reaches higher than a jump goes keeps the jumper in; a lower band is jumped over.
-func TestARingWhoseBandIsHigherThanSnorlaxsJumpKeepsItIn(t *testing.T) {
-	for _, tc := range []struct {
-		maxHeight float64
-		escapes   bool
-	}{{120, false}, {60, true}} {
-		cfg, err := LoadConfig("config.json") // the jump the game really has (its height and the speed it is steered at)
-		if err != nil {
-			t.Fatal(err)
-		}
-		cfg.Ash.RockTomb.MaxHeight = tc.maxHeight
-		g := duel(cfg, ash, snorlax)
-		g.P[0].X, g.P[0].Y = 1000, 500
-		g.P[1].X, g.P[1].Y = 1000, 500
-		rt := cfg.Ash.RockTomb
-		for n := 0; n < rt.Count; n++ {
-			a := 2 * math.Pi * float64(n) / float64(rt.Count)
-			g.Balls = append(g.Balls, Ball{K: ballStone, Owner: 0, X: 1000 + math.Cos(a)*rt.RingRadius, Y: 500 + math.Sin(a)*rt.RingRadius, HP: 1 << 20, Life: 1000})
-		}
-		furthest := 0.0
-		for tick := 0; tick < int(10*tickRate); tick++ {
-			g.P[1].In = Input{Skill: true, DX: 1} // jump and walk at the wall, again and again
-			g.Step(dt)
-			furthest = math.Max(furthest, math.Hypot(g.P[1].X-1000, g.P[1].Y-500))
-		}
-		if out := furthest > rt.RingRadius+rt.StoneRadius; out != tc.escapes {
-			t.Fatalf("band up to %v: got out %v (furthest %.0f from the middle), want %v", tc.maxHeight, out, furthest, tc.escapes)
-		}
 	}
 }
 

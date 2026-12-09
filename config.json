@@ -146,15 +146,15 @@
     "fire_breath": {
       "min_height": 0,
       "max_height": 40,
-      "speed": 265,
+      "speed": 270,
       "radius": 10,
-      "hp": 4,
-      "damage": 3,
+      "hp": 2,
+      "damage": 2,
       "cooldown": 8,
       "mass": 20,
       "duration": 4,
-      "quantity": 50,
-      "random_offset_angle": 9,
+      "quantity": 70,
+      "random_offset_angle": 10,
       "length": 500
     },
     "seismic_toss": {
@@ -162,7 +162,7 @@
       "max_height": 40,
       "speed": 400,
       "radius": 75,
-      "damage": 30,
+      "damage": 25,
       "cooldown": 7,
       "length": 330,
       "high": 300,
@@ -764,21 +764,6 @@
       "ball_hit_scale": 0.6,
       "ball_hit_duration": 0.6,
       "flash_every": 5
-    },
-    "rock_tomb": {
-      "enabled": false,
-      "min_height": 0,
-      "max_height": 120,
-      "ring_radius": 130,
-      "height": 80,
-      "duration": 1,
-      "cooldown": 7,
-      "air_speed_first_half": 400,
-      "air_speed_second_half": 250,
-      "count": 16,
-      "stone_radius": 40,
-      "stone_hp": 20,
-      "stone_duration": 6
     }
   },
   "machamp": {
@@ -947,22 +932,6 @@
       "pull_duration": 6,
       "gravity_radius": 230
     },
-    "night_shade": {
-      "min_height": 0,
-      "max_height": 60,
-      "ball_scale": 1.2,
-      "damage": 20,
-      "height": 150,
-      "duration": 1.4,
-      "cooldown": 6,
-      "slam_radius": 130,
-      "speed": 600,
-      "ghost_fire_spread_speed": 400,
-      "ghost_fire_radius": 20,
-      "ghost_fire_spread_distance": 220,
-      "ghost_fire_count": 0,
-      "ghost_fire_damage": 15
-    },
     "gigantamax": {
       "ring_duration": 1,
       "hp_percent": 1.8,
@@ -1012,6 +981,53 @@
         "cooldown": 12,
         "scale": 1
       }
+    }
+  },
+  "golem": {
+    "hp_percent": 1.6667,
+    "walk_speed": 120,
+    "radius": 27,
+    "roll": {
+      "min_height": 0,
+      "max_height": 12,
+      "start_speed": 250,
+      "end_speed": 900,
+      "duration": 2.5,
+      "turn_rate": 3,
+      "knockback": 250,
+      "damage": 15,
+      "cooldown": 8
+    },
+    "rock_slide": {
+      "min_height": 0,
+      "max_height": 60,
+      "ball_scale": 1.2,
+      "damage": 20,
+      "height": 150,
+      "duration": 1.4,
+      "cooldown": 6,
+      "slam_radius": 130,
+      "speed": 600,
+      "shard_spread_speed": 400,
+      "shard_radius": 20,
+      "shard_spread_distance": 220,
+      "shard_count": 0,
+      "shard_damage": 15
+    },
+    "rock_tomb": {
+      "enabled": true,
+      "min_height": 0,
+      "max_height": 120,
+      "ring_radius": 130,
+      "height": 80,
+      "duration": 1,
+      "cooldown": 7,
+      "air_speed_first_half": 400,
+      "air_speed_second_half": 250,
+      "count": 16,
+      "stone_radius": 40,
+      "stone_hp": 20,
+      "stone_duration": 6
     }
   }
 }

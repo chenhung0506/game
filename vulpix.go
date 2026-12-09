@@ -301,7 +301,7 @@ func (g *Game) solidBody(b *Ball) (Reach, float64) {
 	case b.K == ballRock:
 		return rockReach, g.cfg.Terrain.Rock.Radius
 	case b.K == ballStone:
-		rt := g.brawler(b.Owner).RockTomb
+		rt := g.cfg.Golem.RockTomb
 		return rt.Reach, rt.StoneRadius
 	case b.Rad > 0: // one of Glaciate's icicles
 		return g.cfg.Vulpix.Glaciate.Reach, b.Rad

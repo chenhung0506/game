@@ -36,9 +36,10 @@ const (
 	gengar     = 9
 	jigglypuff = 10
 	greninja   = 11
+	golem      = 12
 	// kinds is how many characters a player can pick. Gyarados is not one of them: it is what Magikarp becomes, so it
 	// is a kind a player can be in (Player.Kind, and everything indexed by kind) but never chooses.
-	kinds    = 12
+	kinds    = 13
 	gyarados = kinds
 	forms    = kinds + 1 // every kind a player can be in
 	dummy    = kinds + 1 // the practice dummy: only ever the computer's, in the room that practises on it
@@ -65,7 +66,7 @@ type Input struct {
 	Twister bool `json:"twister"` // Rowlet only: Tornado
 	Tail    bool `json:"tail"`    // Gyarados only: Tail whip
 	Comet   bool `json:"comet"`   // Machamp only: Comet Punch
-	Rock    bool `json:"rock"`    // Machamp only: Rock Tomb
+	Rock    bool `json:"rock"`    // Golem only: Rock Tomb
 	Mega    bool `json:"mega"`    // Ash only: Megaton Punch (his ultimate: a person's comes from Ult, see personsInput; it needs the charge full)
 	Tree    bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
 	Volley  bool `json:"volley"`  // Ash only, and only a person's: the volley of punches (the page's main button; personsInput turns Skill into this)
@@ -77,7 +78,7 @@ type Input struct {
 	GFire   bool `json:"gfire"`   // Gengar only: Ghost Fire
 	Ult     bool `json:"ult"`     // the third skill (Z, the ultimate): it works once the character's charge is full
 	SBall   bool `json:"sball"`   // Gengar only: Shadow Ball (aimed like the Vine Whip, see CastX)
-	Shade   bool `json:"shade"`   // Gengar only, and only the computer's (a person's is dropped on the way in): Night Shade, the lobbed ball (aimed by CastX/CastY, whose length is how far)
+	Slide   bool `json:"slide"`   // Golem only: Rock Slide, the lobbed boulder (aimed by CastX/CastY, whose length is how far)
 	// The stick's exact direction, a vector of any length (0,0 = none). Walking stays 8-way on DX/DY; this
 	// only aims the Electro Ball and the Ice Punch. A keyboard sends none and aims along DX/DY.
 	AimX float64 `json:"ax"`
@@ -380,6 +381,13 @@ type Player struct {
 	MegaY  float64 `json:"mgy"`
 	MegaCD float64 `json:"mgcd"`
 	RockCD float64 `json:"rkcd"`
+	// Golem: the Roll (seconds left, the unit direction it rolls along, the foes it has hurt on this roll (a bit each) and the cooldown) and the Rock Slide cooldown. Its Rock Tomb is RockT/RockCD.
+	GolRollT   float64 `json:"gort"`
+	GolRollX   float64 `json:"gorx"`
+	GolRollY   float64 `json:"gory"`
+	GolRollHit int     `json:"-"`
+	GolRollCD  float64 `json:"gorcd"`
+	SlideCD    float64 `json:"rscd"`
 	// High Jump Kick (Machamp): its phase (kickNone, kickSlide, kickFly), the seconds of the slide left, the unit direction it is going
 	// along, how far the kick has flown and the cooldown.
 	KickPhase int     `json:"kkp"`
@@ -420,9 +428,8 @@ type Player struct {
 	SneakCD          float64 `json:"gncd"`
 	GFireCD          float64 `json:"gfcd"`
 	SBallCD          float64 `json:"sbcd"`
-	ShadeCD          float64 `json:"nscd"` // Night Shade
-	SBallT           float64 `json:"sbt"`  // charge mode: the charge time left (0 = not charging); the aim is AimX/AimY
-	SBallDX, SBallDY float64 `json:"-"`    // the direction chosen at the cast
+	SBallT           float64 `json:"sbt"` // charge mode: the charge time left (0 = not charging); the aim is AimX/AimY
+	SBallDX, SBallDY float64 `json:"-"`   // the direction chosen at the cast
 	SBallLock        bool    `json:"-"`
 	SilentT          float64 `json:"sil"`
 	// The Gigantamax Gengar's Lick (the main button): its phase (lickNone..), the seconds the timed ones have left, the unit direction the tongue goes along (it follows the foe while it gathers), how long it is out
@@ -587,8 +594,8 @@ type Game struct {
 	Frost   []Frost
 	Terrain *Terrain       // this round's lava and pools (the rocks are balls); nil when there are none
 	Fires   []FireZone     // the ground the Seismic Toss set alight
-	Ghosts  []ghostFire    // Gengar's purple flames
-	Shadows []shadowBall   // Shadow Balls in the air
+	Shards  []rockShard    // the stone shards a Rock Slide boulder sent out
+	Rocks   []rockBall     // Rock Slide boulders in the air
 	UltUsed [maxSlots]bool // slots whose character has used its ultimate (a Z skill or a Gigantamax) since it came out: it has only the one, so its charge does not fill again
 	Icicles []icicle       // Glaciate's icicles on their way down
 	Casts   []glaciateCast // Glaciates still calling icicles
@@ -695,7 +702,7 @@ func (g *Game) Reset() {
 		g.P[i] = Player{Kind: g.P[i].Kind, X: x, Y: y, FX: fx, AimX: float64(fx)}
 		g.P[i].HP = g.maxHP(i) // after the swap: a Gigantamax form of the round before (GmaxT) must not set the maximum
 	}
-	g.Balls, g.Frost, g.Fires, g.Ghosts, g.Shadows, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+	g.Balls, g.Frost, g.Fires, g.Shards, g.Rocks, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
 	g.layTerrain()
 	g.UltUsed = [maxSlots]bool{} // a new round, a new match: everyone has their ultimate again (a team match gives it back only to whoever is new, see nextRound)
 	for i := range g.P {
@@ -792,7 +799,7 @@ func (g *Game) ballRadius(b *Ball) float64 {
 		}
 		return g.cfg.Vulpix.FreezeBeam.PillarRadius
 	case ballStone:
-		return g.brawler(b.Owner).RockTomb.StoneRadius
+		return g.cfg.Golem.RockTomb.StoneRadius
 	case ballRock:
 		return g.cfg.Terrain.Rock.Radius
 	case ballFist:
@@ -979,6 +986,7 @@ func (g *Game) Step(dt float64) []Event {
 				g.dropLeaf(i)                                                       // a Chikorita mid-hop or mid-slash is stopped
 				g.dropMachamp(i)                                                    // so is a Machamp mid-jump, mid-smash or mid-flurry
 				g.dropGengar(i)                                                     // and a Gengar comes up out of the ground
+				g.dropGolem(i)                                                      // a Golem stops rolling and a Rock Tomb jump is cut short
 				p.VineChargeT, p.VineT, p.VineRecT = 0, 0, 0
 				p.FrostT, p.FBeamT = 0, 0                              // Vulpix's spray and beam stop (a storm already running goes on, like Thunder)
 				p.DriftT, p.TwistT, p.TwistRecT, p.ArrowT = 0, 0, 0, 0 // Rowlet's drift and the tornado's charge stop (a tornado already let go goes on)
@@ -1195,6 +1203,12 @@ func (g *Game) Step(dt float64) []Event {
 			events = append(events, ev...)
 		}
 
+		if p.Kind == golem {
+			var ev []Event
+			ev, casting = g.stepGolem(i, in, dt) // the roll moves it itself
+			events = append(events, ev...)
+		}
+
 		if p.Kind == rowlet {
 			var ev []Event
 			ev, casting = g.stepRowlet(i, in, dt) // the drift moves it itself; the tornado's charge and recovery root it
@@ -1309,8 +1323,8 @@ func (g *Game) Step(dt float64) []Event {
 			if p.Kind == magikarp && p.HopLeft > 0 {
 				v = g.magikarpAirSpeed(p)
 			}
-			if isBrawler(p.Kind) && p.RockT > 0 {
-				v = g.machampAirSpeed(i)
+			if p.Kind == golem && p.RockT > 0 {
+				v = g.golemAirSpeed(i)
 			}
 			if p.Kind == gengar && p.SneakT > 0 {
 				v = g.sneakSpeed(p)
@@ -1383,8 +1397,8 @@ func (g *Game) Step(dt float64) []Event {
 	g.stepTerrain(dt)
 	g.tickQuakes(dt)
 	events = append(events, g.tickWhirls(dt)...)
-	g.stepGhosts(dt)
-	events = append(events, g.stepShadowBalls(dt)...)
+	g.stepShards(dt)
+	events = append(events, g.stepRockBalls(dt)...)
 	g.stepWells(dt)
 	events = append(events, g.stepGlaciates(dt)...)
 	g.stepSurf(dt)

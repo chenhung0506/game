@@ -1047,43 +1047,11 @@ func TestChikoritaDoesNotRootItselfWithTheVinesWhileLeavesComeAtIt(t *testing.T)
 
 // ---- Ash ----
 
-// ringAround puts a closed ring of Ash's stones (slot 0's) round (x, y).
-func ringAround(g *Game, x, y float64) {
-	rt := g.cfg.Ash.RockTomb
-	for n := 0; n < rt.Count; n++ {
-		a := 2 * math.Pi * float64(n) / float64(rt.Count)
-		g.Balls = append(g.Balls, Ball{K: ballStone, Owner: 0, X: x + math.Cos(a)*rt.RingRadius, Y: y + math.Sin(a)*rt.RingRadius, HP: rt.StoneHP, Life: rt.StoneDuration})
-	}
-}
-
 func ashDuel() *Game {
 	g := duel(DefaultConfig(), ash, snorlax)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 900, 500, 1000, 500
 	g.P[1].JumpCD = 99 // the dummy does nothing
 	return g
-}
-
-func TestAshRaisesTheRingWhenTheOpponentIsCloseEnoughToBeInsideIt(t *testing.T) {
-	g := ashDuel()
-	g.P[0].CometCD, g.P[0].TreeCD = 99, 99
-	if in, ok := firstAct(newBot(ash, 1), g, 0, 200); !ok || !in.Rock {
-		t.Fatalf("decision = %+v (pressed %v), want the Rock Tomb", in, ok)
-	}
-	g = ashDuel()
-	g.P[1].X = 900 + g.cfg.Ash.RockTomb.RingRadius // outside the ring it would make
-	g.P[0].CometCD, g.P[0].TreeCD = 99, 99
-	if in, ok := firstAct(newBot(ash, 1), g, 0, 200); ok && in.Rock {
-		t.Fatalf("decision = %+v: it raised a ring the opponent stands outside of", in)
-	}
-}
-
-func TestAshPunchesAnOpponentItHasShutInTheRing(t *testing.T) {
-	g := ashDuel()
-	ringAround(g, 1000, 500)
-	g.P[0].RockCD = 99
-	if in, ok := firstAct(newBot(ash, 1), g, 0, 200); !ok || !in.Volley {
-		t.Fatalf("decision = %+v (pressed %v), want the volley on the one in the ring", in, ok)
-	}
 }
 
 func TestAshThrowsAVolleyAtAnOpponentInReachAndKeepsClosingInWhileItGoes(t *testing.T) {
@@ -1099,28 +1067,6 @@ func TestAshThrowsAVolleyAtAnOpponentInReachAndKeepsClosingInWhileItGoes(t *test
 	for n := 0; n < 20; n++ {
 		if in := b.Decide(g, 0); in.Volley || in.DX < 0 || (n > 8 && in.DX <= 0) {
 			t.Fatalf("decision = %+v mid-volley, want the stick on the opponent and no new press", in)
-		}
-	}
-}
-
-func TestAshSmashesTheTreeOnAnOpponentShutInTheRingWhenThePunchIsSpent(t *testing.T) {
-	g := ashDuel()
-	ringAround(g, 1000, 500)
-	g.P[0].RockCD, g.P[0].CometCD, g.P[0].CvCD = 99, 99, 99
-	in, ok := firstAct(newBot(ash, 1), g, 0, 200)
-	if !ok || !in.Skill || in.DX <= 0 {
-		t.Fatalf("decision = %+v (pressed %v), want the tree jump toward the opponent", in, ok)
-	}
-}
-
-func TestAshDoesNotRaiseASecondRingWhileTheOpponentIsStillInTheFirst(t *testing.T) {
-	g := ashDuel()
-	ringAround(g, 1000, 500)
-	g.P[0].CometCD, g.P[0].TreeCD = 99, 99 // nothing else to do: it should wait, not wall it in again
-	b := newBot(ash, 1)
-	for i := 0; i < 200; i++ {
-		if in := b.Decide(g, 0); in.Rock {
-			t.Fatal("it raised another ring with the opponent already shut in")
 		}
 	}
 }
@@ -1258,7 +1204,7 @@ func TestGengarGoesUnderTheGroundFromABallAboutToHitIt(t *testing.T) {
 	t.Fatal("it did not slip under the ground from a ball a few steps away")
 }
 
-func TestGengarUnderTheGroundWalksAtTheOpponentAndUsesNoSkill(t *testing.T) {
+func TestGengarUnderTheGroundWalksAtTheOpponentAndUsesNoSkillOutOfFireRange(t *testing.T) {
 	g := gengarDuel()
 	g.P[0].SneakT = 2
 	g.P[0].Z = g.cfg.Gengar.ShadowSneak.Height
@@ -1270,6 +1216,23 @@ func TestGengarUnderTheGroundWalksAtTheOpponentAndUsesNoSkill(t *testing.T) {
 		}
 		if i > 8 && in.DX <= 0 {
 			t.Fatalf("stick %+v, want it walking at the opponent (+x)", in)
+		}
+	}
+}
+
+func TestGengarUnderTheGroundLetsOutGhostFireAtOnceOnAnOpponentWithinTheRingButNotOnCooldown(t *testing.T) {
+	for _, cd := range []float64{0, 99} {
+		g := gengarDuel()
+		g.P[1].X = 700 + 150
+		g.P[0].SneakT, g.P[0].GFireCD = 2, cd
+		g.P[0].Z = g.cfg.Gengar.ShadowSneak.Height
+		b := newBot(gengar, 1)
+		in, ok := firstAct(b, g, 0, 8) // no dice: at its first decision once it is ready
+		if ok != (cd == 0) || in.GFire != ok {
+			t.Fatalf("cooldown %v: decision %+v (pressed %v), want Ghost Fire only when ready", cd, in, ok)
+		}
+		if in.Skill || in.SBall || in.Ult {
+			t.Fatalf("decision %+v under the ground, want nothing but Ghost Fire", in)
 		}
 	}
 }

@@ -127,7 +127,7 @@ func TestTheUppercutHasItsCooldownAndAHeightBandAndNeedsNoTarget(t *testing.T) {
 func TestAMachampPersonsKeysAreTheUppercutOnTheMainButtonAndTheKickOnK(t *testing.T) {
 	in := personsInput(machamp, Input{Skill: true, Rock: true})
 	if !in.Skill || !in.Kick || in.Rock {
-		t.Fatalf("Skill %v Kick %v Rock %v: the main button is the uppercut and K the kick, and the Rock Tomb has no key", in.Skill, in.Kick, in.Rock)
+		t.Fatalf("Skill %v Kick %v Rock %v: the main button is the uppercut and K the kick, and the Rock Tomb is not Machamp's", in.Skill, in.Kick, in.Rock)
 	}
 	if in := personsInput(machamp, Input{Kick: true}); in.Kick {
 		t.Fatal("a person's own Kick key got through")
@@ -142,23 +142,15 @@ func TestAMachampThatKicksDoesNotStartTheUppercutAndTheRockTombIsNeverStarted(t 
 	if g.P[0].KickPhase == kickNone || g.P[0].UpPhase != upNone {
 		t.Fatalf("kick phase %d, uppercut phase %d", g.P[0].KickPhase, g.P[0].UpPhase)
 	}
-	cfg.Machamp.RockTomb.Enabled = false
 	r := kickDuel(cfg, 1500)
 	press(r, 0, Input{Rock: true})
 	if r.P[0].RockT != 0 || r.P[0].RockCD != 0 {
-		t.Fatal("the Rock Tomb started although it is off")
-	}
-	cfg.Machamp.RockTomb.Enabled = true
-	r = kickDuel(cfg, 1500)
-	press(r, 0, Input{Rock: true})
-	if r.P[0].RockT != 0 {
-		t.Fatal("Machamp started a Rock Tomb: it has none, whatever the config says")
+		t.Fatal("Machamp started a Rock Tomb: it has none")
 	}
 }
 
-func TestTheMachampBotUsesTheUppercutAtAMiddlingDistanceAndNeverTheRockTombWhenItIsOff(t *testing.T) {
+func TestTheMachampBotUsesTheUppercutAtAMiddlingDistanceAndNeverTheRockTomb(t *testing.T) {
 	cfg := liveConfig(t)
-	cfg.Machamp.RockTomb.Enabled = false
 	g := duel(cfg, machamp, snorlax)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 600, 400, 600+300, 400
 	b := newBot(machamp, 3)

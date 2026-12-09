@@ -4,8 +4,6 @@ import (
 	"math"
 	"net/http/httptest"
 	"testing"
-
-	"github.com/gorilla/websocket"
 )
 
 // chargeDuel is Gengar (slot 0, 300,250) against a Snorlax that cannot walk off (slot 1, 300+d,250), with the charged Shadow Ball.
@@ -28,7 +26,7 @@ func TestShadowBallRootsGengarWhileItChargesThenAStraightBallLeavesTowardTheOppo
 		g.P[0].In = Input{DX: 1, Skill: true, GFire: true} // walking and other skills do nothing meanwhile
 		x := g.P[0].X
 		g.Step(dt)
-		if g.P[0].X != x || len(g.Ghosts) != 0 || g.P[0].SneakT != 0 {
+		if g.P[0].X != x || len(g.Shards) != 0 || g.P[0].SneakT != 0 {
 			t.Fatalf("tick %d: moved or used another skill while charging", n)
 		}
 	}
@@ -87,8 +85,8 @@ func TestShadowBallBurstsOnTheOpponentHurtsOnceAndDragsItToTheMiddleAtTheGravity
 	if g.P[1].HP != hp-sb.Damage {
 		t.Fatalf("HP = %d, want %d: hurt once by the blast", g.P[1].HP, hp-sb.Damage)
 	}
-	if len(g.Ghosts) != 0 {
-		t.Fatalf("%d flames: a charged Shadow Ball only blasts and drags (the flames are Night Shade's)", len(g.Ghosts))
+	if len(g.Shards) != 0 {
+		t.Fatalf("%d shards: a charged Shadow Ball only blasts and drags", len(g.Shards))
 	}
 	if len(g.Wells) != 1 {
 		t.Fatalf("wells = %+v, want one", g.Wells)
@@ -255,29 +253,17 @@ func TestAShadowBallAndAnElectroBallThatMeetBothBurstWhateverHPTheyHave(t *testi
 	}
 }
 
-func TestNightShadeIsKeptButAPersonCannotCastItAndTheShadowBallNeverLobs(t *testing.T) {
+func TestAGengarHasNoRockSlideAndTheShadowBallNeverLobs(t *testing.T) {
 	cfg := DefaultConfig()
 	g := chargeDuel(cfg, 500)
-	gpress(g, Input{Shade: true}) // the server runs it for an input that says so
-	if len(g.Shadows) != 1 || g.P[0].ShadeCD == 0 {
-		t.Fatalf("Night Shade did not lob: %+v cooldown %v", g.Shadows, g.P[0].ShadeCD)
+	gpress(g, Input{Slide: true}) // the Rock Slide is the Golem's: a Gengar ignores the key
+	if len(g.Rocks) != 0 || g.P[0].SlideCD != 0 {
+		t.Fatalf("a Gengar lobbed a boulder: %+v cooldown %v", g.Rocks, g.P[0].SlideCD)
 	}
 	g = chargeDuel(cfg, 500)
 	gpress(g, Input{SBall: true})
-	if len(g.Shadows) != 0 || g.P[0].SBallT == 0 {
-		t.Fatalf("the Shadow Ball lobbed: shadows %+v charge %v", g.Shadows, g.P[0].SBallT)
-	}
-	srv := httptest.NewServer(newMux(cfg))
-	defer srv.Close()
-	c := dialPlay(t, srv, "dummy")
-	next(t, c, "hi")
-	pick(t, c, gengar)
-	c.WriteMessage(websocket.TextMessage, []byte(`{"shade":true,"skill":false}`))
-	for i := 0; i < 30; i++ {
-		p := next(t, c, "s")["p"].([]any)[0].(map[string]any)
-		if p["nscd"].(float64) > 0 {
-			t.Fatal("a person cast Night Shade")
-		}
+	if len(g.Rocks) != 0 || g.P[0].SBallT == 0 {
+		t.Fatalf("the Shadow Ball lobbed: rocks %+v charge %v", g.Rocks, g.P[0].SBallT)
 	}
 }
 

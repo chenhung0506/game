@@ -101,9 +101,9 @@ let ROT = 0;               // how far the arena is turned on screen (radians); 0
 let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Each player picks a character in the lobby; a snapshot's p[i].k says who is who (0 Pikachu, 1 Snorlax, 2 Charizard, 3 Chikorita, 4 Vulpix, 5 Rowlet).
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
-const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙'];
+const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・岩崩・岩石封鎖'];
 const HELP = [
   '你是皮卡丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺無法移動；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -117,6 +117,7 @@ const HELP = [
   '你是梗鬼　移動 WASD　空白鍵＝暗影潛行（潛進地面快速移動一陣子，這時一般招式打不到你，地上會有一大片黑影標出你的位置，碰到黑影的敵人不能出招，潛行中也不能用其他招）　J＝鬼火（朝四面八方放出一圈紫色鬼火，飛出去之後會飛回你身上，你一直走它們就一直追）　K＝影子球（按住 K 或小按鈕選方向，放開才發射；輕點就朝敵人；定身蓄力一下後，球筆直飛出去，碰到敵人、牆或被打爆就爆炸，會把範圍內的敵人往中心吸過去一陣子，並向外炸出一圈不會回頭的紫色火焰；球有血量，敵人的招式和飛行物可以提早打爆它）　L＝極巨化（絕招，蓄能滿了才能用；變成又大又厚的極巨化梗鬼一陣子：空白鍵＝舔舌（定身蓄力一下，舌頭朝敵人伸出去，碰到的敵人受傷、被擊暈、被拉回你身邊，再被你啃一口並再次擊暈；沒碰到舌頭就縮回來）　K＝吞噬（以自己為中心把範圍內的敵人拉過來，更近的範圍內的敵人還不能出招，拉人和沈默的時間各自計算）　J＝鬼火（只朝正前方扇形噴出）；鬼火、潛行與影子球在變身期間換成這三招）',
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
+  '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝岩崩（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -124,7 +125,8 @@ const SLOTS = 4; // a 2v2 has four characters: the state kept for each is made f
 const perSlot = (make) => Array.from({ length: SLOTS }, make);
 const beamLook = perSlot(() => ({ ang: null, tail: null })); // per slot: the smoothed beam angle, and the fading afterimage when a sweep ends
 const TAIL = 0.2; // seconds
-let gengarCfg = { shadow: 90, depth: -10, sneak: 2.5, fire: 22, ring: 260, scale: 1, slam: 110, ctime: 0.8, pull: 1, orb: 30, orbhp: 30, nscale: 1, nslam: 110, nflight: 0.9, nlob: 150, sfire: 20 }; // Gengar's, from 'hi'
+let gengarCfg = { shadow: 90, depth: -10, sneak: 2.5, fire: 22, ring: 260, scale: 1, slam: 110, ctime: 0.8, pull: 1, orb: 30, orbhp: 30, sfire: 20 } // Gengar's, from 'hi'
+let golemCfg = { rstart: 250, rend: 900, rdur: 2.5, sscale: 1, sslam: 110, sflight: 0.9, slob: 150, sshard: 20 } // the Golem's, from 'hi'
 let kickText = { ash: { slide: '閃身步', kick: '浪子踢球' }, machamp: { slide: '閃身步', kick: '飛膝踢' } }; // the names shown for the two parts of the High Jump Kick, from 'hi'
 let upText = { slide: '閃身步', punch: '上鉤拳' }, upWarn = 0; // the names shown for the two parts of Machamp's Uppercut, from 'hi'
 let airScale = 0; // how much bigger a character looks per 100 up in the air (hi.air, from air_scale)
@@ -135,14 +137,14 @@ let megaCfg = { crack: 2.6, cfade: 0.8, fevery: 0, charge: 1, ring: 0.5, bstart:
 let bpCfg = { charge: 0.8, dist: 450, radius: 250, height: 300, erad: 70, warn: 1, fscale: 1, escale: 1, count: 24, dur: 1.2, c1: 'rgba(8,8,13,0.55)', c2: '#fafafa' }; // the Gigantamax Machamp's Burst Punch, from 'hi'
 let lpCfg = { charge: 1.2, dist: 700, radius: 120, warn: 1, fscale: 1, lscale: 1, lrad: 250 }; // the Gigantamax Machamp's Lightning Punch, from 'hi'
 let gFistCfg = { radius: 26, hp: 20, life: 0.2 }; // the Gigantamax Machamp's fists, from 'hi'
-let treeCfgs = [{ len: 300, w: 70, scale: 1, leaf: 180, leafscale: 1, angle: 180, charge: 0.6, swing: 0.25, dist: 250, jump: 0.5 }], fistCfgs = [{ radius: 22, hp: 20, life: 0.2 }], stoneCfgs = [{ radius: 60, hp: 100, life: 8 }]; // Ash's, then Machamp's (from 'hi'); the brawler a thing belongs to is told by its owner's kind // Machamp's, from 'hi'
+let treeCfgs = [{ len: 300, w: 70, scale: 1, leaf: 180, leafscale: 1, angle: 180, charge: 0.6, swing: 0.25, dist: 250, jump: 0.5 }], fistCfgs = [{ radius: 22, hp: 20, life: 0.2 }], stoneCfg = { radius: 40, hp: 20, life: 6 }; // the Golem's Rock Tomb stones (from 'hi')
 let beamCfg = { len: 450, w: 50, charge: 0.6, angle: 30 }, gbeamCfg = beamCfg; // Snorlax's and Gyarados's Hyper Beam, replaced by the server's values in 'hi'
-const beamCfgOf = (k) => (k === 12 ? gbeamCfg : beamCfg);
+const beamCfgOf = (k) => (k === 13 ? gbeamCfg : beamCfg);
 let thunderCfg = { radius: 60, delay: 1, interval: 0.5, strikes: 3 }; // likewise
 // Body sizes from 'hi' (world units). The art below was drawn at REF, so it is scaled by radius / REF;
 // that is also the size the server hits with, and it does not depend on the court's size.
 let radius = [16, 24, 26, 18, 14, 13]; // indexed by character
-const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 36, 28];
+const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 36, 28];
 let gmaxCfg = { hp: 190, radius: 40, dur: 15, charge: 1.5 }; // the Gigantamax Machamp's HP, body size and time, from 'hi'
 let cgmaxCfg = { hp: 600, radius: 60, dur: 8, fire: 28, firehp: 12, toss: 160, scale: 1, sky: 300, boom: 220, bhp: 60, charge: 1.5, cd: { fly: 14, fire: 8, toss: 7 } }; // the Gigantamax Charizard's: HP, body size, time, fire ball size and HP, the toss's glow, and the cooldowns of its three skills, from 'hi'
 let sleepCfg = { dur: 5, hp: 100, ring: 0.6, delay: 1 }; // Snorlax's Sleep, from 'hi'
@@ -152,7 +154,7 @@ const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9) && p.gmt > 0; // p i
 const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
-const DUMMY = 13; // the practice dummy (only the computer's)
+const DUMMY = 14; // the practice dummy (only the computer's)
 const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
 const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
 let maxHp = [100, 100, 120, 110, 100, 100]; // each character's full HP, from 'hi'
@@ -223,12 +225,12 @@ function foeOf(i) {
   }
   return best >= 0 ? best : 1 - sideOf(i);
 }
-const hasBeam = (k) => k === 1 || k === 12; // Snorlax and Gyarados fire the Hyper Beam
+const hasBeam = (k) => k === 1 || k === 13; // Snorlax and Gyarados fire the Hyper Beam
 const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[i].k)) : []);
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfgs = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -264,7 +266,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'slam') shake = 16;
       if (ev.t === 'jslam') shake = Math.max(shake, 26);
       if (ev.t === 'jstomp') shake = Math.max(shake, 12);
-      if (ev.t === 'gslam') shake = 12;
+      if (ev.t === 'gslam' || ev.t === 'rslam') shake = 12;
       if (ev.t === 'glaslam') shake = Math.max(shake, 4);
       if (ev.t === 'glameteor') shake = Math.max(shake, 34);
       if (ev.t === 'thunder') { shake = 10; flashT = 4 * tvoltCfg.fevery; } // a strike lands: one white and black flash
@@ -393,7 +395,7 @@ function buildCards() {
   cardEls.length = 0;
   NAMES.forEach((name, k) => {
     const el = document.createElement('div'); el.className = 'card';
-    el.style.order = [0, 3, 2, 1, 4, 5, 8, 10, 11, 9, 7, 6][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round), Greninja where Magikarp was, Magikarp where Machamp was, Machamp where Greninja was; only where they sit: the kind numbers stay
+    el.style.order = [0, 3, 2, 1, 4, 5, 8, 10, 11, 9, 7, 6, 12][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round), Greninja where Magikarp was, Magikarp where Machamp was, Machamp where Greninja was; only where they sit: the kind numbers stay
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
     const sm = document.createElement('small'); sm.textContent = BLURB[k];
@@ -508,7 +510,7 @@ document.getElementById('mSingle').onclick = () => send({ team: false });
 document.getElementById('mTeam').onclick = () => send({ team: true });
 document.getElementById('sz3').onclick = () => send({ size: 3 });
 document.getElementById('szAll').onclick = () => send({ size: TEAM_BIG });
-const BOT_KINDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; // the characters the computer can play (the server's botKinds)
+const BOT_KINDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; // (the Golem is not one of them) // the characters the computer can play (the server's botKinds)
 for (const k of BOT_KINDS) {
   const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAMES[k];
   b.onclick = () => { botOpen = false; send({ bot: k }); showPick(); };
@@ -546,7 +548,7 @@ function drawCards() {
 // ---- input: send only when the held-key state changes ----
 // Directions are read on screen (up is up) and turned back into world directions for the server.
 const keys = new Set();
-const touch = { jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, clone: false, star: false, ult: false }; // the pad's buttons
+const touch = { jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, clone: false, star: false, ult: false, slide: false }; // the pad's buttons
 let stick = { x: 0, y: 0 }; // the pad's stick, each -1 / 0 / 1 on screen
 let stickAim = { x: 0, y: 0 }; // the stick's exact direction on screen, a unit vector (0, 0 = not pushed)
 let last = '';
@@ -555,8 +557,9 @@ let last = '';
 // `aiming` is the held one: { x, y } the direction on screen (0, 0 = none), kbd when it is the keyboard's. `cast` is the
 // direction sent with the cast, which lasts a moment (a few ticks) so the server cannot miss it.
 let aiming = null, cast = { x: 0, y: 0 };
-const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
+const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 13: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
 const CAST_PULSE = 120; // ms
+const aimKey = (k) => k === 12 ? 'j' : 'k'; // the Golem's aimed skill (Rock Slide) is J; every other character's is K
 const toWorld = (x, y) => { const c = Math.cos(ROT), s = Math.sin(ROT); return { x: x * c + y * s, y: -x * s + y * c }; }; // a direction on screen, in the world
 function kbdAim() { return { x: (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), y: (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0) }; }
 function beginAim(a) { if (aiming || !snap) return; aiming = a; document.body.classList.add('aiming'); } // a: { name, x, y, kbd? }
@@ -565,7 +568,8 @@ function endAim(doCast) {
   const a = aiming; aiming = null; document.body.classList.remove('aiming');
   if (!doCast) return;
   const n = Math.hypot(a.x, a.y), w = n ? toWorld(a.x / n, a.y / n) : { x: 0, y: 0 };
-  cast = { x: w.x, y: w.y }; touch[a.name] = true; sendInput();
+  const sh = a.name === 'slide' && n ? (a.share == null ? 1 : a.share) : 1; // the Rock Slide lands as far as the aim was pulled (0..1 of its range)
+  cast = { x: w.x * sh, y: w.y * sh }; touch[a.name] = true; sendInput();
   setTimeout(() => { touch[a.name] = false; cast = { x: 0, y: 0 }; sendInput(); }, CAST_PULSE);
 }
 function sendInput() {
@@ -591,7 +595,7 @@ function sendInput() {
     razor: k('j') || touch.razor, vine: touch.vine,
     storm: k('j') || touch.storm, freeze: k('k') || touch.freeze,
     arrow: k('j') || touch.arrow, twister: k('k') || touch.twister,
-    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
+    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
     tail: touch.tail, tx: Math.round(cast.x * 100) / 100 || 0, ty: Math.round(cast.y * 100) / 100 || 0, // the tail and the vines are cast when the button is let go (see endAim), not while it is held
   });
   if (msg !== last && ws.readyState === 1) { ws.send(msg); last = msg; }
@@ -600,10 +604,10 @@ addEventListener('keydown', (e) => {
   if (e.key === ' ') e.preventDefault();
   if (WATCH) return;
   const n = e.key.toLowerCase();
-  if (!e.repeat && n === 'k' && AIMED[padKind]) beginAim({ name: AIMED[padKind], x: 0, y: 0, kbd: true, still: AIMED[padKind] === 'ball' });
+  if (!e.repeat && n === aimKey(padKind) && AIMED[padKind]) beginAim({ name: AIMED[padKind], x: 0, y: 0, kbd: true, still: AIMED[padKind] === 'ball' });
   keys.add(n); sendInput();
 });
-addEventListener('keyup', (e) => { const n = e.key.toLowerCase(); keys.delete(n); if (n === 'k' && aiming && aiming.kbd) endAim(true); sendInput(); });
+addEventListener('keyup', (e) => { const n = e.key.toLowerCase(); keys.delete(n); if (n === aimKey(padKind) && aiming && aiming.kbd) endAim(true); sendInput(); });
 addEventListener('blur', () => { endAim(false); keys.clear(); stick = { x: 0, y: 0 }; stickAim = { x: 0, y: 0 }; for (const n in touch) touch[n] = false; sendInput(); }); // no stuck keys after alt-tab
 addEventListener('contextmenu', (e) => { if (PORTRAIT) e.preventDefault(); }); // a long press must not open a menu
 
@@ -652,6 +656,7 @@ const PAD = [
   { main: ['暗影潛行', 'skill'], small: [['鬼火', 'gfire'], ['影子球', 'sball', true]], ult: ['極巨化', 'ult'] }, // Gengar: Z turns it into the Gigantamax Gengar, whose three buttons are the Lick, the Devour and the fan of fire
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
+  { main: ['滾動', 'skill'], small: [['岩崩', 'slide', true], ['岩石封鎖', 'rock']] }, // Golem: the Roll is the main button, the Rock Slide (aimed with its own button, like the balls) J, the Rock Tomb K; no ultimate yet
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -678,7 +683,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -690,12 +695,12 @@ function buildPad() {
       const ring = document.createElement('div'), dot = document.createElement('div'); ring.className = 'aimring'; dot.className = 'aimdot'; b.append(ring, dot);
       // The straight balls (the Electro Ball, the Shadow Ball) are aimed like a stick that starts where the finger went down, with a dead zone: a tap, or a finger that
       // only wobbles, aims nothing and the ball goes at the opponent. The whips measure from the button's middle.
-      const fromTouch = name === 'ball' || name === 'sball';
-      const DEAD = fromTouch ? 30 : 20, MAXR = 56;
+      const fromTouch = name === 'ball' || name === 'sball' || name === 'slide';
+      const DEAD = name === 'slide' ? 12 : fromTouch ? 30 : 20, MAXR = 56;
       let o = null; // where the finger went down
       const drag = (e) => {
         const r = b.getBoundingClientRect(), ox = fromTouch && o ? o.x : r.left + r.width / 2, oy = fromTouch && o ? o.y : r.top + r.height / 2, vx = e.clientX - ox, vy = e.clientY - oy, len = Math.hypot(vx, vy);
-        if (aiming) { aiming.x = len < DEAD ? 0 : vx / len; aiming.y = len < DEAD ? 0 : vy / len; }
+        if (aiming) { aiming.x = len < DEAD ? 0 : vx / len; aiming.y = len < DEAD ? 0 : vy / len; aiming.share = Math.min(len, MAXR) / MAXR; }
         const pull = Math.min(len, MAXR);
         dot.style.transform = len ? `translate(${vx / len * pull}px, ${vy / len * pull}px)` : '';
       };
@@ -998,6 +1003,7 @@ function art(c, kind, x, y, t, flap, pose = IDLE) {
   else if (kind === 9) artGengar(c, x, y, t, pose);
   else if (kind === 10) artJigglypuff(c, x, y, t, pose);
   else if (kind === 11) artGreninja(c, x, y, t, pose);
+  else if (kind === 12) { if (pose.gr) artGolemRoll(c, x, y, pose.gr.ang, pose.gr.sp); else artGolem(c, x, y, t, pose); }
   else if (kind === DUMMY) artDummy(c, x, y);
   else artGyarados(c, x, y, t, pose);
 }
@@ -2957,8 +2963,8 @@ const teleCtx = tele.getContext('2d');
 function drawTelegraph() {
   drawCracks(); // the ground cracked by a Megaton Punch, under everything else on it
   for (const si of beamSlots()) drawFan(snap.p[si], disp[si]);
-  for (const si of slotsOf(12)) drawTailWarning(snap.p[si], disp[si]);
-  for (const si of slotsOf(12)) drawSurf(snap.p[si], disp[si]);
+  for (const si of slotsOf(13)) drawTailWarning(snap.p[si], disp[si]);
+  for (const si of slotsOf(13)) drawSurf(snap.p[si], disp[si]);
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
@@ -2967,7 +2973,7 @@ function drawTelegraph() {
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
   for (const si of slotsOf(3)) drawGiantCharge(si);
   for (const si of slotsOf(1)) drawSleepCharge(si);
-  for (const si of slotsOf(12)) drawWhirlCharge(si);
+  for (const si of slotsOf(13)) drawWhirlCharge(si);
   for (const si of slotsOf(10)) drawSingCharge(si);
   if (aiming && AIMED[snap.p[you].k] === aiming.name && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
 }
@@ -3797,7 +3803,7 @@ const TAIL_SWING = 0.3; // seconds the tail takes to lash across
 // The tail itself, a thick red limb that narrows to a fan fin: from the pivot (x, y) out to `L`, pointing at angle `tip`, its
 // middle bent towards angle `mid` the way a whip trails behind its tip. Returns where the fin is (and which way it points).
 function drawTailLimb(x, y, L, tip, mid, alpha) {
-  const thick = Math.max(8, radius[12] * 0.5);
+  const thick = Math.max(8, radius[13] * 0.5);
   const pt = (t) => { // a point along the tail, t 0..1: a curve from the pivot
     const c1 = [x + Math.cos(mid) * L * 0.55, y + Math.sin(mid) * L * 0.55], p2 = [x + Math.cos(tip) * L * 0.97, y + Math.sin(tip) * L * 0.97];
     return [(1 - t) * (1 - t) * x + 2 * (1 - t) * t * c1[0] + t * t * p2[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c1[1] + t * t * p2[1]];
@@ -5289,7 +5295,7 @@ function drawCometFist(b) {
 }
 // One stone of the Rock Tomb ring: a grey boulder that rises out of the ground, cracks as it is worn down and sinks as it crumbles.
 function drawStone(b) {
-  const stoneCfg = stoneCfgs[ownerIdx(b.sd)], r = stoneCfg.radius, age = stoneCfg.life - b.lf, rise = Math.min(1, age / 0.25), sink = Math.min(1, b.lf / 0.8), hpk = Math.max(0, b.hp) / stoneCfg.hp;
+  const r = stoneCfg.radius, age = stoneCfg.life - b.lf, rise = Math.min(1, age / 0.25), sink = Math.min(1, b.lf / 0.8), hpk = Math.max(0, b.hp) / stoneCfg.hp;
   const h = r * 1.9 * rise * (2 - rise) * (0.5 + 0.5 * sink);
   if (h < 1) return;
   paintBoulder(b.x, b.y, r, h, hpk);
@@ -5589,8 +5595,18 @@ function drawSleepFx(p, top, hudTop, bs) {
   ctx.font = 'bold 13px system-ui'; ctx.fillStyle = '#9fe6b0'; ctx.fillText(`睡覺 ${p.slp.toFixed(1)}s　${p.slp > sleepCfg.dur - sleepCfg.delay ? `${(p.slp - (sleepCfg.dur - sleepCfg.delay)).toFixed(1)}s 後開始回血` : `回血 +${sleepCfg.hp}`}`, 0, hudTop - 74 * bs);
   ctx.restore();
 }
-function drawGhostFires() {
-  for (const f of snap.gh || []) drawGhostFlame(f.x, f.y, gengarCfg.sfire);
+// The shards a Rock Slide throws out: small grey-brown rocks, each tumbling its own way.
+function drawRockShards() {
+  const now = performance.now() / 1000;
+  for (const f of snap.sd || []) {
+    const r = golemCfg.sshard, ang = now * 6 + f.x * 0.05 + f.y * 0.03;
+    ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(ang);
+    ctx.fillStyle = '#8a7f70'; ctx.strokeStyle = '#3b3329'; ctx.lineWidth = 2; ctx.lineJoin = 'round';
+    ctx.beginPath(); [[1, 0.1], [0.4, 0.9], [-0.7, 0.7], [-1, -0.2], [-0.2, -0.95], [0.7, -0.6]].forEach(([x, y], n) => (n ? ctx.lineTo(x * r, y * r) : ctx.moveTo(x * r, y * r)));
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(-0.2 * r, -0.95 * r); ctx.lineTo(0.7 * r, -0.6 * r); ctx.lineTo(0.1 * r, -0.1 * r); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
 }
 // The black shadow that marks a Gengar under the ground: a dark disc with a ragged, wobbling edge, as wide as the shadow that silences.
 function drawSneakShadows() {
@@ -5651,27 +5667,41 @@ function drawPullWell(f) {
   }
   ctx.restore();
 }
-// A Night Shade ball in the air (the lobbed one; no button throws it yet): a dark purple sphere, high above the ground by its arc, with its shadow and where it will come down on the ground.
-function drawShadowBalls() {
+// A Rock Slide boulder in the air: a lumpy grey rock, high above the ground by its arc, with its shadow and where it will come down (the blast's reach).
+function drawRockBalls() {
   const now = performance.now() / 1000;
-  for (const b of snap.sb || []) {
-    const u = Math.min(1, b.t / gengarCfg.nflight), r = 16 * gengarCfg.nscale;
-    ctx.save(); // the landing place: the blast's reach, filling in as the ball comes down
-    ctx.strokeStyle = `rgba(190,120,255,${0.5 + 0.4 * u})`; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
-    ctx.beginPath(); ctx.arc(b.tx, b.ty, gengarCfg.nslam, 0, 7); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = `rgba(120,50,200,${0.08 + 0.3 * u * u})`; ctx.fill();
+  for (const b of snap.rk || []) {
+    const u = Math.min(1, b.t / golemCfg.sflight), r = 16 * golemCfg.sscale;
+    ctx.save(); // the landing place, filling in as the rock comes down
+    ctx.strokeStyle = `rgba(200,150,90,${0.5 + 0.4 * u})`; ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.arc(b.tx, b.ty, golemCfg.sslam, 0, 7); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = `rgba(150,100,50,${0.08 + 0.3 * u * u})`; ctx.fill();
     ctx.restore();
     upright(b.x, b.y, () => {
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, r * (1 - 0.3 * Math.min(1, b.z / 150)), r * 0.4, 0, 0, 7); ctx.fill();
-      const cy = -b.z - r * 0.6, gr = ctx.createRadialGradient(-r * 0.3, cy - r * 0.3, 1, 0, cy, r * 1.3);
-      gr.addColorStop(0, '#d9b0ff'); gr.addColorStop(0.35, '#7a3fc0'); gr.addColorStop(1, '#2a0f4d');
-      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, cy, r, 0, 7); ctx.fill();
-      ctx.strokeStyle = 'rgba(190,130,255,0.7)'; ctx.lineWidth = 2; ctx.stroke();
-      ctx.strokeStyle = 'rgba(240,210,255,0.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); // a crackling swirl inside it
-      for (let k = 0; k < 3; k++) { const ang = now * 5 + k * 2.1; ctx.moveTo(0, cy); ctx.lineTo(Math.cos(ang) * r * 0.9, cy + Math.sin(ang) * r * 0.9); }
-      ctx.stroke();
+      const cy = -b.z - r * 0.6;
+      ctx.save(); ctx.translate(0, cy); ctx.rotate(now * 4);
+      ctx.fillStyle = '#9a9186'; ctx.strokeStyle = '#3b3833'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+      ctx.beginPath(); [[1, 0.1], [0.65, 0.8], [-0.1, 1], [-0.85, 0.55], [-1, -0.3], [-0.5, -0.9], [0.4, -0.85]].forEach(([x, y], n) => (n ? ctx.lineTo(x * r, y * r) : ctx.moveTo(x * r, y * r)));
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(-0.5 * r, -0.9 * r); ctx.lineTo(0.4 * r, -0.85 * r); ctx.lineTo(0, -0.2 * r); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(30,25,20,.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-0.6 * r, 0); ctx.lineTo(-0.1 * r, 0.2 * r); ctx.lineTo(0.3 * r, -0.3 * r); ctx.stroke();
+      ctx.restore();
     });
   }
+}
+// A Rock Slide landing: a dust ring over the blast's reach, with stones thrown out of it.
+function drawRockSlam(f) {
+  const R = f.r, k = f.age / 0.6, a = 1 - k;
+  ctx.save();
+  const disc = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, R);
+  disc.addColorStop(0, `rgba(190,160,120,${0.3 * a})`); disc.addColorStop(1, `rgba(120,90,55,${0.55 * a})`);
+  ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(f.x, f.y, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = `rgba(230,205,160,${a})`; ctx.lineWidth = 6; ctx.stroke();
+  ctx.strokeStyle = `rgba(150,110,70,${0.8 * a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, R * (0.4 + 0.9 * k), 0, 7); ctx.stroke();
+  ctx.fillStyle = `rgba(120,110,98,${a})`;
+  for (let n = 0; n < 9; n++) { const ang = n * 0.698 + seeded(n) * 0.4, d = R * (0.2 + 0.9 * k) * (0.7 + 0.5 * seeded(n + 9)), h = Math.sin(Math.PI * k) * 30 * (0.5 + seeded(n + 3)); ctx.beginPath(); ctx.arc(f.x + Math.cos(ang) * d, f.y + Math.sin(ang) * d - h, 5 * (1 - 0.4 * k), 0, 7); ctx.fill(); }
+  ctx.restore();
 }
 // The Shadow Ball landing: a purple shock ring over the blast's reach.
 function drawGhostSlam(f) {
@@ -5810,28 +5840,46 @@ function golemCells(rot, R) {
   });
   return (GOLEM_CELLS[key] = cells);
 }
+// The Golem's shell, drawn at (cx, cy): a ball of separate stones. Each stone is a cell of a Voronoi split of the disc, pulled in a little
+// from its neighbours, so the outline is a circle with a notch wherever two stones meet. lit = false leaves out the light from the top left
+// (a rolling ball turns the stones, but the light must stay where it is).
+function golemShell(c, cx, cy, rot, R, lit) {
+  const LINE = '#33241a', SEAM = '#3a2c20', cells = golemCells(rot, R);
+  c.save(); c.translate(cx, cy);
+  c.fillStyle = SEAM; c.beginPath(); c.arc(0, 0, R - 3, 0, 7); c.fill(); // the dark gaps between stones, kept inside the rim so the notches show
+  c.lineJoin = 'round';
+  cells.forEach((cell, n) => {
+    const [gx, gy] = cell.g, h = Math.sin(n * 12.9 + 3.1) * 0.5 + 0.5, l = lit ? 6 - (gx + gy) / R * 7 : 0; // lighter towards the top left
+    const pts = cell.pts.map(([px, py]) => [gx + (px - gx) * 0.91, gy + (py - gy) * 0.91]);
+    c.beginPath(); pts.forEach(([px, py], k) => (k ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath();
+    c.fillStyle = `hsl(${30 + h * 10}, ${20 + h * 8}%, ${34 + h * 6 + l}%)`; c.fill();
+    c.strokeStyle = LINE; c.lineWidth = 1.1; c.stroke();
+    c.beginPath(); pts.forEach(([px, py], k) => { const qx = gx + (px - gx) * 0.62 - 1, qy = gy + (py - gy) * 0.62 - 1.2; k ? c.lineTo(qx, qy) : c.moveTo(qx, qy); }); c.closePath();
+    c.fillStyle = 'rgba(255,240,210,0.13)'; c.fill(); // a flat lighter face on each stone
+  });
+  c.restore();
+}
+// The Golem rolled up into a ball: only the shell, turned by `ang` (radians), smeared over a few turns so a fast roll looks like a blur, with
+// a fixed light and shade on top. `speed` 0..1 sets how long the smear is. The ground line is y = 22, same frame as artGolem.
+function artGolemRoll(c, x, y, ang, speed) {
+  const R = 27, cy = -5; // the ball rests on the ground line: centre = 22 - R
+  c.save(); c.translate(x, y + cy);
+  const smear = 0.15 + speed * 0.9, n = 4;
+  for (let k = n - 1; k >= 0; k--) { // the oldest turn first, drawn faint; the newest on top
+    c.save(); c.globalAlpha = k ? 0.3 : 1; c.rotate(ang - k * smear / n); golemShell(c, 0, 0, 0, R, false); c.restore();
+  }
+  const g = c.createRadialGradient(-9, -11, 3, 0, 0, R); // light from the top left, dark round the rim, so it reads as a ball
+  g.addColorStop(0, 'rgba(255,255,230,0.2)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(30,20,5,0.28)');
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+  c.strokeStyle = '#33241a'; c.lineWidth = 1.4; c.beginPath(); c.arc(0, 0, R, 0, 7); c.stroke();
+  c.restore();
+}
 // Golem: a round ball of rock. The shell is a ball of olive-grey plates (a hexagon pattern, dark seams between them, shaded round); a small
 // tan head, two arms with claws and two stubby feet stick out of it. The ground line is y = 22 (same frame as artGengar).
 function artGolem(c, x, y, t, pose) {
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * mv * 1.5;
   const SK = '#d2ab80', SKD = '#a98259', SKL = '#c9a47c', LINE = '#33241a', SEAM = '#3a2c20', R = 27;
-  const plates = (cx, cy, rot) => { // the shell: a ball of separate stones. Each stone is a cell of a Voronoi split of the disc, pulled in a little
-    // from its neighbours, so the outline is a circle with a notch wherever two stones meet.
-    const cells = golemCells(rot, R);
-    c.save(); c.translate(cx, cy);
-    c.fillStyle = SEAM; c.beginPath(); c.arc(0, 0, R - 3, 0, 7); c.fill(); // the dark gaps between stones, kept inside the rim so the notches show
-    c.lineJoin = 'round';
-    cells.forEach((cell, n) => {
-      const [gx, gy] = cell.g, h = Math.sin(n * 12.9 + 3.1) * 0.5 + 0.5, lit = 6 - (gx + gy) / R * 7; // lighter towards the top left
-      const pts = cell.pts.map(([px, py]) => [gx + (px - gx) * 0.91, gy + (py - gy) * 0.91]);
-      c.beginPath(); pts.forEach(([px, py], k) => (k ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath();
-      c.fillStyle = `hsl(${30 + h * 10}, ${20 + h * 8}%, ${34 + h * 6 + lit}%)`; c.fill();
-      c.strokeStyle = LINE; c.lineWidth = 1.1; c.stroke();
-      c.beginPath(); pts.forEach(([px, py], k) => { const qx = gx + (px - gx) * 0.62 - 1, qy = gy + (py - gy) * 0.62 - 1.2; k ? c.lineTo(qx, qy) : c.moveTo(qx, qy); }); c.closePath();
-      c.fillStyle = 'rgba(255,240,210,0.13)'; c.fill(); // a flat lighter face on each stone
-    });
-    c.restore();
-  };
+  const plates = (cx, cy, rot) => golemShell(c, cx, cy, rot, R, true);
   const gEye = (ex, ey, m, k) => { // a white triangular eye, the brow sloping down towards the middle; a red eyeball towards the inner corner, a black pupil innermost; m = side (the inner corner is at -m)
     c.save(); c.translate(ex, ey); c.scale(k, k); c.lineJoin = 'round';
     c.beginPath(); c.moveTo(m * 4.2, -3.4); c.lineTo(-m * 3.6, 0.4); c.quadraticCurveTo(-m * 3, 4, m * 0.6, 3.8); c.quadraticCurveTo(m * 4, 3, m * 4.2, -3.4); c.closePath();
@@ -6820,6 +6868,11 @@ function drawPlayer(i, p) {
     else { lk.la += (0 - lk.la) * 0.25; lk.lb = (lk.lb || 0) * 0.7; }
     pose.leaf = { s: lk.ls, a: lk.la, bend: lk.lb || 0 };
   }
+  if (p.k === 12 && p.gort > 0) { // rolling: the ball turns as far as it has travelled over the ground (arc length / radius), the way it goes
+    const [rx, ry] = rv(p.gorx, p.gory), dir = rx >= 0 ? 1 : -1; // rolling to the right on screen turns clockwise
+    lk.gra = ((lk.gra || 0) + dir * sp / 27) % (Math.PI * 2);
+    pose.gr = { ang: lk.gra, sp: Math.min(1, Math.max(0, 1 - p.gort / Math.max(golemCfg.rdur, 1e-6))) };
+  }
   if (Math.hypot(d.x - px, d.y - py) > 8 || (p.k === 5 && p.mt > 0)) ghosts.push({ k: p.k, x: d.x, y: d.y, z: d.z, a: 0.5, pose });
   const lift = Math.min(d.z, 200) / 200, bs = bodyR(p) / REF[p.k]; // bs: how much bigger than the reference art
   // Shadow stays on the ground and shrinks/fades as the player rises.
@@ -7309,8 +7362,8 @@ function frameBody() {
     drawShadow();
     drawStorms();
     drawBalls();
-    drawGhostFires();
-    drawShadowBalls();
+    drawRockShards();
+    drawRockBalls();
     drawIcicles();
     drawSilenced();
     drawToss();
@@ -7329,7 +7382,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' ? 0.6 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -7361,6 +7414,8 @@ function frameBody() {
       else if (f.t === 'lpunch') drawLightningFist(f);
       else if (f.t === 'lpbolt') drawLightningBolt(f);
       else if (f.t === 'gslam') drawGhostSlam(f);
+      else if (f.t === 'rslam') drawRockSlam(f);
+      else if (f.t === 'rollhit') drawRockSlam({ x: f.x, y: f.y, r: 50, age: f.age * 1.5 });
       else if (f.t === 'lickhit') drawLickHit(f);
       else if (f.t === 'bite') drawBiteFx(f);
       else if (f.t === 'glacast') drawGlaciateArea(f);

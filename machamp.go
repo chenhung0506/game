@@ -61,10 +61,10 @@ func (g *Game) brawlerP(p *Player) *BrawlerCfg {
 // dropMachamp ends whatever Machamp was doing (it was frozen, stunned or caught).
 func (g *Game) dropMachamp(i int) {
 	p := &g.P[i]
-	if (p.TreePhase == treeJump || p.RockT > 0 || p.MegaJT > 0 || p.KickPhase == kickFly) && !p.Held {
+	if (p.TreePhase == treeJump || p.MegaJT > 0 || p.KickPhase == kickFly) && !p.Held {
 		p.Z = 0
 	}
-	p.TreePhase, p.TreeT, p.CometT, p.CometN, p.RockT, p.MegaT = treeNone, 0, 0, 0, 0, 0
+	p.TreePhase, p.TreeT, p.CometT, p.CometN, p.MegaT = treeNone, 0, 0, 0, 0
 	p.MegaJT = 0
 	p.KickPhase, p.KickT = kickNone, 0
 	p.UpPhase, p.UpT = upNone, 0
@@ -78,18 +78,8 @@ func (g *Game) dropMachamp(i int) {
 	}
 }
 
-// machampAirSpeed is how fast Machamp is steered in the Rock Tomb jump: the first speed until the middle, the second after.
-func (g *Game) machampAirSpeed(i int) float64 {
-	p := &g.P[i]
-	rt := g.brawler(i).RockTomb
-	if rt.Duration-p.RockT < rt.Duration/2 {
-		return rt.AirSpeedFirstHalf
-	}
-	return rt.AirSpeedSecondHalf
-}
-
 // stepMachamp runs Machamp's three skills and reports whether it is rooted this tick (the walking code stays out of it:
-// the tree jump and the flurry move it themselves, the smash holds it still; the Rock Tomb jump is steered like a walk).
+// the tree jump and the flurry move it themselves, the smash holds it still).
 func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 	var events []Event
 	oi := g.nearestFoe(i) // what it runs at, aims at and closes in on is the nearest foe
@@ -97,16 +87,16 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 	if p.gigantamax() { // everything it does while it is Gigantamax is its ultimate's
 		defer g.ultimateDamage()()
 	}
-	ts, cp, rt := g.brawler(i).TreeSlam, g.brawler(i).CometPunch, g.brawler(i).RockTomb
+	ts, cp := g.brawler(i).TreeSlam, g.brawler(i).CometPunch
 	mp, hk, uc := g.brawler(i).MegatonPunch, g.brawler(i).HighJumpKick, g.brawler(i).Uppercut
-	for _, cd := range []*float64{&p.TreeCD, &p.CometCD, &p.RockCD, &p.MegaCD, &p.KickCD, &p.UpCD, &p.LpCD, &p.BpCD} {
+	for _, cd := range []*float64{&p.TreeCD, &p.CometCD, &p.MegaCD, &p.KickCD, &p.UpCD, &p.LpCD, &p.BpCD} {
 		if *cd > 0 {
 			if *cd -= dt; *cd < 1e-9 {
 				*cd = 0
 			}
 		}
 	}
-	idle := p.TreePhase == treeNone && p.CometT == 0 && p.RockT == 0 && p.MegaT == 0 && p.MegaJT == 0 && p.KickPhase == kickNone && p.UpPhase == upNone && p.LpT == 0 && p.BpT == 0 && p.BpS == 0 && p.Z == 0
+	idle := p.TreePhase == treeNone && p.CometT == 0 && p.MegaT == 0 && p.MegaJT == 0 && p.KickPhase == kickNone && p.UpPhase == upNone && p.LpT == 0 && p.BpT == 0 && p.BpS == 0 && p.Z == 0
 	cbRooted := false  // the volley's own rooting
 	if p.Kind == ash { // his volley of punches (the main button for a person): a punch in progress keeps every other skill of his from starting
 		ev, vrooted := g.stepVolley(i, in, dt, idle)
@@ -354,28 +344,6 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 				K: ballFist, Owner: i, Side: i + 1, DX: dx, DY: dy, HP: cp.HP, Life: cp.FistDuration,
 				X: math.Min(math.Max(p.X+dx*d, 0), g.court.Length), Y: math.Min(math.Max(p.Y+dy*d, 0), g.court.Width),
 			})
-		}
-	}
-
-	// ---- Rock Tomb: a jump (steered like a walk), and the landing raises a ring of stones ----
-	if in.Rock && rt.Enabled && p.Kind != machamp && idle && p.RockCD == 0 { // Machamp has no Rock Tomb (its K is the kick), whatever the config says
-		p.RockT, p.RockCD = rt.Duration, rt.Cooldown
-	}
-	if p.RockT > 0 {
-		if p.RockT -= dt; p.RockT < 1e-9 {
-			p.RockT, p.Z = 0, 0
-			events = append(events, Event{T: "slam", X: p.X, Y: p.Y, R: rt.RingRadius})
-			for n := 0; n < rt.Count; n++ {
-				a := 2 * math.Pi * float64(n) / float64(rt.Count)
-				x, y := p.X+math.Cos(a)*rt.RingRadius, p.Y+math.Sin(a)*rt.RingRadius
-				if x < 0 || x > g.court.Length || y < 0 || y > g.court.Width {
-					continue // out of the court
-				}
-				g.Balls = append(g.Balls, Ball{K: ballStone, Owner: i, Side: i + 1, X: x, Y: y, HP: rt.StoneHP, Life: rt.StoneDuration})
-			}
-		} else {
-			u := 1 - p.RockT/rt.Duration
-			p.Z = 4 * rt.Height * u * (1 - u)
 		}
 	}
 
