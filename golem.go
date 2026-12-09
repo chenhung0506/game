@@ -50,6 +50,31 @@ type golemCfg struct {
 		ShardRehit          float64 `json:"shard_rehit_interval"` // seconds before one shard can hurt the same foe again (0: once a shard)
 	} `json:"rock_slide"`
 	RockTomb RockTombCfg `json:"rock_tomb"`
+	Ultimate Ultimate    `json:"ultimate"` // the charge Rockfall (Z) needs
+	RockFall RockFallCfg `json:"rock_fall"`
+}
+
+// rockFallBounces is how many times the Golem bounces in Rockfall: every list of RockFallCfg has this many entries.
+const rockFallBounces = 5
+
+// rockFallGravity is the gravity a foe thrown by a bounce flies under: with a 45 degree launch it goes `launch_distance` far and a quarter of that high.
+const rockFallGravity = 1500.0
+
+// RockFallCfg is the Golem's ultimate, Rockfall (岩崩, Z; it needs `golem.ultimate` full and empties it). It gathers for `ring_duration` seconds
+// (rooted, three rings close in on it; a stun, a freeze or a catch breaks it and gives most of the charge back, see ring_interrupt_loss), then bounces
+// like a ball five times. The n-th bounce rises `height[n]` over `duration[n]` seconds, and the stick moves the Golem at `speed[n]` in the air, so it
+// picks where it comes down (a circle of `radius[n]` on the ground, for both players to see, shows the blast to come). Where it lands, the foes within
+// `radius[n]` (at the heights of min_height..max_height) take `damage[n]` and are thrown away from the landing along a 45 degree arc that carries them
+// `launch_distance[n]` far. From the ring on, nothing stuns or freezes the Golem.
+type RockFallCfg struct {
+	Reach
+	RingDuration   float64   `json:"ring_duration"`
+	Height         []float64 `json:"height"`
+	Speed          []float64 `json:"speed"`
+	Duration       []float64 `json:"duration"`
+	Damage         []int     `json:"damage"`
+	LaunchDistance []float64 `json:"launch_distance"`
+	Radius         []float64 `json:"radius"`
 }
 
 // RockTombCfg is the Golem's Rock Tomb (K): pressing it makes the Golem spin on the spot (for at most `aim_duration` seconds) and the
@@ -104,6 +129,16 @@ func (c *Config) defaultGolem() {
 	rt.Damage, rt.LaunchHeight, rt.LaunchDuration = 30, 150, 1.5
 	rt.BoltStart, rt.BoltCount, rt.BoltInterval, rt.BoltOffsets = 0.6, 0, 0.2, []float64{0}
 	rt.Count, rt.StoneRadius, rt.StoneHP, rt.StoneDuration = 24, 60, 100, 8
+	gl.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	rf := &gl.RockFall
+	rf.Reach = Reach{MinHeight: 0, MaxHeight: 120}
+	rf.RingDuration = 1
+	rf.Height = []float64{120, 150, 180, 220, 300}
+	rf.Speed = []float64{250, 250, 250, 250, 250}
+	rf.Duration = []float64{0.7, 0.7, 0.8, 0.9, 1.1}
+	rf.Damage = []int{10, 12, 15, 20, 35}
+	rf.LaunchDistance = []float64{150, 200, 250, 300, 500}
+	rf.Radius = []float64{100, 120, 140, 170, 230}
 }
 
 const maxRockShards = 400 // bounds the shards on the court, whatever the config says
@@ -123,6 +158,19 @@ func (c Config) validateGolem() error {
 	if !(rt.AimSpeed >= 0 && rt.AimRange >= 0 && rt.AimDuration > 0 && rt.JumpSpeed > 0 && rt.JumpHeight >= 0 && rt.Damage >= 0 && rt.LaunchHeight >= 0 && rt.LaunchDuration >= 0 &&
 		rt.Count >= 0 && rt.Count <= 100 && rt.RingRadius >= 0 && rt.Cooldown >= 0 && rt.StoneRadius > 0 && rt.StoneHP >= 1 && rt.StoneDuration > 0 && rt.MinHeight <= rt.MaxHeight && rt.BoltStart >= 0 && rt.BoltCount >= 0 && rt.BoltCount <= 20 && rt.BoltInterval >= 0) {
 		return fmt.Errorf("golem.rock_tomb: bolt_start and bolt_interval not negative, bolt_count 0..20; aim_duration, jump_speed, stone_radius and stone_duration above 0, count 0..100, stone_hp at least 1, the other numbers not negative, min_height not above max_height")
+	}
+	rf := gl.RockFall
+	n := rockFallBounces
+	if !(len(rf.Height) == n && len(rf.Speed) == n && len(rf.Duration) == n && len(rf.Damage) == n && len(rf.LaunchDistance) == n && len(rf.Radius) == n) {
+		return fmt.Errorf("golem.rock_fall: height, speed, duration, damage, launch_distance and radius each need exactly %d entries", n)
+	}
+	if !(rf.RingDuration >= 0 && rf.MinHeight <= rf.MaxHeight) {
+		return fmt.Errorf("golem.rock_fall: ring_duration not negative, min_height not above max_height")
+	}
+	for k := 0; k < n; k++ {
+		if !(rf.Height[k] >= 0 && rf.Speed[k] >= 0 && rf.Duration[k] > 0 && rf.Damage[k] >= 0 && rf.LaunchDistance[k] >= 0 && rf.Radius[k] > 0) {
+			return fmt.Errorf("golem.rock_fall: bounce %d needs duration and radius above 0 and height, speed, damage and launch_distance not negative", k+1)
+		}
 	}
 	return nil
 }
@@ -163,10 +211,10 @@ type rockBall struct {
 // dropGolem ends whatever the Golem was doing (it was frozen, stunned or caught): the roll stops and a jump is cut short.
 func (g *Game) dropGolem(i int) {
 	p := &g.P[i]
-	if p.RockPh > 0 && !p.Held {
+	if (p.RockPh > 0 || p.FallN > 0) && !p.Held {
 		p.Z = 0
 	}
-	p.GolRollT, p.RockT, p.RockPh, p.SlideChargeT = 0, 0, 0, 0
+	p.GolRollT, p.RockT, p.RockPh, p.SlideChargeT, p.FallN, p.FallT = 0, 0, 0, 0, 0, 0
 }
 
 // bounceOffSolids bounces a rolling Golem off every pillar, icicle and stone it overlaps (its own stones too, so a ring of them is a cage
@@ -219,7 +267,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			g.throwRock(i)
 		}
 	}
-	idle := p.GolRollT == 0 && p.RockPh == 0 && p.Z == 0
+	idle := p.GolRollT == 0 && p.RockPh == 0 && p.Z == 0 && p.FallN == 0
 
 	// ---- Roll: a ball that speeds up, steered by the stick ----
 	if in.Skill && idle && p.GolRollCD == 0 {
@@ -461,5 +509,75 @@ func (g *Game) stepRockBalls(dt float64) []Event {
 		events = append(events, g.rockSlideBlast(b.Owner, b.TX, b.TY)...)
 	}
 	g.Rocks = kept
+	return events
+}
+
+// stepRockFall runs Rockfall: the gathering (rooted), then five bounces steered by the stick. It says whether the Golem is rooted (it moves itself).
+func (g *Game) stepRockFall(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
+	defer g.ultimateDamage()()
+	p, rf := &g.P[i], g.cfg.Golem.RockFall
+	var events []Event
+	if p.FallN == 0 {
+		switch {
+		case p.UltT > 0: // gathering
+			if p.UltT -= dt; p.UltT >= 1e-9 {
+				return nil, true
+			}
+			p.UltT = 0
+		case in.Ult && p.Charge >= u.Max && !p.Held && p.GolRollT == 0 && p.RockPh == 0 && p.Z == 0 && p.SlideChargeT == 0:
+			p.Charge = 0
+			if rf.RingDuration > 0 {
+				p.UltT = rf.RingDuration
+				return nil, true
+			}
+		default:
+			return nil, false
+		}
+		p.FallN, p.FallT = 1, rf.Duration[0]
+	}
+	k := p.FallN - 1
+	step := math.Min(dt, p.FallT)
+	if in.DX != 0 || in.DY != 0 { // the stick's exact direction (the keys' 8 ways otherwise): the Golem is carried where it points
+		p.X = math.Min(math.Max(p.X+p.AimX*rf.Speed[k]*step, 0), g.court.Length)
+		p.Y = math.Min(math.Max(p.Y+p.AimY*rf.Speed[k]*step, 0), g.court.Width)
+	}
+	if p.FallT -= step; p.FallT >= 1e-9 {
+		x := 1 - p.FallT/rf.Duration[k]
+		p.Z = 4 * rf.Height[k] * x * (1 - x)
+		return nil, true
+	}
+	p.Z = 0
+	events = append(events, g.rockFallLanding(i, k)...)
+	if p.FallN++; p.FallN > rockFallBounces {
+		p.FallN, p.FallT = 0, 0
+		return events, true
+	}
+	p.FallT = rf.Duration[p.FallN-1]
+	return events, true
+}
+
+// rockFallLanding is what bounce k does where the Golem comes down: the blast hurts what is in `radius` and throws it away along a 45 degree arc.
+func (g *Game) rockFallLanding(i, k int) []Event {
+	p, rf := &g.P[i], g.cfg.Golem.RockFall
+	events := []Event{{T: "slam", X: p.X, Y: p.Y, R: rf.Radius[k]}}
+	for _, j := range g.foes(i) {
+		foe := &g.P[j]
+		d := math.Hypot(foe.X-p.X, foe.Y-p.Y)
+		if !rf.Reach.hits(foe) || d > rf.Radius[k]+g.radius(j) {
+			continue
+		}
+		g.hit(foe, rf.Damage[k])
+		if foe.Held || rf.LaunchDistance[k] <= 0 { // what something else has hold of is hurt, not thrown
+			continue
+		}
+		ux, uy := 1.0, 0.0
+		if d > 1e-9 {
+			ux, uy = (foe.X-p.X)/d, (foe.Y-p.Y)/d
+		}
+		v := math.Sqrt(rf.LaunchDistance[k] * rockFallGravity / 2) // 45 degrees: the sideways speed is the upward speed
+		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, true, v, 0, rockFallGravity, false
+		foe.ArcVX, foe.ArcVY = ux*v, uy*v
+	}
+	g.hurtClones(i, rf.Reach, rf.Damage[k], circle(p.X, p.Y, rf.Radius[k]))
 	return events
 }

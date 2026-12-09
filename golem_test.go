@@ -552,8 +552,8 @@ func TestGolemIsPickableAndItsConfigIsValidated(t *testing.T) {
 	if c.maxHPOf(golem) != c.Golem.MaxHP || c.walkSpeedOf(golem) != c.Golem.WalkSpeed || c.radiusOf(golem) != c.Golem.Radius {
 		t.Fatal("the HP, speed or size of a Golem are not its own")
 	}
-	if _, ok := c.ultimateOf(golem); ok {
-		t.Fatal("the Golem has no ultimate yet")
+	if _, ok := c.ultimateOf(golem); !ok {
+		t.Fatal("the Golem has no ultimate (Rockfall)")
 	}
 	for name, mut := range map[string]func(c *Config){
 		"roll duration":       func(c *Config) { c.Golem.Roll.Duration = 0 },

@@ -802,7 +802,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 			"orb": cfg.Gengar.ShadowBall.Radius, "orbhp": float64(cfg.Gengar.ShadowBall.HP),
 			"sfire": cfg.Gengar.ShadowBall.Radius},
 		"golem": map[string]any{"rstart": cfg.Golem.Roll.StartSpeed, "rend": cfg.Golem.Roll.EndSpeed, "rdur": cfg.Golem.Roll.Duration,
-			"sscale": cfg.Golem.RockSlide.BallScale, "sslam": cfg.Golem.RockSlide.SlamRadius, "sflight": cfg.Golem.RockSlide.Duration, "slob": cfg.Golem.RockSlide.Height, "sshard": cfg.Golem.RockSlide.ShardRadius, "scharge": cfg.Golem.RockSlide.ChargeTime, "tring": cfg.Golem.RockTomb.RingRadius, "taim": cfg.Golem.RockTomb.AimDuration, "tbstart": cfg.Golem.RockTomb.BoltStart, "tbcount": cfg.Golem.RockTomb.BoltCount, "tbint": cfg.Golem.RockTomb.BoltInterval, "tboffs": cfg.Golem.RockTomb.BoltOffsets}, // the Golem's Roll and Rock Slide, for the page
+			"sscale": cfg.Golem.RockSlide.BallScale, "sslam": cfg.Golem.RockSlide.SlamRadius, "sflight": cfg.Golem.RockSlide.Duration, "slob": cfg.Golem.RockSlide.Height, "sshard": cfg.Golem.RockSlide.ShardRadius, "scharge": cfg.Golem.RockSlide.ChargeTime, "tring": cfg.Golem.RockTomb.RingRadius, "taim": cfg.Golem.RockTomb.AimDuration, "tbstart": cfg.Golem.RockTomb.BoltStart, "tbcount": cfg.Golem.RockTomb.BoltCount, "tbint": cfg.Golem.RockTomb.BoltInterval, "tboffs": cfg.Golem.RockTomb.BoltOffsets, "fring": cfg.Golem.RockFall.RingDuration, "frad": cfg.Golem.RockFall.Radius}, // the Golem's Roll and Rock Slide, for the page
 		"whirl": map[string]float64{"ring": cfg.Gyarados.Whirlpool.RingDuration, "dist": cfg.Gyarados.Whirlpool.Distance, "radius": cfg.Gyarados.Whirlpool.Radius, "dur": cfg.Gyarados.Whirlpool.Duration, "geyser": cfg.Gyarados.Whirlpool.GeyserRadius,
 			"height": cfg.Gyarados.Whirlpool.LaunchHeight, "linger": cfg.Gyarados.Whirlpool.RainLinger, "gscale": cfg.Gyarados.Whirlpool.GeyserScale, "dark": cfg.Gyarados.Whirlpool.SkyDark}, // Gyarados's Rain Whirlpool: the page draws the rain and the whirlpool
 		"wave":    map[string]float64{"width": cfg.Gyarados.Wave.Width, "speed": cfg.Gyarados.Wave.Speed, "distance": cfg.Gyarados.Wave.Distance, "summon": cfg.Gyarados.Wave.SummonDuration},
@@ -1017,7 +1017,7 @@ func main() {
 	}
 	log.Printf("config %s: %+v", cfgPath, cfg)
 
-	addr := ":" + envOr("PORT", "8080")
+	addr := ":" + envOr("PORT", "8000")
 	log.Printf("game listening on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, newMux(cfg)))
 }

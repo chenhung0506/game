@@ -997,7 +997,7 @@
       "duration": 6,
       "turn_rate": 6,
       "knockback": 50,
-      "damage": 12,
+      "damage": 15,
       "cooldown": 8,
       "rehit_interval": 0.5
     },
@@ -1014,7 +1014,7 @@
       "shard_spread_speed": 450,
       "shard_radius": 20,
       "shard_spread_distance": 2400,
-      "shard_count": 8,
+      "shard_count": 12,
       "charge_time": 0.4,
       "shard_arm_delay": 0.3,
       "shard_rehit_interval": 0.5,
@@ -1042,6 +1042,18 @@
       "bolt_count": 6,
       "bolt_interval": 0.2,
       "bolt_offsets": [60, -60, -120, 120, 60, -60]
+    },
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "rock_fall": {
+      "min_height": 0,
+      "max_height": 120,
+      "ring_duration": 0.5,
+      "height": [150, 170, 200, 250, 320],
+      "speed": [250, 250, 250, 250, 250],
+      "duration": [0.7, 0.7, 0.8, 0.9, 1.1],
+      "damage": [5, 10, 10, 15, 20],
+      "launch_distance": [150, 200, 250, 300, 500],
+      "radius": [120, 140, 170, 200, 250]
     }
   }
 }

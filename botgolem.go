@@ -43,13 +43,21 @@ func (b *Bot) golem(c *bctx) Input {
 	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ParalyzeT > 0 {
 		return c.stay()
 	}
-	if p.RockPh == 2 {
-		return c.stay() // in the air, a ball on its way
+	if p.RockPh == 2 || p.UltT > 0 {
+		return c.stay() // in the air, a ball on its way, or gathering Rockfall
+	}
+	if p.FallN > 0 {
+		return c.move(c.ux, c.uy) // Rockfall: the bounces are steered at the foe
 	}
 	if p.GolRollT > 0 { // rolling: the stick turns it at the foe (no faster than turn_rate)
 		return c.move(c.ux, c.uy)
 	}
 	danger := f.Kind == rowlet && f.ArrowT > 0
+	if u := gl.Ultimate; p.Charge >= u.Max && p.Z == 0 && !danger && c.dist <= gl.RockFall.Radius[rockFallBounces-1]+gl.RockFall.Speed[0]*gl.RockFall.Duration[0]*3 {
+		in := c.stay()
+		in.Ult = true // Rockfall
+		return in
+	}
 	if th := c.th; th.kind != thNone && th.eta <= botHorizon {
 		in := c.move(th.ax, th.ay)
 		if th.eta <= 0.4 && p.GolRollCD == 0 && p.Z == 0 { // too close to walk clear: roll out of it

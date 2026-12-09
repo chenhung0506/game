@@ -397,6 +397,8 @@ type Player struct {
 	GolRollCD    float64           `json:"gorcd"`
 	SlideCD      float64           `json:"rscd"`
 	SlideChargeT float64           `json:"slc"` // seconds left of the Rock Slide boulder spinning over the Golem's head
+	FallN        int               `json:"rfn"` // Rockfall (its ultimate): which bounce it is in (1..5), 0 when it is not bouncing
+	FallT        float64           `json:"-"`   // seconds left of that bounce
 	// High Jump Kick (Machamp): its phase (kickNone, kickSlide, kickFly), the seconds of the slide left, the unit direction it is going
 	// along, how far the kick has flown and the cooldown.
 	KickPhase int     `json:"kkp"`
@@ -1019,7 +1021,7 @@ func (g *Game) Step(dt float64) []Event {
 		if p.SleepT > 0 { // asleep: no walking and no skill, whatever the keys say; the sleep itself goes on whatever is done to it (stepSleep)
 			in = Input{}
 		}
-		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 { // gathering the ultimate (or diving): no other skill starts
+		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 || p.FallN > 0 { // gathering the ultimate (or diving): no other skill starts
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY}
 		} else if p.Kind == pikachu && g.cfg.Pikachu.ThousandVolt.RootedWhileBolts && g.voltBoltsOut(i) {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
