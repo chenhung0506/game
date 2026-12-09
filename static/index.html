@@ -2968,6 +2968,9 @@ function drawTelegraph() {
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
+  for (const si of slotsOf(12)) drawRockCharge(si);
+  for (const si of slotsOf(12)) drawRockZone(si);
+  for (const si of slotsOf(12)) drawRockBolts(si);
   for (const si of slotsOf(0)) drawVoltCharge(si);
   for (const si of slotsOf(5)) drawBirdCharge(si);
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
@@ -5668,6 +5671,57 @@ function drawPullWell(f) {
   ctx.restore();
 }
 // A Rock Slide boulder in the air: a lumpy grey rock, high above the ground by its arc, with its shadow and where it will come down (the blast's reach).
+// The Rock Slide boulder, centred on the origin, `r` big.
+function boulderShape(r) {
+  ctx.fillStyle = '#9a9186'; ctx.strokeStyle = '#3b3833'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  ctx.beginPath(); [[1, 0.1], [0.65, 0.8], [-0.1, 1], [-0.85, 0.55], [-1, -0.3], [-0.5, -0.9], [0.4, -0.85]].forEach(([x, y], n) => (n ? ctx.lineTo(x * r, y * r) : ctx.moveTo(x * r, y * r)));
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(-0.5 * r, -0.9 * r); ctx.lineTo(0.4 * r, -0.85 * r); ctx.lineTo(0, -0.2 * r); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(30,25,20,.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-0.6 * r, 0); ctx.lineTo(-0.1 * r, 0.2 * r); ctx.lineTo(0.3 * r, -0.3 * r); ctx.stroke();
+}
+// Black and white bolts from the sky onto the Golem while it aims the Rock Tomb: Thousand Volt's bolts (`bolt_*`), flickering as the Megaton Punch's.
+function drawRockBolts(i) {
+  const p = snap.p[i], d = disp[i];
+  if (p.rkp !== 1) return;
+  const e = golemCfg.taim - p.rkt, BOLT = 0.22;
+  for (let n = 0; n < golemCfg.tbcount; n++) {
+    const since = e - (golemCfg.tbstart + n * golemCfg.tbint);
+    if (since < 0 || since >= BOLT) continue;
+    const a = 1 - since / BOLT, sy = screenY(d.x, d.y), offs = golemCfg.tboffs || [], off = offs.length ? offs[n % offs.length] : 0;
+    const dark = megaBlack(55); // flickers black and white, as the Megaton Punch's charge does
+    upright(d.x, d.y, () => {
+      ctx.fillStyle = dark ? `rgba(10,10,15,${0.6 * a})` : `rgba(250,250,250,${0.6 * a})`; ctx.beginPath(); ctx.arc(0, 0, 60, 0, 7); ctx.fill();
+      ctx.lineJoin = 'round';
+      for (const [w, col] of [[16, dark ? `rgba(255,255,255,${0.75 * a})` : `rgba(0,0,0,${0.75 * a})`], [6, dark ? `rgba(10,10,15,${a})` : `rgba(255,255,255,${a})`]]) { ctx.strokeStyle = col; ctx.lineWidth = w; jagPath(off + (Math.random() - 0.5) * 24, -sy - 10, 0, 0, Math.max(4, sy / 38 | 0), 22); ctx.stroke(); }
+    });
+  }
+}
+// The Golem's Rock Tomb ring (brown; the foe sees it too): where the ball will come down, while it aims and while it jumps.
+function drawRockZone(i) {
+  const p = snap.p[i];
+  if (!(p.rkp > 0)) return;
+  const now = performance.now() / 1000, R = golemCfg.tring || 230, pulse = 0.5 + 0.5 * Math.sin(now * 8);
+  ctx.save();
+  const g = ctx.createRadialGradient(p.rkx, p.rky, 0, p.rkx, p.rky, R);
+  g.addColorStop(0, `rgba(140,90,45,${0.18 + 0.08 * pulse})`); g.addColorStop(1, `rgba(110,70,35,${0.42 + 0.12 * pulse})`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.rkx, p.rky, R, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(80,50,25,0.95)'; ctx.lineWidth = 5; ctx.setLineDash([16, 10]); ctx.lineDashOffset = -now * 40; ctx.stroke(); ctx.setLineDash([]);
+  ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(160,110,60,0.8)'; // a rune: an inner ring and eight spokes, turning
+  ctx.beginPath(); ctx.arc(p.rkx, p.rky, R * 0.6, 0, 7); ctx.stroke();
+  for (let n = 0; n < 8; n++) { const a = n * Math.PI / 4 + now; ctx.beginPath(); ctx.moveTo(p.rkx + Math.cos(a) * R * 0.6, p.rky + Math.sin(a) * R * 0.6); ctx.lineTo(p.rkx + Math.cos(a) * R * 0.95, p.rky + Math.sin(a) * R * 0.95); ctx.stroke(); }
+  ctx.restore();
+}
+// The Golem's boulder spinning over its head while the Rock Slide charges (`p.slc` seconds left).
+function drawRockCharge(i) {
+  const p = snap.p[i], d = disp[i];
+  if (!(p.slc > 0)) return;
+  const now = performance.now() / 1000, r = 16 * golemCfg.sscale, a = now * 7;
+  upright(d.x, d.y, () => {
+    ctx.save(); ctx.translate(Math.cos(a) * r * 0.5, -bodyR(p) * 2 - r - 6 + Math.sin(a) * r * 0.2); ctx.rotate(now * 9);
+    boulderShape(r);
+    ctx.restore();
+  });
+}
 function drawRockBalls() {
   const now = performance.now() / 1000;
   for (const b of snap.rk || []) {
@@ -5681,11 +5735,7 @@ function drawRockBalls() {
       ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(0, 0, r * (1 - 0.3 * Math.min(1, b.z / 150)), r * 0.4, 0, 0, 7); ctx.fill();
       const cy = -b.z - r * 0.6;
       ctx.save(); ctx.translate(0, cy); ctx.rotate(now * 4);
-      ctx.fillStyle = '#9a9186'; ctx.strokeStyle = '#3b3833'; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
-      ctx.beginPath(); [[1, 0.1], [0.65, 0.8], [-0.1, 1], [-0.85, 0.55], [-1, -0.3], [-0.5, -0.9], [0.4, -0.85]].forEach(([x, y], n) => (n ? ctx.lineTo(x * r, y * r) : ctx.moveTo(x * r, y * r)));
-      ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.beginPath(); ctx.moveTo(-0.5 * r, -0.9 * r); ctx.lineTo(0.4 * r, -0.85 * r); ctx.lineTo(0, -0.2 * r); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = 'rgba(30,25,20,.8)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-0.6 * r, 0); ctx.lineTo(-0.1 * r, 0.2 * r); ctx.lineTo(0.3 * r, -0.3 * r); ctx.stroke();
+      boulderShape(r);
       ctx.restore();
     });
   }
@@ -6868,7 +6918,10 @@ function drawPlayer(i, p) {
     else { lk.la += (0 - lk.la) * 0.25; lk.lb = (lk.lb || 0) * 0.7; }
     pose.leaf = { s: lk.ls, a: lk.la, bend: lk.lb || 0 };
   }
-  if (p.k === 12 && p.gort > 0) { // rolling: the ball turns as far as it has travelled over the ground (arc length / radius), the way it goes
+  if (p.k === 12 && p.rkp > 0) { // the Rock Tomb: a spinning ball while it aims the ring and while it jumps to it
+    lk.gra = ((lk.gra || 0) + 0.45) % (Math.PI * 2);
+    pose.gr = { ang: lk.gra, sp: 1 };
+  } else if (p.k === 12 && p.gort > 0) { // rolling: the ball turns as far as it has travelled over the ground (arc length / radius), the way it goes
     const [rx, ry] = rv(p.gorx, p.gory), dir = rx >= 0 ? 1 : -1; // rolling to the right on screen turns clockwise
     lk.gra = ((lk.gra || 0) + dir * sp / 27) % (Math.PI * 2);
     pose.gr = { ang: lk.gra, sp: Math.min(1, Math.max(0, 1 - p.gort / Math.max(golemCfg.rdur, 1e-6))) };

@@ -54,19 +54,6 @@ func TestRockSlideAtAnOpponentOutOfRangeLandsAsFarAsItGoes(t *testing.T) {
 	}
 }
 
-func TestRockSlideWithAnAimLandsAtMaxRangeThatWay(t *testing.T) {
-	cfg := DefaultConfig()
-	sb := cfg.Golem.RockSlide
-	g := gol(cfg, snorlax)
-	g.P[0].X, g.P[0].Y = 800, 500
-	g.P[1].X, g.P[1].Y = 1500, 500 // the opponent is to the right, the aim is up
-	gpress(g, Input{Slide: true, CastX: 0, CastY: -3})
-	b := g.Rocks[0]
-	if math.Abs(b.TX-800) > 1e-6 || math.Abs((500-b.TY)-math.Min(500, sb.Speed*sb.Duration)) > 1e-6 {
-		t.Fatalf("lands at %v,%v, want straight up from 800,500 as far as the range or the wall", b.TX, b.TY)
-	}
-}
-
 func TestRockSlideFlamesSpreadOutAndDoNotComeBack(t *testing.T) {
 	cfg := DefaultConfig()
 	sb := cfg.Golem.RockSlide
@@ -93,7 +80,7 @@ func TestRockSlideFlamesSpreadOutAndDoNotComeBack(t *testing.T) {
 	}
 }
 
-func TestARockSlidesFlamesHurtTheOpponentOnlyOnceBetweenThem(t *testing.T) {
+func TestARockSlidesShardsEachHurtTheOpponentOnce(t *testing.T) {
 	cfg := DefaultConfig()
 	sb := &cfg.Golem.RockSlide
 	sb.Damage, sb.ShardCount, sb.ShardRadius, sb.ShardDamage = 0, 36, 60, 7
@@ -102,81 +89,95 @@ func TestARockSlidesFlamesHurtTheOpponentOnlyOnceBetweenThem(t *testing.T) {
 	g.Rocks = []rockBall{{Owner: 0, X: 300, Y: 250, X0: 300, Y0: 250, TX: 300 + 300 - 160, TY: 250}} // lands 160 short of it: outside the blast
 	hp := g.P[1].HP
 	steps(g, int(sb.Duration*tickRate)+int(sb.ShardSpreadDistance/sb.ShardSpreadSpeed*tickRate)+10)
-	if lost := hp - g.P[1].HP; lost != 7 {
-		t.Fatalf("lost %d, want exactly one hit of 7 from 36 shards that all reached it", lost)
-	}
-}
-
-func TestRockSlideLandsAsFarAsTheAimIsLongAndNoFartherThanItsRange(t *testing.T) {
-	cfg := DefaultConfig()
-	reach := cfg.Golem.RockSlide.Speed * cfg.Golem.RockSlide.Duration
-	for _, c := range []struct{ cast, share float64 }{{0.5, 0.5}, {0.25, 0.25}, {1, 1}, {3, 1}} {
-		g := gol(cfg, snorlax)
-		g.P[1].X, g.P[1].Y = 300+reach/2, 250 // the opponent stands right in the way: it must not pull the ball
-		g.P[0].X, g.P[0].Y = 300, 250
-		gpress(g, Input{Slide: true, CastX: c.cast, CastY: 0})
-		if want := 300 + reach*c.share; math.Abs(g.Rocks[0].TX-want) > 1e-6 || g.Rocks[0].TY != 250 {
-			t.Fatalf("cast %v lands at %v,%v, want %v,250", c.cast, g.Rocks[0].TX, g.Rocks[0].TY, want)
-		}
-	}
-}
-
-func TestRockSlideAimedNearTheOpponentStaysWhereAimedAndIsNotPulledOntoIt(t *testing.T) {
-	cfg := DefaultConfig()
-	reach := cfg.Golem.RockSlide.Speed * cfg.Golem.RockSlide.Duration
-	g := gol(cfg, snorlax)
-	g.P[0].X, g.P[0].Y = 300, 250
-	g.P[1].X, g.P[1].Y = 300+reach/2, 250+40 // a little off the line of the aim
-	gpress(g, Input{Slide: true, CastX: 0.5, CastY: 0})
-	if b := g.Rocks[0]; math.Abs(b.TX-(300+reach/2)) > 1e-6 || b.TY != 250 {
-		t.Fatalf("lands at %v,%v, want %v,250 where it was aimed, not on the opponent", b.TX, b.TY, 300+reach/2)
+	if lost := hp - g.P[1].HP; lost <= 7 || lost%7 != 0 {
+		t.Fatalf("lost %d, want several separate hits of 7 (one per shard that reached it)", lost)
 	}
 }
 
 // ---- Rock Tomb ----
 
-func TestGolemRockTombJumpsAndSteersFasterOrSlowerByHalvesAndRaisesTheRingOnLanding(t *testing.T) {
+// rockTombJump presses the Rock Tomb, pushes the stick along (dx, dy) for `push` ticks and lets go: the Golem then jumps to the ring.
+func rockTombJump(g *Game, dx, dy, push int) {
+	g.P[0].In = Input{Rock: true, DX: dx, DY: dy}
+	g.Step(dt)
+	for n := 1; n < push; n++ {
+		g.Step(dt)
+	}
+	g.P[0].In = Input{}
+}
+
+func TestGolemRockTombAimsARingWithTheStickThenJumpsToItAndHurtsAndThrowsUp(t *testing.T) {
 	cfg := DefaultConfig()
 	rt := cfg.Golem.RockTomb
-	cfg.Golem.RockTomb.AirSpeedFirstHalf, cfg.Golem.RockTomb.AirSpeedSecondHalf = 300, 60
 	g := gol(cfg, snorlax)
 	g.P[0].X, g.P[0].Y = 1000, 500
-	g.P[1].X, g.P[1].Y = 1900, 900
-	g.P[0].In = Input{Rock: true, DX: 1}
-	var first, second, peak float64
-	ticks := int(math.Round(rt.Duration * tickRate))
-	for n := 1; n <= ticks; n++ {
-		x := g.P[0].X
+	g.P[1].X, g.P[1].Y = 1300, 500 // inside the ring's reach once it is there
+	hp := g.P[1].HP
+	rockTombJump(g, 1, 0, 15)
+	p := g.P[0]
+	if p.RockPh != 1 || p.X != 1000 || p.Y != 500 {
+		t.Fatalf("phase %d at %v,%v: it should spin on the spot while the stick is held", p.RockPh, p.X, p.Y)
+	}
+	if want := 1000 + 15*rt.AimSpeed*dt; math.Abs(p.RockZX-want) > 1e-6 || p.RockZY != 500 {
+		t.Fatalf("ring at %v,%v, want %v,500", p.RockZX, p.RockZY, want)
+	}
+	var peak float64
+	zx := p.RockZX
+	for n := 0; n < 3*tickRate && g.P[0].RockPh != 0 || n == 0; n++ {
 		g.Step(dt)
 		peak = math.Max(peak, g.P[0].Z)
-		if d := g.P[0].X - x; n <= ticks/2-1 {
-			first = d / dt
-		} else if n > ticks/2+1 && n < ticks {
-			second = d / dt
+	}
+	if g.P[0].RockPh != 0 || g.P[0].Z != 0 || math.Abs(g.P[0].X-zx) > 1e-6 {
+		t.Fatalf("phase %d Z %v x %v: it should have landed on the ring at %v", g.P[0].RockPh, g.P[0].Z, g.P[0].X, zx)
+	}
+	if math.Abs(peak-rt.JumpHeight) > rt.JumpHeight*0.1 {
+		t.Fatalf("peak %v, want about %v", peak, rt.JumpHeight)
+	}
+	if hp-g.P[1].HP != rt.Damage || !g.P[1].Juggle || g.P[1].JuggleH != rt.LaunchHeight {
+		t.Fatalf("foe lost %d (want %d), juggle %v height %v (want %v)", hp-g.P[1].HP, rt.Damage, g.P[1].Juggle, g.P[1].JuggleH, rt.LaunchHeight)
+	}
+	if n := stoneCount(g); n == 0 || n > rt.Count {
+		t.Fatalf("%d stones", n)
+	}
+}
+
+func TestGolemRockTombRingStaysWithinAimRangeAndTheFoeSeesIt(t *testing.T) {
+	cfg := DefaultConfig()
+	rt := cfg.Golem.RockTomb
+	g := gol(cfg, snorlax)
+	g.P[0].X, g.P[0].Y = 300, 500
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].In = Input{Rock: true, DX: 1}
+	steps(g, 5*tickRate)
+	if d := math.Hypot(g.P[0].RockZX-g.P[0].X, g.P[0].RockZY-g.P[0].Y); d > rt.AimRange+1e-6 {
+		t.Fatalf("ring %v from the Golem, past aim_range %v", d, rt.AimRange)
+	}
+	b, err := json.Marshal(g.P[0])
+	if err != nil || !(len(b) > 0) {
+		t.Fatal(err)
+	}
+	var m map[string]any
+	_ = json.Unmarshal(b, &m)
+	for _, k := range []string{"rkp", "rkx", "rky"} {
+		if _, ok := m[k]; !ok {
+			t.Fatalf("snapshot lacks %q: the foe could not see the warning", k)
 		}
 	}
-	if math.Abs(first-300) > 1e-6 || math.Abs(second-60) > 1e-6 {
-		t.Fatalf("air speeds %v then %v, want 300 then 60", first, second)
+}
+
+func TestGolemRockTombWaitsForTheStickToBePushedBeforeItLetsGoButNoLongerThanAimDuration(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Golem.RockTomb.AimDuration = 1
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].In = Input{Rock: true}
+	steps(g, tickRate/2) // no stick yet: it keeps aiming
+	if g.P[0].RockPh != 1 {
+		t.Fatalf("phase %d: no stick was pushed, so it should still be aiming", g.P[0].RockPh)
 	}
-	if math.Abs(peak-rt.Height) > rt.Height*0.05 {
-		t.Fatalf("peak %v, want about %v", peak, rt.Height)
-	}
-	if g.P[0].Z != 0 || g.P[0].RockT != 0 {
-		t.Fatalf("Z %v RockT %v after the jump", g.P[0].Z, g.P[0].RockT)
-	}
-	if n := stoneCount(g); n != rt.Count {
-		t.Fatalf("%d stones, want %d", n, rt.Count)
-	}
-	for _, b := range g.Balls {
-		if b.K != ballStone {
-			continue
-		}
-		if d := math.Hypot(b.X-g.P[0].X, b.Y-g.P[0].Y); math.Abs(d-rt.RingRadius) > cfg.Golem.WalkSpeed*dt+1e-6 { // centred on where it was a tick before it stood
-			t.Fatalf("a stone %v from the Golem, want %v", d, rt.RingRadius)
-		}
-		if b.HP != rt.StoneHP || math.Abs(b.Life-rt.StoneDuration) > dt+1e-9 { // it has already ticked once, on the landing step
-			t.Fatalf("stone HP %d life %v, want %d and %v", b.HP, b.Life, rt.StoneHP, rt.StoneDuration)
-		}
+	steps(g, tickRate/2+3)
+	if g.P[0].RockPh == 1 {
+		t.Fatal("still aiming after aim_duration")
 	}
 }
 
@@ -185,8 +186,9 @@ func TestGolemRockTombLeavesOutStonesThatWouldBeOutsideTheCourt(t *testing.T) {
 	g := gol(cfg, snorlax)
 	g.P[0].X, g.P[0].Y = 100, 500 // near the left wall: the left of the ring is outside
 	g.P[1].X, g.P[1].Y = 1900, 900
+	cfg2 := cfg.Golem.RockTomb
 	g.P[0].In = Input{Rock: true}
-	steps(g, int(cfg.Golem.RockTomb.Duration*tickRate)+2)
+	steps(g, int(cfg2.AimDuration*tickRate)+int(cfg2.JumpSpeed*0+tickRate))
 	n := stoneCount(g)
 	if n == 0 || n >= cfg.Golem.RockTomb.Count {
 		t.Fatalf("%d stones, want some but not all", n)
@@ -369,6 +371,7 @@ func TestTheRollIsSteeredAtMostTurnRateAndGoesStraightWithoutAStick(t *testing.T
 
 func TestTheRollHurtsAndPushesAFoeOnceAlongTheRoll(t *testing.T) {
 	cfg := DefaultConfig()
+	cfg.Golem.Roll.Rehit = 0 // once a roll
 	rl := cfg.Golem.Roll
 	g := gol(cfg, snorlax)
 	g.P[1].X, g.P[1].Y = 700, 250
@@ -561,14 +564,14 @@ func TestGolemIsPickableAndItsConfigIsValidated(t *testing.T) {
 		"slide speed":         func(c *Config) { c.Golem.RockSlide.Speed = 0 },
 		"slide shard count":   func(c *Config) { c.Golem.RockSlide.ShardCount = -1 },
 		"slide band":          func(c *Config) { c.Golem.RockSlide.MinHeight, c.Golem.RockSlide.MaxHeight = 50, 10 },
-		"rock duration":       func(c *Config) { c.Golem.RockTomb.Duration = 0 },
+		"rock jump speed":     func(c *Config) { c.Golem.RockTomb.JumpSpeed = 0 },
 		"stone radius":        func(c *Config) { c.Golem.RockTomb.StoneRadius = 0 },
 		"stone hp":            func(c *Config) { c.Golem.RockTomb.StoneHP = 0 },
 		"stone duration":      func(c *Config) { c.Golem.RockTomb.StoneDuration = 0 },
 		"too many stones":     func(c *Config) { c.Golem.RockTomb.Count = 101 },
 		"stone band":          func(c *Config) { c.Golem.RockTomb.MaxHeight = -1 },
 		"ring radius":         func(c *Config) { c.Golem.RockTomb.RingRadius = -1 },
-		"air speed second":    func(c *Config) { c.Golem.RockTomb.AirSpeedSecondHalf = -1 },
+		"rock launch":         func(c *Config) { c.Golem.RockTomb.LaunchHeight = -1 },
 		"golem max hp":        func(c *Config) { c.Golem.MaxHP = 0 },
 		"golem radius":        func(c *Config) { c.Golem.Radius = 0 },
 		"golem walk speed":    func(c *Config) { c.Golem.WalkSpeed = 0 },
@@ -619,5 +622,132 @@ func TestEveryComputerCharacterFightsAGolemForAWhileWithoutTrouble(t *testing.T)
 				break
 			}
 		}
+	}
+}
+
+func TestTheRollHitsTheSameFoeAgainAfterTheRehitInterval(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Golem.Roll.Knockback = 0
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 330, 250 // the roll starts on it and it stays put
+	g.P[0].In = Input{Skill: true, DX: 1}
+	hp := g.P[1].HP
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, int(1.2*tickRate))
+	g.P[1].X, g.P[1].Y = g.P[0].X, g.P[0].Y // keeps overlapping
+	steps(g, int(1.2*tickRate))
+	if lost := hp - g.P[1].HP; lost < 2*cfg.Golem.Roll.Damage {
+		t.Fatalf("lost %d, want at least two hits of %d", lost, cfg.Golem.Roll.Damage)
+	}
+}
+
+func TestTheRollBouncesOffAStoneEvenItsOwn(t *testing.T) {
+	cfg := DefaultConfig()
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.Balls = append(g.Balls, Ball{K: ballStone, Owner: 0, Side: 1, X: 500, Y: 250, HP: 100, Life: 20})
+	g.P[0].In = Input{Skill: true, DX: 1}
+	for n := 0; n < 60; n++ {
+		g.Step(dt)
+		g.P[0].In = Input{}
+		if math.Hypot(g.P[0].X-500, g.P[0].Y-250) < cfg.Golem.RockTomb.StoneRadius+g.radius(0)-1e-6 {
+			t.Fatalf("tick %d: inside the stone at %v,%v", n, g.P[0].X, g.P[0].Y)
+		}
+	}
+	if g.P[0].GolRollX >= 0 {
+		t.Fatalf("direction %v: it should have bounced back", g.P[0].GolRollX)
+	}
+	// not rolling: it walks through its own stone
+	g.P[0].GolRollT, g.P[0].X, g.P[0].Y = 0, 500, 250
+	g.Step(dt)
+	if g.P[0].X != 500 || g.P[0].Y != 250 {
+		t.Fatalf("pushed out of its own stone while not rolling: %v,%v", g.P[0].X, g.P[0].Y)
+	}
+}
+
+func TestRockSlideShardsBounceOffTheBorderAndStones(t *testing.T) {
+	cfg := DefaultConfig()
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.Shards = []rockShard{{Owner: 0, X: 20, Y: 400, DX: -1, Max: 300, Speed: 600, R: 10}}
+	g.Step(dt)
+	steps(g, 3)
+	if len(g.Shards) != 1 || g.Shards[0].DX <= 0 || g.Shards[0].X < 0 {
+		t.Fatalf("shards %+v: should have bounced off the left border", g.Shards)
+	}
+	g.Shards = []rockShard{{Owner: 0, X: 300, Y: 600, DX: 1, Max: 300, Speed: 600, R: 10}}
+	g.Balls = append(g.Balls, Ball{K: ballStone, Owner: 1, Side: 2, X: 400, Y: 600, HP: 100, Life: 20})
+	steps(g, 3)
+	if len(g.Shards) != 1 || g.Shards[0].DX >= 0 {
+		t.Fatalf("shards %+v: should have bounced off the stone", g.Shards)
+	}
+}
+
+func TestEveryRockSlideShardHurtsAFoeOnItsOwn(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Golem.RockSlide.ShardCount = 10
+	cfg.Golem.RockSlide.SlamRadius, cfg.Golem.RockSlide.Damage = 1, 0
+	cfg.Golem.RockSlide.ShardRadius = 200 // every shard sweeps over the foe
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 1000, 600
+	hp := g.P[1].HP
+	g.rockSlideBlast(0, 1000, 600)
+	steps(g, 5)
+	if lost, want := hp-g.P[1].HP, 10*cfg.Golem.RockSlide.ShardDamage; lost != want {
+		t.Fatalf("lost %d, want %d (each of 10 shards hits once)", lost, want)
+	}
+}
+
+func TestRockSlideShardsHurtNobodyBeforeTheArmDelayThenRepeatedly(t *testing.T) {
+	cfg := DefaultConfig()
+	rs := &cfg.Golem.RockSlide
+	rs.Damage, rs.SlamRadius, rs.ShardCount, rs.ShardRadius, rs.ShardArmDelay, rs.ShardRehit = 0, 1, 10, 200, 0.5, 0.3
+	rs.ShardSpreadSpeed, rs.ShardSpreadDistance = 1, 1000 // they hardly move: the foe stays under all of them
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 1000, 600
+	hp := g.P[1].HP
+	g.rockSlideBlast(0, 1000, 600)
+	steps(g, int(0.4*tickRate))
+	if g.P[1].HP != hp {
+		t.Fatalf("hurt %d inside the arm delay", hp-g.P[1].HP)
+	}
+	steps(g, int(1.2*tickRate))
+	if lost := hp - g.P[1].HP; lost < 20*rs.ShardDamage {
+		t.Fatalf("lost %d, want each of 10 shards to have hit more than once", lost)
+	}
+}
+
+func TestRockSlideAlwaysLandsOnTheFoeOrAsNearAsItsRangeAllowsWhateverTheStickSays(t *testing.T) {
+	cfg := DefaultConfig()
+	reach := cfg.Golem.RockSlide.Speed * cfg.Golem.RockSlide.Duration
+	for _, c := range []struct{ foeDist, want float64 }{{reach / 2, reach / 2}, {reach * 3, reach}} {
+		g := gol(cfg, snorlax)
+		g.P[0].X, g.P[0].Y = 300, 250
+		g.P[1].X, g.P[1].Y = 300+c.foeDist, 250
+		gpress(g, Input{Slide: true, CastX: 0, CastY: -3, DY: -1})
+		if b := g.Rocks[0]; math.Abs(b.TX-(300+c.want)) > 1e-6 || math.Abs(b.TY-250) > 1e-6 {
+			t.Fatalf("foe %v away: lands at %v,%v, want %v,250", c.foeDist, b.TX, b.TY, 300+c.want)
+		}
+	}
+}
+
+func TestRockSlideChargesOverTheHeadThenThrows(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Golem.RockSlide.ChargeTime = 0.5
+	g := gol(cfg, snorlax)
+	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 300, 250, 700, 250
+	gpress(g, Input{Slide: true})
+	if len(g.Rocks) != 0 || g.P[0].SlideChargeT <= 0 {
+		t.Fatalf("%d boulders, %v s of charge left: nothing should fly while it charges", len(g.Rocks), g.P[0].SlideChargeT)
+	}
+	steps(g, int(0.5*tickRate)-1)
+	if len(g.Rocks) != 0 {
+		t.Fatal("thrown before the charge was over")
+	}
+	g.P[1].X = 600 // it goes at where the foe is when the charge ends
+	steps(g, 2)
+	if len(g.Rocks) != 1 || math.Abs(g.Rocks[0].TX-600) > 1e-6 || g.P[0].SlideChargeT != 0 {
+		t.Fatalf("boulders %+v after the charge", g.Rocks)
 	}
 }

@@ -359,19 +359,26 @@ type Player struct {
 	// Ash's volley of punches (see CometPunchV2Cfg): seconds until the punch in progress lands (rooted), how long the fist stays out for the page, the cooldown, the index of the punch in its volley,
 	// the unit direction it was thrown, how many volleys of his have hit (until the Burst Punch), and the bookkeeping: punches still to throw after this one, whether this volley has hit anyone,
 	// whether it is the one the Burst Punch follows, the Burst Punch waiting to start, and the key as of last tick.
-	CvT     float64 `json:"cvt"`
-	CvRecT  float64 `json:"cvr"`
-	CvCD    float64 `json:"cvcd"`
-	CvN     int     `json:"cvn"`
-	CvX     float64 `json:"cvx"`
-	CvY     float64 `json:"cvy"`
-	CvLevel int     `json:"cvl"`
-	CvLeft  int     `json:"-"`
-	CvHit   bool    `json:"-"`
-	CvFinal bool    `json:"-"`
-	BurstQ  bool    `json:"-"`
-	CvHeld  bool    `json:"-"`
-	RockT   float64 `json:"rkt"`
+	CvT       float64 `json:"cvt"`
+	CvRecT    float64 `json:"cvr"`
+	CvCD      float64 `json:"cvcd"`
+	CvN       int     `json:"cvn"`
+	CvX       float64 `json:"cvx"`
+	CvY       float64 `json:"cvy"`
+	CvLevel   int     `json:"cvl"`
+	CvLeft    int     `json:"-"`
+	CvHit     bool    `json:"-"`
+	CvFinal   bool    `json:"-"`
+	BurstQ    bool    `json:"-"`
+	CvHeld    bool    `json:"-"`
+	RockT     float64 `json:"rkt"`
+	RockPh    int     `json:"rkp"` // the Rock Tomb: 1 aiming the ring, 2 jumping to it
+	RockZX    float64 `json:"rkx"` // where the ring is
+	RockZY    float64 `json:"rky"`
+	RockMoved bool    `json:"-"`
+	RockDur   float64 `json:"-"`
+	RockX0    float64 `json:"-"`
+	RockY0    float64 `json:"-"`
 	// Megaton Punch (Ash): it leaps first, then gathers: seconds of the charge left, the unit direction it was locked on as it began, and the cooldown.
 	MegaT  float64 `json:"mgt"`
 	MegaJT float64 `json:"-"` // seconds of the jump before the charge left
@@ -382,12 +389,13 @@ type Player struct {
 	MegaCD float64 `json:"mgcd"`
 	RockCD float64 `json:"rkcd"`
 	// Golem: the Roll (seconds left, the unit direction it rolls along, the foes it has hurt on this roll (a bit each) and the cooldown) and the Rock Slide cooldown. Its Rock Tomb is RockT/RockCD.
-	GolRollT   float64 `json:"gort"`
-	GolRollX   float64 `json:"gorx"`
-	GolRollY   float64 `json:"gory"`
-	GolRollHit int     `json:"-"`
-	GolRollCD  float64 `json:"gorcd"`
-	SlideCD    float64 `json:"rscd"`
+	GolRollT     float64           `json:"gort"`
+	GolRollX     float64           `json:"gorx"`
+	GolRollY     float64           `json:"gory"`
+	GolRollHit   [maxSlots]float64 `json:"-"`
+	GolRollCD    float64           `json:"gorcd"`
+	SlideCD      float64           `json:"rscd"`
+	SlideChargeT float64           `json:"slc"` // seconds left of the Rock Slide boulder spinning over the Golem's head
 	// High Jump Kick (Machamp): its phase (kickNone, kickSlide, kickFly), the seconds of the slide left, the unit direction it is going
 	// along, how far the kick has flown and the cooldown.
 	KickPhase int     `json:"kkp"`
@@ -1322,9 +1330,6 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			if p.Kind == magikarp && p.HopLeft > 0 {
 				v = g.magikarpAirSpeed(p)
-			}
-			if p.Kind == golem && p.RockT > 0 {
-				v = g.golemAirSpeed(i)
 			}
 			if p.Kind == gengar && p.SneakT > 0 {
 				v = g.sneakSpeed(p)
