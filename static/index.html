@@ -5783,6 +5783,97 @@ function artGengar(c, x, y, t, pose) {
   c.restore();
 }
 
+// The Golem's stones: seed points (one in the middle, a ring of five, a ring of eight) split a disc of radius R into cells (each cell = the
+// part of the disc nearer to its seed than to any other). Cached, since the shape never changes.
+const GOLEM_CELLS = {};
+function golemCells(rot, R) {
+  const key = rot + ':' + R;
+  if (GOLEM_CELLS[key]) return GOLEM_CELLS[key];
+  const seeds = [[0, 0]];
+  for (let i = 0; i < 5; i++) { const a = rot + i * Math.PI * 2 / 5 + 0.3, r = 12.5 + Math.sin(i * 3.7) * 2; seeds.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4 + 0.1 + Math.sin(i * 2.3) * 0.14, r = 23 + Math.sin(i * 5.1) * 1.5; seeds.push([Math.cos(a) * r, Math.sin(a) * r]); }
+  const cells = seeds.map(([sx, sy], n) => {
+    let pts = []; for (let k = 0; k < 40; k++) { const a = k * Math.PI / 20; pts.push([Math.cos(a) * R, Math.sin(a) * R]); }
+    seeds.forEach(([ox, oy], m) => {
+      if (m === n || !pts.length) return;
+      const dx = ox - sx, dy = oy - sy, mx = (sx + ox) / 2, my = (sy + oy) / 2, f = p => (p[0] - mx) * dx + (p[1] - my) * dy; // inside when <= 0
+      const out = [];
+      pts.forEach((a, k) => {
+        const b = pts[(k + 1) % pts.length], fa = f(a), fb = f(b);
+        if (fa <= 0) out.push(a);
+        if ((fa <= 0) !== (fb <= 0)) { const u = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); }
+      });
+      pts = out;
+    });
+    const g = pts.reduce((q, p) => [q[0] + p[0] / pts.length, q[1] + p[1] / pts.length], [0, 0]);
+    return { pts, g };
+  });
+  return (GOLEM_CELLS[key] = cells);
+}
+// Golem: a round ball of rock. The shell is a ball of olive-grey plates (a hexagon pattern, dark seams between them, shaded round); a small
+// tan head, two arms with claws and two stubby feet stick out of it. The ground line is y = 22 (same frame as artGengar).
+function artGolem(c, x, y, t, pose) {
+  const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * mv * 1.5;
+  const SK = '#d2ab80', SKD = '#a98259', SKL = '#c9a47c', LINE = '#33241a', SEAM = '#3a2c20', R = 27;
+  const plates = (cx, cy, rot) => { // the shell: a ball of separate stones. Each stone is a cell of a Voronoi split of the disc, pulled in a little
+    // from its neighbours, so the outline is a circle with a notch wherever two stones meet.
+    const cells = golemCells(rot, R);
+    c.save(); c.translate(cx, cy);
+    c.fillStyle = SEAM; c.beginPath(); c.arc(0, 0, R - 3, 0, 7); c.fill(); // the dark gaps between stones, kept inside the rim so the notches show
+    c.lineJoin = 'round';
+    cells.forEach((cell, n) => {
+      const [gx, gy] = cell.g, h = Math.sin(n * 12.9 + 3.1) * 0.5 + 0.5, lit = 6 - (gx + gy) / R * 7; // lighter towards the top left
+      const pts = cell.pts.map(([px, py]) => [gx + (px - gx) * 0.91, gy + (py - gy) * 0.91]);
+      c.beginPath(); pts.forEach(([px, py], k) => (k ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath();
+      c.fillStyle = `hsl(${30 + h * 10}, ${20 + h * 8}%, ${34 + h * 6 + lit}%)`; c.fill();
+      c.strokeStyle = LINE; c.lineWidth = 1.1; c.stroke();
+      c.beginPath(); pts.forEach(([px, py], k) => { const qx = gx + (px - gx) * 0.62 - 1, qy = gy + (py - gy) * 0.62 - 1.2; k ? c.lineTo(qx, qy) : c.moveTo(qx, qy); }); c.closePath();
+      c.fillStyle = 'rgba(255,240,210,0.13)'; c.fill(); // a flat lighter face on each stone
+    });
+    c.restore();
+  };
+  const gEye = (ex, ey, m, k) => { // a white triangular eye, the brow sloping down towards the middle; a red eyeball towards the inner corner, a black pupil innermost; m = side (the inner corner is at -m)
+    c.save(); c.translate(ex, ey); c.scale(k, k); c.lineJoin = 'round';
+    c.beginPath(); c.moveTo(m * 4.2, -3.4); c.lineTo(-m * 3.6, 0.4); c.quadraticCurveTo(-m * 3, 4, m * 0.6, 3.8); c.quadraticCurveTo(m * 4, 3, m * 4.2, -3.4); c.closePath();
+    c.fillStyle = '#fff'; c.fill(); c.save(); c.clip();
+    ov(c, -m * 0.6, 1, 2.3, 2.7, '#d6322a', 0, null); ov(c, -m * 1.4, 1.2, 1, 1.5, '#111', 0, null); c.restore();
+    c.strokeStyle = LINE; c.lineWidth = 0.9; c.beginPath(); c.moveTo(m * 4.2, -3.4); c.lineTo(-m * 3.6, 0.4); c.quadraticCurveTo(-m * 3, 4, m * 0.6, 3.8); c.quadraticCurveTo(m * 4, 3, m * 4.2, -3.4); c.closePath(); c.stroke(); c.restore(); };
+  const claws = (cx, cy, rot) => { c.save(); c.translate(cx, cy); c.rotate(rot); c.scale(0.7, 0.7); for (const k of [-1, 0, 1]) poly(c, [[k * 3 - 1.8, -3], [k * 3.4, -9.5], [k * 3 + 1.8, -3]], '#f1ead8', LINE); c.restore(); };
+  const foot = (fx, fy, col = SK) => { ov(c, fx, fy + 1.5, 7.5, 6.2, col, 0, LINE); for (const k of [-1, 0, 1]) poly(c, [[fx + k * 4 - 1.5, fy + 5.5], [fx + k * 4.6, fy + 10], [fx + k * 4 + 1.5, fy + 5.5]], '#f1ead8', LINE); };
+  c.save(); c.translate(x, y + bob);
+  if (dir === 2) c.scale(-1, 1);
+  const side = dir === 2 || dir === 3;
+  if (side) { // faces right
+    foot(-11 - sw * 3, 19, '#9a7550'); plates(-1, -4, 0.9); // the far foot is darker
+    ov(c, 19, -2, 9, 8, SKD, 0.1, LINE); // the lighter T seen from the side: a brow bar and a stripe along the snout
+    c.save(); c.beginPath(); c.ellipse(19, -2, 9, 8, 0.1, 0, 7); c.clip(); c.fillStyle = SKL; c.translate(19, -2); c.rotate(Math.PI / 6); c.beginPath(); c.rect(-20, -20, 40, 18.4); c.fill(); c.restore(); // the top two fifths of the head, turned 30 degrees
+    c.strokeStyle = LINE; c.lineWidth = 0.8; c.beginPath(); c.ellipse(19, -2, 9, 8, 0.1, 0, 7); c.stroke(); // the outline again, over the light part // head, in the middle of the ball, its snout out to the front
+    gEye(24, -3.4, -1, 1);
+    c.save(); c.beginPath(); c.ellipse(19, -2, 9, 8, 0.1, 0, 7); c.clip(); c.translate(26.5, -0.5); c.scale(0.85, 0.85); c.beginPath(); c.rect(-10, -5, 10, 20); c.clip(); // the front mouth cut in half
+    c.fillStyle = '#b32e2e'; c.beginPath(); c.moveTo(-7, 1.4); c.quadraticCurveTo(0, 12.6, 7, 1.4); c.quadraticCurveTo(0, 5.6, -7, 1.4); c.fill(); ov(c, 0, 6.2, 3.2, 1.4, '#e8707a', 0, null); c.restore();
+    ov(c, -1 + sw * 2, -4, 4.5, 8.8, SKD, 0.35, LINE); claws(-1.5 + sw * 3, -4.3, 0.35 + Math.PI / 2);
+    foot(8 + sw * 3, 20);
+  } else if (dir === 1) { // the back: all shell, the feet and elbows show round it
+    foot(-13, 20 - Math.max(0, sw) * 2); foot(13, 20 - Math.max(0, -sw) * 2);
+    ov(c, -25.7, -7.9 + sw * 2, 5, 8.8, SKD, 0.3, LINE); ov(c, 25.7, -7.9 - sw * 2, 5, 8.8, SKD, -0.3, LINE);
+    plates(0, -4, 0);
+  } else { // the front: head and chest low in the ball's opening, arms out to the sides
+    foot(-14, 20 - Math.max(0, sw) * 2); foot(14, 20 - Math.max(0, -sw) * 2);
+    for (const m of [-1, 1]) {
+      const af = sw * m * 2;
+      ov(c, m * 26.6, -7.9 + af, 5, 9.6, SKD, m * 0.6, LINE); claws(m * 29.9, -12 + af, m * 1);
+    }
+    plates(0, -4, 0);
+    ov(c, 0, -2, 11, 9.5, SKD, 0, LINE); // head in the middle of the ball, with a white T: the brow, down to the top edge of the eyes, and a stripe filling the space between them
+    c.save(); c.beginPath(); c.ellipse(0, -2, 11, 9.5, 0, 0, 7); c.clip(); c.fillStyle = SKL; c.beginPath(); c.moveTo(-11, -12); c.lineTo(11, -12); c.lineTo(10.6, -6.3); c.lineTo(1.7, -1.9); c.lineTo(2.4, 2); c.lineTo(-2.4, 2); c.lineTo(-1.7, -1.9); c.lineTo(-10.6, -6.3); c.closePath(); c.fill(); c.restore();
+    c.strokeStyle = LINE; c.lineWidth = 0.8; c.beginPath(); c.ellipse(0, -2, 11, 9.5, 0, 0, 7); c.stroke(); // the outline again, over the light part
+    for (const m of [-1, 1]) { gEye(m * 5.8, -2.4, m, 1.15); }
+    c.fillStyle = '#b32e2e'; c.beginPath(); c.moveTo(-7, 1.4); c.quadraticCurveTo(0, 12.6, 7, 1.4); c.quadraticCurveTo(0, 5.6, -7, 1.4); c.fill();
+    ov(c, 0, 6.2, 3.2, 1.4, '#e8707a', 0, null);
+  }
+  c.restore();
+}
+
 // Gigantamax Gengar: a tall purple dome half sunk into its own glowing pink shadow, with big pointed ears, narrow orange eyes and a huge
 // mouth that fills the face (a row of square teeth along the top, a dark red throat of rings, a long tongue hanging out over the shadow).
 // Two small hands and puffs of smoke by its sides, red wisps over its head. The ground line is y = 22; same frame as artGengar.
