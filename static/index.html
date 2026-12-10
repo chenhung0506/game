@@ -2124,7 +2124,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.fillStyle = CR; c.beginPath(); c.moveTo(-4.8, -30); c.lineTo(4.8, -30); c.bezierCurveTo(4.8, -6, 8, -3, 8, 8); c.bezierCurveTo(8, 17, 5.2, 22, 5.2, 30); c.lineTo(-5.2, 30); c.bezierCurveTo(-5.2, 22, -8, 17, -8, 8); c.bezierCurveTo(-8, -3, -4.8, -6, -4.8, -22); c.closePath(); c.fill(); c.restore();
   c.restore();
   // legs: the thigh the body's orange, the shin and foot darker; the feet lift in turn when walking
-  c.save(); c.translate(0, 14); c.scale(1.32, 1.32); c.translate(0, -14); // the legs 1.32 times as big
+  c.save(); c.translate(0, 14); c.scale(1.584, 1.584); c.translate(0, -14); // the legs 1.584 times as big
   for (const s of [-1, 1]) {
     const lift = Math.max(0, sw * s) * 3.4;
     c.save(); c.translate(-s * 1.2, 0); // the legs a little closer together
@@ -2140,7 +2140,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
   c.restore();
   // the arms: an upper arm out to the elbow, a forearm back in, and a paw with its claws, held up in front of the chest
   for (const s of [-1, 1]) {
-    c.save(); c.translate(0, 4.6); c.translate(s * 9, -3); c.scale(1.08, 1.08); c.translate(-s * 9, 3); // each arm 1.08 times its size, about the shoulder
+    c.save(); c.translate(0, 4.6); c.translate(s * 9, -3); c.scale(1.188, 1.188); c.translate(-s * 9, 3); // each arm 1.188 times its size, about the shoulder
     const ar = -sw * s * 2.4, sx = s * 9, sy = -3, ex = s * 13.9, ey = 2.3 + ar * 0.5, hx = s * 11.3, hy = 7.5 + ar; // the arms swing against the legs
     ov(c, (sx + ex) / 2, (sy + ey) / 2, 6.6, 3.8, O, Math.atan2(ey - sy, ex - sx)); ov(c, (ex + hx) / 2, (ey + hy) / 2, 6.8, 3.6, O, Math.atan2(hy - ey, hx - ex));
     ov(c, ex, ey, 4.1, 4.1, O, 0, null); ov(c, hx, hy, 4.2, 3.6, O);
@@ -2149,7 +2149,7 @@ function artCharizardFront(c, x, y, t, flap, pose = IDLE) {
     c.restore();
   }
   c.restore();
-  c.save(); c.translate(0, 8); c.translate(0, -10); c.scale(1.70368, 1.70368); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
+  c.save(); c.translate(0, 8); c.translate(0, -10); c.scale(1.788864, 1.788864); c.translate(0, 10); czHeadFront(c); c.restore(); // the head a little higher and bigger, grown from the chin
   c.restore();
 }
 
@@ -2161,7 +2161,9 @@ function artCharizardBack(c, x, y, t, flap, pose = IDLE) {
   c.save(); c.translate(x, y); czOn(c); c.lineJoin = 'round'; c.lineCap = 'round';
   for (const s of [-1, 1]) { // legs and feet; the one that steps lifts
     const lift = Math.max(0, s * sw) * 3;
+    c.save(); c.translate(s * 2, 0); c.translate(s * 10.2, 14); c.scale(1.2, 1.2); c.translate(-s * 10.2, -14); // the legs 1.2 times as big, about the hips, and 2 further out
     ov(c, s * 10.2, 22.5 - lift * 0.5, 7.92, 9.6, O); ov(c, s * 11, 30 - lift, 8.16, 4.56, OD); // taller than before, like the front
+    c.restore();
   }
   c.save(); c.translate(0, 14); c.scale(1.2, 1.1); c.translate(0, -14); // the body 1.2 times as wide and 1.1 times as tall
   ov(c, 0, 14, 17.52, 8.5, O); // the hips
@@ -2621,15 +2623,19 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
     tailBelly();
     wingAt(true);
     const leg = (dx, sg, fill, claws, dn = 0, thigh = true) => { // a thick shin and a broad flat foot, three white claws at the front; the foot swings with the stride
+      c.save(); c.translate(dx, 14); c.scale(1.2, 1.2); c.translate(-dx, -14); // the leg 1.2 times as big, about the hip
       const fx = 4 + dx + sg * 3.6, fy = 29.2 + dn - Math.max(0, sg) * 1.8;
       const parts = [[fx - 1.6, 24.2 + dn * 0.6, 8.064, 9.216 + dn * 0.576, 0.2], [fx + 1.4, fy - 0.2, 14.4, 5.616, 0]];
       if (thigh) parts.unshift([0 + dx + sg * 1.2, 14.2, 9.95, 12.5, 0.3]);
       for (const [x, y, rx, ry, rt] of parts) ov(c, x, y, rx, ry, fill, rt, LN);     // thigh, shin and foot with their outlines
       for (const [x, y, rx, ry, rt] of parts) ov(c, x, y, rx - 0.4, ry - 0.4, fill, rt, null);  // then their fills again, so no line runs between them
       if (claws) for (const [k, ky] of [[0, -1.9], [0.8, 0.3], [0.3, 2.4]]) poly(c, [[fx + 13.2 + k, fy + ky - 1.4], [fx + 13.2 + k, fy + ky + 1.4], [fx + 18 + k, fy + ky + 0.7]], '#fbf5e2', 'rgba(90,60,20,.5)');
+      c.restore();
     };
     leg(-6, -a, OD, false, 0, false);                 // the far leg
-    pikaLimb(c, 4, -8, 14.04, 0.85 + sw * 0.5, 4.99, OD, LN);                                                                              // the far arm
+    const armUp = () => { c.translate(0, -2); c.translate(5, -8); c.scale(1.1, 1.1); c.translate(-5, 8); }; // the arms 1.1 times as big about the shoulder, and a little higher
+    c.save(); armUp();
+    pikaLimb(c, 4, -8, 14.04, 0.85 + sw * 0.5, 4.99, OD, LN); c.restore();                                                                              // the far arm
     const body = () => { c.beginPath(); c.moveTo(-4, -13); c.bezierCurveTo(-10, -8, -22, -2, -21.4, 10); c.bezierCurveTo(-21.2, 17.4, -12, 22.6, -2, 22.6); c.lineTo(7.94, 20.28);
       c.bezierCurveTo(13.88, 18.84, 15.14, 10.20, 12.80, 3.90); c.bezierCurveTo(10.64, -0.60, 9.74, -6.90, 12.6, -15); c.bezierCurveTo(15.6, -19.2, 18.6, -22.2, 23.8, -22.8); c.lineTo(26.2, -27); c.lineTo(20.6, -31.4); c.bezierCurveTo(10.4, -30, -4.4, -23, -4, -13); c.closePath(); }; // the body: a long neck rising from a heavy chest and rump
     body(); c.fillStyle = O; c.fill();
@@ -2656,8 +2662,10 @@ function artCharizard(c, x, y, t, flap, pose = IDLE) {
     leg(0, a, O, true, 2.6);                         // the near leg
     wingAt(false);
     c.save(); c.translate(13.6, -27); c.rotate(0.12); c.scale(1.5125, 1.5125); c.translate(-3, 14); czHeadSide(c, O, OL, OD, LN); c.restore();                                                                                                    // the head, redrawn in the style of the front one
+    c.save(); armUp();
     pikaLimb(c, 5, -8, 14.04, 0.85 - sw * 0.5, 5.3, O, LN);                                                                               // the near arm
     { const g = 0.85 - sw * 0.5, hx = 5 + Math.sin(g) * 14.04 + Math.sin(g) * 4.99, hy = -8 + Math.cos(g) * 14.04 + Math.cos(g) * 4.99 - 1.2; for (const k of [-1.3, 0, 1.3]) { const bx = hx + Math.cos(g) * k * 1.5, by = hy - Math.sin(g) * k * 1.5, a = g + 0.52 + k * 0.15, px = Math.cos(a) * 1.1, py = -Math.sin(a) * 1.1; poly(c, [[bx - px, by - py], [bx + px, by + py], [bx + Math.sin(a) * 4.6, by + Math.cos(a) * 4.6]], '#fbf5e2', 'rgba(90,60,20,.5)'); } } // the claws at the end of the hand, turned up 30 degrees
+    c.restore();
   }
   c.restore();
 }
