@@ -396,7 +396,7 @@ function buildCards() {
   cardEls.length = 0;
   NAMES.forEach((name, k) => {
     const el = document.createElement('div'); el.className = 'card';
-    el.style.order = [0, 3, 2, 1, 4, 5, 11, 10, 12, 9, 7, 6, 8][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round), Greninja where Magikarp was, Magikarp where Machamp was, Machamp where Greninja was; only where they sit: the kind numbers stay
+    el.style.order = [0, 3, 2, 1, 4, 6, 11, 10, 12, 9, 7, 5, 8][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round), Greninja where Magikarp was, Magikarp where Machamp was, Machamp where Greninja was; only where they sit: the kind numbers stay
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
     const sm = document.createElement('small'); sm.textContent = BLURB[k];
@@ -536,6 +536,25 @@ function drawCards() {
     c.save(); c.translate(cvs.width / 2, cvs.height / 2 + (k === 2 ? 22 : k === 0 || k === 1 || k === 3 ? 14 : k === 7 || k === 11 ? -2 : 6)); const cs = k === 2 ? 1.6 * 0.8 : k === 9 ? 2.4 * 0.9 * 0.85 * 0.8 * 1.3 : 2.4; c.scale(cs, cs); // the big wings need room; Gengar's tall spikes and ears are drawn smaller
     art(c, k, 0, 0, t, k === 2 && Math.sin(t * 0.8) > 0.2 ? 1 : 0); // Charizard now and then beats its wings hard
     c.restore();
+    if (k === 10) { // Jigglypuff humming: a faint staff above its head that breathes in and out, and notes of the three kinds drifting along it from left to right
+      const w = cvs.width, top = cvs.height * 0.13, gap = 7, pulse = 0.5 + 0.5 * Math.sin(t * 1.3);
+      const wave = (x, n) => Math.sin(x * 0.04 - t * 1.8 + n * 0.12) * 5 + Math.sin(x * 0.017 + t * 0.9) * 3.5; // the whole staff bends and writhes as one: the same wave on every line, a little out of step line to line
+      c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+      for (let n = 0; n < 5; n++) { // five lines, clear in the middle and fading out towards both ends
+        const gr = c.createLinearGradient(8, 0, w - 8, 0);
+        gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, `rgba(255,255,255,${0.14 + 0.2 * pulse})`); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        c.strokeStyle = gr; c.lineWidth = 1.2; c.beginPath();
+        for (let x = 8; x <= w - 8; x += 6) { const y = top + n * gap + wave(x, n); x === 8 ? c.moveTo(x, y) : c.lineTo(x, y); }
+        c.stroke();
+      }
+      for (let n = 0; n < 4; n++) {
+        const ph = (t * 0.16 + n / 4) % 1, x = -14 + ph * (w + 28), y = top + 2 * gap + wave(x, 2) + Math.sin(ph * 9 + n * 1.7) * gap * 0.9; // rides the bending staff, and bobs a little over it
+        c.save(); c.translate(x, y); c.rotate(Math.sin(t * 3 + n) * 0.2); c.globalAlpha = Math.min(1, ph * 6, (1 - ph) * 6);
+        noteGlyph(n % 3, 7, NOTE_COLORS[n % 3], c);
+        c.restore();
+      }
+      c.restore();
+    }
     if (k === 1) { // Snorlax standing about: a few Zs drift up from its head
       c.save(); c.textAlign = 'center'; c.lineJoin = 'round';
       for (let n = 0; n < 3; n++) {
@@ -755,11 +774,12 @@ function artGreninjaFront(c,x,y,t,rp){
       gnOv(c,tx,ty+0.3,1.9*L/5.2,1.25*L/5.2,PAD,s*a); }
     gnOv(c,wx,wy,0.9,0.9,BD,0,null); // joins the fingers to the wrist without a seam
   };
-  c.save();c.translate(x,y+bob);
-  gnOv(c,0,13,3.2,3.6,BD); // pelvis between the thighs
+  c.save();c.translate(x,y+bob+4.1); // legs shorter, the body lower so the feet stay on the ground
+  gnOv(c,0,11.05,2.72,3.06,BD); // pelvis between the thighs, 0.85 as big like the torso
   // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
   for(const s of [-1,1]){
     c.save();c.translate(0,R?Math.sin(ph+(s>0?0:Math.PI))*2.4*mv:0); // the arms swing against the legs
+    c.translate(-s*1.5,0);c.translate(s*8,3);c.scale(0.8,0.8);c.translate(-s*8,-3); // the arms 0.8 as big, about the shoulder
     if(raise&&s===1){ // the right arm held up high, the hand open above the head
       gnLimb(c,[[8,3],[12.6,-3.6]],2.8,2.2,BD); gnLimb(c,[[12.6,-3.6],[12,-13]],2.4,1.1,BD); gnOv(c,12.6,-3.6,2.6,2.6,B,0,null); gnOv(c,12.6,-13.4,1.1,1.1,BD,0,null); webbed(12,-13.6,1,3.8,-1);
       c.restore(); continue;
@@ -782,6 +802,7 @@ function artGreninjaFront(c,x,y,t,rp){
     webbed(s*13.8,16.3,s,3.8);
     c.restore();
   }
+  c.save();c.scale(0.85,0.85); // the torso 0.85 as big, about the neck
   // torso: a barrel chest that bulges at the pecs and narrows to the waist and the crotch; the yellow bib follows the pecs
   c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
   c.moveTo(-6.5,0);c.bezierCurveTo(-8,3,-7,6,-5.2,8);c.lineTo(-3.2,13);c.lineTo(3.2,13);c.lineTo(5.2,8);c.bezierCurveTo(7,6,8,3,6.5,0);c.closePath();c.fill();c.stroke();
@@ -789,24 +810,31 @@ function artGreninjaFront(c,x,y,t,rp){
   c.fillStyle=YL;c.beginPath();
   c.moveTo(0,5);c.quadraticCurveTo(-2,2.3,-4.6,3.4);c.bezierCurveTo(-5.6,6.2,-3.9,8,-2.6,9);c.lineTo(-1.3,12.6);c.lineTo(1.3,12.6);c.lineTo(2.6,9);
   c.bezierCurveTo(3.9,8,5.6,6.2,4.6,3.4);c.quadraticCurveTo(2,2.3,0,5);c.closePath();c.fill();c.stroke();
+  c.restore();
   // legs: thin lower legs ending in webbed three-toed feet, with a yellow mark
-  for(const s of [-1,1]){
-    gnPoly(c,[[s*4.6,19-lift(s)*0.5],[s*7.6,19-lift(s)*0.5],[s*7,25-lift(s)],[s*5,25-lift(s)]],B);
-    webbed(s*5.9,24.4-lift(s),s,5.2); // the foot: same as the hand
+  for(const s of [-1,1]){ c.save();c.translate(-s*1.5,0);c.translate(0,8.6);c.scale(0.95,0.95);c.translate(0,-8.6);
+    gnPoly(c,[[s*4.6,17.8-lift(s)*0.5],[s*7.6,17.8-lift(s)*0.5],[s*7,21.8-lift(s)],[s*5,21.8-lift(s)]],B);
+    webbed(s*5.9,21.2-lift(s),s,5.2); // the foot: same as the hand
+    c.restore();
   }
   // thighs: big round, a light-blue diamond on top and a white round spot on the knee
   for(const s of [-1,1]){
-    gnOv(c,s*5.9,14.6-lift(s)*0.5,3.8,6,B);
+    c.save();c.translate(-s*1.5,0);c.translate(0,8.6);c.scale(0.95,0.95);c.translate(0,-8.6);
+    gnOv(c,s*5.9,13.4-lift(s)*0.5,3.8,4.8,B);
     gnPoly(c,[[s*5.9,10.2],[s*7.7,12.6],[s*5.9,15],[s*4.1,12.6]],LB,null);
-    gnOv(c,s*7.2,19.2-lift(s)*0.7,2.1,2.8,W);
+    gnOv(c,s*7.2,18-lift(s)*0.7,2.1,2.8,W);
+    c.restore();
   }
+  c.save();c.scale(0.85,0.85); // the scarf 0.85 as big
   { // the flung end: a thick tongue that arches out and sags a little at the tip, with a round end
-    const p0=[-7,-2.2],p1=[-14,-5],p2=[-22,-4.4+sw*0.6],p3=[-29,2.6+sw*1.2],N=26,pts=[];
-    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
+    const p0=[-7,-2.2],p1=[-14,-5],p2=[-22,-4.4+Math.sin(t*4.5)*2.2],p3=[-29,2.6+Math.sin(t*4.5-1.1)*4.2],N=26,pts=[];
+    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1]+Math.sin(u*5.5-t*5)*4.5*u-u*u*u*9,3.4-1.1*u]);}
     c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
     c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
     c.fillStyle=RDD;for(const [px,py,r] of pts.slice(0,N-1)){c.beginPath();c.arc(px,py+r*0.55,r*0.4,0,7);c.fill();}
   }
+  c.restore();
+  c.save();c.translate(0,1.8);c.scale(1.26,1.26); // the head 1.26 times as big, grown from the neck
   // the pale yellow: the two ears run down into the cheeks and the mouth, all one piece
   const CH='#f3e6a6';
   gnPoly(c,[[-11.4,-25.5],[-5.2,-12.4],[5.2,-12.4],[11.4,-25.5],[10.8,-13],[9,-6.5],[5,-1.6],[0,-0.6],[-5,-1.6],[-9,-6.5],[-10.8,-13]],CH);
@@ -818,19 +846,22 @@ function artGreninjaFront(c,x,y,t,rp){
   // eyes: a small round dark eye, and a white wedge between it and the nose, pointing at the nose
   for(const s of [-1,1]){
     const ex=s*7.5,ey=-8.5;
+    c.save();c.translate(-s*0.4,-0.8);c.translate(ex,ey);c.scale(1.21,1.21);c.translate(-ex,-ey); // the eye 1.21 times as big
     gnPoly(c,[[s*6.4,-11],[s*1.8,-7.5],[s*6.4,-6]],'#fbfbff');
     c.save();c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.clip(); // the round eye, cut by a slanted lid
     c.fillStyle='#fbfbff';c.fillRect(ex-3,ey-3,6,6);
     gnOv(c,ex,ey+0.2,1.3,1.8,'#f08a9a',0,'#a8405a');
     gnOv(c,ex,ey+0.2,0.5,0.9,'#8a2c46',0,null);
     gnOv(c,ex-s*0.35,ey-0.4,0.3,0.3,'#fff',0,null);
-    c.save();c.translate(ex,ey);c.rotate(-s*20*Math.PI/180);c.fillStyle='#14173f';c.beginPath();c.moveTo(s*4,-5);c.lineTo(s*4,-2.5);c.lineTo(-s*4,0.7);c.lineTo(-s*4,-5);c.closePath();c.fill();c.restore(); // the lid: the upper half, dark blue, high on the outside and low towards the nose
+    c.save();c.translate(ex,ey);c.rotate(0);c.fillStyle='#14173f';c.beginPath();c.moveTo(s*4,-5);c.lineTo(s*4,-3.1);c.lineTo(-s*4,0.1);c.lineTo(-s*4,-5);c.closePath();c.fill();c.restore(); // the lid: the upper half, dark blue, high on the outside and low towards the nose
     c.restore();
     c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.stroke();
+    c.restore();
   }
+  c.restore();
   // scarf: a thick pink tongue round the neck and chin, one end flung out to the side and up
-  gnOv(c,0,0.4,10,3.4,RD);
-  gnPoly(c,[[-2.6,-2.2],[2.6,-2.2],[1,0.4],[-1,0.4]],RDD,null);
+  c.save();c.scale(0.85,0.85); gnOv(c,0,0.4,10,3.4,RD);
+  gnPoly(c,[[-2.6,-2.2],[2.6,-2.2],[1,0.4],[-1,0.4]],RDD,null); c.restore();
   c.restore();
 }
 function artGreninjaBack(c,x,y,t,rp){
@@ -845,11 +876,12 @@ function artGreninjaBack(c,x,y,t,rp){
       gnOv(c,tx,ty+0.3,1.9*L/5.2,1.25*L/5.2,PAD,s*a); }
     gnOv(c,wx,wy,0.9,0.9,BD,0,null); // joins the fingers to the wrist without a seam
   };
-  c.save();c.translate(x,y+bob);
-  gnOv(c,0,13,3.2,3.6,BD); // pelvis between the thighs
+  c.save();c.translate(x,y+bob+4.1); // legs shorter, the body lower so the feet stay on the ground
+  gnOv(c,0,11.05,2.72,3.06,BD); // pelvis between the thighs, 0.85 as big like the torso
   // arms: thick, bent at the elbow (out and down to the elbow, then straighter down), a pointed hand with a yellow stripe
   for(const s of [-1,1]){
     c.save();c.translate(0,R?Math.sin(ph+(s>0?0:Math.PI))*2.4*mv:0);
+    c.translate(-s*1.5,0);c.translate(s*8,3);c.scale(0.8,0.8);c.translate(-s*8,-3); // the arms 0.8 as big, about the shoulder
     if(raise&&s===1){ // the right arm held up high, the hand open above the head
       gnLimb(c,[[8,3],[12.6,-3.6]],2.8,2.2,BD); gnLimb(c,[[12.6,-3.6],[12,-13]],2.4,1.1,BD); gnOv(c,12.6,-3.6,2.6,2.6,B,0,null); gnOv(c,12.6,-13.4,1.1,1.1,BD,0,null); webbed(12,-13.6,1,3.8,-1);
       c.restore(); continue;
@@ -871,30 +903,35 @@ function artGreninjaBack(c,x,y,t,rp){
     webbed(s*13.8,16.3,s,3.8);
     c.restore();
   }
+  c.save();c.scale(0.85,0.85); // the torso 0.85 as big, about the neck
   // torso: a barrel chest that bulges at the pecs and narrows to the waist and the crotch; the yellow bib follows the pecs
   c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
   c.moveTo(-6.5,0);c.bezierCurveTo(-8,3,-7,6,-5.2,8);c.lineTo(-3.2,13);c.lineTo(3.2,13);c.lineTo(5.2,8);c.bezierCurveTo(7,6,8,3,6.5,0);c.closePath();c.fill();c.stroke();
   for(const s of [-1,1]) gnOv(c,s*4.4,4.6,1.6,2.2,'rgba(130,170,240,.4)',s*0.3,null); // the light on the outer pecs
   c.strokeStyle='rgba(15,25,90,.55)';c.lineWidth=0.6;c.lineCap='round';c.beginPath();c.moveTo(0,2.5);c.lineTo(0,12);c.stroke(); // the spine
   for(const s of [-1,1]){ c.beginPath();c.moveTo(s*1,4.6);c.quadraticCurveTo(s*4.2,6,s*5.2,9.4);c.stroke(); } // the shoulder blades
+  c.restore();
   // legs: thin lower legs ending in webbed three-toed feet, with a yellow mark
-  for(const s of [-1,1]){
-    gnPoly(c,[[s*4.6,19-lift(s)*0.5],[s*7.6,19-lift(s)*0.5],[s*7,25-lift(s)],[s*5,25-lift(s)]],B);
-    webbed(s*5.9,24.4-lift(s),s,5.2); // the foot: same as the hand
+  for(const s of [-1,1]){ c.save();c.translate(-s*1.5,0);c.translate(0,8.6);c.scale(0.95,0.95);c.translate(0,-8.6);
+    gnPoly(c,[[s*4.6,17.8-lift(s)*0.5],[s*7.6,17.8-lift(s)*0.5],[s*7,21.8-lift(s)],[s*5,21.8-lift(s)]],B);
+    webbed(s*5.9,21.2-lift(s),s,5.2); // the foot: same as the hand
+    c.restore();
   }
   // thighs: big round, a light-blue diamond on top and a white round spot on the knee
   for(const s of [-1,1]){
-    gnOv(c,s*5.9,14.6-lift(s)*0.5,3.8,6,B);
+    c.save();c.translate(0,8.6);c.scale(0.95,0.95);c.translate(0,-8.6);gnOv(c,(s*5.9)-s*1.5,13.4-lift(s)*0.5,3.8,4.8,B);c.restore();
   }
+  c.save();c.scale(0.85,0.85); // the scarf 0.85 as big
   { // the flung end: a thick tongue that arches out and sags a little at the tip, with a round end
-    const p0=[7,-2.2],p1=[14,-5],p2=[22,-4.4+sw*0.6],p3=[29,2.6+sw*1.2],N=26,pts=[];
-    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
+    const p0=[7,-2.2],p1=[14,-5],p2=[22,-4.4+Math.sin(t*4.5)*2.2],p3=[29,2.6+Math.sin(t*4.5-1.1)*4.2],N=26,pts=[];
+    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1]+Math.sin(u*5.5-t*5)*4.5*u-u*u*u*9,3.4-1.1*u]);}
     c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
     c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
     c.fillStyle=RDD;for(const [px,py,r] of pts.slice(0,N-1)){c.beginPath();c.arc(px,py+r*0.55,r*0.4,0,7);c.fill();}
   }
+  c.restore();
   // scarf: the ring round the neck, then the head over it
-  c.save();c.translate(0,2.6);
+  c.save();c.translate(0,4.4);c.scale(1.26,1.26); // the head 1.26 times as big, grown from the neck
   // the back of the head: pale ears from behind, sky-blue between them, a blue skull with a dark ridge down the middle
   const CH='#f3e6a6';
   gnPoly(c,[[-11.4,-25.5],[-5.2,-12.4],[5.2,-12.4],[11.4,-25.5],[10.8,-13],[9.4,-7.4],[0,-6],[-9.4,-7.4],[-10.8,-13]],CH);
@@ -903,17 +940,18 @@ function artGreninjaBack(c,x,y,t,rp){
   gnPoly(c,[[-2.1,-16.8],[0,-23],[2.1,-16.8],[1.3,-3.6],[-1.3,-3.6]],BD); // the ridge, from the top of the crest down the back of the head
   for(const s of [-1,1]){ c.save();c.beginPath();c.rect(-12,-25.8,24,45);c.clip(); c.strokeStyle=B;c.lineWidth=1.1;c.lineCap='butt';c.beginPath();c.moveTo(s*5.4,-12.4);c.lineTo(s*11.6,-25.8);c.stroke();c.restore(); }
   c.restore();
-  gnOv(c,0,0.4,10,3.4,RD); // the ring of the scarf over the lower part of the head
+  c.save();c.scale(0.85,0.85); gnOv(c,0,0.4,10,3.4,RD); c.restore(); // the ring of the scarf over the lower part of the head
   c.restore();
 }
 function artGreninjaSide(c,x,y,t,rp){ // facing right
   const B='#2c40b4',BD='#1a2788',SD='#141d6a',LB='#6f9be8',YL='#f3d968',CH='#f3e6a6',CHD='#d9cb8a',RD='#e8707c',RDD='#c9525f',W='#fbfbff';
   const raise=rp&&rp.raise,R=rp&&rp.mv>0.05?rp:null,ph=R?R.ph:0,mv=R?R.mv:0,sw=Math.sin(t*2.2), bob=R?-Math.abs(Math.sin(ph))*1.6*mv:sw*0.5;
-  const leg=(phi,dark)=>{ // a running leg: the thigh swings forward and back, the shin folds up behind on the way forward
-    const a=Math.sin(phi)*1.0*mv,k=Math.max(0,-Math.cos(phi))*1.5*mv,hx=1.4,hy=15.6,kx=hx+Math.sin(a)*6.4,ky=hy+Math.cos(a)*5.2,fa=a-k,fx=kx+Math.sin(fa)*6,fy=ky+Math.cos(fa)*6;
-    gnOv(c,(hx+kx)/2,(hy+ky)/2,6,3.6,dark?SD:B,Math.PI/2-a);
+  const leg=(phi,dark)=>{ c.save();c.translate(1.4,15.6);c.scale(0.95,0.95);c.translate(-1.4,-15.6); // a running leg: the thigh swings forward and back, the shin folds up behind on the way forward
+    const a=Math.sin(phi)*1.0*mv,k=Math.max(0,-Math.cos(phi))*1.5*mv,hx=1.4,hy=15.6,kx=hx+Math.sin(a)*5.12,ky=hy+Math.cos(a)*3.52,fa=a-k,fx=kx+Math.sin(fa)*6,fy=ky+Math.cos(fa)*4.8;
+    gnOv(c,(hx+kx)/2,(hy+ky)/2,4.8,3.6,dark?SD:B,Math.PI/2-a);
     limb([[kx,ky],[fx,fy]],1.7,1.1,dark?SD:B); fan(fx,fy+0.1,0.1+fa*-0.4,5,0.6,dark);
     if(!dark){ gnOv(c,kx+0.8,ky,1.9,2.4,W,0.3); }
+    c.restore();
   };
   const fan=(wx,wy,ang,L,spread,dark)=>{ // three thin fingers/toes fanning round the angle ang (0 = right, y down), a round pad on each tip, pale webbing between
     const PAD=dark?'#605d9c':'#7d79bf',WEB=dark?'#d9cf9c':'#fff6c9',angs=[-spread,0,spread],tip=(a,k=1)=>[wx+Math.cos(ang+a)*L*k,wy+Math.sin(ang+a)*L*k];
@@ -929,34 +967,43 @@ function artGreninjaSide(c,x,y,t,rp){ // facing right
       L.push([p[0]-dy/l*w,p[1]+dx/l*w]);R.push([p[0]+dy/l*w,p[1]-dx/l*w]); }
     gnPoly(c,L.concat(R.reverse()),fill);
   };
-  c.save();c.translate(x,y+bob);
+  c.save();c.translate(x,y+bob+4.5); // legs shorter, the body lower so the feet stay on the ground
   if(R){c.translate(0,11);c.rotate(0.16*mv);c.translate(0,-11);} // leaning into the run
   // the far arm and the far leg, darker and a little behind
   if(R){ const aa=Math.sin(ph)*1.1*mv; // the far arm swings opposite the near one
-    limb([[-1,4],[-1+Math.sin(aa)*4,4+Math.cos(aa)*7],[-1+Math.sin(aa)*5+Math.cos(aa)*3,4+Math.cos(aa)*7+Math.sin(aa)*-4+4]],1.5,0.8,SD); leg(ph+Math.PI,true); }
+    c.save();c.translate(-1,4);c.scale(0.8,0.8);c.translate(1,-4);
+    limb([[-1,4],[-1+Math.sin(aa)*4,4+Math.cos(aa)*7],[-1+Math.sin(aa)*5+Math.cos(aa)*3,4+Math.cos(aa)*7+Math.sin(aa)*-4+4]],1.5,0.8,SD); c.restore(); leg(ph+Math.PI,true); }
   else {
-  limb([[-1,4],[1,11],[4.2,16]],1.5,0.8,SD); fan(4.4,16.2,1.25,3.4,0.6,true);
+  c.save();c.translate(-1,4);c.scale(0.8,0.8);c.translate(1,-4);
+  limb([[-1,4],[1,11],[4.2,16]],1.5,0.8,SD); fan(4.4,16.2,1.25,3.4,0.6,true); c.restore();
+  c.save();c.translate(1.4,15.6);c.scale(0.95,0.95);c.translate(-1.4,-15.6);
   gnPoly(c,[[-1,12],[-3,18],[-5,20.5],[-1,20]],SD,null);
-  gnOv(c,-2.6,15.8,5.6,3.4,SD,0.95);
-  limb([[0.6,19.5],[-2.4,23.6],[-5.2,26.6]],1.6,1.0,SD); fan(-5,26.7,0.1,5,0.55,true); }
+  gnOv(c,-3.25,14.9,4.48,3.4,SD,0.95);
+  limb([[-0.7,17.7],[-3.7,20.8],[-6.5,22.8]],1.6,1.0,SD); fan(-6.3,22.9,0.1,5,0.55,true); c.restore(); }
   // the scarf's flung end streaming behind
-  { const p0=[-2,-2],p1=[-9,-6+mv*1.5],p2=[-17-mv*3,-5.4+sw*0.6-mv*2.5+(R?Math.sin(ph*2)*1.2:0)],p3=[-25-mv*6,0.6+sw*1.2-mv*6+(R?Math.sin(ph*2+1)*1.8:0)],N=26,pts=[];
-    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1],3.4-1.1*u]);}
+  c.save();c.scale(0.85,0.85); // the scarf 0.85 as big
+  { const p0=[-2,-2],p1=[-9,-6+mv*1.5],p2=[-17-mv*3,-5.4+Math.sin(t*4.5)*2.2-mv*2.5+(R?Math.sin(ph*2)*1.2:0)],p3=[-25-mv*6,0.6+Math.sin(t*4.5-1.1)*4.2-mv*6+(R?Math.sin(ph*2+1)*1.8:0)],N=26,pts=[];
+    for(let i=0;i<=N;i++){const u=i/N,v=1-u;pts.push([v*v*v*p0[0]+3*v*v*u*p1[0]+3*v*u*u*p2[0]+u*u*u*p3[0],v*v*v*p0[1]+3*v*v*u*p1[1]+3*v*u*u*p2[1]+u*u*u*p3[1]+Math.sin(u*5.5-t*5)*4.5*u-u*u*u*9,3.4-1.1*u]);}
     c.fillStyle=GN_OUT;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r+0.7,0,7);c.fill();}
     c.fillStyle=RD;for(const [px,py,r] of pts){c.beginPath();c.arc(px,py,r,0,7);c.fill();}
     c.fillStyle=RDD;for(const [px,py,r] of pts.slice(0,N-1)){c.beginPath();c.arc(px,py+r*0.55,r*0.4,0,7);c.fill();} }
+  c.restore();
+  c.save();c.scale(0.85,0.85); // the torso 0.85 as big, about the neck
   // torso: leaning forward, a round back and a yellow chest at the front
   c.fillStyle=B;c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.lineJoin='round';c.beginPath();
   c.moveTo(-1,0);c.bezierCurveTo(-7.5,1,-8,8,-4,12.6);c.lineTo(2.6,13.4);c.bezierCurveTo(5.6,9.4,7.6,5,4.8,0);c.closePath();c.fill();c.stroke();
   c.fillStyle=YL;c.beginPath();c.moveTo(4.6,1.6);c.bezierCurveTo(6.6,5,5.4,8.6,2.8,12.6);c.lineTo(0.4,12.8);c.bezierCurveTo(2.4,9,3.2,5,2.2,2);c.closePath();c.fill();c.stroke();
+  c.restore();
   // the near leg: a big thigh forward, the knee spot, the shin back, the foot flat
   if(R){ leg(ph,false); gnPoly(c,[[-0.4,12.6],[1.6,13.6],[0.6,16.4],[-1.4,15.4]],LB,null); }
   else {
-  limb([[4.8,19],[1.6,23.4],[-1.8,26.6]],1.9,1.2,B); fan(-1.6,26.7,0.1,5.2,0.6,false);
-  gnOv(c,1.2,15.6,6.4,3.9,B,0.95);
+  c.save();c.translate(1.4,15.6);c.scale(0.95,0.95);c.translate(-1.4,-15.6);
+  limb([[3.4,16.9],[0.2,20.3],[-3.2,22.5]],1.9,1.2,B); fan(-3,22.6,0.1,5.2,0.6,false);
+  gnOv(c,0.46,14.56,5.12,3.9,B,0.95);
   gnPoly(c,[[-0.4,12.6],[1.6,13.6],[0.6,16.4],[-1.4,15.4]],LB,null);
-  gnOv(c,4.8,19.4,1.9,2.4,W,0.3); }
+  gnOv(c,3.4,17.3,1.9,2.4,W,0.3); c.restore(); }
   c.save(); if(raise){c.translate(2,3.6);c.rotate(-2.7);c.translate(-2,-3.6);} else if(R){c.translate(2,3.6);c.rotate(-Math.sin(ph)*0.9*mv);c.translate(-2,-3.6);}
+  c.translate(2,3.6);c.scale(0.8,0.8);c.translate(-2,-3.6); // the arm 0.8 as big, about the shoulder
   // the near arm, hanging forward: a muscle, an elbow with its spot, a tapered forearm, the hand
   { const sx=2,sy=3.6,ex=3.4,ey=11,dx=ex-sx,dy=ey-sy,l=Math.hypot(dx,dy);let nx=-dy/l,ny=dx/l;if(nx<0){nx=-nx;ny=-ny;} // the swell is on the front
     const out=[],inn=[];for(let i=0;i<=14;i++){const u=i/14,k=Math.sin(Math.PI*u),px=sx+dx*u,py=sy+dy*u,bw=1.0+0.7*(1-u);out.push([px+nx*(bw+1.0*k),py+ny*(bw+1.0*k)]);inn.push([px-nx*(bw-0.1+0.3*k),py-ny*(bw-0.1+0.3*k)]);}
@@ -967,7 +1014,7 @@ function artGreninjaSide(c,x,y,t,rp){ // facing right
   gnOv(c,2.4,10.4,0.95,1.35,W,0.4,null);
   gnOv(c,7.4,15.6,1.1,1.1,BD,0,null); fan(7.4,15.8,1.2,3.8,0.6,false);
   c.restore();
-  c.save();c.translate(-1.2,2.2);
+  c.save();c.translate(-1.2,4);c.scale(1.26,1.26); // the head 1.26 times as big, grown from the neck
   // the head: a snout to the right, the pale ear sweeping up and back, a dark crest, the eye and the wedge
     gnPoly(c,[[3.6,-13.8],[-4.5,-12.6],[-11.2,-27]],CH);
     gnPoly(c,[[3.6,-13.8],[-4.5,-12.6],[-6,-8],[-3,-3.6],[3,-1.6],[9.5,-3.6],[11.6,-7.4],[10,-10.4]],CH);
@@ -975,14 +1022,15 @@ function artGreninjaSide(c,x,y,t,rp){ // facing right
   gnPoly(c,[[9.6,-10.4],[3.6,-15.4],[-3.4,-21],[-1.8,-14.4],[3,-12.4]],BD); // the crest as a fin from the nose up and back
   c.save();c.beginPath();c.rect(-14,-30,30,40);c.clip();c.strokeStyle=B;c.lineWidth=1.1;c.lineCap='butt';c.beginPath();c.moveTo(3.4,-13.6);c.lineTo(-11,-27);c.stroke();c.restore(); // the blue edge of the ear
   { const ex=4.8,ey=-9.2;
+    c.save();c.translate(0,-0.8);c.translate(ex,ey);c.scale(1.21,1.21);c.translate(-ex,-ey); // the eye 1.21 times as big
     gnPoly(c,[[6.6,-10.8],[11,-8.4],[6.6,-6.8]],W);
     c.save();c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.clip();
     c.fillStyle=W;c.fillRect(ex-3,ey-3,6,6);gnOv(c,ex+0.4,ey+0.2,1.3,1.8,'#f08a9a',0,'#a8405a');gnOv(c,ex+0.4,ey+0.2,0.5,0.9,'#8a2c46',0,null);gnOv(c,ex+0.1,ey-0.4,0.3,0.3,'#fff',0,null);
-    c.save();c.translate(ex,ey);c.rotate(20*Math.PI/180);c.fillStyle='#14173f';c.beginPath();c.moveTo(-4,-5);c.lineTo(-4,-2.5);c.lineTo(4,0.7);c.lineTo(4,-5);c.closePath();c.fill();c.restore();
-    c.restore();c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.stroke(); }
+    c.save();c.translate(ex,ey);c.rotate(0);c.fillStyle='#14173f';c.beginPath();c.moveTo(-4,-5);c.lineTo(-4,-3.1);c.lineTo(4,0.1);c.lineTo(4,-5);c.closePath();c.fill();c.restore();
+    c.restore();c.strokeStyle=GN_OUT;c.lineWidth=0.7;c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.stroke(); c.restore(); }
   c.restore();
   // the scarf round the neck
-  gnOv(c,0.8,0.8,6.8,3,RD,0);
+  c.save();c.scale(0.85,0.85); gnOv(c,0.8,0.8,6.8,3,RD,0); c.restore();
   c.restore();
 }
 
@@ -3919,27 +3967,27 @@ function drawSlapPalm(p, d) {
 // ---- Jigglypuff's Sing: three kinds of note (the cast sends them out in turn), the marks they leave over a foe's head, and the sleep ----
 const NOTE_COLORS = ['#ff6fa8', '#43c6ee', '#ffc531'];
 // one music note drawn about (0, 0) in units of `r`: kind 0 a quaver with its flag, 1 a pair joined by a beam, 2 a heart-headed note with a spark
-function noteGlyph(kind, r, col) {
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+function noteGlyph(kind, r, col, g = ctx) { // ctx: the canvas to draw on (the arena's by default; the pick cards pass their own)
+  g.lineJoin = 'round'; g.lineCap = 'round';
   const pass = (c, w) => { // the whole note once, in colour `c` with strokes `w` wide (first a dark wide one for the outline, then the colour)
-    ctx.strokeStyle = c; ctx.fillStyle = c; ctx.lineWidth = w;
+    g.strokeStyle = c; g.fillStyle = c; g.lineWidth = w;
     const head = (x, y, heart) => {
-      ctx.beginPath();
-      if (heart) { const s = r * 0.62; ctx.moveTo(x, y + s * 0.9); ctx.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.6, y - s * 1.1, x, y - s * 0.35); ctx.bezierCurveTo(x + s * 0.6, y - s * 1.1, x + s * 1.5, y - s * 0.1, x, y + s * 0.9); }
-      else ctx.ellipse(x, y, r * 0.62, r * 0.46, -0.45, 0, 7);
-      ctx.fill(); ctx.stroke();
+      g.beginPath();
+      if (heart) { const s = r * 0.62; g.moveTo(x, y + s * 0.9); g.bezierCurveTo(x - s * 1.5, y - s * 0.1, x - s * 0.6, y - s * 1.1, x, y - s * 0.35); g.bezierCurveTo(x + s * 0.6, y - s * 1.1, x + s * 1.5, y - s * 0.1, x, y + s * 0.9); }
+      else g.ellipse(x, y, r * 0.62, r * 0.46, -0.45, 0, 7);
+      g.fill(); g.stroke();
     };
-    ctx.beginPath();
-    if (kind === 0) { ctx.moveTo(r * 0.45, r * 0.55); ctx.lineTo(r * 0.45, -r * 1.2); ctx.quadraticCurveTo(r * 1.5, -r * 0.8, r * 1.0, r * 0.1); ctx.stroke(); head(-r * 0.1, r * 0.75, false); }
-    else if (kind === 1) { ctx.moveTo(-r * 0.7, r * 0.5); ctx.lineTo(-r * 0.7, -r * 1.1); ctx.lineTo(r * 0.95, -r * 1.35); ctx.lineTo(r * 0.95, r * 0.35); ctx.moveTo(-r * 0.7, -r * 0.55); ctx.lineTo(r * 0.95, -r * 0.8); ctx.stroke(); head(-r * 1.25, r * 0.7, false); head(r * 0.4, r * 0.55, false); }
-    else { ctx.moveTo(r * 0.55, r * 0.4); ctx.lineTo(r * 0.55, -r * 1.25); ctx.stroke(); head(0, r * 0.65, true); }
+    g.beginPath();
+    if (kind === 0) { g.moveTo(r * 0.45, r * 0.55); g.lineTo(r * 0.45, -r * 1.2); g.quadraticCurveTo(r * 1.5, -r * 0.8, r * 1.0, r * 0.1); g.stroke(); head(-r * 0.1, r * 0.75, false); }
+    else if (kind === 1) { g.moveTo(-r * 0.7, r * 0.5); g.lineTo(-r * 0.7, -r * 1.1); g.lineTo(r * 0.95, -r * 1.35); g.lineTo(r * 0.95, r * 0.35); g.moveTo(-r * 0.7, -r * 0.55); g.lineTo(r * 0.95, -r * 0.8); g.stroke(); head(-r * 1.25, r * 0.7, false); head(r * 0.4, r * 0.55, false); }
+    else { g.moveTo(r * 0.55, r * 0.4); g.lineTo(r * 0.55, -r * 1.25); g.stroke(); head(0, r * 0.65, true); }
   };
   pass('rgba(40,20,40,.92)', r * 0.62);
   pass(col, r * 0.3);
-  ctx.fillStyle = '#fff'; // a shine on the head
-  if (kind === 1) { ctx.beginPath(); ctx.ellipse(-r * 1.4, r * 0.55, r * 0.14, r * 0.1, -0.45, 0, 7); ctx.fill(); }
-  else { ctx.beginPath(); ctx.ellipse(kind === 2 ? -r * 0.25 : -r * 0.3, r * 0.6, r * 0.14, r * 0.1, -0.45, 0, 7); ctx.fill(); }
-  if (kind === 2) { ctx.beginPath(); ctx.arc(r * 1.05, -r * 1.2, r * 0.22, 0, 7); ctx.fill(); }
+  g.fillStyle = '#fff'; // a shine on the head
+  if (kind === 1) { g.beginPath(); g.ellipse(-r * 1.4, r * 0.55, r * 0.14, r * 0.1, -0.45, 0, 7); g.fill(); }
+  else { g.beginPath(); g.ellipse(kind === 2 ? -r * 0.25 : -r * 0.3, r * 0.6, r * 0.14, r * 0.1, -0.45, 0, 7); g.fill(); }
+  if (kind === 2) { g.beginPath(); g.arc(r * 1.05, -r * 1.2, r * 0.22, 0, 7); g.fill(); }
 }
 function drawNote(b) {
   const t = performance.now() / 1000, r = singCfg.radius * singCfg.scale * 1.15, kind = (b.ix || 0) % 3, col = NOTE_COLORS[kind];
