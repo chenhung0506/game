@@ -1108,27 +1108,42 @@ function artEevee(c, x, y, t, pose) {
     c.restore(); c.beginPath(); shape(); c.closePath(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke();
     c.restore();
   };
-  const ear = (ex, ey, rot, hd, inner = true) => { // a tall pointed ear, dark inside; narrow where it meets the head and running down into it. The fur fill covers the head outline where they join, and the outline and the dark inside are only drawn outside the head (hd = a function that draws the head outline), so there is no line at the join
+  const ear = (ex, ey, rot, hd, inner = true, k = 1, over = false) => { // a tall pointed ear, dark inside; narrow where it meets the head and running down into it. The fur fill covers the head outline where they join, and the outline and the dark inside are only drawn outside the head (hd = a function that draws the head outline), so there is no line at the join
     const side = () => { c.moveTo(-2.8, 5); c.arcTo(-6.2, -7.5, 0.8, -21, 5); c.lineTo(0.8, -21); c.arcTo(6.6, -7.5, 3.2, 5, 5); c.lineTo(3.2, 5); }; // a diamond: widest in the middle, narrow at the head and at the tip
-    c.save(); c.translate(ex, ey); c.rotate(rot); c.beginPath(); side(); c.closePath(); c.fillStyle = F; c.fill(); c.restore();
-    c.save(); c.beginPath(); c.rect(-200, -200, 400, 400); hd(); c.closePath(); c.clip('evenodd');
-    c.translate(ex, ey); c.rotate(rot);
-    c.beginPath(); side(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke(); // only the two sides are outlined
-    if (inner) {
+    const darks = () => {
       path(() => { c.moveTo(0, 6); c.lineTo(-3.8, -5.5); c.lineTo(0.7, -17); c.lineTo(4, -5.5); }, EIN, null);
       path(() => { c.moveTo(0.3, 6); c.lineTo(-2, -4.5); c.lineTo(0.9, -12.5); c.lineTo(2.6, -4.5); }, EDK, null);
-    }
+    };
+    c.save(); c.translate(ex, ey); c.rotate(rot); c.scale(k, k); c.beginPath(); side(); c.closePath(); c.fillStyle = F; c.fill(); c.restore();
+    c.save(); c.beginPath(); c.rect(-200, -200, 400, 400); hd(); c.closePath(); c.clip('evenodd');
+    c.translate(ex, ey); c.rotate(rot); c.scale(k, k);
+    c.beginPath(); side(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5 / k; c.lineJoin = 'round'; c.stroke(); // only the two sides are outlined
+    if (inner && !over) darks();
     c.restore();
+    if (inner && over) { // the dark inside reaches a little way over the head (a band along the head outline); the head, shrunk about its middle, still covers the rest of it, so the front end of the dark part is hidden
+      c.save(); c.beginPath(); c.rect(-200, -200, 400, 400);
+      c.save(); c.translate(6, -3.5); c.scale(over, over); c.translate(-6, 3.5); hd(); c.restore();
+      c.clip('evenodd'); c.translate(ex, ey); c.rotate(rot); c.scale(k, k); darks(); c.restore();
+    }
   };
-  const eye = (ex, ey, r, lookX = 0) => { // a big glossy eye: dark rim, a purple-maroon iris that is lighter at the bottom, a big highlight on top and a small one below
-    c.save(); c.translate(ex, ey); c.scale(1, blink * 1.18); // the eye is drawn 1.18 times as tall
-    ov(c, 0, 0, r, r * 1.22, '#241017', 0, null);
-    c.save(); c.beginPath(); c.ellipse(0, 0, r * 0.93, r * 1.15, 0, 0, 7); c.clip();
+  const eye = (ex, ey, r, lookX = 0, m = 1) => { // a big glossy eye: dark rim, a purple-maroon iris that is lighter at the bottom, a big highlight on top and a small one below
+    c.save(); c.translate(ex, ey); c.scale(m, blink * 1.18); // the eye is drawn 1.18 times as tall; m = -1 mirrors it (the right eye is the one that is drawn by hand)
+    const egg = (rx, ry) => { rx *= 0.94; // narrower. one closed curve of four smooth bezier arcs: a slightly pointed top, a wide round bottom (the right eye is the hand-drawn one; the left eye is its mirror)
+      const T = [-0.12 * rx, -ry], R = [0.92 * rx, 0.14 * ry], B = [-0.02 * rx, 0.93 * ry], L = [-1.02 * rx, 0.1 * ry];
+      c.save(); c.rotate(-10 * Math.PI / 180); // the outline is turned 10 degrees anticlockwise (the left eye, being mirrored, turns the other way); what is inside the eye is not
+      c.beginPath(); c.moveTo(T[0], T[1]);
+      c.bezierCurveTo(T[0] + 0.43 * rx, T[1], R[0], R[1] - 0.62 * (R[1] - T[1]), R[0], R[1]);
+      c.bezierCurveTo(R[0], R[1] + 0.58 * (B[1] - R[1]), B[0] + 0.62 * (R[0] - B[0]), B[1], B[0], B[1]);
+      c.bezierCurveTo(B[0] - 0.62 * (B[0] - L[0]), B[1], L[0], L[1] + 0.58 * (B[1] - L[1]), L[0], L[1]);
+      c.bezierCurveTo(L[0], L[1] - 0.72 * (L[1] - T[1]), T[0] - 0.36 * rx, T[1], T[0], T[1]); c.closePath(); c.restore();
+    };
+    egg(r, r * 1.22); c.fillStyle = '#241017'; c.fill();
+    c.save(); egg(r * 0.93, r * 1.15); c.clip();
     const g = c.createLinearGradient(0, -r * 1.1, 0, r * 1.2); g.addColorStop(0, '#2a1019'); g.addColorStop(0.45, '#5b1f36'); g.addColorStop(1, '#a8506a');
     c.fillStyle = g; c.fillRect(-r, -r * 1.3, r * 2, r * 2.6);
     ov(c, lookX, -r * 0.05, r * 0.42, r * 0.62, '#12060b', 0, null); // pupil
     c.restore();
-    ov(c, lookX - r * 0.28, -r * 0.45, r * 0.42, r * 0.46, '#fff', 0, null);
+    ov(c, lookX - r * 0.28, -r * 0.6, r * 0.38, r * 0.46, '#fff', 15 * Math.PI / 180, null); // the big highlight: turned 15 degrees clockwise, a little higher
     ov(c, lookX + r * 0.34, r * 0.5, r * 0.2, r * 0.2, '#ffe9f1', 0, null);
     ov(c, lookX + r * 0.42, -r * 0.2, r * 0.1, r * 0.1, '#fff', 0, null);
     c.restore();
@@ -1177,7 +1192,7 @@ function artEevee(c, x, y, t, pose) {
     ear(-8.6, -9.5, -0.84 + twitch, headF, !back); ear(8.6, -9.5, 0.84, headF, !back); // turned out 30 degrees
     if (!back) {
       c.fillStyle = FD; c.beginPath(); c.moveTo(-3.2, -15.2); c.lineTo(-1, -12.4); c.lineTo(0.6, -15.8); c.lineTo(2.6, -12.6); c.lineTo(4.6, -15.2); c.quadraticCurveTo(0, -14, -3.2, -15.2); c.fill(); // the little fur tuft on the forehead
-      eye(-5.4, -2.6, 3, 0.1); eye(5.4, -2.6, 3, -0.1);
+      eye(-5.4, -2.6, 3, -0.1, -1); eye(5.4, -2.6, 3, -0.1);
       c.strokeStyle = '#3a2418'; c.lineWidth = 0.7; c.lineCap = 'round';
       for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 6.6, -9.8); c.quadraticCurveTo(sx * 6.2, -8.9, sx * 5.2, -8.2); c.stroke(); } // the eyebrows: a short slanted tick above the inner corner of each eye, as in the picture
       ov(c, 0, 2.6, 0.375, 0.27, '#2a1510', 0, null); // nose, 30% of its first size
@@ -1198,11 +1213,11 @@ function artEevee(c, x, y, t, pose) {
     ov(c, -1, 8.5, 12.5, 7.8, F, -0.04 * mv); // body
     ruff(8, 5.6, 10.5, 5.8, 5);
     ov(c, 6, -3.5, 10.8, 9.4, F); // head
-    ear(-1.5, -9.5, -0.97 + twitch, sideHeadF, false); ear(7.5, -10.5, 0.62 + twitch * 0.5, sideHeadF, true);
+    ear(2, -9.5, -0.97 + twitch, sideHeadF, false); ear(5.5, -9.7, -0.62 + 10 * Math.PI / 180 - twitch * 0.5, sideHeadF, true, 1.2, 0.8); // both ears moved towards the middle of the top of the head; the ear with the dark inside is drawn last, so all of its layers cover the other ear
     ov(c, 15.2, -1.2, 4.1, 3.4, F); // muzzle
     ov(c, 19.2, -1.2, 0.35, 0.27, '#2a1510', 0, null);
-    eye(11.2, -2.6, 3);
-    c.strokeStyle = '#3a2418'; c.lineWidth = 0.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(13.4, -9.8); c.quadraticCurveTo(12.8, -8.9, 11.6, -8.2); c.stroke(); // the eyebrow
+    eye(12.4, -5, 3);
+    c.strokeStyle = '#3a2418'; c.lineWidth = 0.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(14.6, -12.2); c.quadraticCurveTo(14, -11.3, 12.8, -10.6); c.stroke(); // the eyebrow
     c.strokeStyle = '#3a1a1a'; c.beginPath(); c.moveTo(18.2, 1.6); c.quadraticCurveTo(15.8, 4.4, 12.8, 3); c.stroke(); // smile
     for (const [lx, l] of [[-7.5, up(-a)], [8.5, up(a)]]) { ov(c, lx, 17 - l * 2, 3.1, 5.2, F); ov(c, lx + 0.7, 21.2 - l * 2, 3.6, 1.8, FD); } // near legs
   }
