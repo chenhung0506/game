@@ -1248,17 +1248,17 @@ function artSnorlaxLying(c, x, y, t, pose) {
     c.restore();
   }
   c.fillStyle = D; c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); // the body: one smooth outline bowing outwards, widest a little below the middle
-  c.moveTo(0, -14.5); c.bezierCurveTo(16.5, -14.5, 29.5, -5, 29.5, 7); c.bezierCurveTo(29.5, 14.5, 22, 20.5, 11, 20.8); c.bezierCurveTo(5, 21.2, -5, 21.2, -11, 20.8); c.bezierCurveTo(-22, 20.5, -29.5, 14.5, -29.5, 7); c.bezierCurveTo(-29.5, -5, -16.5, -14.5, 0, -14.5); c.closePath(); c.fill(); c.stroke();
+  c.moveTo(0, -17.5); c.bezierCurveTo(16.5, -17.5, 29.5, -6, 29.5, 7); c.bezierCurveTo(29.5, 14.5, 22, 20.5, 11, 20.8); c.bezierCurveTo(5, 21.2, -5, 21.2, -11, 20.8); c.bezierCurveTo(-22, 20.5, -29.5, 14.5, -29.5, 7); c.bezierCurveTo(-29.5, -6, -16.5, -17.5, 0, -17.5); c.closePath(); c.fill(); c.stroke();
   // a wide dark mound over the arms, the back of the head and the shoulders hidden behind the belly
-  c.save(); c.translate(0, 2); c.scale(br, br); c.translate(0, -2); c.translate(0, -14.5); c.scale(0.935, 0.85); c.translate(0, 14.5); // the belly, at 0.85 of its size and still flush with the top of the body, lies over the arms and rises and falls with the breath
+  c.save(); c.translate(0, 2); c.scale(br, br); c.translate(0, -2); c.translate(0, -17.5); c.scale(0.982, 0.85); c.translate(0, 17.5); // the belly, at 0.85 of its size and still flush with the top of the body, lies over the arms and rises and falls with the breath
   c.fillStyle = C; c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.beginPath(); // its top follows the top of the body; its lower edge is high and bows upwards in the middle
-  c.moveTo(-22.5, -1); c.bezierCurveTo(-22.5, -9, -13, -14.5, 0, -14.5); c.bezierCurveTo(13, -14.5, 22.5, -9, 22.5, -1);
+  c.moveTo(-22.5, -1); c.bezierCurveTo(-22.5, -10.5, -13, -17.5, 0, -17.5); c.bezierCurveTo(13, -17.5, 22.5, -10.5, 22.5, -1);
   c.bezierCurveTo(22.5, 4.5, 18.5, 8.8, 11, 7.4); c.bezierCurveTo(5, 2.4, -5, 2.4, -11, 7.4); c.bezierCurveTo(-18.5, 8.8, -22.5, 4.5, -22.5, -1); c.closePath(); c.fill(); c.stroke();
   c.restore();
   for (const m of [-1, 1]) { // only the soles show: 1.2 times bigger and raised, the pad towards the middle and the claws on the outer edge pointing outwards
-    c.save(); c.translate(m * 17.5, 13.4); c.scale(1.32, 1.32); // the sole is raised 3; the claws below stay where they were
+    c.save(); c.translate(m * 17.5, 15.4); c.scale(1.32, 1.32); // the sole is raised 3; the claws below stay where they were
     ov(c, 0, 0, 8.4, 7, C); ov(c, -m * 2, 2.2, 3.68, 3.44, PAD, 0, null);
-    c.restore(); c.save(); c.translate(m * 17.5, 16.7); c.scale(1.32, 1.32);
+    c.restore(); c.save(); c.translate(m * 17.5, 18.7); c.scale(1.32, 1.32);
     claw(m * 6.5, -1.8, m * 1.35, 4.6); claw(m * 5.2, -4.4, m * 0.95, 4.8); claw(m * 2.7, -6, m * 0.5, 4.8);
     c.restore();
   }
