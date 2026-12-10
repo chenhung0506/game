@@ -538,9 +538,9 @@ function drawCards() {
       const P = 8, u = t % P, s = Math.min(Math.max((u - 4) / 2.6, 0), 1), e = s < 0.5 ? 2 * s * s : 1 - 2 * (1 - s) * (1 - s), near = Math.sin(Math.PI * s);
       if (u > 4 && u < 6.6) { c.save(); c.translate(0, 22); c.scale(1 + 0.14 * near, 1 + 0.14 * near); c.translate(0, -22 + near * 4); art(c, k, 0, 0, t, 0, { ...IDLE, gr: { ang: 0, fwd: e * Math.PI * 6, sp: near * 0.6 } }); c.restore(); } else art(c, k, 0, 0, t, 0);
     } else if (k === 9) { // Gengar idles, then sinks into its shadow like Shadow Sneak, ripples about under the ground, and hops back out
-      const P = 9.6, u = t % P, sink = (u - 4.2) / 1.8, rise = (u - 8.4) / 0.6, ground = 31; // ground: the bottom of its toes
+      const P = 10.4, u = t % P, sink = (u - 4.2) / 2.6, rise = (u - 9.2) / 0.6, ground = 31; // ground: the bottom of its toes
       let depth = 0, hop = 0, under = false, sh = 0; // depth: how far down the body is (0..1); sh: how big the shadow on the ground is
-      if (u >= 4.2 && u < 6.0) { depth = sink; sh = Math.min(1, sink * 4); } else if (u >= 6.0 && u < 8.4) { under = true; sh = 1; } else if (u >= 8.4 && u < 9.0) { depth = Math.max(0, 1 - rise * 1.4); sh = 1 - rise * rise; hop = Math.sin(Math.PI * rise) * 11; }
+      if (u >= 4.2 && u < 6.8) { depth = sink; sh = Math.min(1, sink * 5); } else if (u >= 6.8 && u < 9.2) { under = true; sh = 1; } else if (u >= 9.2 && u < 9.8) { depth = Math.max(0, 1 - rise * 1.4); sh = 1 - rise * rise; hop = Math.sin(Math.PI * rise) * 11; }
       if (sh > 0) { // a dark disc on the ground with a ragged edge and a dashed purple ring, like the shadow it leaves in a fight
         const R = 48 * sh, wob = 1 + 0.05 * Math.sin(t * 9);
         c.save(); c.translate(0, ground); c.scale(1, 0.34);
@@ -549,7 +549,7 @@ function drawCards() {
         c.strokeStyle = 'rgba(170,110,240,.75)'; c.lineWidth = 3; c.setLineDash([9, 8]); c.lineDashOffset = -t * 14; c.beginPath(); c.arc(0, 0, R * 0.92, 0, 7); c.stroke();
         c.restore();
       }
-      if (under) art(c, k, Math.sin(t * 3.2) * 16, 20, t, 0, { ...IDLE, sneak: true }); // the eyes and ripples sit on the ground line, inside the shadow
+      if (under) art(c, k, Math.sin(t * 3.2) * 16, 26, t, 0, { ...IDLE, sneak: true }); // the eyes and ripples sit on the ground line, inside the shadow
       else { c.save(); c.beginPath(); c.rect(-120, -120, 240, 120 + ground); c.clip(); art(c, k, 0, depth * 70 - hop, t, 0); c.restore(); } // below the ground line it is hidden: it sinks into the shadow
     } else art(c, k, 0, 0, t, k === 2 && Math.sin(t * 0.8) > 0.2 ? 1 : 0); // Charizard now and then beats its wings hard
     c.restore();
