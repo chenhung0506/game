@@ -379,6 +379,7 @@ type Player struct {
 	RockZX    float64 `json:"rkx"` // where the ring is
 	RockZY    float64 `json:"rky"`
 	RockMoved bool    `json:"-"`
+	RockWait  float64 `json:"-"` // seconds the ball still waits, ring fixed, before it jumps (rock_tomb.jump_delay)
 	RockDur   float64 `json:"-"`
 	RockX0    float64 `json:"-"`
 	RockY0    float64 `json:"-"`

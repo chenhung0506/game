@@ -111,6 +111,7 @@ type RockTombCfg struct {
 	AimSpeed       float64 `json:"aim_speed"`
 	AimRange       float64 `json:"aim_range"`
 	AimDuration    float64 `json:"aim_duration"` // the longest it aims for
+	JumpDelay      float64 `json:"jump_delay"`   // seconds between letting go of the stick (or running out of aim_duration) and the jump: the ring stays where it is and the ball spins on the spot
 	JumpSpeed      float64 `json:"jump_speed"`
 	JumpHeight     float64 `json:"jump_height"`
 	Damage         int     `json:"damage"`
@@ -170,9 +171,9 @@ func (c Config) validateGolem() error {
 	if !(rs.ShardCount >= 0 && rs.ShardCount <= 100 && rs.ShardSpreadSpeed >= 0 && rs.ShardRadius >= 0 && rs.ShardSpreadDistance >= 0 && rs.ShardDamage >= 0 && rs.ShardArmDelay >= 0 && rs.ShardRehit >= 0 && rs.ChargeTime >= 0 && rs.ShardHP >= 1) {
 		return fmt.Errorf("golem.rock_slide: shard_count 0..100, the other shard numbers not negative, shard_hp at least 1")
 	}
-	if !(rt.AimSpeed >= 0 && rt.AimRange >= 0 && rt.AimDuration > 0 && rt.JumpSpeed > 0 && rt.JumpHeight >= 0 && rt.Damage >= 0 && rt.LaunchHeight >= 0 && rt.LaunchDuration >= 0 &&
+	if !(rt.AimSpeed >= 0 && rt.AimRange >= 0 && rt.AimDuration > 0 && rt.JumpSpeed > 0 && rt.JumpDelay >= 0 && rt.JumpHeight >= 0 && rt.Damage >= 0 && rt.LaunchHeight >= 0 && rt.LaunchDuration >= 0 &&
 		rt.Count >= 0 && rt.Count <= 100 && rt.RingRadius >= 0 && rt.Cooldown >= 0 && rt.StoneRadius > 0 && rt.StoneHP >= 1 && rt.StoneDuration > 0 && rt.MinHeight <= rt.MaxHeight) {
-		return fmt.Errorf("golem.rock_tomb: aim_duration, jump_speed, stone_radius and stone_duration above 0, count 0..100, stone_hp at least 1, the other numbers not negative, min_height not above max_height")
+		return fmt.Errorf("golem.rock_tomb: aim_duration, jump_speed, stone_radius and stone_duration above 0, count 0..100, stone_hp at least 1, jump_delay and the other numbers not negative, min_height not above max_height")
 	}
 	rf := gl.RockFall
 	n := rockFallBounces
@@ -231,7 +232,7 @@ func (g *Game) dropGolem(i int) {
 	if (p.RockPh > 0 || p.FallN > 0) && !p.Held {
 		p.Z = 0
 	}
-	p.GolRollT, p.RockT, p.RockPh, p.SlideChargeT, p.FallN, p.FallT = 0, 0, 0, 0, 0, 0
+	p.GolRollT, p.RockT, p.RockPh, p.RockWait, p.SlideChargeT, p.FallN, p.FallT = 0, 0, 0, 0, 0, 0, 0
 }
 
 // bounceOffSolids bounces a rolling Golem off every pillar, icicle and stone it overlaps (its own stones too, so a ring of them is a cage
@@ -360,7 +361,18 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 		p.RockPh, p.RockT, p.RockCD, p.RockMoved = 1, rt.AimDuration, rt.Cooldown, false
 		p.RockZX, p.RockZY = p.X, p.Y
 	}
+	startJump := func() {
+		p.RockWait = 0
+		dur := math.Max(math.Hypot(p.RockZX-p.X, p.RockZY-p.Y)/rt.JumpSpeed, dt)
+		p.RockPh, p.RockT, p.RockDur, p.RockX0, p.RockY0 = 2, dur, dur, p.X, p.Y
+	}
 	if p.RockPh == 1 {
+		if p.RockWait > 0 { // let go: the ring is fixed, the ball spins on the spot until jump_delay is over
+			if p.RockWait -= dt; p.RockWait < 1e-9 {
+				startJump()
+			}
+			return events, true
+		}
 		stick := in.DX != 0 || in.DY != 0
 		if stick { // the stick's exact direction, else the 8-way keys: the same as the aim
 			p.RockMoved = true
@@ -370,9 +382,12 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			}
 			p.RockZX, p.RockZY = math.Min(math.Max(zx, 0), g.court.Length), math.Min(math.Max(zy, 0), g.court.Width)
 		}
-		if p.RockT -= dt; (!stick && p.RockMoved) || p.RockT < 1e-9 { // let go (or out of time): off it jumps
-			dur := math.Max(math.Hypot(p.RockZX-p.X, p.RockZY-p.Y)/rt.JumpSpeed, dt)
-			p.RockPh, p.RockT, p.RockDur, p.RockX0, p.RockY0 = 2, dur, dur, p.X, p.Y
+		if p.RockT -= dt; (!stick && p.RockMoved) || p.RockT < 1e-9 { // let go (or out of time): off it jumps, after jump_delay
+			if rt.JumpDelay > 0 {
+				p.RockWait = rt.JumpDelay
+			} else {
+				startJump()
+			}
 		}
 		return events, true
 	}

@@ -994,8 +994,8 @@
       "min_height": 0,
       "max_height": 12,
       "start_speed": 250,
-      "end_speed": 1300,
-      "duration": 6,
+      "end_speed": 850,
+      "duration": 5,
       "turn_rate": 6,
       "knockback": 50,
       "damage": 12,
@@ -1024,6 +1024,7 @@
     },
     "rock_tomb": {
       "enabled": true,
+      "jump_delay": 0.5,
       "free_in_air": true,
       "min_height": 0,
       "max_height": 120,

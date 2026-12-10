@@ -96,3 +96,41 @@ func TestABoundOrParalyzedGolemIsHeldOnTheSpotWhileItRollsUntilItIsOver(t *testi
 		}
 	}
 }
+
+// jump_delay: after the stick is let go the ring stays put and the ball spins on the spot that long before it jumps.
+func TestRockTombJumpsOnlyAfterJumpDelayOnceTheStickIsLetGo(t *testing.T) {
+	for _, delay := range []float64{0, 0.5} {
+		cfg := DefaultConfig()
+		cfg.Golem.RockTomb.JumpDelay = delay
+		g := gol(cfg, snorlax)
+		g.P[1].X, g.P[1].Y = 1900, 900
+		press(g, 0, Input{Rock: true})
+		g.P[0].In = Input{DX: 1}
+		steps(g, 5)
+		g.P[0].In = Input{}
+		zx, zy := g.P[0].RockZX, g.P[0].RockZY
+		steps(g, 1) // let go
+		if delay == 0 {
+			if g.P[0].RockPh != 2 {
+				t.Fatalf("no delay: phase %d, it should jump at once", g.P[0].RockPh)
+			}
+			continue
+		}
+		if g.P[0].RockPh != 1 || g.P[0].RockWait <= 0 {
+			t.Fatalf("phase %d wait %v: it should wait on the spot", g.P[0].RockPh, g.P[0].RockWait)
+		}
+		g.P[0].In = Input{DX: 1} // pushing the stick again does not move the ring now
+		steps(g, 10)
+		if g.P[0].RockPh != 1 || g.P[0].RockZX != zx || g.P[0].RockZY != zy {
+			t.Fatalf("phase %d, ring %v,%v -> %v,%v: it should still wait with the ring fixed", g.P[0].RockPh, zx, zy, g.P[0].RockZX, g.P[0].RockZY)
+		}
+		jumped := false
+		for n := 0; n < 8 && !jumped; n++ {
+			g.Step(dt)
+			jumped = g.P[0].RockPh == 2
+		}
+		if !jumped {
+			t.Fatalf("phase %d: the delay is over, it should have jumped", g.P[0].RockPh)
+		}
+	}
+}
