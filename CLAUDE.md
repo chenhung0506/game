@@ -210,7 +210,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
   7. 電腦：蓄能滿且對手在範圍內就變身；變身期間讀極巨化的數值與新技能；`findThreat` 躲對手極巨化技能時要用 `g.brawlerP(對手)`。
 - 手機版沒有在真機上完整測過（只用滑鼠模擬）；改 UI 位置時要考慮窄螢幕（約 360px）。
 
-## 伊步（kind 13，目前只有外觀，沒有技能）
+## 伊步（kind 13，`eevee.go`，設定 `eevee`）
 
 - **編號**：`eevee = 13`（`game.go`），加它之後暴鯉龍變 14、木樁 15，`kinds` 是 14、`forms` 是 15。設定 `eevee.{hp_percent,walk_speed,radius}`（`config.json`、`config.go`），`hi` 的 `radius`/`maxhp` 陣列已含它（`main.go`）。
 - **美術在 `static/index.html` 的 `artEevee(c, x, y, t, pose)`**（`art()` 的 `kind === 13` 分支）：正面、背面、側面共用一個函式，`pose.dir` 0 正面／1 背面／2 左（鏡射）／其餘右側。函式內有自己的 `ov`（外框較細）。
@@ -220,6 +220,10 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - **前端各表都已有伊步的位置**：`NAMES`、`BLURB`、`HELP`、`REF`、`PAD`（主按鈕「（無技能）」）、`CD`、`AIMED`、`beamCfgOf`／`hasBeam`（暴鯉龍是 14）、`DUMMY`（15）。加技能時要改 `PAD`、`CD`、`HELP`、`BLURB`。
 - **電腦不玩它**（不在 `botKinds`／前端 `BOT_KINDS`）；`TestMirrorMatchesRunEverySkillWithoutHurtingTheUser` 先跳過它（沒技能打不到人），加技能後要拿掉那個 `continue`。
 - 加技能照上面的「新增技能清單」。美術調整的習慣：把前端的 `artEevee` 抽出來用 headless Chrome 畫成 PNG 給使用者看（預覽放 `~/Desktop/pokemon/`），每次只改他說的那一項。
+
+- **技能（`eevee.go`，測試 `eevee_test.go`）**：空白鍵＝電光一閃（`eevee.combo`，四下連段，像胖丁地面連段：邊緣觸發、按鍵排隊、`use_window`／`cooldown`；每下先往對手連線的左（單數下）／右（雙數下）側跳 `side_distance`（`hop_duration`），再朝**那時**對手位置大跳 `leap_distance`、穿過去，路上每個敵人一次 `damage`＋`knockback`＋麻痺；快照 `evp`＝0／1 側跳／2 大跳）。J＝躍擊（`eevee.pounce`，`Input.Pounce`：`kick_radius` 內最近的敵人被 45 度踢飛，伊步跳起來在跳躍一半時拍下去，落地 `slam_radius` 內 `slam_damage`＋水球特效；範圍內沒敵人就不施放、不進冷卻）。K＝衝撞（`eevee.ram`，`Input.Ram`：就是暴鯉龍衝浪的程式，`WaveCfg` 共用、`waveOf(i)` 依角色取設定；途中 `carry_flames` 顆火焰不擊飛，終點 `finish_flames` 顆連續爆炸，每顆把敵人再抬高 `finish_launch_height`，最後落地 `landing_damage`）。
+- 設定檔的 `finish_launch_height`「每顆火焰擊飛高度 5」我解讀成每顆比前一顆再高 5（累計）；`combo.use_window`／`cooldown`、`pounce.kick_radius`／`slam_speed`、`ram.flame_radius`／`finish_flame_interval` 是我加的欄位。
+- 前端 kind 編號：暴鯉龍是 14（`slotsOf(14)`），伊步 13。
 
 ## 衝撞技的 mass（對撞規則）
 

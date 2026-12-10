@@ -103,7 +103,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '（技能還在開發中）'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞'];
 const HELP = [
   '你是皮卡丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺無法移動；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -118,7 +118,7 @@ const HELP = [
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
-  '你是伊步　移動 WASD　（技能還在開發中，現在只能走動）',
+  '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -166,6 +166,7 @@ const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
+let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
 let gnCfg = { clone: 12, clonehp: 30, xscale: 1, xdist: 320, wscale: 1, wradius: 12, gscale: 1, gradius: 40, gblast: 150, split: 220 }; // Greninja's numbers, from 'hi'
@@ -232,7 +233,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -282,6 +283,10 @@ ws.onmessage = (e) => {
       if (ev.t === 'iceburst') shake = 12;
       if (ev.t === 'surf') shake = 8;
       if (ev.t === 'surfhit') shake = 12;
+      if (ev.t === 'evhit') shake = Math.max(shake, 5 + 2 * (ev.k || 0));
+      if (ev.t === 'evsplash') shake = Math.max(shake, 8);
+      if (ev.t === 'evslam') shake = Math.max(shake, 16);
+      if (ev.t === 'evflame') shake = Math.max(shake, ev.k ? 8 : 4);
       if (ev.t === 'tree') shake = 18;
       if (ev.t === 'mega') { shake = 14; addMegaCracks(ev); }
       if (ev.t === 'megahit') { shake = 30; addHitCracks(ev); }
@@ -614,7 +619,7 @@ function drawCards() {
 // ---- input: send only when the held-key state changes ----
 // Directions are read on screen (up is up) and turned back into world directions for the server.
 const keys = new Set();
-const touch = { jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, clone: false, star: false, ult: false, slide: false }; // the pad's buttons
+const touch = { jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, pounce: false, ram: false, clone: false, star: false, ult: false, slide: false }; // the pad's buttons
 let stick = { x: 0, y: 0 }; // the pad's stick, each -1 / 0 / 1 on screen
 let stickAim = { x: 0, y: 0 }; // the stick's exact direction on screen, a unit vector (0, 0 = not pushed)
 let last = '';
@@ -661,7 +666,7 @@ function sendInput() {
     razor: k('j') || touch.razor, vine: touch.vine,
     storm: k('j') || touch.storm, freeze: k('k') || touch.freeze,
     arrow: k('j') || touch.arrow, twister: k('k') || touch.twister,
-    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
+    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, pounce: k('j') || touch.pounce, ram: k('k') || touch.ram, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
     tail: touch.tail, tx: Math.round(cast.x * 100) / 100 || 0, ty: Math.round(cast.y * 100) / 100 || 0, // the tail and the vines are cast when the button is let go (see endAim), not while it is held
   });
   if (msg !== last && ws.readyState === 1) { ws.send(msg); last = msg; }
@@ -723,7 +728,7 @@ const PAD = [
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
-  { main: ['（無技能）', 'skill'], small: [] }, // Eevee: no skills yet
+  { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -750,7 +755,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'eevee'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -3249,8 +3254,9 @@ const teleCtx = tele.getContext('2d');
 function drawTelegraph() {
   drawCracks(); // the ground cracked by a Megaton Punch, under everything else on it
   for (const si of beamSlots()) drawFan(snap.p[si], disp[si]);
-  for (const si of slotsOf(13)) drawTailWarning(snap.p[si], disp[si]);
-  for (const si of slotsOf(13)) drawSurf(snap.p[si], disp[si]);
+  for (const si of slotsOf(14)) drawTailWarning(snap.p[si], disp[si]);
+  for (const si of slotsOf(14)) drawSurf(snap.p[si], disp[si]);
+  for (const si of slotsOf(13)) drawRam(snap.p[si], disp[si]);
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
@@ -3263,7 +3269,7 @@ function drawTelegraph() {
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
   for (const si of slotsOf(3)) drawGiantCharge(si);
   for (const si of slotsOf(1)) drawSleepCharge(si);
-  for (const si of slotsOf(13)) drawWhirlCharge(si);
+  for (const si of slotsOf(14)) drawWhirlCharge(si);
   for (const si of slotsOf(10)) drawSingCharge(si);
   if (aiming && AIMED[snap.p[you].k] === aiming.name && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
 }
@@ -3893,17 +3899,33 @@ function drawSlapPips() {
 
 // Paralyzed by a Volt Tackle: sparks crackle round the body, and a label, while it cannot walk or use a movement skill.
 function drawParalyzed(d, p) {
-  const bs = bodyR(p) / REF[p.k], R = 20 * bs;
+  const bs = bodyR(p) / REF[p.k], R = 20 * bs, t = performance.now() / 1000;
   upright(d.x, d.y, () => {
     const cy = -d.z - 4 * bs, fade = p.pz < 0.4 ? p.pz / 0.4 : 1;
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let s = 0; s < 4; s++) {
-      const a = Math.random() * 6.283, r0 = R * (0.7 + Math.random() * 0.3), r1 = R * (1.1 + Math.random() * 0.5);
-      ctx.strokeStyle = `rgba(255,240,120,${0.9 * fade})`; ctx.lineWidth = 2;
-      zig(Math.cos(a) * r0, cy + Math.sin(a) * r0, Math.cos(a) * r1, cy + Math.sin(a) * r1, 3, 8 * bs);
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let j = 0; j < 3; j++) { // bands of current wrapped round the body, tilted differently, crackling
+      const tilt = (j - 1) * 0.55, rx = R * 1.15, ry = R * 0.42, ph = t * (6 + 2 * j) * (j % 2 ? -1 : 1);
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.strokeStyle = pass ? `rgba(255,255,200,${0.9 * fade})` : `rgba(200,150,0,${0.8 * fade})`; ctx.lineWidth = pass ? 1.2 : 3;
+        ctx.beginPath();
+        for (let n = 0; n <= 28; n++) {
+          const a = ph + n / 28 * 6.283, jit = (seeded(n * 7 + j + Math.floor(t * 20)) - 0.5) * 7 * bs;
+          const x = Math.cos(a) * (rx + jit), y = Math.sin(a) * (ry + jit * 0.4);
+          const X = x * Math.cos(tilt) - y * Math.sin(tilt), Y = cy + x * Math.sin(tilt) + y * Math.cos(tilt);
+          n ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+        }
+        ctx.stroke();
+      }
     }
-    ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = `rgba(255,224,70,${fade})`;
-    ctx.fillText('麻痺！', 0, cy - 36 * bs);
+    for (let s = 0; s < 3; s++) { // a few stray sparks off the bands
+      const a = Math.random() * 6.283, r0 = R * 1.1, r1 = R * 1.5;
+      ctx.strokeStyle = `rgba(255,230,70,${fade})`; ctx.lineWidth = 2;
+      zig(Math.cos(a) * r0, cy + Math.sin(a) * r0 * 0.6, Math.cos(a) * r1, cy + Math.sin(a) * r1 * 0.6, 2, 6 * bs);
+    }
+    ctx.restore();
+    ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = `rgba(120,80,0,${fade})`;
+    ctx.fillStyle = `rgba(255,224,70,${fade})`;
+    ctx.strokeText('麻痺！', 0, cy - 38 * bs); ctx.fillText('麻痺！', 0, cy - 38 * bs);
   });
 }
 
@@ -4062,8 +4084,192 @@ function drawSurf(p, d) {
   ctx.restore();
 }
 
+// ---- Eevee: Quick Attack (lightning), Pounce (water), Ram (fire) ----
+// While it leaps Eevee is wrapped in crackling lightning with streaks trailing behind; the rest of the Quick Attack is events (the sidestep's dust, the streak the leap draws, the spark where it hits).
+// A Ram is a ball of fire round Eevee that grows while it is called up; its lane on the ground and the ring of fire round what it carries are drawn under the bodies.
+function drawEeveeAura(p, d, bs) {
+  const t = performance.now() / 1000, z = -d.z - 8 * bs, R = 30 * bs;
+  if (p.evp === 2) {
+    const [sx, sy] = rv(p.evx || 0, p.evy || 0);
+    upright(d.x, d.y, () => {
+      const gl = ctx.createRadialGradient(0, z, 0, 0, z, R * 1.8);
+      gl.addColorStop(0, 'rgba(255,245,150,0.6)'); gl.addColorStop(1, 'rgba(255,210,40,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, z, R * 1.8, 0, 7); ctx.fill();
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      for (let n = 0; n < 3; n++) { // streaks behind it
+        const off = (n - 1) * R * 0.5, bx = -sy * off, by = z + sx * off;
+        ctx.strokeStyle = `rgba(255,240,120,${0.55 - 0.12 * n})`; ctx.lineWidth = 4 - n;
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx - sx * R * (2.2 + n * 0.6), by - sy * R * (2.2 + n * 0.6)); ctx.stroke();
+      }
+      for (let n = 0; n < 8; n++) { // bolts crawling over the body, new every frame
+        const a0 = Math.random() * 6.283, pts = [];
+        for (let s = 0; s <= 4; s++) { const a = a0 + s * 0.55, r = R * (0.7 + 0.55 * Math.random()); pts.push([Math.cos(a) * r, z + Math.sin(a) * r * 0.9]); }
+        for (const [w, c] of [[5, 'rgba(255,215,50,0.5)'], [2, '#fffbe0']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); }
+      }
+    });
+  }
+  if (p.poc > 0) { // Pounce gathering water: drops spiral in and a ball of water swells round it, ringed by waves closing in
+    const k = 1 - p.poc / Math.max(eeveeCfg.pcharge, 1e-6), Rw = R * (0.4 + 0.9 * k);
+    upright(d.x, d.y, () => {
+      const gl = ctx.createRadialGradient(0, z, 0, 0, z, Rw * 1.5);
+      gl.addColorStop(0, `rgba(190,230,255,${0.45 * k})`); gl.addColorStop(0.6, `rgba(70,150,235,${0.5 * k})`); gl.addColorStop(1, 'rgba(40,110,210,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, z, Rw * 1.5, 0, 7); ctx.fill();
+      for (let n = 0; n < 3; n++) { // rings of water closing in on it
+        const q = (k * 1.5 + n / 3) % 1, rr = R * 2.4 * (1 - q);
+        ctx.strokeStyle = `rgba(110,185,250,${0.8 * q})`; ctx.lineWidth = 3 * q + 1; ctx.beginPath(); ctx.ellipse(0, z + R * 0.7, rr, rr * 0.4, 0, 0, 7); ctx.stroke();
+      }
+      for (let n = 0; n < 14; n++) { // drops drawn in along spirals
+        const q = (k * 2 + n / 14) % 1, a = n * 0.9 + t * 4, rr = R * 2.2 * (1 - q), x = Math.cos(a) * rr, y = z + Math.sin(a) * rr * 0.6 - R * 0.8 * q;
+        ctx.fillStyle = n % 3 ? `rgba(120,195,255,${0.9 * (1 - q * 0.4)})` : 'rgba(240,250,255,0.9)'; ctx.beginPath(); ctx.ellipse(x, y, 2.5, 4, a, 0, 7); ctx.fill();
+      }
+    });
+  }
+  if (p.sft > 0 || p.sfl > 0) { // Ram: a ball of fire that grows over the summoning
+    const k = p.sft > 0 ? 1 - p.sft / Math.max(eeveeCfg.ramsum, 1e-6) : 1, Rf = R * (0.5 + 1.0 * k);
+    upright(d.x, d.y, () => {
+      const gl = ctx.createRadialGradient(0, z, 0, 0, z, Rf * 1.6);
+      gl.addColorStop(0, 'rgba(255,230,120,0.75)'); gl.addColorStop(0.45, 'rgba(255,130,30,0.55)'); gl.addColorStop(1, 'rgba(220,40,0,0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, z, Rf * 1.6, 0, 7); ctx.fill();
+      for (let n = 0; n < 9; n++) { // tongues licking round it
+        const a = n * 0.698 + t * 5, f = 0.8 + 0.4 * Math.random();
+        ctx.save(); ctx.translate(Math.cos(a) * Rf * 0.9, z + Math.sin(a) * Rf * 0.9); ctx.rotate(a + Math.PI / 2);
+        flameDrawing(Rf * 0.28, Rf * 0.75 * f, Rf * 0.12); ctx.fillStyle = 'rgba(255,115,25,0.85)'; ctx.fill();
+        flameDrawing(Rf * 0.14, Rf * 0.4 * f, Rf * 0.06); ctx.fillStyle = 'rgba(255,230,110,0.9)'; ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+}
+
+// One fire burst that grows: a small hot ball that swells into a big billowing one and thins out. k is how far along it is (0..1), R the size it reaches.
+function fireBloom(x, y, R, k, seed) {
+  const s = 1 - (1 - k) * (1 - k), r = R * (0.12 + 0.88 * s), a = k < 0.65 ? 1 : (1 - k) / 0.35;
+  if (a <= 0) return;
+  ctx.save(); ctx.translate(x, y);
+  for (let n = 0; n < 7; n++) { // the billows: lumps of fire round the edge that push out as it swells
+    const ang = n * 0.898 + seeded(seed + n) * 0.6, d = r * (0.45 + 0.2 * seeded(seed * 1.3 + n)), rr = r * (0.42 + 0.14 * seeded(seed * 2.1 + n));
+    ctx.fillStyle = `rgba(${k < 0.5 ? 255 : 215},${k < 0.5 ? 110 : 60},15,${0.5 * a})`; ctx.beginPath(); ctx.arc(Math.cos(ang) * d, Math.sin(ang) * d * 0.85, rr, 0, 7); ctx.fill();
+  }
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  g.addColorStop(0, `rgba(255,252,210,${a})`); g.addColorStop(Math.max(0.05, 0.45 - 0.35 * k), `rgba(255,185,50,${0.85 * a})`); g.addColorStop(0.8, `rgba(235,75,10,${0.6 * a})`); g.addColorStop(1, 'rgba(150,20,0,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.restore();
+}
+
+// A Ram on the ground: no lane marked. Close in front of Eevee, as it rides, a dense run of fire bursts (as many as the ram bursts flames, carry_flames), each swelling from a spark into a
+// big fireball in turn; behind it a trail of older ones, bigger and fainter the further back.
+function drawRam(p, d) {
+  if (!(p.sfl > 0 && !(p.sft > 0))) return;
+  const W = eeveeCfg.ramw, R = bodyR(p), t = performance.now() / 1000, N = Math.max(0, eeveeCfg.cflames | 0), T = 0.5;
+  ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
+  const M = 8;
+  for (let n = M - 1; n >= 0; n--) fireBloom(-R * 1.1 - n * 40, (seeded(n * 5.1 + Math.floor(t * 8)) - 0.5) * W * 0.5, 34, 0.25 + 0.75 * n / M, n * 3.7); // the trail
+  for (let n = 0; n < N; n++) { // the front: each burst on its own phase of a T-second cycle, a new place every cycle
+    const c = t / T + n / N, cyc = Math.floor(c), k = c - cyc, sd = n * 7.3 + cyc * 1.9;
+    fireBloom(R * 1.2 + 15 + seeded(sd) * 55, (seeded(sd + 2.2) - 0.5) * W * 0.8, 30 + 14 * seeded(sd + 4.4), k, sd);
+  }
+  ctx.restore();
+}
+
+// A body a Ram carries: a ring of fire round its feet.
+function drawRamCatch(d, q) {
+  const r = bodyR(q) * 1.3, t = performance.now() / 1000;
+  ctx.save();
+  ctx.fillStyle = 'rgba(255,90,20,0.3)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, r, r * 0.7, 0, 0, 7); ctx.fill();
+  for (let n = 0; n < 8; n++) {
+    const a = t * 6 + n * 0.785, f = 0.8 + 0.4 * Math.random();
+    ctx.save(); ctx.translate(d.x + Math.cos(a) * r, d.y + Math.sin(a) * r * 0.7); ctx.rotate(-ROT);
+    flameDrawing(5, 16 * f, 3); ctx.fillStyle = 'rgba(255,110,25,0.9)'; ctx.fill();
+    flameDrawing(2.5, 8 * f, 2); ctx.fillStyle = 'rgba(255,225,100,0.95)'; ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+// The sidestep: a puff of dust where Eevee was, thrown the way it went.
+function drawEvHop(f) {
+  const k = f.age / 0.3;
+  ctx.save(); ctx.translate(f.x, f.y);
+  for (let n = 0; n < 6; n++) {
+    const sp = 14 + 22 * seeded(n * 3.3), r = (4 + 5 * seeded(n)) * (0.6 + k);
+    ctx.fillStyle = `rgba(230,215,180,${0.6 * (1 - k)})`;
+    ctx.beginPath(); ctx.arc(-f.dx * sp * k * 2 + (seeded(n + 9) - 0.5) * 16, -f.dy * sp * k * 2 + (seeded(n + 5) - 0.5) * 16, r, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// The line a leap cuts: a jagged bolt along it that fades.
+function drawEvLeap(f) {
+  const k = f.age / 0.35, a = 1 - k, len = f.r || 250, ux = f.dx || 0, uy = f.dy || 0;
+  ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (let b = 0; b < 2; b++) {
+    const pts = [[f.x, f.y]];
+    for (let s = 1; s <= 8; s++) { const off = (Math.random() - 0.5) * 26 * (b ? 0.6 : 1); pts.push([f.x + ux * len * s / 8 - uy * off, f.y + uy * len * s / 8 + ux * off]); }
+    for (const [w, c] of [[8, `rgba(255,220,60,${0.4 * a})`], [2.5, `rgba(255,255,235,${a})`]]) {
+      ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+
+// A blow landing (the leap's spark, the pounce's kick): a star of rays, struck the way the blow went.
+function drawEvHit(f) {
+  const k = f.age / 0.35, a = 1 - k, z = f.z || 0, kick = f.t === 'evkick', R = (kick ? 46 : 34) * (0.5 + k);
+  ctx.save(); ctx.translate(f.x, f.y - z); ctx.lineCap = 'round';
+  ctx.strokeStyle = kick ? `rgba(255,255,255,${a})` : `rgba(255,235,90,${a})`;
+  for (let n = 0; n < 10; n++) {
+    const ang = n * 0.628 + (kick ? Math.atan2(f.dy || 0, f.dx || 0) : 0), r0 = R * 0.3, r1 = R * (0.7 + 0.5 * seeded(n * 2.3));
+    ctx.lineWidth = 3 * a + 1; ctx.beginPath(); ctx.moveTo(Math.cos(ang) * r0, Math.sin(ang) * r0); ctx.lineTo(Math.cos(ang) * r1, Math.sin(ang) * r1); ctx.stroke();
+  }
+  ctx.fillStyle = `rgba(255,255,255,${0.9 * a})`; ctx.beginPath(); ctx.arc(0, 0, R * 0.25 * a + 2, 0, 7); ctx.fill();
+  ctx.restore();
+  if (!kick) drawParalyzeBurst({ x: f.x, y: f.y - z, age: f.age, r: 20 }); // the shock that paralyzes
+}
+
+// The slap in the air: water bursts out of the foe where it is.
+function drawEvSplash(f) {
+  const k = f.age / 0.55, a = 1 - k, z = f.z || 0;
+  ctx.save(); ctx.translate(f.x, f.y - z);
+  ctx.strokeStyle = `rgba(90,170,245,${0.9 * a})`; ctx.lineWidth = 5 * a + 1; ctx.beginPath(); ctx.arc(0, 0, 14 + 60 * k, 0, 7); ctx.stroke();
+  for (let n = 0; n < 14; n++) {
+    const ang = n * 0.449 + seeded(n) * 0.3, sp = 50 + 70 * seeded(n * 1.7), x = Math.cos(ang) * sp * k, y = Math.sin(ang) * sp * k + 80 * k * k;
+    ctx.fillStyle = n % 3 ? `rgba(120,195,255,${a})` : `rgba(235,248,255,${a})`;
+    ctx.beginPath(); ctx.ellipse(x, y, 4 * a + 1, 6 * a + 1.5, ang + 1.57, 0, 7); ctx.fill();
+  }
+  ctx.restore();
+}
+
+// The foe landing: water balloons burst out over the ground round the spot, to the radius that hurts.
+function drawEvSlam(f) {
+  const k = f.age / 0.75, a = 1 - k, R = f.r || eeveeCfg.slam;
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.fillStyle = `rgba(60,140,225,${0.3 * a})`; ctx.beginPath(); ctx.ellipse(0, 0, R * Math.min(1, k * 3), R * Math.min(1, k * 3), 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = `rgba(20,80,160,${0.8 * a})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(0, 0, R * Math.min(1, k * 3), R * Math.min(1, k * 3), 0, 0, 7); ctx.stroke();
+  ctx.rotate(-ROT);
+  for (let n = 0; n < 9; n++) { // balloons thrown up and out, each bursting into drops
+    const ang = n * 0.698, sp = R * (0.45 + 0.4 * seeded(n * 2.1)), x = Math.cos(ang) * sp * Math.min(1, k * 2), y = Math.sin(ang) * sp * Math.min(1, k * 2) - 70 * Math.sin(Math.PI * Math.min(1, k * 1.3)) * (0.6 + 0.4 * seeded(n));
+    if (k < 0.55) {
+      const r = 11 * (1 - k * 0.8), g = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r);
+      g.addColorStop(0, `rgba(235,248,255,${a})`); g.addColorStop(1, `rgba(60,150,235,${0.85 * a})`);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    } else {
+      ctx.fillStyle = `rgba(110,185,250,${a * 1.4})`;
+      for (let s = 0; s < 5; s++) { const b = s * 1.257 + n; ctx.beginPath(); ctx.arc(x + Math.cos(b) * 16 * (k - 0.5) * 3, y + Math.sin(b) * 16 * (k - 0.5) * 3 + 20 * (k - 0.5), 3, 0, 7); ctx.fill(); }
+    }
+  }
+  ctx.restore();
+}
+
+// A burst of fire (f.k: a finishing flame, bigger): a spark that swells into a fireball, a ring of heat running out ahead of it.
+function drawEvFlame(f) {
+  const k = f.age / 0.55, R = (f.r || eeveeCfg.flame) * (f.k ? 1 : 0.75);
+  fireBloom(f.x, f.y, R, k, f.x * 0.13 + f.y * 0.07);
+  ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = `rgba(255,190,70,${0.6 * (1 - k)})`; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.arc(0, 0, R * Math.min(1.1, k * 1.6), 0, 7); ctx.stroke(); ctx.restore();
+}
+
 // A body a Surf wave carries: a churning ring of water round it on the ground and spray.
 function drawSurfCatch(d, q) {
+  if (snap.p[q.sfb - 1] && snap.p[q.sfb - 1].k === 13) { drawRamCatch(d, q); return; } // Eevee's wave is fire
   const r = bodyR(q) * 1.25, t = performance.now() / 1000;
   ctx.save(); ctx.lineCap = 'round';
   ctx.fillStyle = 'rgba(40,130,210,0.35)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, r, r * 0.7, 0, 0, 7); ctx.fill();
@@ -4279,13 +4485,13 @@ function drawJumpAir(f) {
 }
 // the moment Jigglypuff's foot lands on a foe in the air (`foe_damage`): the foe is struck where it floats, so it is a short, hard hit seen from the side: a white flash, the
 // foot's streaks slamming down onto it, a flat cyan-and-pink burst, a squashed shock ring and lines thrown down and out (the floor burst, in oranges, comes later when it lands)
-function drawJumpHit(f) {
-  const D = 0.5, k = Math.min(f.age / D, 1), ease = 1 - Math.pow(1 - k, 3), R = 50, seed = f.x * 0.53 + f.y, lu = toWorld(0, -(f.z || 0));
+function drawJumpHit(f, blue) { // blue: Eevee's Pounce slapping a foe in the air, in blues where Jigglypuff's is pink
+  const pk = blue ? '60,130,255' : '255,120,170', D = 0.5, k = Math.min(f.age / D, 1), ease = 1 - Math.pow(1 - k, 3), R = 50, seed = f.x * 0.53 + f.y, lu = toWorld(0, -(f.z || 0));
   upright(f.x + lu.x, f.y + lu.y, () => {
     if (k < 0.3) { const a = 1 - k / 0.3, r = R * (1.2 + k * 5), g = ctx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(255,255,255,${0.95 * a})`); g.addColorStop(0.5, `rgba(150,235,255,${0.55 * a})`); g.addColorStop(1, 'rgba(120,200,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill(); }
     if (k < 0.4) { // the foot coming down on it: three thick streaks from above, quickly gone
       const a = 1 - k / 0.4; ctx.lineCap = 'round';
-      for (const dx of [-16, 0, 16]) for (const [w, col] of [[11 * a + 2, `rgba(255,120,170,${0.8 * a})`], [5 * a + 1, `rgba(255,255,255,${a})`]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(dx * 1.6, -R * 3.2 * (1 - k * 1.6)); ctx.lineTo(dx * 0.3, -4); ctx.stroke(); }
+      for (const dx of [-16, 0, 16]) for (const [w, col] of [[11 * a + 2, `rgba(${pk},${0.8 * a})`], [5 * a + 1, `rgba(255,255,255,${a})`]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(dx * 1.6, -R * 3.2 * (1 - k * 1.6)); ctx.lineTo(dx * 0.3, -4); ctx.stroke(); }
     }
     ctx.globalAlpha = Math.min(1, (1 - k) * 2.4);
     ctx.lineCap = 'round';
@@ -4296,10 +4502,10 @@ function drawJumpHit(f) {
     }
     ctx.save(); ctx.scale(1, 0.75); // the burst is a little squashed: it is a blow, not a blast
     fxStar(0, 0, R * (0.55 + 0.5 * ease), R * (1.05 + 0.7 * ease), 10, k * 0.5, '#7fe6ff', 'rgba(20,90,140,.9)');
-    fxStar(0, 0, R * (0.35 + 0.35 * ease), R * (0.75 + 0.5 * ease), 10, -k * 0.8, '#ff8fc0', 'rgba(140,30,80,.9)');
+    fxStar(0, 0, R * (0.35 + 0.35 * ease), R * (0.75 + 0.5 * ease), 10, -k * 0.8, blue ? '#4f9bff' : '#ff8fc0', blue ? 'rgba(15,45,140,.9)' : 'rgba(140,30,80,.9)');
     fxStar(0, 0, R * (0.18 + 0.2 * ease), R * (0.45 + 0.3 * ease), 8, k, '#ffffff', 'rgba(120,200,255,.9)');
     ctx.restore();
-    for (const [mul, col, w] of [[1.7, 'rgba(255,120,170,.85)', 6], [1.15, 'rgba(255,255,255,.95)', 4]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - k * 0.6); ctx.beginPath(); ctx.ellipse(0, 0, R * mul * ease, R * mul * ease * 0.4, 0, 0, 7); ctx.stroke(); } // squashed shock rings
+    for (const [mul, col, w] of [[1.7, `rgba(${pk},.85)`, 6], [1.15, 'rgba(255,255,255,.95)', 4]]) { ctx.strokeStyle = col; ctx.lineWidth = w * (1 - k * 0.6); ctx.beginPath(); ctx.ellipse(0, 0, R * mul * ease, R * mul * ease * 0.4, 0, 0, 7); ctx.stroke(); } // squashed shock rings
     ctx.globalAlpha = 1;
   });
 }
@@ -7281,6 +7487,11 @@ function drawPlayer(i, p) {
   if (p.k === 4 && p.yt > 0) drawIceberg(d, p);
   if (p.k === 9 && p.lkp > 0) drawLick(p, d); // under the body: the tongue comes out from behind it, at the mouth
   let spin = p.tw === 1 ? performance.now() / 1000 * 14 : 0, tumble = 0;
+  if (p.k === 13 && p.pol > 0 && !(p.poh > 0)) { // Pounce: a turn in the air before the slap, and another on the dive for its tail
+    const up = eeveeCfg.pts, dn = eeveeCfg.pdive;
+    if (p.pol > dn && p.pol <= up + dn) spin = (up + dn - p.pol) / up * 2 * Math.PI;
+    else if (p.pol < dn) spin = (1 - p.pol / dn) * 2 * Math.PI;
+  } // Pounce: after the slap it spins once in the air, its tail coming down on the ground
   if (p.k === 0 && tvoltCfg.jump > 0) { // Thousand Volt's front flip: one turn over the rise, then upright for the stay and the way down
     d.fl = p.z < 1 ? 0 : Math.min(1, Math.max(d.fl || 0, p.z / tvoltCfg.jump));
     if (d.fl < 1) { // a front flip turns the way it faces: clockwise facing right, the other way facing left, and over towards or away from the viewer facing down or up
@@ -7293,6 +7504,7 @@ function drawPlayer(i, p) {
   if (p.kkp > 0) drawKickLeg(p, d, bs);
   if (p.upp > 0) drawUppercut(p, d, bs);
   if (p.lpt > 0) drawLightningCharge(p, d, bs);
+  if (p.k === 13) drawEeveeAura(p, d, bs);
   if (p.bpt > 0) drawBurstCharge(p, d, bs);
   if (p.bps > 0) drawBurstSlide(p, d, bs);
   if (p.bd > 0) drawBound(d, p);
@@ -7769,7 +7981,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -7784,7 +7996,13 @@ function frameBody() {
       else if (f.t === 'gstarboom') drawGnBoom(f);
       else if (f.t === 'freeze') drawFreezeBurst(f);
       else if (f.t === 'iceburst') drawIceBurst(f);
-      else if (f.t === 'surfhit') drawSurfSplash(f);
+      else if (f.t === 'surfhit') { if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13) drawEvFlame({ ...f, r: eeveeCfg.flame * 0.8, k: 1 }); else drawSurfSplash(f); }
+      else if (f.t === 'evleap') drawEvLeap(f);
+      else if (f.t === 'evhop') drawEvHop(f);
+      else if (f.t === 'evhit' || f.t === 'evkick') drawEvHit(f);
+      else if (f.t === 'evsplash') { drawJumpHit(f, true); drawEvSplash(f); }
+      else if (f.t === 'evslam') drawEvSlam(f);
+      else if (f.t === 'evflame') drawEvFlame(f);
       else if (f.t === 'tail') drawTailWhip(f);
       else if (f.t === 'tree') drawTreeSlam(f);
       else if (f.t === 'mega') drawMegaFist(f);

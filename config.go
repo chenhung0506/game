@@ -1022,19 +1022,7 @@ type Config struct {
 		// to `lift_height`, hurt `carry_damage` every `carry_interval` seconds, and carried along. When the wave has
 		// run its distance, hits a wall, or Gyarados is frozen, stunned or caught, everything it carries is let go:
 		// it falls in twirlFallTime and takes `landing_damage` on landing.
-		Wave struct {
-			Reach
-			Cooldown       float64 `json:"cooldown"` // counted from the press
-			SummonDuration float64 `json:"summon_duration"`
-			Speed          float64 `json:"speed"`
-			Distance       float64 `json:"distance"`
-			Width          float64 `json:"width"`
-			Damage         int     `json:"damage"`
-			LiftHeight     float64 `json:"lift_height"`
-			CarryInterval  float64 `json:"carry_interval"`
-			CarryDamage    int     `json:"carry_damage"`
-			LandingDamage  int     `json:"landing_damage"`
-		} `json:"wave"`
+		Wave WaveCfg `json:"wave"`
 		// Ultimate (Z) is the charge for the Rain Whirlpool (see WhirlpoolCfg).
 		Ultimate  Ultimate     `json:"ultimate"`
 		Whirlpool WhirlpoolCfg `json:"whirlpool"`
@@ -1120,12 +1108,15 @@ type Config struct {
 	Greninja greninjaCfg `json:"greninja"`
 	// Golem: a rock that rolls (see golemCfg).
 	Golem golemCfg `json:"golem"`
-	// Eevee: a character that can be picked and walks about; it has no skills yet.
+	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
-		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
-		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"`
+		MaxHP     int           `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64       `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
+		WalkSpeed float64       `json:"walk_speed"`
+		Radius    float64       `json:"radius"`
+		Combo     eeveeComboCfg `json:"combo"`
+		Pounce    pounceCfg     `json:"pounce"`
+		Ram       RamCfg        `json:"ram"`
 	} `json:"eevee"`
 	// The practice dummy (the mode "打木樁"): a stump that stands still and never hits back (a blow can still knock it back, and it stays where it lands), with `max_hp` so high that a practice
 	// session does not end it, `radius` wide. It is only ever the computer's, in a room opened for practice.
@@ -1515,6 +1506,13 @@ func DefaultConfig() Config {
 	c.Greninja.MaxHP, c.Greninja.WalkSpeed, c.Greninja.Radius = 120, 170, 20
 	c.defaultGolem()
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
+	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
+		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
+		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 0.1}}
+	c.Eevee.Pounce = pounceCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Height: 200, Duration: 0.5, HighestPointDuration: 0.2, Cooldown: 1, ChargeDuration: 0.4, KickRadius: 100, KickDistance: 300, KickHeight: 300,
+		FoeGravity: 800, SlamSpeed: 900, SlamRadius: 100, SlamDamage: 10, SmashStunDuration: 1, SmashDistance: 150, SlamPause: 0.4, HangDuration: 0.3, TailBindDuration: 1}
+	c.Eevee.Ram = RamCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 5, SummonDuration: 0.6, Speed: 550, Distance: 800, Width: 180, Damage: 5, LiftHeight: 60,
+		CarryInterval: 0.3, CarryDamage: 3, LandingDamage: 10}, CarryFlames: 10, FinishFlames: 5, FlameDamage: 5, FlameRadius: 90, FinishLaunchHeight: 5, FinishFlameInterval: 0.12}
 	gn := &c.Greninja
 	gn.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
@@ -2512,6 +2510,9 @@ func (c Config) validateSkills() error {
 		"rowlet.tornado":                     c.Rowlet.Tornado.Reach,
 		"rowlet.brave_bird.tornado":          c.Rowlet.BraveBird.Tornado.Reach,
 		"gyarados.wave":                      c.Gyarados.Wave.Reach,
+		"eevee.combo":                        c.Eevee.Combo.Reach,
+		"eevee.pounce":                       c.Eevee.Pounce.Reach,
+		"eevee.ram":                          c.Eevee.Ram.Reach,
 		"gyarados.whirlpool":                 c.Gyarados.Whirlpool.Reach,
 		"gyarados.tail_whip":                 c.Gyarados.TailWhip.Reach,
 		"machamp.tree_slam":                  c.Machamp.TreeSlam.Reach,
@@ -2597,6 +2598,9 @@ func (c Config) validateSkills() error {
 		if err := v.validate(name); err != nil {
 			return err
 		}
+	}
+	if err := c.validateEevee(); err != nil {
+		return err
 	}
 	if err := c.validateJigglypuff(); err != nil {
 		return err
@@ -2949,4 +2953,79 @@ type WhirlpoolCfg struct {
 	RainLinger     float64 `json:"rain_linger"`
 	GeyserScale    float64 `json:"geyser_scale"`
 	SkyDark        float64 `json:"sky_dark"`
+}
+
+// WaveCfg is a wave that is called up, then ridden straight on, sweeping up whoever its front runs into: Gyarados's Surf (`gyarados.wave`) and Eevee's Ram (`eevee.ram`,
+// which adds RamCfg's flames). The ride is `distance` long at `speed`, `width` across; a foe it reaches at a height inside min_height..max_height and not held by
+// something else takes `damage` and is carried in front, lifted to `lift_height`, hurt `carry_damage` every `carry_interval` seconds. Where the ride ends everything it
+// carries is let go (Surf: it falls and takes `landing_damage`).
+type WaveCfg struct {
+	Reach
+	Cooldown       float64 `json:"cooldown"` // counted from the press
+	SummonDuration float64 `json:"summon_duration"`
+	Speed          float64 `json:"speed"`
+	Distance       float64 `json:"distance"`
+	Width          float64 `json:"width"`
+	Damage         int     `json:"damage"`
+	LiftHeight     float64 `json:"lift_height"`
+	CarryInterval  float64 `json:"carry_interval"`
+	CarryDamage    int     `json:"carry_damage"`
+	LandingDamage  int     `json:"landing_damage"`
+}
+
+// eeveeComboCfg is Eevee's Quick Attack chain (Skill): four blows, one per press. Each is a sidestep (`side_distance[n]`, left of the line to the foe on the
+// first and third, right on the second and fourth; `hop_duration` seconds) and then a leap of `leap_distance[n]` in `duration[n]` seconds at the spot the foe
+// stands on when the leap starts, straight through it: each foe the leap passes (within `radius` of its body) is hurt `damage[n]`, pushed `knockback[n]` along the leap and
+// paralyzed `paralyze_duration[n]`. The chain has `use_window` seconds from its first press; when it is finished or runs out, `cooldown` starts.
+type eeveeComboCfg struct {
+	Reach
+	UseWindow        float64   `json:"use_window"`
+	Cooldown         float64   `json:"cooldown"`
+	HopDuration      float64   `json:"hop_duration"`
+	Radius           float64   `json:"radius"`
+	Duration         []float64 `json:"duration"`
+	Damage           []int     `json:"damage"`
+	SideDistance     []float64 `json:"side_distance"`
+	LeapDistance     []float64 `json:"leap_distance"`
+	Knockback        []float64 `json:"knockback"`
+	ParalyzeDuration []float64 `json:"paralyze_duration"`
+}
+
+// pounceCfg is Eevee's Pounce (J): the foe within `kick_radius` of its body is kicked up at 45 degrees (`kick_distance` away, `kick_height` high, falling under `foe_gravity`), Eevee leaps
+// after it (`height` high, `duration` seconds, `highest_point_duration` of them at the top, over where the foe will be) and slaps it down at `slam_speed`; where it lands
+// the foes within `slam_radius` take `slam_damage`. Nothing happens (and no cooldown) when no foe is in reach.
+type pounceCfg struct {
+	Reach
+	Height               float64 `json:"height"`
+	Duration             float64 `json:"duration"`
+	HighestPointDuration float64 `json:"highest_point_duration"`
+	RiseDuration         float64 `json:"rise_duration"` // seconds Eevee takes to rise to the foe (0 = half of `duration`)
+	DiveDuration         float64 `json:"dive_duration"` // seconds it takes to dive down again after the pause (0 = half of `duration`)
+	Cooldown             float64 `json:"cooldown"`
+	ChargeDuration       float64 `json:"charge_duration"` // seconds Eevee stands still gathering water before it kicks the foe up (0 = it kicks at once)
+	KickRadius           float64 `json:"kick_radius"`
+	KickDistance         float64 `json:"kick_distance"`
+	KickHeight           float64 `json:"kick_height"`
+	FoeGravity           float64 `json:"foe_gravity"`
+	SlamSpeed            float64 `json:"slam_speed"`
+	SlamRadius           float64 `json:"slam_radius"`
+	SlamDamage           int     `json:"slam_damage"`
+	SmashStunDuration    float64 `json:"smash_stun_duration"` // the foe is stunned this long when slapped down
+	SmashDistance        float64 `json:"smash_distance"`      // the slap sends the foe down and forward this far along the way Eevee faces (0 = straight down)
+	SlamPause            float64 `json:"slam_pause"`          // after the slap Eevee stays in the air this long before it dives and brings its tail down (0 = it dives at once)
+	HangDuration         float64 `json:"hang_duration"`       // the foe floats still at the top of its flight this long before Eevee slaps it down (Eevee waits to jump until it is time)
+	TailBindDuration     float64 `json:"tail_bind_duration"`  // and bound in water (like X Slash, no walking or movement skills) this long when Eevee, spinning, brings its tail down where the foe landed (with another burst of water)
+}
+
+// RamCfg is Eevee's Ram (K): a wave of fire (WaveCfg) with flames. While it rides, `carry_flames` flames burst along the way (each `flame_damage` to the foes within `flame_radius`, no knockback);
+// where it ends `finish_flames` more burst one after another (`finish_flame_interval` apart), and each lifts the foes it touches `finish_launch_height` higher than the one before,
+// so the carried foes are thrown up and fall (taking `landing_damage`) after the last.
+type RamCfg struct {
+	WaveCfg
+	CarryFlames         int     `json:"carry_flames"`
+	FinishFlames        int     `json:"finish_flames"`
+	FlameDamage         int     `json:"flame_damage"`
+	FlameRadius         float64 `json:"flame_radius"`
+	FinishLaunchHeight  float64 `json:"finish_launch_height"`
+	FinishFlameInterval float64 `json:"finish_flame_interval"`
 }

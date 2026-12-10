@@ -75,6 +75,14 @@ func (g *Game) magikarpAirSpeed(p *Player) float64 {
 	return mj.AirSpeedSecondHalf
 }
 
+// waveOf is the wave slot i rides: Gyarados's Surf, or Eevee's Ram.
+func (g *Game) waveOf(i int) WaveCfg {
+	if g.P[i].Kind == eevee {
+		return g.cfg.Eevee.Ram.WaveCfg
+	}
+	return g.cfg.Gyarados.Wave
+}
+
 // surfing reports whether Gyarados is calling up or riding its Surf wave.
 func (p *Player) surfing() bool { return p.SurfT > 0 || p.SurfLeft > 0 }
 
@@ -162,7 +170,7 @@ func (g *Game) surfDir(i int, in Input) (float64, float64) {
 func (g *Game) surf(i int, step float64) []Event {
 	var events []Event
 	p := &g.P[i]
-	wv := g.cfg.Gyarados.Wave
+	wv := g.waveOf(i)
 	ux, uy := p.SurfX, p.SurfY
 	vx, vy := -uy, ux // across the wave
 	x0, y0 := p.X, p.Y
@@ -187,7 +195,7 @@ func (g *Game) surf(i int, step float64) []Event {
 		f.Held, f.VZ, f.SurfBy, f.SurfIn = true, 0, i+1, wv.CarryInterval
 		f.SurfOff = math.Min(math.Max(across, -wv.Width/2), wv.Width/2)
 		g.hit(f, wv.Damage)
-		events = append(events, Event{T: "surfhit", X: f.X, Y: f.Y})
+		events = append(events, Event{T: "surfhit", X: f.X, Y: f.Y, S: i})
 	}
 	g.hurtClones(i, wv.Reach, wv.Damage, func(x, y, r float64) bool { // the front of the wave breaks a clone as it passes it: once, on the tick its front crosses the clone
 		along, across := (x-x0)*ux+(y-y0)*uy, (x-x0)*vx+(y-y0)*vy
@@ -204,7 +212,7 @@ func (g *Game) surf(i int, step float64) []Event {
 func (g *Game) dropSurf(i int) {
 	p := &g.P[i]
 	p.SurfT, p.SurfLeft = 0, 0
-	wv := g.cfg.Gyarados.Wave
+	wv := g.waveOf(i)
 	for v := range g.P {
 		if f := &g.P[v]; f.SurfBy == i+1 {
 			f.SurfBy, f.SurfOff, f.SurfIn = 0, 0, 0
@@ -220,13 +228,13 @@ func (g *Game) dropSurf(i int) {
 // carry_interval. A wave whose ride is over, or whose Gyarados is gone (fallen in a 2v2), lets go after placing them
 // one last time. It runs after the players have moved.
 func (g *Game) stepSurf(dt float64) {
-	wv := g.cfg.Gyarados.Wave
 	for v := range g.P {
 		f := &g.P[v]
 		if f.SurfBy == 0 {
 			continue
 		}
 		o := f.SurfBy - 1
+		wv := g.waveOf(o)
 		p := &g.P[o]
 		d := g.radius(o) + g.radius(v)
 		f.X = math.Min(math.Max(p.X+p.SurfX*d-p.SurfY*f.SurfOff, 0), g.court.Length)

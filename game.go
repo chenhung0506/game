@@ -74,6 +74,8 @@ type Input struct {
 	Kick    bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
 	Clone   bool `json:"clone"`   // Greninja only: Substitute (the clones)
 	Star    bool `json:"star"`    // Greninja only: Water Shuriken
+	Pounce  bool `json:"pounce"`  // Eevee only: Pounce
+	Ram     bool `json:"ram"`     // Eevee only: Ram
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
 	Jump    bool `json:"jump"`    // Jigglypuff only: Jump (cast in the air it stomps a foe there down); its Sing is its ultimate, on Ult
 	GFire   bool `json:"gfire"`   // Gengar only: Ghost Fire
@@ -294,6 +296,47 @@ type Player struct {
 	SurfBy  int     `json:"sfb,omitempty"`
 	SurfOff float64 `json:"-"`
 	SurfIn  float64 `json:"-"`
+	// Eevee (eevee.go). The Quick Attack chain: running (EvChain), the blow it is at (EvN), the seconds of its window left and its cooldown (EvCD), whether a press waits
+	// for the blow in progress (EvQ) and the key is held (EvHeld); EvPhase is 0 nothing, 1 the sidestep, 2 the leap (EvT seconds of it left, EvLeft the distance left, along
+	// (EvDX, EvDY); the sidestep goes along (EvSX, EvSY)), EvHits the slots the leap has hurt already. Pounce: PoLeft seconds left of the jump (PoCD its cooldown), at slot
+	// PoTarget-1, over (PoX0, PoY0) to (PoTX, PoTY) by PoTS seconds, PoSmashed once the foe has been slapped down. Ram: EvRide while its wave runs, EvFlameN the flames burst on
+	// the way, and the flames that burst where it ended (EvFinLeft more, the next in EvFinIn, round (EvFinX, EvFinY)).
+	EvChain   bool    `json:"-"`
+	EvN       int     `json:"evn"`
+	EvWin     float64 `json:"-"`
+	EvCD      float64 `json:"evcd"`
+	EvQ       bool    `json:"-"`
+	EvHeld    bool    `json:"-"`
+	EvPhase   int     `json:"evp"`
+	EvT       float64 `json:"evt"`
+	EvDX      float64 `json:"evx"`
+	EvDY      float64 `json:"evy"`
+	EvSX      float64 `json:"-"`
+	EvSY      float64 `json:"-"`
+	EvLeft    float64 `json:"-"`
+	EvHits    int     `json:"-"`
+	PoLeft    float64 `json:"pol"`
+	PoCD      float64 `json:"pocd"`
+	PoZ0      float64 `json:"-"` // the height Eevee slapped from, and the seconds it still hangs there before it dives
+	PoPause   float64 `json:"poh"`
+	PoChargeT float64 `json:"poc"` // seconds of Pounce's gathering of water left (rooted)
+	PoTarget  int     `json:"-"`
+	PoSmashed bool    `json:"-"`
+	PoX0      float64 `json:"-"`
+	PoY0      float64 `json:"-"`
+	PoTX      float64 `json:"-"`
+	PoTY      float64 `json:"-"`
+	PoTS      float64 `json:"-"`
+	EvRide    bool    `json:"-"`
+	EvFlameN  int     `json:"-"`
+	EvFinLeft int     `json:"-"`
+	EvFinIn   float64 `json:"-"`
+	EvFinX    float64 `json:"-"`
+	EvFinY    float64 `json:"-"`
+	// A foe Eevee slapped down with Pounce: it lands in a burst of water (ArcWater), made by slot ArcBy-1.
+	ArcWater bool    `json:"-"`
+	ArcHang  float64 `json:"-"` // seconds the kicked foe still floats at the top of its flight
+	ArcBy    int     `json:"-"`
 	// The tail whip's wind-up: seconds left (0 = not winding up), and the aim it was started with (unit vector), which
 	// is also where the warning fan is drawn.
 	TailT float64 `json:"tlt"`
@@ -1013,12 +1056,13 @@ func (g *Game) Step(dt float64) []Event {
 				p.TailT, p.BubbleT = 0, 0                              // Gyarados's wind-up stops, and so does a Magikarp's beam of bubbles
 				g.dropSurf(i)                                          // and it falls off its wave, which lets go of what it swept up
 				g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
+				g.dropEevee(i)                                         // so are Eevee's leaps, its jump and its ram
 				p.GrDash = 0                                           // Greninja's X Slash run stops
 			}
 		}
 		// Bound by a vine or paralyzed by a Volt Tackle: no walking and no movement skill (the others still work).
 		if p.BoundT > 0 || p.ParalyzeT > 0 {
-			in.DX, in.DY, in.Skill, in.Punch, in.Toss = 0, 0, false, false, false
+			in.DX, in.DY, in.Skill, in.Punch, in.Toss, in.Pounce, in.Ram = 0, 0, false, false, false, false, false
 		}
 		if p.SilentT > 0 { // under a Gengar's shadow: it can walk, but no skill starts
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY}
@@ -1209,6 +1253,11 @@ func (g *Game) Step(dt float64) []Event {
 		if p.Kind == greninja {
 			var ev []Event
 			ev, casting = g.stepGreninja(i, in, dt) // the X Slash run moves it itself
+			events = append(events, ev...)
+		}
+		if p.Kind == eevee {
+			var ev []Event
+			ev, casting = g.stepEevee(i, in, dt) // the leaps and the jump move it itself; the wave and its summoning root it
 			events = append(events, ev...)
 		}
 		if p.Kind == jigglypuff {

@@ -346,6 +346,11 @@ func (g *Game) stepArcs(dt float64) []Event {
 	for i := range g.P {
 		p := &g.P[i]
 		if p.ArcOn {
+			if p.ArcHang > 0 && p.VZ <= 0 { // at the top of a kick from Eevee's Pounce: it floats there a moment
+				p.ArcHang = math.Max(p.ArcHang-dt, 0)
+				p.Held = true
+				continue
+			}
 			gr := gr
 			if p.ArcG > 0 {
 				gr = p.ArcG
@@ -359,6 +364,10 @@ func (g *Game) stepArcs(dt float64) []Event {
 			p.Y = math.Min(math.Max(p.Y+p.ArcVY*dt, 0), g.court.Width)
 			if p.Z <= 0 {
 				p.Z = 0
+				if p.ArcWater { // slapped down by Eevee's Pounce: it lands in a burst of water
+					p.ArcWater = false
+					events = append(events, g.waterSlam(p)...)
+				}
 				if p.ArcFx { // driven down by a Jump: it hits the floor with a bang
 					events = append(events, Event{T: "jslam", X: p.X, Y: p.Y, R: p.ArcFxR})
 					p.ArcFx = false

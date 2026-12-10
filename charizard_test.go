@@ -734,9 +734,6 @@ func TestMirrorMatchesRunEverySkillWithoutHurtingTheUser(t *testing.T) {
 		if kind == chikorita {
 			continue // its hop is aimed on the first tick, so this setup parts them: it has its own mirror test
 		}
-		if kind == eevee {
-			continue // no skills yet
-		}
 		if kind == golem {
 			continue // it rolls and jumps away from the other and aims its Rock Tomb for as long as the stick is held, so this setup does not bring them together; the court and NaN checks above still ran
 		}
