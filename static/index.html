@@ -396,7 +396,7 @@ function buildCards() {
   cardEls.length = 0;
   NAMES.forEach((name, k) => {
     const el = document.createElement('div'); el.className = 'card';
-    el.style.order = [0, 3, 2, 1, 4, 6, 11, 10, 12, 9, 7, 5, 8][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round), Greninja where Magikarp was, Magikarp where Machamp was, Machamp where Greninja was; only where they sit: the kind numbers stay
+    el.style.order = [0, 3, 2, 1, 5, 6, 11, 10, 12, 9, 7, 4, 8][k]; // on screen Chikorita sits where Snorlax was (and the other way round), Jigglypuff where Ash was (and the other way round), Greninja where Magikarp was, Magikarp where Machamp was, Machamp where Greninja was; only where they sit: the kind numbers stay
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
     const sm = document.createElement('small'); sm.textContent = BLURB[k];
@@ -846,7 +846,7 @@ function artGreninjaFront(c,x,y,t,rp){
   // eyes: a small round dark eye, and a white wedge between it and the nose, pointing at the nose
   for(const s of [-1,1]){
     const ex=s*7.5,ey=-8.5;
-    c.save();c.translate(-s*0.4,-0.8);c.translate(ex,ey);c.scale(1.21,1.21);c.translate(-ex,-ey); // the eye 1.21 times as big
+    c.save();c.translate(-s*0.4,-0.8);c.translate(ex,ey);c.scale(1.331,1.331);c.translate(-ex,-ey); // the eye 1.331 times as big
     gnPoly(c,[[s*6.4,-11],[s*1.8,-7.5],[s*6.4,-6]],'#fbfbff');
     c.save();c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.clip(); // the round eye, cut by a slanted lid
     c.fillStyle='#fbfbff';c.fillRect(ex-3,ey-3,6,6);
@@ -1022,7 +1022,7 @@ function artGreninjaSide(c,x,y,t,rp){ // facing right
   gnPoly(c,[[9.6,-10.4],[3.6,-15.4],[-3.4,-21],[-1.8,-14.4],[3,-12.4]],BD); // the crest as a fin from the nose up and back
   c.save();c.beginPath();c.rect(-14,-30,30,40);c.clip();c.strokeStyle=B;c.lineWidth=1.1;c.lineCap='butt';c.beginPath();c.moveTo(3.4,-13.6);c.lineTo(-11,-27);c.stroke();c.restore(); // the blue edge of the ear
   { const ex=4.8,ey=-9.2;
-    c.save();c.translate(0,-0.8);c.translate(ex,ey);c.scale(1.21,1.21);c.translate(-ex,-ey); // the eye 1.21 times as big
+    c.save();c.translate(0,-0.8);c.translate(ex,ey);c.scale(1.331,1.331);c.translate(-ex,-ey); // the eye 1.331 times as big
     gnPoly(c,[[6.6,-10.8],[11,-8.4],[6.6,-6.8]],W);
     c.save();c.beginPath();c.ellipse(ex,ey,2.3,2.6,0,0,7);c.clip();
     c.fillStyle=W;c.fillRect(ex-3,ey-3,6,6);gnOv(c,ex+0.4,ey+0.2,1.3,1.8,'#f08a9a',0,'#a8405a');gnOv(c,ex+0.4,ey+0.2,0.5,0.9,'#8a2c46',0,null);gnOv(c,ex+0.1,ey-0.4,0.3,0.3,'#fff',0,null);
