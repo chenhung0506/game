@@ -101,14 +101,14 @@ let ROT = 0;               // how far the arena is turned on screen (radians); 0
 let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Each player picks a character in the lobby; a snapshot's p[i].k says who is who (0 Pikachu, 1 Snorlax, 2 Charizard, 3 Chikorita, 4 Vulpix, 5 Rowlet).
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
-const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩'];
+const NAMES = ['皮卡丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・大藤蔓（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '（技能還在開發中）'];
 const HELP = [
   '你是皮卡丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺無法移動；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
   '你是噴火龍　移動 WASD　空白鍵＝飛行（一段時間在半空，移動更快，但仍會被電球和急凍拳打到）　J＝噴火（自動朝敵人噴出一串小火球，可以邊走邊噴）　K＝地球上投（全身著火朝按住的方向衝刺，撞到敵人就抓上天再摔下）　L＝極巨化（絕招，蓄能滿了才能放：變成又大又壯的極巨化噴火龍一段時間，血量、速度和體型大增，空白鍵的飛行換成「極巨地獄滅焰」（站定召喚一隻燃燒的火焰鳥，飛上天後朝敵人俯衝，落地爆炸、把敵人炸上天並留下一片火海），噴火和地球上投換成更強的數值，火球更大、顆數更少，摔下去留下的火更大片；變身時鏡頭會拉到最遠，時間到變回原形，血量依比例縮回）',
-  '你是菊草葉　移動 WASD　空白鍵＝葉刃連斬（朝按住的方向跳一大步，落地不傷人，接著甩動頭上的葉子連斬數下，每一下都朝敵人前進，葉子掃到的人會受傷）　J＝飛葉快刀（在身邊灑出一堆樹葉，各自等一下後朝敵人射出）　K＝藤鞭（朝搖桿方向左右各揮出一條藤鞭在前方會合，被打中的敵人一段時間不能走路也不能用位移技能）　L＝大藤蔓（絕招，蓄能滿了才能放；一根粗藤蔓從地底追著敵人跑，碰到敵人或時間到就在那裡冒出來，周圍一圈大藤蔓依序衝出地面，各自鎖定敵人朝下拍打，打中的人受傷、變慢，被藤蔓打中好幾次還會被打暈；整個過程無法移動）',
+  '你是菊草葉　移動 WASD　空白鍵＝葉刃連斬（朝按住的方向跳一大步，落地不傷人，接著甩動頭上的葉子連斬數下，每一下都朝敵人前進，葉子掃到的人會受傷）　J＝飛葉快刀（在身邊灑出一堆樹葉，各自等一下後朝敵人射出）　K＝藤鞭（朝搖桿方向左右各揮出一條藤鞭在前方會合，被打中的敵人一段時間不能走路也不能用位移技能）　L＝瘋狂植物（絕招，蓄能滿了才能放；一根粗藤蔓從地底追著敵人跑，碰到敵人或時間到就在那裡冒出來，周圍一圈大藤蔓依序衝出地面，各自鎖定敵人朝下拍打，打中的人受傷、變慢，被藤蔓打中好幾次還會被打暈；整個過程無法移動）',
   '你是六尾　移動 WASD　空白鍵＝冰山滑行（踩著冰山快速滑動，停不下來，WASD 控制方向；經過的地面結冰，站在自己的冰上走得更快、敵人踩上去會變慢；冰山撞到敵人或時間到就爆炸）　J＝冰風暴（風暴從身上出發追著敵人跑，定時打擊，每打中幾次就把敵人冰住）　K＝急凍光線（站定不動，WASD 或搖桿改成移動光線落點，光線不傷人，掃過的地面會長出冰柱擋住敵人）　L＝冰封世界（蓄能滿才能放：短暫集氣後，在前方的圓形範圍內不斷從天上砸下冰錐，砸中的敵人受傷並變慢，冰錐會留在場上擋住敵人的走位，可以被打碎）',
   '你是木木梟　移動 WASD　一直飛在空中，只有打得到這個高度的招式才打得到你　空白鍵＝空氣斬（朝按住的方向衝出一道半月形弧線，彎向敵人那一側，沿途朝最近的敵人射出一道道白色的空氣斬擊，打得到貼地的敵人）　J＝箭雨（朝敵人扇形射出一排綠色弓箭，射中的敵人受傷並變慢）　K＝龍捲風（蓄力後在前方放出龍捲風，自動追著敵人跑，捲到就把敵人捲上天旋轉、最後摔下來；龍捲風可以被打壞）　L＝神鳥猛攻（絕招，蓄能滿才能放：先定身集氣，飛上高空、身上的鳥形光芒愈來愈大，然後朝敵人俯衝，撞擊地面爆炸，把敵人打上天、在空中動彈不得）',
   '你是鯉魚王　移動 WASD　空白鍵＝彈跳（跳到半空並在最高點停一會兒再落下，打不到那麼高的招式都打不到你，落地不傷人；每落地一次算一次，累計彈跳 5 次就會進化成紅色暴鯉龍）　J＝泡沫光線（朝敵人一口氣吹出一串泡泡，碰到敵人就受傷；沒碰到的泡泡飛一段後會減速、往上飄一點再破掉，破掉時把附近的敵人推開；泡泡有血量，可以被敵人的招式打掉）',
@@ -118,6 +118,7 @@ const HELP = [
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
+  '你是伊步　移動 WASD　（技能還在開發中，現在只能走動）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -139,12 +140,12 @@ let lpCfg = { charge: 1.2, dist: 700, radius: 120, warn: 1, fscale: 1, lscale: 1
 let gFistCfg = { radius: 26, hp: 20, life: 0.2 }; // the Gigantamax Machamp's fists, from 'hi'
 let treeCfgs = [{ len: 300, w: 70, scale: 1, leaf: 180, leafscale: 1, angle: 180, charge: 0.6, swing: 0.25, dist: 250, jump: 0.5 }], fistCfgs = [{ radius: 22, hp: 20, life: 0.2 }], stoneCfg = { radius: 40, hp: 20, life: 6 }; // the Golem's Rock Tomb stones (from 'hi')
 let beamCfg = { len: 450, w: 50, charge: 0.6, angle: 30 }, gbeamCfg = beamCfg; // Snorlax's and Gyarados's Hyper Beam, replaced by the server's values in 'hi'
-const beamCfgOf = (k) => (k === 13 ? gbeamCfg : beamCfg);
+const beamCfgOf = (k) => (k === 14 ? gbeamCfg : beamCfg);
 let thunderCfg = { radius: 60, delay: 1, interval: 0.5, strikes: 3 }; // likewise
 // Body sizes from 'hi' (world units). The art below was drawn at REF, so it is scaled by radius / REF;
 // that is also the size the server hits with, and it does not depend on the court's size.
 let radius = [16, 24, 26, 18, 14, 13]; // indexed by character
-const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 36, 28];
+const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 18, 36, 28];
 let gmaxCfg = { hp: 190, radius: 40, dur: 15, charge: 1.5 }; // the Gigantamax Machamp's HP, body size and time, from 'hi'
 let cgmaxCfg = { hp: 600, radius: 60, dur: 8, fire: 28, firehp: 12, toss: 160, scale: 1, sky: 300, boom: 220, bhp: 60, charge: 1.5, cd: { fly: 14, fire: 8, toss: 7 } }; // the Gigantamax Charizard's: HP, body size, time, fire ball size and HP, the toss's glow, and the cooldowns of its three skills, from 'hi'
 let sleepCfg = { dur: 5, hp: 100, ring: 0.6, delay: 1 }; // Snorlax's Sleep, from 'hi'
@@ -154,7 +155,7 @@ const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9) && p.gmt > 0; // p i
 const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
-const DUMMY = 14; // the practice dummy (only the computer's)
+const DUMMY = 15; // the practice dummy (only the computer's)
 const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
 const GROUP = PLAY === 'player' || PLAY === 'squad' ? 'online' : 'solo'; // the pick screen has two groups: alone (against computers or the dummy) and online (against people)
 const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
@@ -226,7 +227,7 @@ function foeOf(i) {
   }
   return best >= 0 ? best : 1 - sideOf(i);
 }
-const hasBeam = (k) => k === 1 || k === 13; // Snorlax and Gyarados fire the Hyper Beam
+const hasBeam = (k) => k === 1 || k === 14; // Snorlax and Gyarados fire the Hyper Beam
 const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[i].k)) : []);
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
@@ -622,7 +623,7 @@ let last = '';
 // `aiming` is the held one: { x, y } the direction on screen (0, 0 = none), kbd when it is the keyboard's. `cast` is the
 // direction sent with the cast, which lasts a moment (a few ticks) so the server cannot miss it.
 let aiming = null, cast = { x: 0, y: 0 };
-const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 13: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
+const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 14: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
 const CAST_PULSE = 120; // ms
 const aimKey = (k) => k === 12 ? 'j' : 'k'; // the Golem's aimed skill (Rock Slide) is J; every other character's is K
 const toWorld = (x, y) => { const c = Math.cos(ROT), s = Math.sin(ROT); return { x: x * c + y * s, y: -x * s + y * c }; }; // a direction on screen, in the world
@@ -712,7 +713,7 @@ const PAD = [
   { main: ['伏特攻擊', 'skill'], small: [['打雷', 'thunder'], ['電球', 'ball', true]], ult: ['千萬伏特', 'ult'] }, // Pikachu
   { main: ['跳躍', 'skill'], small: [['死光', 'beam'], ['冰拳', 'punch']], ult: ['睡覺', 'ult'] }, // Snorlax: Z puts it to sleep, healing it; // Snorlax
   { main: ['飛行', 'skill'], small: [['噴火', 'fire'], ['上投', 'toss']], ult: ['極巨化', 'ult'] }, // Charizard: Z turns it into the Gigantamax Charizard; the three skills keep their names and buttons
-  { main: ['葉刃', 'skill'], small: [['飛葉', 'razor'], ['藤鞭', 'vine', true]], ult: ['大藤蔓', 'ult'] }, // Chikorita
+  { main: ['葉刃', 'skill'], small: [['飛葉', 'razor'], ['藤鞭', 'vine', true]], ult: ['瘋狂植物', 'ult'] }, // Chikorita
   { main: ['冰山', 'skill'], small: [['冰風暴', 'storm'], ['冰光線', 'freeze']], ult: ['冰封世界', 'ult'] }, // Vulpix
   { main: ['空氣斬', 'skill'], small: [['箭雨', 'arrow'], ['龍捲風', 'twister']], ult: ['神鳥猛攻', 'ult'] }, // Rowlet
   { main: ['彈跳', 'skill'], small: [['泡沫光線', 'fire']] }, // Magikarp: the Bubble Beam is the small button (J)
@@ -722,6 +723,7 @@ const PAD = [
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
+  { main: ['（無技能）', 'skill'], small: [] }, // Eevee: no skills yet
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -748,7 +750,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'eevee'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -1084,6 +1086,128 @@ function artGreninja(c, x, y, t, pose) {
   else if (d === 1) artGreninjaBack(c, x, y, t, rp);
   else { c.save(); c.translate(x, y); if (d === 2) c.scale(-1, 1); artGreninjaSide(c, 0, 0, t, rp); c.restore(); }
 }
+// Eevee: tan fur, a cream neck ruff, tall pointed ears lined in dark brown, a bushy tail with a cream tip, and big glossy dark eyes
+function artEevee(c, x, y, t, pose) {
+  const ov = (c, x, y, rx, ry, fill, rot = 0, line = OUTLINE) => { // the same as the shared ov, with a thinner outline
+    c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill();
+    if (line) { c.strokeStyle = line; c.lineWidth = 0.5; c.stroke(); }
+  };
+  const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 1.6 * mv;
+  const F = '#c8975a', FD = '#a77540', CR = '#f7eed3', EIN = '#6b3a22', EDK = '#1f1310', PINK = '#f08a96';
+  const sway = Math.sin(t * 2.4) * 0.09 + Math.sin(t * 9) * 0.09 * mv, twitch = Math.max(0, Math.sin(t * 0.9 + 1)) > 0.985 ? 0.25 : 0;
+  const blink = ((t / 3.6) % 1) > 0.955 ? 0.12 : 1; // a quick blink every few seconds
+  const up = (v) => Math.max(0, v);
+  const path = (fn, fill, line = OUTLINE) => { c.beginPath(); fn(); c.closePath(); c.fillStyle = fill; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke(); } };
+  const tail = (bx, by, ang, flip = 1) => { // a sweeping tail: the outer edge is a big arc that bulges out and draws in to a point, the tip dipped in cream with a jagged edge
+    c.save(); c.translate(bx, by); c.scale(flip, 1); c.rotate(ang + sway * flip);
+    const shape = () => { c.moveTo(-5, 0); c.lineTo(5, 0); c.bezierCurveTo(14, -6, 13, -20, -4, -28); c.bezierCurveTo(-1.5, -24, -1.5, -18, -3.5, -14); c.bezierCurveTo(-5.5, -10, -8, -5, -5, 0); }; // the inner edge is in two parts: bowing in towards the tip, bowing out near the body
+    c.beginPath(); shape(); c.closePath(); c.fillStyle = F; c.fill();
+    c.save(); c.beginPath(); shape(); c.closePath(); c.clip();
+    c.fillStyle = 'rgba(140,95,45,.38)'; c.beginPath(); c.moveTo(5, 0); c.bezierCurveTo(14, -6, 13, -20, -4, -28); c.bezierCurveTo(5, -22, 6, -10, 0, 0); c.closePath(); c.fill(); // the shade along the outer edge
+    c.fillStyle = CR; c.beginPath(); c.moveTo(-14, -40); c.lineTo(20, -40); c.lineTo(20, -18); c.lineTo(11, -20.5); c.lineTo(8.5, -16); c.lineTo(5, -20.5); c.lineTo(2, -15); c.lineTo(-1, -20); c.lineTo(-4, -16); c.lineTo(-14, -19); c.closePath(); c.fill();
+    c.restore(); c.beginPath(); shape(); c.closePath(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke();
+    c.restore();
+  };
+  const ear = (ex, ey, rot, hd, inner = true) => { // a tall pointed ear, dark inside; narrow where it meets the head and running down into it. The fur fill covers the head outline where they join, and the outline and the dark inside are only drawn outside the head (hd = a function that draws the head outline), so there is no line at the join
+    const side = () => { c.moveTo(-2.8, 5); c.arcTo(-6.2, -7.5, 0.8, -21, 5); c.lineTo(0.8, -21); c.arcTo(6.6, -7.5, 3.2, 5, 5); c.lineTo(3.2, 5); }; // a diamond: widest in the middle, narrow at the head and at the tip
+    c.save(); c.translate(ex, ey); c.rotate(rot); c.beginPath(); side(); c.closePath(); c.fillStyle = F; c.fill(); c.restore();
+    c.save(); c.beginPath(); c.rect(-200, -200, 400, 400); hd(); c.closePath(); c.clip('evenodd');
+    c.translate(ex, ey); c.rotate(rot);
+    c.beginPath(); side(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke(); // only the two sides are outlined
+    if (inner) {
+      path(() => { c.moveTo(0, 6); c.lineTo(-3.8, -5.5); c.lineTo(0.7, -17); c.lineTo(4, -5.5); }, EIN, null);
+      path(() => { c.moveTo(0.3, 6); c.lineTo(-2, -4.5); c.lineTo(0.9, -12.5); c.lineTo(2.6, -4.5); }, EDK, null);
+    }
+    c.restore();
+  };
+  const eye = (ex, ey, r, lookX = 0) => { // a big glossy eye: dark rim, a purple-maroon iris that is lighter at the bottom, a big highlight on top and a small one below
+    c.save(); c.translate(ex, ey); c.scale(1, blink * 1.18); // the eye is drawn 1.18 times as tall
+    ov(c, 0, 0, r, r * 1.22, '#241017', 0, null);
+    c.save(); c.beginPath(); c.ellipse(0, 0, r * 0.93, r * 1.15, 0, 0, 7); c.clip();
+    const g = c.createLinearGradient(0, -r * 1.1, 0, r * 1.2); g.addColorStop(0, '#2a1019'); g.addColorStop(0.45, '#5b1f36'); g.addColorStop(1, '#a8506a');
+    c.fillStyle = g; c.fillRect(-r, -r * 1.3, r * 2, r * 2.6);
+    ov(c, lookX, -r * 0.05, r * 0.42, r * 0.62, '#12060b', 0, null); // pupil
+    c.restore();
+    ov(c, lookX - r * 0.28, -r * 0.45, r * 0.42, r * 0.46, '#fff', 0, null);
+    ov(c, lookX + r * 0.34, r * 0.5, r * 0.2, r * 0.2, '#ffe9f1', 0, null);
+    ov(c, lookX + r * 0.42, -r * 0.2, r * 0.1, r * 0.1, '#fff', 0, null);
+    c.restore();
+  };
+  const ruff = (cx, cy, w, h, n) => { // the cream neck fluff: its top edge is an arch bulging up (the head is drawn over it), pointed tufts along the bottom
+    path(() => {
+      c.moveTo(cx - w, cy); c.bezierCurveTo(cx - w, cy - h * 1.5, cx + w, cy - h * 1.5, cx + w, cy);
+      c.bezierCurveTo(cx + w * 1.04, cy + h * 0.3, cx + w, cy + h * 0.5, cx + w * 0.9, cy + h * 0.6);
+      for (let i = n - 1; i >= 0; i--) { const a = -0.9 + (1.8 * (i + 0.5)) / n, b = -0.9 + (1.8 * i) / n; c.lineTo(cx + w * a, cy + h * (1.0 + (i % 2) * 0.12) * (1 + 0.9 * (1 - Math.abs(a) / 0.9))); c.lineTo(cx + w * b, cy + h * 0.62 * (1 + 0.6 * (1 - Math.abs(b) / 0.9))); }
+      c.bezierCurveTo(cx - w, cy + h * 0.5, cx - w * 1.04, cy + h * 0.3, cx - w, cy); // the tufts hang longer towards the middle of the chest
+    }, CR);
+  };
+  const headF = () => { // the front and back head (0.88 as wide as first drawn): long, and wider at the bottom than at the top
+    c.moveTo(0, -15.5); c.bezierCurveTo(6.6, -15.5, 9.86, -11.5, 10.74, -5.5); c.lineTo(10.3, -0.2); c.bezierCurveTo(10.5, 0.6, 11.5, 2, 10.8, 3.6); c.bezierCurveTo(9.8, 6.9, 5.5, 9.1, 0, 9.1);
+    c.bezierCurveTo(-5.5, 9.1, -9.8, 6.9, -10.8, 3.6); c.bezierCurveTo(-11.5, 2, -10.5, 0.6, -10.3, -0.2); c.lineTo(-10.74, -5.5); c.bezierCurveTo(-9.86, -11.5, -6.6, -15.5, 0, -15.5);
+  };
+  const sideHeadF = () => c.ellipse(6, -3.5, 10.4, 9, 0, 0, 7);
+  const ruff3 = (cx, cy, w, h) => { // seen from the front or the back the ruff is three tufts: a left and a right one, and a longer middle one drawn over them (the head is drawn over all three)
+    const tuft = (pts, tl, tr, lines) => { path(() => { // the points are in units of w and h; the top edge is an arch hidden behind the head
+      c.moveTo(cx + w * pts[0][0], cy + h * pts[0][1]);
+      for (let i = 1; i < pts.length; i++) c.lineTo(cx + w * pts[i][0], cy + h * pts[i][1]);
+      c.bezierCurveTo(cx + w * tr[0], cy + h * tr[1], cx + w * tl[0], cy + h * tl[1], cx + w * pts[0][0], cy + h * pts[0][1]);
+    }, CR);
+      c.strokeStyle = 'rgba(120,90,50,.6)'; c.lineWidth = 0.6; c.lineCap = 'round'; // short strands of fur inside the tuft
+      for (const [x0, y0, x1, y1] of lines) { c.beginPath(); c.moveTo(cx + w * x0, cy + h * y0); c.quadraticCurveTo(cx + w * (x0 + x1) / 2 + Math.sign(x0) * 2, cy + h * (y0 + y1) / 2, cx + w * x1, cy + h * y1); c.stroke(); }
+    };
+    const L = [[-1, -0.3], [-1.06, 0.35], [-0.93, 0.4], [-0.98, 0.9], [-0.78, 0.72], [-0.7, 1.2], [-0.5, 0.8], [-0.28, 0.9], [-0.15, 0.4], [-0.15, -0.6]];
+    tuft(L, [-0.9, -1.5], [-0.3, -1.2], [[-0.82, -0.45, -0.88, 0.6]]); // one short line in each side tuft
+    tuft(L.map(([a, b]) => [-a, b]), [0.9, -1.5], [0.3, -1.2], [[0.82, -0.45, 0.88, 0.6]]);
+    tuft([[-0.55, -0.5], [-0.62, 0.3], [-0.44, 0.42], [-0.42, 1.0], [-0.2, 0.92], [0, 1.9], [0.2, 0.92], [0.42, 1.0], [0.44, 0.42], [0.62, 0.3], [0.55, -0.5]], [-0.3, -1.4], [0.3, -1.4], [[-0.17, -0.1, -0.21, 1.1], [0.17, -0.1, 0.21, 1.1]]); // two in the middle one
+  };
+  c.save(); c.translate(x, y + bob);
+  if (dir === 2) c.scale(-1, 1);
+  if (dir === 0 || dir === 1) {
+    const back = dir === 1;
+    if (!back) tail(9, 12, 0.6);
+    ov(c, -5.5, 18, 3.5, 4.8, F); ov(c, 5.5, 18, 3.5, 4.8, F); ov(c, -5.5, 21.3, 4, 1.9, FD, 0, null); ov(c, 5.5, 21.3, 4, 1.9, FD, 0, null); // hind legs and paws
+    ov(c, 0, 10, 10, 8.5, F); // body
+    ov(c, 0, 12, 5.5, 5.5, back ? F : CR, 0, null);
+    for (const [sx, lift] of [[-1, up(sw)], [1, up(-sw)]]) { ov(c, sx * 6.2, 16.8 - lift * 2.5, 3.1, 5.4, F); ov(c, sx * 6.2, 21.2 - lift * 2.5, 3.5, 1.9, FD, 0, null); } // front legs and paws
+    ruff3(0, 7.5, 14.5, 6.2); // behind the head: it reaches out beside the cheeks
+    path(headF, F); // head
+    c.save(); c.beginPath(); headF(); c.closePath(); c.clip(); c.fillStyle = '#b07c44'; c.fillRect(-20, -20, 40, 40); // a darker brown arc just inside the lower edge of the face; the copy on top is a little wider, so the arc thins out towards the cheeks
+    c.translate(0, -2.6); c.scale(1.45, 1); c.beginPath(); headF(); c.closePath(); c.fillStyle = F; c.fill(); c.restore();
+    c.beginPath(); headF(); c.closePath(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke(); // the face outline again, over the shading, as thick as the outline of the ears
+    ear(-8.6, -9.5, -0.84 + twitch, headF, !back); ear(8.6, -9.5, 0.84, headF, !back); // turned out 30 degrees
+    if (!back) {
+      c.fillStyle = FD; c.beginPath(); c.moveTo(-3.2, -15.2); c.lineTo(-1, -12.4); c.lineTo(0.6, -15.8); c.lineTo(2.6, -12.6); c.lineTo(4.6, -15.2); c.quadraticCurveTo(0, -14, -3.2, -15.2); c.fill(); // the little fur tuft on the forehead
+      eye(-5.4, -2.6, 3, 0.1); eye(5.4, -2.6, 3, -0.1);
+      c.strokeStyle = '#3a2418'; c.lineWidth = 0.7; c.lineCap = 'round';
+      for (const sx of [-1, 1]) { c.beginPath(); c.moveTo(sx * 6.6, -9.8); c.quadraticCurveTo(sx * 6.2, -8.9, sx * 5.2, -8.2); c.stroke(); } // the eyebrows: a short slanted tick above the inner corner of each eye, as in the picture
+      ov(c, 0, 2.6, 0.375, 0.27, '#2a1510', 0, null); // nose, 30% of its first size
+      c.save(); c.translate(0, 2.4); // the mouth sits a little lower on the longer face
+      path(() => { c.moveTo(-2.9, 2.25); c.quadraticCurveTo(0, 0.2, 2.9, 2.25); c.quadraticCurveTo(2.4, 5.8, 0, 6); c.quadraticCurveTo(-2.4, 5.8, -2.9, 2.25); }, '#7a2a35', null); // open happy mouth: the top edge bulges up in the middle
+      c.save(); c.beginPath(); c.moveTo(-2.9, 2.25); c.quadraticCurveTo(0, 0.2, 2.9, 2.25); c.quadraticCurveTo(2.4, 5.8, 0, 6); c.quadraticCurveTo(-2.4, 5.8, -2.9, 2.25); c.clip(); ov(c, 0, 5.6, 2.1, 1.8, PINK, 0, null); c.restore(); // tongue
+      c.strokeStyle = '#241017'; c.lineWidth = 0.35; c.lineCap = 'round'; c.lineJoin = 'round'; // the mouth lines are the colour of the rim of the eyes, thin; drawn after the tongue so the tongue does not cover half of the lower edge
+      c.beginPath(); c.moveTo(2.9, 2.25); c.quadraticCurveTo(2.4, 5.8, 0, 6); c.quadraticCurveTo(-2.4, 5.8, -2.9, 2.25); c.stroke(); // the lower edge
+      c.beginPath(); c.moveTo(-4.3, 1.45); c.quadraticCurveTo(-3.15, 2.75, -2.9, 2.25); c.quadraticCurveTo(0, 0.2, 2.9, 2.25); c.quadraticCurveTo(3.15, 2.75, 4.3, 1.45); c.stroke(); // the top line runs on past the corners, dips at each corner and flicks up (30 degrees): like a '3' turned 45 degrees clockwise
+      c.restore();
+    } else {
+      tail(3, 16, 0.55); // seen from behind the tail is in front of everything
+    }
+  } else { // side view, facing right
+    const a = sw * 0.8;
+    tail(-11, 9, 0.6, -1);
+    for (const [lx, l] of [[-8, up(a)], [7, up(-a)]]) { ov(c, lx, 16.8 - l * 2, 2.9, 5.2, FD); ov(c, lx + 0.6, 21 - l * 2, 3.5, 1.8, '#8d6030'); } // far legs
+    ov(c, -1, 8.5, 12.5, 7.8, F, -0.04 * mv); // body
+    ruff(8, 5.6, 10.5, 5.8, 5);
+    ov(c, 6, -3.5, 10.8, 9.4, F); // head
+    ear(-1.5, -9.5, -0.97 + twitch, sideHeadF, false); ear(7.5, -10.5, 0.62 + twitch * 0.5, sideHeadF, true);
+    ov(c, 15.2, -1.2, 4.1, 3.4, F); // muzzle
+    ov(c, 19.2, -1.2, 0.35, 0.27, '#2a1510', 0, null);
+    eye(11.2, -2.6, 3);
+    c.strokeStyle = '#3a2418'; c.lineWidth = 0.7; c.lineCap = 'round'; c.beginPath(); c.moveTo(13.4, -9.8); c.quadraticCurveTo(12.8, -8.9, 11.6, -8.2); c.stroke(); // the eyebrow
+    c.strokeStyle = '#3a1a1a'; c.beginPath(); c.moveTo(18.2, 1.6); c.quadraticCurveTo(15.8, 4.4, 12.8, 3); c.stroke(); // smile
+    for (const [lx, l] of [[-7.5, up(-a)], [8.5, up(a)]]) { ov(c, lx, 17 - l * 2, 3.1, 5.2, F); ov(c, lx + 0.7, 21.2 - l * 2, 3.6, 1.8, FD); } // near legs
+  }
+  c.restore();
+}
 function art(c, kind, x, y, t, flap, pose = IDLE) {
   if (kind === 0) artPikachu(c, x, y, t, pose);
   else if (kind === 1) artSnorlax(c, x, y, t, pose);
@@ -1098,6 +1222,7 @@ function art(c, kind, x, y, t, flap, pose = IDLE) {
   else if (kind === 10) artJigglypuff(c, x, y, t, pose);
   else if (kind === 11) artGreninja(c, x, y, t, pose);
   else if (kind === 12) { if (pose.gr) artGolemRoll(c, x, y, pose.gr.ang, pose.gr.sp, pose.gr.fwd); else artGolem(c, x, y, t, pose); }
+  else if (kind === 13) artEevee(c, x, y, t, pose);
   else if (kind === DUMMY) artDummy(c, x, y);
   else artGyarados(c, x, y, t, pose);
 }
@@ -1265,7 +1390,7 @@ function artSnorlaxLying(c, x, y, t, pose) {
   c.restore();
 }
 function artSnorlax(c, x, y, t, pose) {
-  if (pose.lie) return artSnorlaxLying(c, x, y, t, pose);
+  if (pose.lie) return artSnorlaxLying(c, x, y - (pose.lieUp || 0), t, pose); // lieUp: in a fight the lying picture is raised so its belly rests where the standing feet were
   const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv;
   const bob = -Math.abs(Math.sin(ph)) * 2 * mv + Math.sin(t * (pose.sleep ? 1.4 : 2)) * (pose.sleep ? 1.6 : 0.5); // a waddle when running, slow breathing at rest (slower and deeper asleep)
   const D = '#34667c', DD = '#27505f', C = '#efe3c4', K = '#1d2a30';
@@ -3953,7 +4078,7 @@ const TAIL_SWING = 0.3; // seconds the tail takes to lash across
 // The tail itself, a thick red limb that narrows to a fan fin: from the pivot (x, y) out to `L`, pointing at angle `tip`, its
 // middle bent towards angle `mid` the way a whip trails behind its tip. Returns where the fin is (and which way it points).
 function drawTailLimb(x, y, L, tip, mid, alpha) {
-  const thick = Math.max(8, radius[13] * 0.5);
+  const thick = Math.max(8, radius[14] * 0.5);
   const pt = (t) => { // a point along the tail, t 0..1: a curve from the pivot
     const c1 = [x + Math.cos(mid) * L * 0.55, y + Math.sin(mid) * L * 0.55], p2 = [x + Math.cos(tip) * L * 0.97, y + Math.sin(tip) * L * 0.97];
     return [(1 - t) * (1 - t) * x + 2 * (1 - t) * t * c1[0] + t * t * p2[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c1[1] + t * t * p2[1]];
@@ -7104,7 +7229,7 @@ function drawPlayer(i, p) {
   const airK = p.k === 10 && p.jpa && p.slt > 0 ? 1 - p.slt / Math.max(slapCfg.adur[p.jpn] || slapCfg.adur[0], 1e-6) : 0; // how far through an air blow it is: the kick shows only for the second half of its swing, before that it is still waiting for the foe to come up
   const pose = { raise: p.k === 11 && p.uct > 0, dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : (p.cvt > 0 || p.cvr > 0) ? 3 : 0) : 0, cb: p.k === 7 && (p.cvt > 0 || p.cvr > 0) ? cbPose(p) : null, slap: gs.slap, mir: gs.mir,
     roll: p.k === 10 && p.rlt > 0 ? Math.PI * 2 * (1 - p.rlt / Math.max(slapCfg.rdur, 1e-6)) : -1, stomp: p.k === 10 && !(p.rlt > 0) ? (p.jpa && p.slt > 0 && p.jpn < 2 ? 2 : p.slr > 0 && p.jpp === 1 ? 3 : p.jpa && p.z > 0 && !(p.slr > 0) && (!(p.slt > 0) || (p.jpn === 2 && airK < 0.5)) ? 1 : 0) : 0, // 1 wind-up (in the air between two presses), 2 the strike, 3 squashed on the foe
-     kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
+     kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lie: p.k === 1 && p.slp > 0, lieUp: 6, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
     const sgn = p.ln % 2 === 0 ? 1 : -1, e = p.lk * p.lk * (3 - 2 * p.lk); // eased: the swing gathers speed and slows at the end
     lk.ls += ((p.lp > 0 ? leafCfg.scale : 1) - lk.ls) * 0.3;

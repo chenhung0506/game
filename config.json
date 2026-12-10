@@ -986,6 +986,11 @@
       }
     }
   },
+  "eevee": {
+    "hp_percent": 0.9,
+    "walk_speed": 170,
+    "radius": 18
+  },
   "golem": {
     "hp_percent": 1.2,
     "walk_speed": 90,

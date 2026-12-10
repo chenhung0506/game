@@ -1120,6 +1120,13 @@ type Config struct {
 	Greninja greninjaCfg `json:"greninja"`
 	// Golem: a rock that rolls (see golemCfg).
 	Golem golemCfg `json:"golem"`
+	// Eevee: a character that can be picked and walks about; it has no skills yet.
+	Eevee struct {
+		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
+		WalkSpeed float64 `json:"walk_speed"`
+		Radius    float64 `json:"radius"`
+	} `json:"eevee"`
 	// The practice dummy (the mode "打木樁"): a stump that stands still and never hits back (a blow can still knock it back, and it stays where it lands), with `max_hp` so high that a practice
 	// session does not end it, `radius` wide. It is only ever the computer's, in a room opened for practice.
 	Dummy struct {
@@ -1507,6 +1514,7 @@ func DefaultConfig() Config {
 	c.Jigglypuff.MaxHP, c.Jigglypuff.WalkSpeed, c.Jigglypuff.Radius = 130, 135, 22
 	c.Greninja.MaxHP, c.Greninja.WalkSpeed, c.Greninja.Radius = 120, 170, 20
 	c.defaultGolem()
+	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	gn := &c.Greninja
 	gn.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
@@ -1969,6 +1977,9 @@ func (c Config) validateSkills() error {
 		{"golem.max_hp", float64(c.Golem.MaxHP), 0},
 		{"golem.walk_speed", c.Golem.WalkSpeed, 0},
 		{"golem.radius", c.Golem.Radius, 0},
+		{"eevee.max_hp", float64(c.Eevee.MaxHP), 0},
+		{"eevee.walk_speed", c.Eevee.WalkSpeed, 0},
+		{"eevee.radius", c.Eevee.Radius, 0},
 		{"jigglypuff.walk_speed", c.Jigglypuff.WalkSpeed, 0},
 		{"jigglypuff.radius", c.Jigglypuff.Radius, 0},
 		{"gengar.walk_speed", c.Gengar.WalkSpeed, 0},
@@ -2652,6 +2663,8 @@ func (c Config) maxHPOf(kind int) int {
 		return c.Greninja.MaxHP
 	case golem:
 		return c.Golem.MaxHP
+	case eevee:
+		return c.Eevee.MaxHP
 	case gyarados:
 		return c.Gyarados.MaxHP
 	case dummy:
@@ -2686,6 +2699,8 @@ func (c Config) walkSpeedOf(kind int) float64 {
 		return c.Greninja.WalkSpeed
 	case golem:
 		return c.Golem.WalkSpeed
+	case eevee:
+		return c.Eevee.WalkSpeed
 	case gyarados:
 		return c.Gyarados.WalkSpeed
 	case dummy:
@@ -2720,6 +2735,8 @@ func (c Config) radiusOf(kind int) float64 {
 		return c.Greninja.Radius
 	case golem:
 		return c.Golem.Radius
+	case eevee:
+		return c.Eevee.Radius
 	case gyarados:
 		return c.Gyarados.Radius
 	case dummy:
@@ -2886,7 +2903,7 @@ func (c *Config) hpFields() []struct {
 		{&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
 		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
 		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
-		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, &c.HP, &c.Eevee.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
