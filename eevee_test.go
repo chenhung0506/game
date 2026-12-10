@@ -276,3 +276,36 @@ func TestPounceRiseAndDiveDurationsSetHowLongEeveeTakesGoingUpAndDown(t *testing
 		t.Fatalf("pause and dive took %v s, want about slam_pause + dive_duration 1.1", down)
 	}
 }
+
+func TestQuickAttackLeapGoesTheWayTheStickIsHeldAndAtTheFoeWithNoStick(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		in     Input
+		dx, dy float64 // the unit direction the leap should go
+	}{
+		{"key down: 8-way", Input{DX: 0, DY: 1}, 0, 1},
+		{"joystick: any angle", Input{DX: 1, DY: -1, AimX: 1, AimY: -0.5}, 1 / math.Hypot(1, 0.5), -0.5 / math.Hypot(1, 0.5)},
+	} {
+		g := eev(150)
+		g.P[1].X, g.P[1].Y = g.P[0].X+800, g.P[0].Y // the foe is straight ahead, far off
+		cb := g.cfg.Eevee.Combo
+		press(g, 0, Input{Skill: true})
+		if !untilPhase(g, 1) {
+			t.Fatalf("%s: no sidestep", tc.name)
+		}
+		for g.P[0].EvPhase == 1 { // the sidestep, with the stick held
+			g.P[0].In = tc.in
+			g.Step(dt)
+		}
+		x0, y0 := g.P[0].X, g.P[0].Y
+		for g.P[0].EvPhase == 2 {
+			g.P[0].In = tc.in
+			g.Step(dt)
+		}
+		gx, gy := g.P[0].X-x0, g.P[0].Y-y0
+		want := cb.LeapDistance[0]
+		if math.Abs(gx-tc.dx*want) > 10 || math.Abs(gy-tc.dy*want) > 10 {
+			t.Fatalf("%s: the leap went (%.0f, %.0f), want (%.0f, %.0f)", tc.name, gx, gy, tc.dx*want, tc.dy*want)
+		}
+	}
+}

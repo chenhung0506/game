@@ -117,6 +117,15 @@ func (g *Game) zapStart(i int) []Event {
 	return []Event{{T: "evhop", S: i, X: p.X, Y: p.Y, DX: p.EvSX, DY: p.EvSY, K: n}}
 }
 
+// leapDir is the way a Quick Attack leap goes: the left stick's direction (the exact one of a joystick, else the key's 8-way one; Step has already put it in AimX/AimY) while the stick is held, otherwise at the nearest foe.
+func (g *Game) leapDir(i int) (float64, float64) {
+	p := &g.P[i]
+	if p.In.DX != 0 || p.In.DY != 0 {
+		return p.AimX, p.AimY
+	}
+	return g.castDir(i, Input{})
+}
+
 // zapMove moves Eevee through the sidestep or the leap it is in, and hurts what the leap passes.
 func (g *Game) zapMove(i int, dt float64) []Event {
 	var events []Event
@@ -132,8 +141,8 @@ func (g *Game) zapMove(i int, dt float64) []Event {
 		p.Y = math.Min(math.Max(p.Y+p.EvSY*step, 0), g.court.Width)
 		p.EvLeft -= step
 		if p.EvT -= dt; p.EvT < 1e-9 || p.EvLeft < 1e-9 {
-			// the leap goes at the spot the foe stands on now
-			p.EvDX, p.EvDY = g.castDir(i, Input{})
+			// the leap goes the way the left stick is held, and with no stick at the spot the foe stands on now
+			p.EvDX, p.EvDY = g.leapDir(i)
 			p.EvPhase, p.EvT, p.EvLeft, p.EvHits = 2, cb.Duration[n], cb.LeapDistance[n], 0
 			events = append(events, Event{T: "evleap", S: i, X: p.X, Y: p.Y, DX: p.EvDX, DY: p.EvDY, R: cb.LeapDistance[n], K: n})
 		}

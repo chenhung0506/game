@@ -737,6 +737,9 @@ func TestMirrorMatchesRunEverySkillWithoutHurtingTheUser(t *testing.T) {
 		if kind == golem {
 			continue // it rolls and jumps away from the other and aims its Rock Tomb for as long as the stick is held, so this setup does not bring them together; the court and NaN checks above still ran
 		}
+		if kind == eevee {
+			continue // its Quick Attack leaps the way the stick is held, and this setup flips the stick every tick, so the leaps do not meet: it has its own tests (eevee_test.go); the court and NaN checks above still ran
+		}
 		if kind == rowlet {
 			continue // both sides shoot at once, so the arrows and the tornados cancel each other out head-on: it has its own mirror test
 		}
