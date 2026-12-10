@@ -988,7 +988,7 @@
   },
   "eevee": {
     "hp_percent": 0.9,
-    "walk_speed": 170,
+    "walk_speed": 190,
     "radius": 18,
     "combo": {
       "min_height": 0,
@@ -1011,7 +1011,7 @@
       "duration": 0.5,
       "charge_duration": 0.5,
       "cooldown": 5,
-      "kick_radius": 100,
+      "kick_radius": 120,
       "kick_distance": 450,
       "kick_height": 120,
       "foe_gravity": 1300,
