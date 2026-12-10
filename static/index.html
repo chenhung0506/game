@@ -533,8 +533,25 @@ function drawCards() {
   cardEls.forEach(({ cvs }, k) => {
     const c = cvs.getContext('2d');
     c.clearRect(0, 0, cvs.width, cvs.height);
-    c.save(); c.translate(cvs.width / 2, cvs.height / 2 + (k === 2 ? 22 : k === 0 || k === 1 || k === 3 ? 14 : k === 7 || k === 11 ? -2 : 6)); const cs = k === 2 ? 1.6 * 0.8 : k === 9 ? 2.4 * 0.9 * 0.85 * 0.8 * 1.3 : 2.4; c.scale(cs, cs); // the big wings need room; Gengar's tall spikes and ears are drawn smaller
-    art(c, k, 0, 0, t, k === 2 && Math.sin(t * 0.8) > 0.2 ? 1 : 0); // Charizard now and then beats its wings hard
+    c.save(); c.translate(cvs.width / 2, cvs.height / 2 + (k === 2 ? 22 : k === 0 || k === 1 || k === 3 ? 14 : k === 7 || k === 11 ? -2 : 6)); const cs = k === 2 ? 1.6 * 0.8 * 0.9 : k === 9 ? 2.4 * 0.9 * 0.85 * 0.8 * 1.3 : 2.4; c.scale(cs, cs); // the big wings need room; Gengar's tall spikes and ears are drawn smaller
+    if (k === 12) { // Golem stands about, then curls up and rolls forward, towards you (the Roll it has in a fight): the ball turns in place and comes a little closer, then goes back to standing
+      const P = 8, u = t % P, s = Math.min(Math.max((u - 4) / 2.6, 0), 1), e = s < 0.5 ? 2 * s * s : 1 - 2 * (1 - s) * (1 - s), near = Math.sin(Math.PI * s);
+      if (u > 4 && u < 6.6) { c.save(); c.translate(0, 22); c.scale(1 + 0.14 * near, 1 + 0.14 * near); c.translate(0, -22 + near * 4); art(c, k, 0, 0, t, 0, { ...IDLE, gr: { ang: 0, fwd: e * Math.PI * 6, sp: near * 0.6 } }); c.restore(); } else art(c, k, 0, 0, t, 0);
+    } else if (k === 9) { // Gengar idles, then sinks into its shadow like Shadow Sneak, ripples about under the ground, and hops back out
+      const P = 8.4, u = t % P, sink = (u - 4.2) / 1.8, rise = (u - 7.2) / 0.6, ground = 31; // ground: the bottom of its toes
+      let depth = 0, hop = 0, under = false, sh = 0; // depth: how far down the body is (0..1); sh: how big the shadow on the ground is
+      if (u >= 4.2 && u < 6.0) { depth = sink; sh = Math.min(1, sink * 4); } else if (u >= 6.0 && u < 7.2) { under = true; sh = 1; } else if (u >= 7.2 && u < 7.8) { depth = Math.max(0, 1 - rise * 1.4); sh = 1 - rise * rise; hop = Math.sin(Math.PI * rise) * 11; }
+      if (sh > 0) { // a dark disc on the ground with a ragged edge and a dashed purple ring, like the shadow it leaves in a fight
+        const R = 48 * sh, wob = 1 + 0.05 * Math.sin(t * 9);
+        c.save(); c.translate(0, ground); c.scale(1, 0.34);
+        const g = c.createRadialGradient(0, 0, 3, 0, 0, R * wob); g.addColorStop(0, 'rgba(4,0,12,.95)'); g.addColorStop(0.7, 'rgba(18,4,38,.85)'); g.addColorStop(1, 'rgba(25,8,50,0)');
+        c.fillStyle = g; c.beginPath(); c.arc(0, 0, R * wob, 0, 7); c.fill();
+        c.strokeStyle = 'rgba(170,110,240,.75)'; c.lineWidth = 3; c.setLineDash([9, 8]); c.lineDashOffset = -t * 14; c.beginPath(); c.arc(0, 0, R * 0.92, 0, 7); c.stroke();
+        c.restore();
+      }
+      if (under) art(c, k, Math.sin(t * 2.3) * 12, 20, t, 0, { ...IDLE, sneak: true }); // the eyes and ripples sit on the ground line, inside the shadow
+      else { c.save(); c.beginPath(); c.rect(-120, -120, 240, 120 + ground); c.clip(); art(c, k, 0, depth * 70 - hop, t, 0); c.restore(); } // below the ground line it is hidden: it sinks into the shadow
+    } else art(c, k, 0, 0, t, k === 2 && Math.sin(t * 0.8) > 0.2 ? 1 : 0); // Charizard now and then beats its wings hard
     c.restore();
     if (k === 10) { // Jigglypuff humming: a faint staff above its head that breathes in and out, and notes of the three kinds drifting along it from left to right
       const w = cvs.width, top = cvs.height * 0.13, gap = 7, pulse = 0.5 + 0.5 * Math.sin(t * 1.3);
@@ -1054,7 +1071,7 @@ function art(c, kind, x, y, t, flap, pose = IDLE) {
   else if (kind === 9) artGengar(c, x, y, t, pose);
   else if (kind === 10) artJigglypuff(c, x, y, t, pose);
   else if (kind === 11) artGreninja(c, x, y, t, pose);
-  else if (kind === 12) { if (pose.gr) artGolemRoll(c, x, y, pose.gr.ang, pose.gr.sp); else artGolem(c, x, y, t, pose); }
+  else if (kind === 12) { if (pose.gr) artGolemRoll(c, x, y, pose.gr.ang, pose.gr.sp, pose.gr.fwd); else artGolem(c, x, y, t, pose); }
   else if (kind === DUMMY) artDummy(c, x, y);
   else artGyarados(c, x, y, t, pose);
 }
@@ -5978,14 +5995,36 @@ function golemShell(c, cx, cy, rot, R, lit) {
   });
   c.restore();
 }
+// The shell turned forward about the horizontal axis by `th` radians (a ball rolling towards the viewer): each stone sits on the sphere, moves down it
+// as the ball turns, squeezes together near the rim, and goes out of sight round the edge; the same stones come round again on the far side.
+function golemShellFwd(c, R, th) {
+  const LINE = '#33241a', SEAM = '#3a2c20', cells = golemCells(0, R), H = Math.PI / 2, TAU = Math.PI * 2;
+  c.save(); c.fillStyle = SEAM; c.beginPath(); c.arc(0, 0, R - 3, 0, 7); c.fill(); c.lineJoin = 'round';
+  for (const off of [Math.PI, 0]) { // the far side first, the near side over it
+    const sh = (((th + off) % TAU) + TAU) % TAU;
+    cells.forEach((cell, n) => {
+      const h = Math.sin(n * 12.9 + 3.1) * 0.5 + 0.5, [gx, gy] = cell.g, map = ([px, py]) => {
+        const f = Math.asin(Math.max(-1, Math.min(1, py / R))), cf = Math.max(Math.cos(f), 0.04); let f2 = f + sh; if (f2 > Math.PI) f2 -= TAU;
+        return f2 > H || f2 < -H ? null : [px * Math.cos(f2) / cf, R * Math.sin(f2)];
+      };
+      const pts = cell.pts.map(([px, py]) => map([gx + (px - gx) * 0.91, gy + (py - gy) * 0.91]));
+      if (pts.some((q) => !q)) return;
+      c.beginPath(); pts.forEach(([px, py], k) => (k ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath();
+      c.fillStyle = `hsl(${30 + h * 10}, ${20 + h * 8}%, ${34 + h * 6}%)`; c.fill(); c.strokeStyle = LINE; c.lineWidth = 1.1; c.stroke();
+    });
+  }
+  c.restore();
+}
 // The Golem rolled up into a ball: only the shell, turned by `ang` (radians), smeared over a few turns so a fast roll looks like a blur, with
 // a fixed light and shade on top. `speed` 0..1 sets how long the smear is. The ground line is y = 22, same frame as artGolem.
-function artGolemRoll(c, x, y, ang, speed) {
+function artGolemRoll(c, x, y, ang, speed, fwd) { // fwd (radians): roll forward, towards the viewer, instead of turning round in the picture
   const R = 27, cy = -5; // the ball rests on the ground line: centre = 22 - R
   c.save(); c.translate(x, y + cy);
   const smear = 0.15 + speed * 0.9, n = 4;
   for (let k = n - 1; k >= 0; k--) { // the oldest turn first, drawn faint; the newest on top
-    c.save(); c.globalAlpha = k ? 0.3 : 1; c.rotate(ang - k * smear / n); golemShell(c, 0, 0, 0, R, false); c.restore();
+    c.save(); c.globalAlpha = k ? 0.3 : 1;
+    if (fwd !== undefined) golemShellFwd(c, R, fwd - k * smear / n); else { c.rotate(ang - k * smear / n); golemShell(c, 0, 0, 0, R, false); }
+    c.restore();
   }
   const g = c.createRadialGradient(-9, -11, 3, 0, 0, R); // light from the top left, dark round the rim, so it reads as a ball
   g.addColorStop(0, 'rgba(255,255,230,0.2)'); g.addColorStop(0.55, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(30,20,5,0.28)');
