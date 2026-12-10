@@ -210,6 +210,17 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
   7. 電腦：蓄能滿且對手在範圍內就變身；變身期間讀極巨化的數值與新技能；`findThreat` 躲對手極巨化技能時要用 `g.brawlerP(對手)`。
 - 手機版沒有在真機上完整測過（只用滑鼠模擬）；改 UI 位置時要考慮窄螢幕（約 360px）。
 
+## 伊步（kind 13，目前只有外觀，沒有技能）
+
+- **編號**：`eevee = 13`（`game.go`），加它之後暴鯉龍變 14、木樁 15，`kinds` 是 14、`forms` 是 15。設定 `eevee.{hp_percent,walk_speed,radius}`（`config.json`、`config.go`），`hi` 的 `radius`/`maxhp` 陣列已含它（`main.go`）。
+- **美術在 `static/index.html` 的 `artEevee(c, x, y, t, pose)`**（`art()` 的 `kind === 13` 分支）：正面、背面、側面共用一個函式，`pose.dir` 0 正面／1 背面／2 左（鏡射）／其餘右側。函式內有自己的 `ov`（外框較細）。
+  - 眼睛 `eye(ex, ey, r, lookX, m)`：外框是 `egg()` 一條四段貝茲曲線，**右眼是手調的，左眼用 `m = -1` 鏡射**（所以改右眼的形狀，左眼自動跟著）；外框逆時針轉 10 度，但瞳孔與反光不轉；最大那顆反光轉 15 度。側面眼睛沿用同一個 `eye()`。
+  - 耳朵 `ear(ex, ey, rot, hd, inner, k, over)`：`hd` 是頭的輪廓，耳朵的外框與深色內側只畫在頭外面；`k` 放大倍率；`over` 不是 false 時深色內側會蓋進頭部一圈（`over` 是頭縮小的比例，側面用 0.8）。側面有深色內側的那隻最後畫，蓋在另一隻上面。
+  - 胸口毛 `ruff3`（正背面三搓）、`ruff`（側面），尾巴 `tail()`，臉的深色月牙是頭輪廓內一段偏移的圖。
+- **前端各表都已有伊步的位置**：`NAMES`、`BLURB`、`HELP`、`REF`、`PAD`（主按鈕「（無技能）」）、`CD`、`AIMED`、`beamCfgOf`／`hasBeam`（暴鯉龍是 14）、`DUMMY`（15）。加技能時要改 `PAD`、`CD`、`HELP`、`BLURB`。
+- **電腦不玩它**（不在 `botKinds`／前端 `BOT_KINDS`）；`TestMirrorMatchesRunEverySkillWithoutHurtingTheUser` 先跳過它（沒技能打不到人），加技能後要拿掉那個 `continue`。
+- 加技能照上面的「新增技能清單」。美術調整的習慣：把前端的 `artEevee` 抽出來用 headless Chrome 畫成 PNG 給使用者看（預覽放 `~/Desktop/pokemon/`），每次只改他說的那一項。
+
 ## 衝撞技的 mass（對撞規則）
 
 伏特攻擊、急凍拳、地球上投的衝刺階段各有 `mass`（預設與 config.json：急凍拳 150 > 地球上投 100 > 伏特攻擊 60）。
