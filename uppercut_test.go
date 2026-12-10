@@ -167,3 +167,48 @@ func TestTheMachampBotUsesTheUppercutAtAMiddlingDistanceAndNeverTheRockTomb(t *t
 		t.Fatalf("uppercut %v rock %v", upper, rock)
 	}
 }
+
+// With free_in_air the foe the Uppercut throws up is not helpless there: it is not Held, its keys work, and it comes down on its own when the throw is over.
+func TestAFoeThrownUpByTheUppercutWithFreeInAirCanStillActFromTheAir(t *testing.T) {
+	cfg := DefaultConfig()
+	uc := &cfg.Machamp.Uppercut
+	uc.SlideDistance, uc.SlideDuration, uc.LaunchHeight, uc.LaunchDuration, uc.Damage, uc.FreeInAir = 100, 0.2, 150, 1, 25, true
+	g := kickDuel(cfg, 500)
+	g.P[1].Y = 250
+	press(g, 0, Input{Skill: true, DX: 1})
+	for n := 0; n < 90 && !g.P[1].Juggle; n++ {
+		g.Step(dt)
+	}
+	steps(g, 20)
+	if g.P[1].Z < uc.LaunchHeight-1e-6 || g.P[1].Held || !g.P[1].JuggleFree {
+		t.Fatalf("foe Z %v held %v free %v: it should be up at %v and free", g.P[1].Z, g.P[1].Held, g.P[1].JuggleFree, uc.LaunchHeight)
+	}
+	x0 := g.P[1].X
+	g.P[1].In = Input{DX: 1}
+	steps(g, 10)
+	if g.P[1].X == x0 || g.P[1].Z < uc.LaunchHeight-1e-6 {
+		t.Fatalf("foe X %v -> %v, Z %v: it should walk in the air without losing its height", x0, g.P[1].X, g.P[1].Z)
+	}
+	g.P[1].In = Input{}
+	steps(g, int(uc.LaunchDuration/dt)+30)
+	if g.P[1].Z != 0 || g.P[1].Held || g.P[1].Juggle || g.P[1].JuggleFree {
+		t.Fatalf("foe Z %v held %v juggle %v free %v: it should be down and free", g.P[1].Z, g.P[1].Held, g.P[1].Juggle, g.P[1].JuggleFree)
+	}
+}
+
+// Without it (the default) the throw is as it always was: Held, helpless.
+func TestAFoeThrownUpByTheUppercutIsHelplessByDefault(t *testing.T) {
+	cfg := DefaultConfig()
+	uc := &cfg.Machamp.Uppercut
+	uc.SlideDistance, uc.SlideDuration, uc.LaunchHeight, uc.LaunchDuration = 100, 0.2, 150, 1
+	g := kickDuel(cfg, 500)
+	g.P[1].Y = 250
+	press(g, 0, Input{Skill: true, DX: 1})
+	for n := 0; n < 90 && !g.P[1].Juggle; n++ {
+		g.Step(dt)
+	}
+	steps(g, 5)
+	if !g.P[1].Held || g.P[1].JuggleFree {
+		t.Fatalf("held %v free %v: without free_in_air the foe is Held", g.P[1].Held, g.P[1].JuggleFree)
+	}
+}

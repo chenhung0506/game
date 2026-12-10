@@ -93,8 +93,19 @@ func (g *Game) launch(f *Player, height, duration float64) {
 	if f.Held || height <= 0 || duration <= 0 {
 		return
 	}
-	f.Held, f.Juggle, f.JuggleT, f.JuggleH, f.VZ, f.JuggleFall = true, true, duration, height, 0, 0
+	f.Held, f.Juggle, f.JuggleFree, f.JuggleT, f.JuggleH, f.VZ, f.JuggleFall = true, true, false, duration, height, 0, 0
 }
+
+// launchAir is launch, and with free the body is not Held in the air: it can act from there (only its height is kept until the throw is over).
+func (g *Game) launchAir(f *Player, height, duration float64, free bool) {
+	g.launch(f, height, duration)
+	if free && f.Juggle && f.Held {
+		f.Held, f.JuggleFree = false, true
+	}
+}
+
+// airborne is whether a foe's skill is carrying p's height (a throw up, a flung arc): its own physics leave the height alone then.
+func (p *Player) airborne() bool { return p.Juggle || p.ArcOn }
 
 // stepJuggle keeps the bodies that were thrown up in the air: up to the height they were thrown to as fast as a tornado's fall is, there for
 // their `launch_duration` seconds, then down. They are Held all the while, so they cannot move or act.
@@ -106,7 +117,9 @@ func (g *Game) stepJuggle(dt float64) []Event {
 			continue
 		}
 		rate := p.JuggleH / twirlFallTime
-		p.Held = true
+		if !p.JuggleFree {
+			p.Held = true
+		}
 		if p.JuggleT > 0 {
 			p.Z = math.Min(p.Z+rate*dt, p.JuggleH)
 			if p.Z >= p.JuggleH {
@@ -118,7 +131,12 @@ func (g *Game) stepJuggle(dt float64) []Event {
 			continue
 		}
 		if p.Z -= rate * dt; p.Z <= 0 {
-			p.Z, p.Juggle, p.JuggleT, p.Held = 0, false, 0, false
+			p.Z, p.Juggle, p.JuggleT = 0, false, 0
+			if p.JuggleFree {
+				p.JuggleFree = false // it was never Held by this: whatever else holds it still does
+			} else {
+				p.Held = false
+			}
 			if p.JuggleFall > 0 { // a geyser's throw hurts on the landing too
 				done := g.ultimateDamage()
 				g.hit(p, p.JuggleFall)

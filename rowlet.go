@@ -43,7 +43,7 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 			}
 		}
 	}
-	if !p.Held && p.UltT == 0 && !p.BirdDive { // a tornado or a toss has it while Held; Brave Bird sets its height itself
+	if !p.Held && !p.airborne() && p.UltT == 0 && !p.BirdDive { // a tornado or a toss has it while Held; Brave Bird sets its height itself
 		p.Z = math.Min(p.Z+rw.FlyHigh/flyRiseTime*dt, rw.FlyHigh)
 	}
 	twisting := p.TwistT > 0 || p.TwistRecT > 0

@@ -69,6 +69,7 @@ const rockFallGravity = 1500.0
 // `launch_distance[n]` far. From the ring on, nothing stuns or freezes the Golem.
 type RockFallCfg struct {
 	Reach
+	FreeInAir      bool      `json:"free_in_air"` // the foes a landing throws up are not helpless in the air: they go on with what they are doing and can act, from the air
 	RingDuration   float64   `json:"ring_duration"`
 	Height         []float64 `json:"height"`
 	Speed          []float64 `json:"speed"`
@@ -103,7 +104,8 @@ type RockFallCfg struct {
 // has `stone_hp`, and is worn down like a projectile; it crumbles after `stone_duration` seconds.
 type RockTombCfg struct {
 	Reach
-	Enabled        bool    `json:"enabled"` // false: nobody uses it (a person has no key for it)
+	FreeInAir      bool    `json:"free_in_air"` // the foes the landing throws up are not helpless in the air: they go on with what they are doing and can act, from the air
+	Enabled        bool    `json:"enabled"`     // false: nobody uses it (a person has no key for it)
 	RingRadius     float64 `json:"ring_radius"`
 	Cooldown       float64 `json:"cooldown"` // counted from the press
 	AimSpeed       float64 `json:"aim_speed"`
@@ -306,6 +308,10 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			p.GolRollX, p.GolRollY = math.Cos(a), math.Sin(a)
 		}
 		v := g.rollSpeed(rl.Duration - p.GolRollT + step/2) // the speed in the middle of the step
+		pinned := p.pinned()
+		if pinned { // bound by a vine or the water, or paralyzed: the ball is held on the spot until that is over; its time still runs
+			v = 0
+		}
 		x0, y0 := p.X, p.Y
 		ux, uy := p.GolRollX, p.GolRollY
 		p.X, p.Y = p.X+ux*v*step, p.Y+uy*v*step
@@ -319,7 +325,9 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 		} else if p.Y > g.court.Width {
 			p.Y, p.GolRollY = g.court.Width, -math.Abs(p.GolRollY)
 		}
-		g.bounceOffSolids(i)
+		if !pinned {
+			g.bounceOffSolids(i)
+		}
 		for j := range p.GolRollHit {
 			if p.GolRollHit[j] > 0 {
 				p.GolRollHit[j] -= dt
@@ -376,7 +384,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			for _, j := range g.foes(i) {
 				if foe := &g.P[j]; rt.Reach.hits(foe) && math.Hypot(foe.X-p.X, foe.Y-p.Y) <= rt.RingRadius+g.radius(j) {
 					g.hit(foe, rt.Damage)
-					g.launch(foe, rt.LaunchHeight, rt.LaunchDuration)
+					g.launchAir(foe, rt.LaunchHeight, rt.LaunchDuration, rt.FreeInAir)
 				}
 			}
 			g.hurtClones(i, rt.Reach, rt.Damage, circle(p.X, p.Y, rt.RingRadius))
@@ -597,7 +605,8 @@ func (g *Game) rockFallLanding(i, k int) []Event {
 			ux, uy = (foe.X-p.X)/d, (foe.Y-p.Y)/d
 		}
 		v := math.Sqrt(rf.LaunchDistance[k] * rockFallGravity / 2) // 45 degrees: the sideways speed is the upward speed
-		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, true, v, 0, rockFallGravity, false
+		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, !rf.FreeInAir, v, 0, rockFallGravity, false
+		foe.ArcFree, foe.Juggle, foe.JuggleFree = rf.FreeInAir, false, false // a throw it was in gives way to this flight
 		foe.ArcVX, foe.ArcVY = ux*v, uy*v
 	}
 	g.hurtClones(i, rf.Reach, rf.Damage[k], circle(p.X, p.Y, rf.Radius[k]))

@@ -471,7 +471,7 @@ func (g *Game) uppercutStep(i int, dt float64) []Event {
 	}
 	p.UpPhase = upNone
 	g.hit(other, uc.Damage)
-	g.launch(other, uc.LaunchHeight, uc.LaunchDuration)
+	g.launchAir(other, uc.LaunchHeight, uc.LaunchDuration, uc.FreeInAir) // with free_in_air it is thrown up but not helpless: it acts from the air
 	return []Event{{T: "uphit", S: i, X: other.X, Y: other.Y, DX: p.UpX, DY: p.UpY, R: uc.LaunchHeight}}
 }
 

@@ -1,5 +1,5 @@
 {
-  "hp": 240,
+  "hp": 250,
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,
   "terrain": {
@@ -174,7 +174,7 @@
       "fire_max_height": 12
     },
     "gigantamax": {
-      "ring_duration": 1.5,
+      "ring_duration": 1.3,
       "hp_percent": 2,
       "walk_speed": 200,
       "radius": 55,
@@ -379,7 +379,7 @@
   },
   "rowlet": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "hp_percent": 0.825,
+    "hp_percent": 0.85,
     "walk_speed": 165,
     "radius": 11,
     "fly_high": 30,
@@ -550,10 +550,10 @@
     "radius": 20,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "clone": { "hp": 30, "duration": 12, "max": 6 },
-    "x_slash": { "min_height": 0, "max_height": 60, "cooldown": 5, "distance": 360, "speed": 1400, "radius": 55, "damage": 15, "clone_damage": 5, "bind_duration": 1.2, "scale": 1 },
+    "x_slash": { "min_height": 0, "max_height": 60, "cooldown": 5, "distance": 360, "speed": 1400, "radius": 55, "damage": 20, "clone_damage": 5, "bind_duration": 1.4, "scale": 1 },
     "split": { "cooldown": 8, "count": 3, "radius": 180 },
-    "shuriken": { "min_height": 0, "max_height": 60, "cooldown": 6, "count": 3, "angle": 12, "speed": 450, "radius": 10, "hp": 4, "damage": 4, "clone_damage": 2, "mass": 20, "scale": 1 },
-    "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 420, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 20, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
+    "shuriken": { "min_height": 0, "max_height": 60, "cooldown": 6, "count": 3, "angle": 12, "speed": 450, "radius": 10, "hp": 4, "damage": 5, "clone_damage": 2, "mass": 20, "scale": 1 },
+    "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 480, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 25, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
   },
   "magikarp": {
     "hp_percent": 1.20,
@@ -589,7 +589,7 @@
   },
   "gyarados": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "hp_percent": 2,
+    "hp_percent": 1.5,
     "walk_speed": 130,
     "radius": 75,
     "wave": {
@@ -785,6 +785,7 @@
       "damage": 15,
       "launch_height": 80,
       "launch_duration": 0.2,
+      "free_in_air": true,
       "cooldown": 6,
       "show_warning": true,
       "slide_text": "閃身步",
@@ -814,12 +815,12 @@
       "radius": 25,
       "hp": 16,
       "damage": 1,
-      "cooldown": 5,
+      "cooldown": 4,
       "mass": 100,
       "ball_knockback": 100,
       "knockback": 10,
       "duration": 2,
-      "quantity": 80,
+      "quantity": 85,
       "random_offset_angle": 40,
       "distance": 390,
       "scatter_min_distance": 0,
@@ -829,10 +830,10 @@
     },
     "gigantamax": {
       "ring_duration": 0.8,
-      "hp_percent": 2.6,
+      "hp_percent": 1.5,
       "walk_speed": 280,
       "radius": 50,
-      "duration": 10,
+      "duration": 12,
       "burst_punch": {
         "slide_distance": 250,
         "slide_duration": 0.25,
@@ -848,7 +849,7 @@
         "height_gain": 18,
         "launch_cap": 900,
         "launch_duration": 0.8,
-        "cooldown": 10,
+        "cooldown": 12,
         "show_warning": true,
         "fist_scale": 1.1,
         "explosion_scale": 1,
@@ -868,7 +869,7 @@
         "paralyze_duration": 1.8,
         "lightning_radius": 250,
         "lightning_damage": 20,
-        "cooldown": 10,
+        "cooldown": 6,
         "show_warning": false,
         "fist_scale": 1,
         "lightning_scale": 1
@@ -879,7 +880,7 @@
         "radius": 22,
         "hp": 16,
         "damage": 2,
-        "cooldown": 6,
+        "cooldown": 4,
         "mass": 100,
         "ball_knockback": 100,
         "knockback": 10,
@@ -986,7 +987,7 @@
     }
   },
   "golem": {
-    "hp_percent": 1.4,
+    "hp_percent": 1.2,
     "walk_speed": 90,
     "radius": 30,
     "roll": {
@@ -1023,6 +1024,7 @@
     },
     "rock_tomb": {
       "enabled": true,
+      "free_in_air": true,
       "min_height": 0,
       "max_height": 120,
       "ring_radius": 200,
@@ -1042,6 +1044,7 @@
     },
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "rock_fall": {
+      "free_in_air": true,
       "min_height": 0,
       "max_height": 120,
       "ring_duration": 0.6,

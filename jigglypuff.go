@@ -350,7 +350,9 @@ func (g *Game) stepArcs(dt float64) []Event {
 			if p.ArcG > 0 {
 				gr = p.ArcG
 			}
-			p.Held = true
+			if !p.ArcFree {
+				p.Held = true
+			}
 			p.Z += p.VZ*dt - 0.5*gr*dt*dt
 			p.VZ -= gr * dt
 			p.X = math.Min(math.Max(p.X+p.ArcVX*dt, 0), g.court.Length)
@@ -368,7 +370,12 @@ func (g *Game) stepArcs(dt float64) []Event {
 					p.ArcBounce = 0
 					events = append(events, Event{T: "bounce", X: p.X, Y: p.Y})
 				} else {
-					p.ArcOn, p.Held, p.VZ, p.ArcVX, p.ArcVY, p.ArcG = false, false, 0, 0, 0, 0
+					p.ArcOn, p.VZ, p.ArcVX, p.ArcVY, p.ArcG = false, 0, 0, 0, 0
+					if p.ArcFree {
+						p.ArcFree = false // it was never Held by this: whatever else holds it still does
+					} else {
+						p.Held = false
+					}
 				}
 			}
 		}

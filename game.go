@@ -113,6 +113,7 @@ type Player struct {
 	TwUlt      bool       `json:"-"` // the tornado that holds it is an ultimate's (its damage is counted as one)
 	JuggleT    float64    `json:"-"`
 	JuggleH    float64    `json:"-"` // the height it was thrown to (Brave Bird's launch_height, the Uppercut's)
+	JuggleFree bool       `json:"-"` // the throw leaves it free to act in the air (the Uppercut's free_in_air): not Held, only its height is kept
 	JuggleFall int        `json:"-"` // the damage it takes when it lands from the throw (the Rain Whirlpool's geyser; 0 = none)
 
 	FX           int     `json:"fx"` // last non-zero direction held; a dash with no keys goes this way, and so does the ball
@@ -337,6 +338,7 @@ type Player struct {
 	// A body Jigglypuff stomped or kicked is a ball while ArcOn (Held, flown by stepArcs): its drift, the height it will bounce to when it lands (0 = none) and how far it drifts then, along (ArcDX, ArcDY).
 	ArcG      float64 `json:"-"` // the gravity this ball flies under (0 = jigglypuff.gravity): a foe Jigglypuff kicked falls under its self_gravity
 	ArcOn     bool    `json:"arc"`
+	ArcFree   bool    `json:"-"` // the arc leaves it free to act in the air (Rockfall's free_in_air): not Held, only the flight is kept
 	ArcVX     float64 `json:"-"`
 	ArcVY     float64 `json:"-"`
 	ArcBounce float64 `json:"-"`
@@ -1374,7 +1376,7 @@ func (g *Game) Step(dt float64) []Event {
 			p.JumpCD = g.cfg.Snorlax.Jump.Cooldown // counted from the moment of take-off
 		}
 		landed := false
-		if p.Kind == snorlax && !p.Held && (p.Z > 0 || p.VZ > 0) {
+		if p.Kind == snorlax && !p.Held && !p.airborne() && (p.Z > 0 || p.VZ > 0) { // a body in a throw has its height from the throw
 			gr := g.cfg.gravity()
 			p.Z += p.VZ*dt - 0.5*gr*dt*dt
 			p.VZ -= gr * dt
@@ -1665,8 +1667,8 @@ func (g *Game) stepBalls(dt float64) []Event {
 			}); ok {
 				b.Caught, b.Life, b.Prey = true, sp.SpinDuration, g.slotOf(foe)+1
 				foe.Twirl, foe.Held, foe.VZ, foe.TwirlIn = twirlSpin, true, 0, sp.SpinInterval
-				foe.Tw, foe.TwZ0, foe.Juggle, foe.TwUlt = sp, 0, false, b.Still // Brave Bird's tornado is part of its ultimate
-				if b.Still {                                                    // Brave Bird's tornado takes a body where it hangs, even high in the air, and lifts it from there
+				foe.Tw, foe.TwZ0, foe.Juggle, foe.JuggleFree, foe.TwUlt = sp, 0, false, false, b.Still // Brave Bird's tornado is part of its ultimate
+				if b.Still {                                                                           // Brave Bird's tornado takes a body where it hangs, even high in the air, and lifts it from there
 					foe.TwZ0 = foe.Z
 				}
 				events = append(events, Event{T: "leaf", X: foe.X, Y: foe.Y})
@@ -2049,10 +2051,10 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 			if p.FlyT -= dt; p.FlyT < 1e-9 {
 				p.FlyT = 0
 			}
-			if !p.Held { // thrown up (or caught) by a foe: the height is theirs to set, not the flight's
+			if !p.Held && !p.airborne() { // thrown up (or caught) by a foe: the height is theirs to set, not the flight's
 				p.Z = math.Min(p.Z+rise*dt, cz.Fly.Height)
 			}
-		} else if p.Z > 0 && !p.Held { // coming down from a flight, and only that: a body thrown up by a foe comes down by the foe's skill, with no ring of fire balls
+		} else if p.Z > 0 && !p.Held && !p.airborne() { // coming down from a flight, and only that: a body thrown up by a foe comes down by the foe's skill, with no ring of fire balls
 			if p.Z -= rise * dt; p.Z <= 1e-9 {
 				p.Z, p.FlyCD = 0, cz.Fly.Cooldown
 				g.flyRing(i)

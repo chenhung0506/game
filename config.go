@@ -184,7 +184,8 @@ type UppercutCfg struct {
 	Damage         int     `json:"damage"`
 	LaunchHeight   float64 `json:"launch_height"`
 	LaunchDuration float64 `json:"launch_duration"`
-	Cooldown       float64 `json:"cooldown"` // counted from the start of the slide
+	FreeInAir      bool    `json:"free_in_air"` // the foe it throws up is not helpless there: it can still walk and use its skills, from the air; only its height is held until the throw is over
+	Cooldown       float64 `json:"cooldown"`    // counted from the start of the slide
 	ShowWarning    bool    `json:"show_warning"`
 	SlideText      string  `json:"slide_text"`
 	PunchText      string  `json:"punch_text"`
