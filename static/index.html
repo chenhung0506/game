@@ -1156,10 +1156,10 @@ function artEevee(c, x, y, t, pose) {
   const path = (fn, fill, line = OUTLINE) => { c.beginPath(); fn(); c.closePath(); c.fillStyle = fill; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke(); } };
   const tail = (bx, by, ang, flip = 1) => { // a sweeping tail: the outer edge is a big arc that bulges out and draws in to a point, the tip dipped in cream with a jagged edge
     c.save(); c.translate(bx, by); c.scale(flip, 1); c.rotate(ang + sway * flip);
-    const shape = () => { c.moveTo(-5, 0); c.lineTo(5, 0); c.bezierCurveTo(14, -6, 13, -20, -4, -28); c.bezierCurveTo(-1.5, -24, -1.5, -18, -3.5, -14); c.bezierCurveTo(-5.5, -10, -8, -5, -5, 0); }; // the inner edge is in two parts: bowing in towards the tip, bowing out near the body
+    const shape = () => { c.moveTo(-5, 0); c.bezierCurveTo(-2.4, 5.2, 0, 4.2, 5, 0); c.bezierCurveTo(14, -6, 13, -20, -4, -28); c.bezierCurveTo(-1.5, -24, -1.5, -18, -3.5, -14); c.bezierCurveTo(-5.5, -10, -8, -5, -5, 0); }; // the base against the body is the two side edges carried on and meeting in a round end, not a separate semicircle; the inner edge is in two parts: bowing in towards the tip, bowing out near the body
     c.beginPath(); shape(); c.closePath(); c.fillStyle = F; c.fill();
     c.save(); c.beginPath(); shape(); c.closePath(); c.clip();
-    c.fillStyle = 'rgba(140,95,45,.38)'; c.beginPath(); c.moveTo(5, 0); c.bezierCurveTo(14, -6, 13, -20, -4, -28); c.bezierCurveTo(5, -22, 6, -10, 0, 0); c.closePath(); c.fill(); // the shade along the outer edge
+    c.fillStyle = 'rgba(140,95,45,.38)'; c.beginPath(); c.moveTo(5, 0); c.bezierCurveTo(14, -6, 13, -20, -4, -28); c.bezierCurveTo(5, -22, 6, -10, 0, 0); c.bezierCurveTo(-1.2, 2, -2, 4, -2.5, 7); c.lineTo(8, 7); c.closePath(); c.fill(); // the shade along the outer edge; its inner line carries on down into the rounded base (the clip trims the rest)
     c.fillStyle = CR; c.beginPath(); c.moveTo(-14, -40); c.lineTo(20, -40); c.lineTo(20, -18); c.lineTo(11, -20.5); c.lineTo(8.5, -16); c.lineTo(5, -20.5); c.lineTo(2, -15); c.lineTo(-1, -20); c.lineTo(-4, -16); c.lineTo(-14, -19); c.closePath(); c.fill();
     c.restore(); c.beginPath(); shape(); c.closePath(); c.strokeStyle = OUTLINE; c.lineWidth = 0.5; c.lineJoin = 'round'; c.stroke();
     c.restore();
@@ -1246,7 +1246,7 @@ function artEevee(c, x, y, t, pose) {
   if (dir === 2) c.scale(-1, 1);
   if (dir === 0 || dir === 1) {
     const back = dir === 1;
-    if (!back) tail(9, 12, 0.6);
+    if (!back) tail(9, 6, 0.6);
     ov(c, -5.5, 18, 3.5, 4.8, F); ov(c, 5.5, 18, 3.5, 4.8, F); paw(-6.7, 21.3, 4, -5.5, 18, 3.5, 4.8); paw(6.7, 21.3, 4, 5.5, 18, 3.5, 4.8); // hind legs and paws
     ov(c, 0, 10, 10, 8.5, F); // body
     ov(c, 0, 12, 5.5, 5.5, back ? F : CR, 0, null);
@@ -1274,7 +1274,7 @@ function artEevee(c, x, y, t, pose) {
       c.beginPath(); c.moveTo(-4.3, 1.45); c.quadraticCurveTo(-3.15, 2.75, -2.9, 2.25); c.quadraticCurveTo(0, 0.2, 2.9, 2.25); c.quadraticCurveTo(3.15, 2.75, 4.3, 1.45); c.stroke(); // the top line runs on past the corners, dips at each corner and flicks up (30 degrees): like a '3' turned 45 degrees clockwise
       c.restore();
     } else {
-      tail(3, 16, 0.55); // seen from behind the tail is in front of everything
+      tail(3, 10, 0.55); // seen from behind the tail is in front of everything
     }
   } else { // side view, facing right
     const a = sw * 0.8;
