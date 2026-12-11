@@ -1,0 +1,64 @@
+package main
+
+// The Eevee bot. On the ground: it closes in and runs the Quick Attack chain (a press for each blow), rams from a distance and raises Pounce's pillars when the foe stands where the
+// first of them would. Once its ultimate is charged and the foe is near it turns Gigantamax, and then it hugs the foe from a distance, calls the stars down and kicks the sand up when
+// the foe is in reach of the fans. It steps out of what it cannot stand in, and does nothing while a skill of its own has it rooted.
+func (b *Bot) eevee(c *bctx) Input {
+	g, p, f := c.g, c.p, c.f
+	ev := g.cfg.Eevee
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ParalyzeT > 0 {
+		return c.stay()
+	}
+	gm := p.gigantamax()
+	if p.EvChain && p.EvPhase != 0 { // in a blow: a blow is already queued once a press is waiting; otherwise the next press is queued now
+		in := c.stay()
+		in.Skill = !p.EvQ && !gm
+		return in
+	}
+	if p.PoChargeT > 0 || p.PoLeft > 0 || p.surfing() || p.SandT > 0 || p.StarT > 0 || p.UltT > 0 || p.EvFinLeft > 0 {
+		return c.stay()
+	}
+	danger := f.Kind == rowlet && f.ArrowT > 0
+	if p.GmaxT == 0 && p.Charge >= ev.Ultimate.Max && !danger && c.dist <= 700 && p.Z == 0 {
+		in := c.stay()
+		in.Ult = true
+		return in
+	}
+	if th := c.th; th.kind != thNone && th.eta <= 0.5 { // it dodges only what is about to land: it has to be close to do anything
+		return c.move(th.ax, th.ay)
+	}
+	tx, ty := -c.uy*b.strafe, c.ux*b.strafe
+	if gm {
+		gx := ev.Gigantamax
+		in := c.stay()
+		switch {
+		case p.WaveCD == 0 && c.dist <= gx.Embrace.Distance*0.8 && c.dist >= 150 && !danger && b.rng.Float64() < 0.5:
+			in.Skill = true
+		case p.SandCD == 0 && c.dist <= gx.Sand.Length*0.9 && b.rng.Float64() < 0.4:
+			in.Ram = true
+		case p.StarCD == 0 && b.rng.Float64() < 0.6:
+			in.Pounce = true
+		default:
+			return c.move(c.ux+tx*0.3, c.uy+ty*0.3)
+		}
+		return in
+	}
+	pillars := ev.Pounce.PillarDistance - 40
+	switch {
+	case p.EvCD == 0 && c.dist <= ev.Combo.LeapDistance[0]+ev.Combo.SideDistance[0] && !danger:
+		in := c.stay()
+		in.Skill = true
+		return in
+	case p.PoCD == 0 && c.dist >= pillars && c.dist <= ev.Pounce.PillarDistance+2*ev.Pounce.PillarSpacing && !danger:
+		in := c.stay()
+		in.Pounce = true
+		return in
+	case p.WaveCD == 0 && c.dist <= ev.Ram.Distance*0.8 && c.dist >= 120 && !danger:
+		in := c.stay()
+		in.Ram = true
+		return in
+	case c.dist > ev.Combo.LeapDistance[0]:
+		return c.move(c.ux+tx*0.2, c.uy+ty*0.2)
+	}
+	return c.move(tx, ty)
+}

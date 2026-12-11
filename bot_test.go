@@ -428,7 +428,7 @@ func TestTheBotNoticesAThreatOnlyAfterItsReactionTime(t *testing.T) {
 
 func TestOnlyTheCharactersWithABotCanBePlayedByTheComputer(t *testing.T) {
 	for k := 0; k < kinds; k++ {
-		if got, want := botCanPlay(k), k == pikachu || k == snorlax || k == chikorita || k == ash || k == machamp || k == charizard || k == vulpix || k == gengar || k == rowlet || k == jigglypuff || k == greninja || k == magikarp || k == golem; got != want {
+		if got, want := botCanPlay(k), k == pikachu || k == snorlax || k == chikorita || k == ash || k == machamp || k == charizard || k == vulpix || k == gengar || k == rowlet || k == jigglypuff || k == greninja || k == magikarp || k == golem || k == eevee; got != want {
 			t.Errorf("botCanPlay(%d) = %v, want %v", k, got, want)
 		}
 	}
@@ -466,7 +466,8 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 		{chikorita, rowlet}, {rowlet, pikachu}, {pikachu, rowlet}, {rowlet, snorlax}, {snorlax, rowlet}, {rowlet, chikorita}, {rowlet, ash}, {ash, rowlet}, {rowlet, charizard}, {rowlet, gengar}, {rowlet, rowlet},
 		{jigglypuff, pikachu}, {pikachu, jigglypuff}, {jigglypuff, snorlax}, {snorlax, jigglypuff}, {jigglypuff, gengar}, {rowlet, jigglypuff}, {jigglypuff, jigglypuff},
 		{greninja, pikachu}, {pikachu, greninja}, {greninja, snorlax}, {snorlax, greninja}, {greninja, ash}, {greninja, gengar}, {greninja, greninja},
-		{golem, pikachu}, {pikachu, golem}, {golem, snorlax}, {golem, charizard}, {golem, gengar}, {golem, rowlet}, {golem, golem}}
+		{golem, pikachu}, {pikachu, golem}, {golem, snorlax}, {golem, charizard}, {golem, gengar}, {golem, rowlet}, {golem, golem},
+		{eevee, pikachu}, {pikachu, eevee}, {eevee, snorlax}, {snorlax, eevee}, {eevee, gengar}, {eevee, rowlet}, {eevee, eevee}}
 	for _, pr := range pairs {
 		t.Run(NAMEOF[pr[0]]+"_vs_"+NAMEOF[pr[1]], func(t *testing.T) { // every pairing runs on its own: the games share nothing but the read-only config
 			t.Parallel()
@@ -489,7 +490,7 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 	}
 }
 
-var NAMEOF = [...]string{"Pikachu", "Snorlax", "Charizard", "Chikorita", "Vulpix", "Rowlet", "Magikarp", "Ash", "Machamp", "Gengar", "Jigglypuff", "Greninja", "Golem"}
+var NAMEOF = [...]string{"Pikachu", "Snorlax", "Charizard", "Chikorita", "Vulpix", "Rowlet", "Magikarp", "Ash", "Machamp", "Gengar", "Jigglypuff", "Greninja", "Golem", "Eevee"}
 
 // ---- in a room ----
 
@@ -1412,5 +1413,28 @@ func TestGmaxMachampPinsTheFoeWithTheLightningPunchBeforeTheBurstPunch(t *testin
 	g.P[1].ParalyzeT = 2 // the lightning has pinned it
 	if in, ok := firstAct(newBot(machamp, 1), g, 0, 300); !ok || !in.Skill {
 		t.Fatalf("decision = %+v (pressed %v), want the Burst Punch on a pinned foe", in, ok)
+	}
+}
+
+func TestEeveeBotTurnsGigantamaxWhenChargedAndHugsStarsOrSandsAfter(t *testing.T) {
+	g := duel(DefaultConfig(), eevee, pikachu)
+	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 500, 1300, 500
+	g.P[0].Charge = g.cfg.Eevee.Ultimate.Max
+	b := newBot(eevee, 1)
+	var in Input
+	for k := 0; k < botEvery*4 && !in.Ult; k++ {
+		in = b.Decide(g, 0)
+	}
+	if !in.Ult {
+		t.Fatal("a charged Eevee bot with the foe in reach did not press its ultimate")
+	}
+	g.P[0].GmaxT = 10
+	used := Input{}
+	for k := 0; k < 300; k++ {
+		d := b.Decide(g, 0)
+		used.Skill, used.Ram, used.Pounce = used.Skill || d.Skill, used.Ram || d.Ram, used.Pounce || d.Pounce
+	}
+	if !used.Skill && !used.Ram && !used.Pounce {
+		t.Fatal("a Gigantamax Eevee bot never used the hug, the sand or the stars")
 	}
 }

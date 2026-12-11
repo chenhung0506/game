@@ -42,6 +42,7 @@ func (g *Game) stepEevee(i int, in Input, dt float64) ([]Event, bool) {
 		defer g.ultimateDamage()()
 		return g.stepEeveeGmax(i, in, dt)
 	}
+	p.StarT, p.SandT = 0, 0 // the Gigantamax form is over: a cast that was running no longer roots it
 	events = append(events, g.stepPounce(i, in, dt)...)
 	ev, ramRooted := g.stepRam(i, in, dt)
 	events = append(events, ev...)
