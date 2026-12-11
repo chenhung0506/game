@@ -162,7 +162,7 @@
     }
   },
 "golem": {
-    "select_slot": 3,
+    "select_slot": 11,
     "hp_percent": 1.2,
     "walk_speed": 90,
     "radius": 30,
@@ -791,7 +791,7 @@
     }
   },
   "greninja": {
-    "select_slot": 11,
+    "select_slot": 3,
     "hp_percent": 1,
     "walk_speed": 170,
     "radius": 20,
