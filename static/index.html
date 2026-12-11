@@ -118,7 +118,7 @@ const HELP = [
   '你是胖丁　移動 WASD　空白鍵＝連環巴掌（可以連續按：在地上是五下巴掌，前四下一下一下打、第五下大力把人拍飛；在空中是踩人：把人踩進地上像球一樣彈起來，再踩一次、第三下把人踢飛，每一下都要前一下有踩到才接得上）　J＝翻滾飛踢（朝方向鍵滾一段，滾完把身邊的人以 45 度角踢飛、暈住，你也跟著飛到空中，可以接空中的連打）　K＝踩踏（跳起來，落地震傷身邊的人；在空中也能按：往下踩到空中的敵人，把他踩回地面、他會彈起來）　L＝唱歌（絕招，要蓄能滿：放出一圈音符追著對手，音符碰到對手不會傷人，會在它頭上作記號，記號夠多對手就睡著，睡著時動不了；音符會被對手的招式打掉）',
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
-  '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞',
+  '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -149,10 +149,11 @@ const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 18, 36, 28];
 let gmaxCfg = { hp: 190, radius: 40, dur: 15, charge: 1.5 }; // the Gigantamax Machamp's HP, body size and time, from 'hi'
 let cgmaxCfg = { hp: 600, radius: 60, dur: 8, fire: 28, firehp: 12, toss: 160, scale: 1, sky: 300, boom: 220, bhp: 60, charge: 1.5, cd: { fly: 14, fire: 8, toss: 7 } }; // the Gigantamax Charizard's: HP, body size, time, fire ball size and HP, the toss's glow, and the cooldowns of its three skills, from 'hi'
 let sleepCfg = { dur: 5, hp: 100, ring: 0.6, delay: 1 }; // Snorlax's Sleep, from 'hi'
+let egmaxCfg = { hp: 300, radius: 45, dur: 15, charge: 1.2, hugw: 220, hugd: 900, star: 130, sscale: 1, sfall: 0.8, swarn: 130 }; // the Gigantamax Eevee: body, hug width, the Swift Stars
 let ggmaxCfg = { hp: 330, radius: 40, dur: 15, charge: 1.2, llen: 520, lwidth: 44, lcharge: 0.5, lbite: 0.35, tscale: 1, bscale: 1, dgrav: 420, dsil: 160, dgdur: 2, dsdur: 3.5, dscale: 1, angle: 90, fire: 22 }; // the Gigantamax Gengar's: body, Lick, Devour and fan of fire, from 'hi'
 const GENGAR_GMAX_REF = 40; // the Gigantamax Gengar's art is drawn about this wide (its body radius is 1 : 1 with it)
-const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9) && p.gmt > 0; // p is a Gigantamax Machamp, Charizard or Gengar now
-const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : gmaxCfg);
+const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9 || p.k === 13) && p.gmt > 0; // p is a Gigantamax Machamp, Charizard or Gengar now
+const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : k === 13 ? egmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
 const DUMMY = 15; // the practice dummy (only the computer's)
@@ -234,7 +235,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -287,6 +288,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'evhit') shake = Math.max(shake, 5 + 2 * (ev.k || 0));
       if (ev.t === 'evsplash') shake = Math.max(shake, 8);
       if (ev.t === 'evslam') shake = Math.max(shake, 16);
+      if (ev.t === 'evstar') shake = Math.max(shake, 22);
       if (ev.t === 'evpillar') shake = Math.max(shake, 4);
       if (ev.t === 'evflame') shake = Math.max(shake, ev.k ? 8 : 4);
       if (ev.t === 'tree') shake = 18;
@@ -765,7 +767,7 @@ const PAD = [
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
-  { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
+  { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -798,7 +800,7 @@ function buildPad() {
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
     if (name === 'ult') { // no cooldown: the dark pie is the charge still missing, and the button lights up when it is full
       const pct = document.createElement('div'); pct.className = 'pct'; b.append(pct); b.classList.add('ult'); ultBtn = { b, span, pct };
-    } else cdBtns.push({ span, field: CD[padKind][name][0], total: CD[padKind][name][1], b, label, gmLabel: padKind === 9 && name === 'skill' ? '舔舌' : padKind === 9 && name === 'sball' ? '吞噬' : padKind === 8 && name === 'rock' ? '閃電拳' : padKind === 8 && name === 'skill' ? '爆裂拳' : padKind === 2 && name === 'skill' ? '地獄滅焰' : null }); // gmLabel: what the button says while Machamp is Gigantamax
+    } else cdBtns.push({ span, field: CD[padKind][name][0], total: CD[padKind][name][1], b, label, gmLabel: padKind === 13 && name === 'skill' ? '熱情擁抱' : padKind === 13 && name === 'pounce' ? '高速星星' : padKind === 13 && name === 'ram' ? '潑沙' : padKind === 9 && name === 'skill' ? '舔舌' : padKind === 9 && name === 'sball' ? '吞噬' : padKind === 8 && name === 'rock' ? '閃電拳' : padKind === 8 && name === 'skill' ? '爆裂拳' : padKind === 2 && name === 'skill' ? '地獄滅焰' : null }); // gmLabel: what the button says while Machamp is Gigantamax
     if (padKind === 0 && name === 'skill') { usesBadge = document.createElement('div'); usesBadge.className = 'uses'; b.append(usesBadge); }
     if (aimed === 'steer') { // the Freeze Beam and the Rock Tomb: press to start it, then drag the button like a stick to move the beam's end / the ring while it is held
       const ring = document.createElement('div'), dot = document.createElement('div'); ring.className = 'aimring'; dot.className = 'aimdot'; b.append(ring, dot);
@@ -3667,8 +3669,8 @@ function drawFirebirdBody(b) {
 function drawGmaxCharge() {
   const now = performance.now() / 1000;
   for (const [i, p] of snap.p.entries()) {
-    if ((p.k !== 2 && p.k !== 8 && p.k !== 9) || !(p.uct > 0)) continue;
-    const d = disp[i], total = Math.max(0.2, gmaxOf(p.k).charge), k = Math.min(1, Math.max(0, 1 - p.uct / total)), r0 = Math.max(radius[p.k], 18), col = p.k === 2 ? '255,150,30' : p.k === 9 ? '150,60,220' : '190,110,255', hot = p.k === 2 ? '255,235,150' : p.k === 9 ? '225,185,255' : '235,210,255';
+    if ((p.k !== 2 && p.k !== 8 && p.k !== 9 && p.k !== 13) || !(p.uct > 0)) continue;
+    const d = disp[i], total = Math.max(0.2, gmaxOf(p.k).charge), k = Math.min(1, Math.max(0, 1 - p.uct / total)), r0 = Math.max(radius[p.k], 18), col = p.k === 2 ? '255,150,30' : p.k === 9 ? '150,60,220' : p.k === 13 ? '235,170,70' : '190,110,255', hot = p.k === 2 ? '255,235,150' : p.k === 9 ? '225,185,255' : p.k === 13 ? '255,240,190' : '235,210,255';
     const G = r0 * (3 + 5 * k), gr = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, G); // a big glow that swells to fill the screen round it
     gr.addColorStop(0, `rgba(255,255,240,${0.55 * k + 0.1})`); gr.addColorStop(0.35, `rgba(${col},${0.5 * k + 0.1})`); gr.addColorStop(1, `rgba(${col},0)`);
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(d.x, d.y, G, 0, 7); ctx.fill();
@@ -4190,7 +4192,7 @@ function drawEeveeAura(p, d, bs) {
       }
     });
   }
-  if (p.sft > 0 || p.sfl > 0) { // Ram: a ball of fire that grows over the summoning
+  if ((p.sft > 0 || p.sfl > 0) && !p.emb) { // Ram: a ball of fire that grows over the summoning (the Gigantamax Hug has none: only its golden light)
     const k = p.sft > 0 ? 1 - p.sft / Math.max(eeveeCfg.ramsum, 1e-6) : 1, Rf = R * (0.5 + 1.0 * k);
     upright(d.x, d.y, () => {
       const gl = ctx.createRadialGradient(0, z, 0, 0, z, Rf * 1.6);
@@ -4225,6 +4227,14 @@ function fireBloom(x, y, R, k, seed) {
 // Ram's warning: while Eevee calls the wave up (p.sft) the lane it will run is marked on the ground for both players; the ride starting (p.sfl on its own) wipes it away.
 function drawRamWarning(p, d) {
   if (!(p.sft > 0)) return;
+  if (p.emb) { // the Gigantamax Hug: a golden lane
+    const k = 1 - p.sft / Math.max(eeveeCfg.ramsum, 1e-6), W = egmaxCfg.hugw, L = egmaxCfg.hugd + bodyR(p);
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
+    ctx.fillStyle = `rgba(255,210,80,${0.1 + 0.14 * k})`; ctx.fillRect(0, -W / 2, L, W);
+    ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(200,140,20,0.75)'; ctx.lineWidth = 2; ctx.strokeRect(0, -W / 2, L, W); ctx.setLineDash([]);
+    ctx.restore();
+    return;
+  }
   const k = 1 - p.sft / Math.max(eeveeCfg.ramsum, 1e-6), W = eeveeCfg.ramw, R = bodyR(p);
   ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
   ctx.fillStyle = `rgba(255,110,20,${0.1 + 0.14 * k})`; ctx.fillRect(0, -W / 2, eeveeCfg.ramd + R, W);
@@ -4249,6 +4259,15 @@ function drawPounceWarning(si, p, d) {
 // big fireball in turn; behind it a trail of older ones, bigger and fainter the further back.
 function drawRam(p, d) {
   if (!(p.sfl > 0 && !(p.sft > 0))) return;
+  if (p.emb) { // the Gigantamax Hug: no fire, only a golden light round Eevee and streaks of gold left behind it
+    const R = bodyR(p), t = performance.now() / 1000;
+    ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
+    const gl = ctx.createRadialGradient(0, 0, R * 0.3, 0, 0, R * 2.4); gl.addColorStop(0, 'rgba(255,248,200,0.7)'); gl.addColorStop(0.5, 'rgba(255,215,90,0.4)'); gl.addColorStop(1, 'rgba(255,200,60,0)');
+    ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, R * 2.4, 0, 7); ctx.fill();
+    for (let n = 0; n < 9; n++) { const y = (seeded(n * 3.3) - 0.5) * R * 2.2, len = R * (1.5 + 2.5 * seeded(n + 1.7)), x0 = -R * 0.8 - seeded(n + Math.floor(t * 10)) * R * 0.6; ctx.strokeStyle = `rgba(255,${200 + 40 * seeded(n)},90,${0.35 + 0.4 * seeded(n + 5)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 - len, y); ctx.stroke(); }
+    ctx.restore();
+    return;
+  }
   const W = eeveeCfg.ramw, R = bodyR(p), t = performance.now() / 1000, N = Math.max(0, eeveeCfg.cflames | 0), T = 0.5;
   ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
   const M = 8;
@@ -4392,7 +4411,7 @@ function drawEvFlame(f) {
 
 // A body a Surf wave carries: a churning ring of water round it on the ground and spray.
 function drawSurfCatch(d, q) {
-  if (snap.p[q.sfb - 1] && snap.p[q.sfb - 1].k === 13) { drawRamCatch(d, q); return; } // Eevee's wave is fire
+  if (snap.p[q.sfb - 1] && snap.p[q.sfb - 1].k === 13) { if (!snap.p[q.sfb - 1].emb) drawRamCatch(d, q); return; } // Eevee's wave is fire (the Gigantamax Hug has none)
   const r = bodyR(q) * 1.25, t = performance.now() / 1000;
   ctx.save(); ctx.lineCap = 'round';
   ctx.fillStyle = 'rgba(40,130,210,0.35)'; ctx.beginPath(); ctx.ellipse(d.x, d.y, r, r * 0.7, 0, 0, 7); ctx.fill();
@@ -6979,10 +6998,87 @@ function drawGlaciateArea(f) {
   }
   ctx.restore();
 }
+// A ball of Eevee's chest fur wrapped round a body the Gigantamax Hug has let go, for as long as it is slowed: tufts round the rim, strands of fur, fading at the end.
+function drawFurBall(d, q) {
+  const R = bodyR(q) * 1.2, a = Math.min(1, q.fur / 0.6), t = performance.now() / 1000, y = d.y - (d.z || 0);
+  ctx.save(); ctx.translate(d.x, y); ctx.globalAlpha = 0.93 * a;
+  const g = ctx.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.1, 0, 0, R * 1.15); g.addColorStop(0, '#fffaf0'); g.addColorStop(0.6, '#f7eed3'); g.addColorStop(1, '#dcc89a');
+  ctx.fillStyle = g; ctx.strokeStyle = '#c9b27c'; ctx.lineWidth = 1.5; ctx.lineJoin = 'round';
+  ctx.beginPath(); const N = 16;
+  for (let n = 0; n <= N; n++) { const an = n / N * Math.PI * 2, r = R * (n % 2 ? 1.02 : 1.2) * (1 + 0.04 * Math.sin(t * 3 + n)); const x = Math.cos(an) * r, yy = Math.sin(an) * r; if (n) { const am = (n - 0.5) / N * Math.PI * 2, rm = R * 0.95; ctx.quadraticCurveTo(Math.cos(am) * rm, Math.sin(am) * rm, x, yy); } else ctx.moveTo(x, yy); }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.strokeStyle = 'rgba(150,120,70,0.55)'; ctx.lineWidth = 1; ctx.lineCap = 'round';
+  for (let n = 0; n < 22; n++) { const an = seeded(n * 2.1) * Math.PI * 2, r0 = R * (0.25 + 0.5 * seeded(n + 3.3)), l = R * 0.28; ctx.beginPath(); ctx.moveTo(Math.cos(an) * r0, Math.sin(an) * r0); ctx.quadraticCurveTo(Math.cos(an + 0.4) * (r0 + l * 0.6), Math.sin(an + 0.4) * (r0 + l * 0.6), Math.cos(an + 0.2) * (r0 + l), Math.sin(an + 0.2) * (r0 + l)); ctx.stroke(); }
+  ctx.restore();
+}
+// The Gigantamax Hug catching someone: a flash of gold, no fire.
+function drawGoldFlash(f) {
+  const k = Math.min(1, f.age / 0.4), R = 70 * (0.5 + k);
+  const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, R); g.addColorStop(0, `rgba(255,250,210,${0.8 * (1 - k)})`); g.addColorStop(1, 'rgba(255,205,70,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, R, 0, 7); ctx.fill();
+}
+// A body the Gigantamax Eevee's hug has drawn in: it is inside the fur of its chest, so it is drawn just before Eevee, which covers it.
+const drawKey = (i) => { const q = snap.p[i], o = absorbed(i) ? snap.p[q.sfb - 1] : q; return screenY(o.x, o.y) - (o === q ? 0 : 0.01); };
+const absorbed = (i) => { const q = snap.p[i], o = q && q.sfb ? snap.p[q.sfb - 1] : null; return !!(o && o.emb); };
+// A star of the Swift Stars falling: where it will land (a ring that fills), its shadow running ahead and the star itself coming down the slope from Eevee's side, a golden tail behind it.
+function starPath(R) { ctx.beginPath(); for (let n = 0; n < 10; n++) { const a = -Math.PI / 2 + n * Math.PI / 5, r = n % 2 ? R * 0.45 : R; ctx[n ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); }
+function drawEvStar(ic) {
+  const c = egmaxCfg, k = Math.min(1, Math.max(0, 1 - ic.t / Math.max(c.sfall, 1e-6))), R = c.swarn > 0 ? c.swarn : c.star, br0 = c.star * 0.45 * c.sscale, H = glaCfg.mh || 1600, off = H * (1 - k), ang = Math.PI / 4;
+  const c0 = Math.cos(-ROT), s0 = Math.sin(-ROT), ux = (ic.dx || 0) * c0 - (ic.dy || 0) * s0, sgn = ux < 0 ? -1 : 1; // which side of the screen it comes from
+  const br = br0 * airFactor(off * 0.5) / airFactor(0);
+  upright(ic.x, ic.y, () => {
+    ctx.fillStyle = `rgba(255,215,90,${0.1 + 0.25 * k})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); // where it will land
+    for (const [col, w] of [[`rgba(200,130,20,${0.5 + 0.4 * k})`, 6], [`rgba(255,250,210,${0.7 + 0.3 * k})`, 3]]) { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, R * (0.35 + 0.65 * k), 0, 7); ctx.stroke(); }
+    const sr = br0 * (0.08 + 1.12 * k * k), sx = sgn * off / Math.tan(ang);
+    const sh = ctx.createRadialGradient(sx, 0, 0, sx, 0, sr * 1.3); sh.addColorStop(0, `rgba(60,40,0,${0.12 + 0.5 * k})`); sh.addColorStop(1, 'rgba(60,40,0,0)');
+    ctx.save(); ctx.translate(sx, 0); ctx.scale(1, 0.45); ctx.translate(-sx, 0); ctx.fillStyle = sh; ctx.beginPath(); ctx.arc(sx, 0, sr * 1.3, 0, 7); ctx.fill(); ctx.restore();
+    ctx.translate(sx, -off);
+    const bx = sgn * Math.cos(ang), by = -Math.sin(ang), len = br * 4.5;
+    for (const [w, col] of [[1.0, 'rgba(255,190,60,0.30)'], [0.7, 'rgba(255,220,110,0.45)'], [0.4, 'rgba(255,252,220,0.7)']]) { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-by * br * w, bx * br * w); ctx.lineTo(bx * len, by * len); ctx.lineTo(by * br * w, -bx * br * w); ctx.closePath(); ctx.fill(); }
+    ctx.rotate(performance.now() / 260); ctx.fillStyle = '#ffd84a'; ctx.strokeStyle = '#fff6c8'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; starPath(br * 1.6); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; starPath(br * 0.7); ctx.fill();
+  });
+}
+// One fan of Sand-Attack: a yellow band of sand `sdw` deep running out from the spot in the direction of the event, `sdang` degrees wide, with grains in it.
+function drawEvSand(f) {
+  const c = egmaxCfg, front = Math.min(f.r + c.sdw, c.sdspeed * f.age), back = Math.max(0, front - c.sdw), a0 = Math.atan2(f.dy || 0, f.dx || 0), half = c.sdang / 2 * Math.PI / 180;
+  const fade = Math.min(1, Math.max(0, (f.r + c.sdw - front) / c.sdw)), hash = (n) => { const v = Math.sin(n * 127.1 + f.x * 0.3) * 43758.5453; return v - Math.floor(v); };
+  if (front <= 4) return;
+  const hb = half;
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.beginPath(); ctx.arc(0, 0, front, a0 - half, a0 + half); ctx.arc(0, 0, back, a0 + hb, a0 - hb, true); ctx.closePath();
+  ctx.save(); ctx.clip();
+  const g = ctx.createRadialGradient(0, 0, back, 0, 0, front); // low and pale at the back, climbing darker to the crest
+  g.addColorStop(0, `rgba(240,214,140,${0.12 * fade})`); g.addColorStop(0.4, `rgba(228,190,100,${0.4 * fade})`); g.addColorStop(0.7, `rgba(196,146,56,${0.82 * fade})`); g.addColorStop(1, `rgba(120,82,24,${0.92 * fade})`);
+  ctx.fillStyle = g; ctx.fillRect(-front, -front, front * 2, front * 2);
+  // the steep face just behind the crest is in shade, the top of the crest catches the light
+  ctx.strokeStyle = `rgba(90,58,14,${0.42 * fade})`; ctx.lineWidth = Math.max(10, c.sdw * 0.34); ctx.beginPath(); ctx.arc(0, 0, Math.max(0, front - ctx.lineWidth * 0.5), a0 - half, a0 + half); ctx.stroke();
+  ctx.strokeStyle = `rgba(255,243,176,${0.95 * fade})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, Math.max(0, front - 3), a0 - half, a0 + half); ctx.stroke();
+  ctx.restore();
+  // the shadow the crest throws on the flat ahead of it
+  const sg = ctx.createRadialGradient(0, 0, front, 0, 0, front + 14); sg.addColorStop(0, `rgba(60,40,10,${0.3 * fade})`); sg.addColorStop(1, 'rgba(60,40,10,0)');
+  ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(0, 0, front + 14, a0 - half, a0 + half); ctx.arc(0, 0, front, a0 + half, a0 - half, true); ctx.closePath(); ctx.fill();
+  // grains: thick at the crest, thrown up over its top, thin at the back
+  for (let n = 0; n < 90; n++) {
+    const u = Math.pow(hash(n + 99), 0.45), a = a0 + (hash(n) * 2 - 1) * (hb + (half - hb) * u), r = back + (front - back) * u, lift = u > 0.9 ? hash(n + 5) * 10 * fade : 0;
+    ctx.fillStyle = `rgba(${hash(n + 7) > 0.5 ? '252,230,150' : '160,115,35'},${(0.4 + 0.5 * u) * fade})`; ctx.fillRect(Math.cos(a) * r, Math.sin(a) * r - lift, 3, 3);
+  }
+  ctx.restore();
+}
+// Where a star came down: a flash, a ring spreading to the reach and golden sparks flying out.
+function drawEvStarBurst(f) {
+  const k = Math.min(1, f.age / 0.8), R = f.r || egmaxCfg.star;
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.fillStyle = `rgba(255,230,120,${0.5 * (1 - k)})`; ctx.beginPath(); ctx.arc(0, 0, R * (0.4 + 0.6 * Math.min(1, k * 2.5)), 0, 7); ctx.fill();
+  ctx.strokeStyle = `rgba(255,200,60,${0.9 * (1 - k)})`; ctx.lineWidth = 6 * (1 - k) + 1; ctx.beginPath(); ctx.arc(0, 0, R * Math.min(1.05, k * 1.8), 0, 7); ctx.stroke();
+  for (let n = 0; n < 10; n++) { const a = n * Math.PI / 5 + 0.3, d = R * (0.2 + 0.9 * k) * (n % 2 ? 0.8 : 1); ctx.fillStyle = `rgba(255,245,170,${1 - k})`; ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d); starPath(8 * (1 - k) + 2); ctx.fill(); ctx.restore(); }
+  ctx.restore();
+}
 // Icicles on their way down: where each will land (a ring that fills as it nears), and the icicle itself coming down tip first.
 function drawIcicles() {
   for (const ic of snap.ic || []) {
     if (ic.m) { drawIceMeteor(ic); continue; }
+    if (ic.st) { drawEvStar(ic); continue; }
     const k = Math.min(1, Math.max(0, 1 - ic.t / Math.max(glaCfg.fall, 1e-6)));
     const r = glaCfg.irad * glaCfg.scale, hh = r * 4.4, drop = 900 * (1 - k) * (1 - k); // each half of the diamond is 4.4 radii long: a long spear, not a gem
     ctx.save(); ctx.translate(ic.x, ic.y);
@@ -7697,7 +7793,9 @@ function drawCooldowns() {
     if (c.gmLabel && c.b.firstChild && c.b.firstChild.nodeType === 3) { const want = isGmax(snap.p[you]) ? c.gmLabel : c.label; if (c.b.firstChild.nodeValue !== want) c.b.firstChild.nodeValue = want; }
     const cgm = snap.p[you].k === 2 && snap.p[you].gmt > 0 && cgmaxCfg.cd[c.total] != null; // the Gigantamax Charizard's skills have cooldowns of their own
     const gg = snap.p[you].k === 9 && snap.p[you].gmt > 0; // the Gigantamax Gengar's Lick and Devour have cooldowns of their own
-    const total = cgm ? cgmaxCfg.cd[c.total] : cdCfg[gm && c.total === 'mkick' ? 'glp' : gm && c.total === 'upper' ? 'gbp' : gg && c.total === 'gsneak' ? 'glick' : gg && c.total === 'sball' ? 'gdevour' : gg && c.total === 'gfire' ? 'ggfire' : c.total], left = snap.p[you][gm && c.field === 'kkcd' ? 'lpcd' : gm && c.field === 'ucd' ? 'bpcd' : gg && c.field === 'gncd' ? 'lkcd' : gg && c.field === 'sbcd' ? 'dvcd' : c.field];
+    const ge = snap.p[you].k === 13 && snap.p[you].gmt > 0; // the Gigantamax Eevee's Hug (shares the ram's wave cooldown) and Swift Stars have cooldowns of their own
+    const tot = ge && c.total === 'ezap' ? 'ehug' : ge && c.total === 'epounce' ? 'estars' : ge && c.total === 'eram' ? 'esand' : c.total, fld = ge && c.total === 'ezap' ? 'wvcd' : ge && c.total === 'epounce' ? 'stcd' : ge && c.total === 'eram' ? 'sdcd' : c.field;
+    const total = cgm ? cgmaxCfg.cd[tot] : cdCfg[gm && tot === 'mkick' ? 'glp' : gm && tot === 'upper' ? 'gbp' : gg && tot === 'gsneak' ? 'glick' : gg && tot === 'sball' ? 'gdevour' : gg && tot === 'gfire' ? 'ggfire' : tot], left = snap.p[you][gm && fld === 'kkcd' ? 'lpcd' : gm && fld === 'ucd' ? 'bpcd' : gg && fld === 'gncd' ? 'lkcd' : gg && fld === 'sbcd' ? 'dvcd' : fld];
     c.span.style.setProperty('--cd', (total > 0 ? Math.min(Math.max(left / total, 0), 1) * 360 : 0) + 'deg');
   }
   if (ultBtn) {
@@ -8095,7 +8193,8 @@ function frameBody() {
     drawBeams();
     drawSmoke(); // under the players, so the labels and HP bars stay readable
     // Draw lower players first so the one nearer the camera overlaps correctly.
-    [...snap.p.keys()].filter((i) => !fallen(i)).sort((a, b) => screenY(snap.p[a].x, snap.p[a].y) - screenY(snap.p[b].x, snap.p[b].y)).forEach((i) => drawPlayer(i, snap.p[i]));
+    [...snap.p.keys()].filter((i) => !fallen(i)).sort((a, b) => drawKey(a) - drawKey(b)).forEach((i) => drawPlayer(i, snap.p[i]));
+    snap.p.forEach((q, i) => { if (q.fur > 0 && !fallen(i) && !absorbed(i) && disp[i].x !== null) drawFurBall(disp[i], q); });
     drawLeafSlashes(); // over the bodies: the blade is the thing to see
     for (const si of slotsOf(10)) drawSlapPalm(snap.p[si], disp[si]);
     drawVines();
@@ -8104,7 +8203,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'evstar' ? 0.8 : f.t === 'evsand' ? (f.r + egmaxCfg.sdw) / Math.max(egmaxCfg.sdspeed, 1) : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -8119,7 +8218,7 @@ function frameBody() {
       else if (f.t === 'gstarboom') drawGnBoom(f);
       else if (f.t === 'freeze') drawFreezeBurst(f);
       else if (f.t === 'iceburst') drawIceBurst(f);
-      else if (f.t === 'surfhit') { if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13) drawEvFlame({ ...f, r: eeveeCfg.flame * 0.8, k: 1 }); else drawSurfSplash(f); }
+      else if (f.t === 'surfhit') { if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13 && snap.p[f.s || 0].emb) drawGoldFlash(f); else if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13) drawEvFlame({ ...f, r: eeveeCfg.flame * 0.8, k: 1 }); else drawSurfSplash(f); }
       else if (f.t === 'evleap') drawEvLeap(f);
       else if (f.t === 'evhop') drawEvHop(f);
       else if (f.t === 'evhit' || f.t === 'evkick') drawEvHit(f);
@@ -8150,6 +8249,8 @@ function frameBody() {
       else if (f.t === 'glacast') drawGlaciateArea(f);
       else if (f.t === 'glaslam') drawIcicleBurst(f);
       else if (f.t === 'glameteor') drawMeteorBurst(f);
+      else if (f.t === 'evstar') drawEvStarBurst(f);
+      else if (f.t === 'evsand') drawEvSand(f);
       else if (f.t === 'gwell' || f.t === 'bbwell') drawPullWell(f);
       else if (f.t === 'evolve') drawEvolve(f);
       else if (f.t === 'whirl') drawWhirl(f);

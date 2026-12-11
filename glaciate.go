@@ -18,6 +18,7 @@ type icicle struct {
 	T     float64 `json:"t"` // seconds before it lands
 	// the meteor is an icicle that is a huge ball of ice: M marks it, and DX/DY is the way (on the ground) back toward where it came from
 	M  bool    `json:"m,omitempty"`
+	St bool    `json:"st,omitempty"` // a Gigantamax Eevee's star (eevee_gmax.go): it comes down the way the meteor does, DX/DY pointing back toward Eevee
 	DX float64 `json:"dx,omitempty"`
 	DY float64 `json:"dy,omitempty"`
 }
@@ -114,6 +115,10 @@ func (g *Game) stepGlaciates(dt float64) []Event {
 		}
 		if ic.M {
 			events = append(events, g.landMeteor(ic)...)
+			continue
+		}
+		if ic.St {
+			events = append(events, g.landStar(ic)...)
 			continue
 		}
 		events = append(events, g.landIcicle(ic)...)

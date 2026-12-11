@@ -28,6 +28,9 @@ func (c Config) gigantamaxOf(kind int) (gmaxStats, bool) {
 	case gengar:
 		gm := c.Gengar.Gigantamax
 		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
+	case eevee:
+		gm := c.Eevee.Gigantamax
+		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
 	}
 	return gmaxStats{}, false
 }
@@ -77,6 +80,10 @@ func (g *Game) stepGigantamax(i int, in Input, u Ultimate, dt float64) ([]Event,
 			if p.Kind == gengar {
 				g.endGengarGmax(p) // the tongue and the devouring stop with it
 			}
+			if p.Kind == eevee {
+				g.dropSurf(i) // a hug that is still running lets go (what it carries falls)
+				p.EvEmb = false
+			}
 			return []Event{{T: "gmaxend", X: p.X, Y: p.Y, R: g.radius(i), K: p.Kind}}, false
 		}
 		return nil, false
@@ -92,7 +99,8 @@ func (g *Game) stepGigantamax(i int, in Input, u Ultimate, dt float64) ([]Event,
 	busy := p.TreePhase != treeNone || p.CometT > 0 || p.MegaT > 0 || p.MegaJT > 0 || p.KickPhase != kickNone || p.UpPhase != upNone || p.LpT > 0 ||
 		p.Z != 0 || p.Held || p.FrozenT > 0 || p.StunT > 0 ||
 		p.TossPhase != tossNone || p.FlyT > 0 || p.BreathT > 0 || p.InfT > 0 || // Charizard: in a toss, a flight, a breath or calling its bird
-		p.SneakT > 0 || p.SBallT > 0 || p.LickPhase != lickNone // Gengar: under the ground, charging a Shadow Ball or licking
+		p.SneakT > 0 || p.SBallT > 0 || p.LickPhase != lickNone || // Gengar: under the ground, charging a Shadow Ball or licking
+		p.EvPhase != 0 || p.PoLeft > 0 || p.PoChargeT > 0 || p.surfing() || p.EvFinLeft > 0 // Eevee: in a leap, a pounce, a ram
 	if !in.Ult || p.Charge < u.Max || busy {
 		return nil, false
 	}

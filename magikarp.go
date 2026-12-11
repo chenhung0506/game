@@ -78,6 +78,9 @@ func (g *Game) magikarpAirSpeed(p *Player) float64 {
 // waveOf is the wave slot i rides: Gyarados's Surf, or Eevee's Ram.
 func (g *Game) waveOf(i int) WaveCfg {
 	if g.P[i].Kind == eevee {
+		if g.P[i].EvEmb {
+			return g.cfg.Eevee.Gigantamax.Embrace.WaveCfg
+		}
 		return g.cfg.Eevee.Ram.WaveCfg
 	}
 	return g.cfg.Gyarados.Wave
@@ -201,7 +204,7 @@ func (g *Game) surf(i int, step float64) []Event {
 		along, across := (x-x0)*ux+(y-y0)*uy, (x-x0)*vx+(y-y0)*vy
 		return along > rg+r && along <= step+rg+r && math.Abs(across) <= wv.Width/2+r
 	})
-	if wall {
+	if wall && !p.EvEmb { // the Gigantamax Eevee's hug does not stop at a wall: it slides along it and runs the whole distance
 		p.SurfLeft = 0 // the wave breaks on the wall; stepSurf lets go of what it carries, where it is now
 	}
 	return events
@@ -236,10 +239,18 @@ func (g *Game) stepSurf(dt float64) {
 		o := f.SurfBy - 1
 		wv := g.waveOf(o)
 		p := &g.P[o]
-		d := g.radius(o) + g.radius(v)
-		f.X = math.Min(math.Max(p.X+p.SurfX*d-p.SurfY*f.SurfOff, 0), g.court.Length)
-		f.Y = math.Min(math.Max(p.Y+p.SurfY*d+p.SurfX*f.SurfOff, 0), g.court.Width)
+		d, off := g.radius(o)+g.radius(v), f.SurfOff
+		if p.EvEmb { // drawn into the fur of the chest
+			d, off = g.radius(o)*0.4, 0
+		}
+		f.X = math.Min(math.Max(p.X+p.SurfX*d-p.SurfY*off, 0), g.court.Length)
+		f.Y = math.Min(math.Max(p.Y+p.SurfY*d+p.SurfX*off, 0), g.court.Width)
 		f.Z = math.Min(wv.LiftHeight, f.Z+wv.LiftHeight/twirlFallTime*dt)
+		if p.EvEmb { // wrapped in fur, and slowed, for as long after it is let go as the config says
+			em := g.cfg.Eevee.Gigantamax.Embrace
+			f.FurT = math.Max(f.FurT, em.FurDuration)
+			g.slow(f, em.FurDuration, em.FurSlow)
+		}
 		for f.SurfIn -= dt; f.SurfIn < 1e-9; f.SurfIn += wv.CarryInterval { // a loop so a tiny interval cannot lose ticks
 			g.hit(f, wv.CarryDamage)
 		}

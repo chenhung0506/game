@@ -38,7 +38,7 @@ func (g *Game) brawler(i int) *BrawlerCfg { return g.brawlerP(&g.P[i]) }
 
 // gigantamax is whether p is a Gigantamax Machamp or a Gigantamax Charizard now (GmaxT is only ever set for those two).
 func (p *Player) gigantamax() bool {
-	return (p.Kind == machamp || p.Kind == charizard || p.Kind == gengar) && p.GmaxT > 0
+	return (p.Kind == machamp || p.Kind == charizard || p.Kind == gengar || p.Kind == eevee) && p.GmaxT > 0
 }
 
 // brawlerP is the numbers p plays by. The Gigantamax Machamp has Machamp's, with its own Comet Punch (its Burst Punch and Lightning Punch are read from the config directly).

@@ -338,6 +338,12 @@ type Player struct {
 	PoTY       float64 `json:"-"`
 	PoTS       float64 `json:"-"`
 	EvRide     bool    `json:"-"`
+	EvEmb      bool    `json:"emb,omitempty"` // the Gigantamax Eevee's hug is on (calling or riding): what it carries is drawn into its fur
+	StarCD     float64 `json:"stcd"`          // the Swift Stars' cooldown
+	FurT       float64 `json:"fur,omitempty"` // seconds left wrapped in a ball of Eevee's fur (the Gigantamax Hug)
+	SandCD     float64 `json:"sdcd"`          // Sand-Attack's cooldown
+	StarT      float64 `json:"-"`             // seconds Eevee is still calling stars (rooted)
+	SandT      float64 `json:"-"`             // seconds Eevee is still pawing (rooted)
 	EvFlameN   int     `json:"-"`
 	EvFinLeft  int     `json:"-"`
 	EvFinIn    float64 `json:"-"`
@@ -672,6 +678,8 @@ type Game struct {
 	UltUsed  [maxSlots]bool // slots whose character has used its ultimate (a Z skill or a Gigantamax) since it came out: it has only the one, so its charge does not fill again
 	Icicles  []icicle       // Glaciate's icicles on their way down
 	Casts    []glaciateCast // Glaciates still calling icicles
+	Sands    []sandWave     // Sand-Attack's fans, waiting to leave or running out
+	Stars    []starCast     // Swift Stars still calling their stars (the stars on their way down are in Icicles)
 	Quakes   []quake        // the earthquakes Snorlax's landings left, still shaking
 	Whirls   []whirlpool    // the Rain Whirlpools Gyarados opened, still dragging and biting
 	Bursts   []burstCast    // the Burst Punches that have come out and are still letting off explosions
@@ -775,7 +783,7 @@ func (g *Game) Reset() {
 		g.P[i] = Player{Kind: g.P[i].Kind, X: x, Y: y, FX: fx, AimX: float64(fx)}
 		g.P[i].HP = g.maxHP(i) // after the swap: a Gigantamax form of the round before (GmaxT) must not set the maximum
 	}
-	g.Balls, g.Frost, g.Fires, g.Shards, g.Rocks, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+	g.Balls, g.Frost, g.Fires, g.Shards, g.Rocks, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls, g.Stars, g.Sands = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
 	g.layTerrain()
 	g.UltUsed = [maxSlots]bool{} // a new round, a new match: everyone has their ultimate again (a team match gives it back only to whoever is new, see nextRound)
 	for i := range g.P {
@@ -1091,7 +1099,7 @@ func (g *Game) Step(dt float64) []Event {
 		} else if p.Kind == chikorita && (g.giantOut(i) || (in.Ult && p.Charge >= g.cfg.Chikorita.Ultimate.Max)) { // Giant Vines is on, or starts now: nothing else does
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Ult: in.Ult}
 		}
-		for _, t := range []*float64{&p.BoundT, &p.ParalyzeT, &p.SlowT, &p.SilentT} {
+		for _, t := range []*float64{&p.BoundT, &p.ParalyzeT, &p.SlowT, &p.SilentT, &p.FurT} {
 			if *t > 0 {
 				if *t -= dt; *t < 1e-9 {
 					*t = 0
@@ -1482,6 +1490,8 @@ func (g *Game) Step(dt float64) []Event {
 	events = append(events, g.stepRockBalls(dt)...)
 	g.stepWells(dt)
 	events = append(events, g.stepGlaciates(dt)...)
+	events = append(events, g.stepStars(dt)...)
+	events = append(events, g.stepSands(dt)...)
 	g.stepSurf(dt)
 	events = append(events, g.stepBalls(dt)...)
 	events = append(events, g.stepTwirl(dt)...)

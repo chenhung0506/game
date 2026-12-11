@@ -27,7 +27,7 @@ const (
 func (g *Game) stepEevee(i int, in Input, dt float64) ([]Event, bool) {
 	var events []Event
 	p := &g.P[i]
-	for _, t := range []*float64{&p.EvCD, &p.PoCD, &p.WaveCD} {
+	for _, t := range []*float64{&p.EvCD, &p.PoCD, &p.WaveCD, &p.StarCD, &p.SandCD} {
 		if *t > 0 {
 			if *t -= dt; *t < 1e-9 {
 				*t = 0
@@ -37,6 +37,10 @@ func (g *Game) stepEevee(i int, in Input, dt float64) ([]Event, bool) {
 	if p.Held { // something else has it: it does not run its own skills
 		g.dropEevee(i)
 		return events, false
+	}
+	if p.gigantamax() { // the Gigantamax Eevee: the hug and the stars in place of the chain and Pounce (eevee_gmax.go); its damage is its ultimate's
+		defer g.ultimateDamage()()
+		return g.stepEeveeGmax(i, in, dt)
 	}
 	events = append(events, g.stepPounce(i, in, dt)...)
 	ev, ramRooted := g.stepRam(i, in, dt)

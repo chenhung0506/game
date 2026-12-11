@@ -125,6 +125,8 @@ func (c Config) ultimateOf(kind int) (Ultimate, bool) {
 		return c.Gyarados.Ultimate, true
 	case golem:
 		return c.Golem.Ultimate, true
+	case eevee:
+		return c.Eevee.Ultimate, true
 	}
 	return Ultimate{}, false
 }
@@ -182,7 +184,7 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	if ok && p.Kind == gyarados {
 		return g.stepWhirlCast(i, in, u, dt)
 	}
-	if ok && (p.Kind == machamp || p.Kind == charizard || p.Kind == gengar) {
+	if ok && (p.Kind == machamp || p.Kind == charizard || p.Kind == gengar || p.Kind == eevee) {
 		return g.stepGigantamax(i, in, u, dt)
 	}
 	if !ok || p.Kind != pikachu { // Ash's is the Megaton Punch, started by stepMachamp

@@ -507,6 +507,61 @@ type GengarGmaxCfg struct {
 	GhostFire GmaxGhostFireCfg `json:"ghost_fire"`
 }
 
+// EeveeGmaxCfg is Eevee's ultimate (Z, once the charge is full): for `duration` seconds it is the Gigantamax Eevee, with its own `max_hp` (the HP it has is scaled to it, and back when it
+// is over), `walk_speed` and body `radius`. Its main button is the Gigantamax Hug (`embrace`, a wave ride like Ram's but with no flames: whoever it runs into is drawn into the fur of its
+// chest, and it does not stop at a wall but runs the whole `distance`) in place of the Quick Attack chain, and J the Swift Stars (`stars`) in place of Pounce; K is still Ram.
+type EeveeGmaxCfg struct {
+	RingDuration float64    `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
+	MaxHP        int        `json:"-"`             // derived: the character's full HP × `hp_percent`
+	HPPercent    float64    `json:"hp_percent"`    // this form's HP as a fraction of the character's own full HP
+	WalkSpeed    float64    `json:"walk_speed"`
+	Radius       float64    `json:"radius"`
+	Duration     float64    `json:"duration"`
+	Embrace      embraceCfg `json:"embrace"`
+	Stars        starsCfg   `json:"stars"`
+	Sand         sandCfg    `json:"sand"`
+}
+
+// embraceCfg is the Gigantamax Hug: a wave ride (WaveCfg) whose catch is also wrapped in a ball of Eevee's fur, which slows it by `fur_slow` (a fraction, 0..1 below 1) for `fur_duration`
+// seconds after the last moment it was in the hug (so from when it is let go).
+type embraceCfg struct {
+	WaveCfg
+	FurSlow     float64 `json:"fur_slow"`
+	FurDuration float64 `json:"fur_duration"`
+}
+
+// sandCfg is Sand-Attack (K, in place of Ram): Eevee turns its back on the nearest foe and paws the ground for count x interval seconds (rooted), and every `interval`
+// seconds a fan of sand `angle` degrees wide leaves from it toward the foe, behind it. The fan's front runs out at `speed` to `length`, a band `width` deep; a foe it passes
+// at a height inside min_height..max_height takes `damage` once from each fan and is knocked back `knockback` along the fan.
+type sandCfg struct {
+	Reach
+	Cooldown  float64 `json:"cooldown"` // counted from the press
+	Count     int     `json:"count"`
+	Interval  float64 `json:"interval"`
+	Angle     float64 `json:"angle"`
+	Speed     float64 `json:"speed"`
+	Length    float64 `json:"length"`
+	Width     float64 `json:"width"`
+	Damage    int     `json:"damage"`
+	Knockback float64 `json:"knockback"`
+}
+
+// starsCfg is the Swift Stars: `count` huge stars called down from the sky one every `interval` seconds, each on the foe nearest Eevee as it is when the star is called. A star
+// shows where it will land for `fall_duration` seconds (it comes in at 45 degrees from Eevee's side of the foe, like Glaciate's meteor); where it lands, the foes within `radius`
+// (plus their bodies, at a height inside min_height..max_height) take `damage`. `scale` only makes the picture bigger.
+type starsCfg struct {
+	Reach
+	Cooldown      float64 `json:"cooldown"` // counted from the press
+	Count         int     `json:"count"`
+	Interval      float64 `json:"interval"`
+	FallDuration  float64 `json:"fall_duration"`
+	Radius        float64 `json:"radius"`
+	Damage        int     `json:"damage"`
+	Knockback     float64 `json:"knockback"`      // how far a foe it hits is pushed away from where it lands
+	WarningRadius float64 `json:"warning_radius"` // the ring shown on the ground while it falls (0: as wide as `radius`); only the picture
+	Scale         float64 `json:"scale"`
+}
+
 // Config holds the tuning values. Distances are in game units and times are in seconds.
 type Config struct {
 	// AirScale makes a character look bigger the higher it is above the ground: its picture is drawn (1 + air_scale x height / 100) times as big. 0 = no change. Only the picture; the body (radius) is not changed.
@@ -1126,6 +1181,9 @@ type Config struct {
 		Combo      eeveeComboCfg `json:"combo"`
 		Pounce     pounceCfg     `json:"pounce"`
 		Ram        RamCfg        `json:"ram"`
+		// Ultimate (Z) is the charge for the Gigantamax Eevee below; Gigantamax is what it turns into (see EeveeGmaxCfg).
+		Ultimate   Ultimate     `json:"ultimate"`
+		Gigantamax EeveeGmaxCfg `json:"gigantamax"`
 	} `json:"eevee"`
 	// The practice dummy (the mode "打木樁"): a stump that stands still and never hits back (a blow can still knock it back, and it stays where it lands), with `max_hp` so high that a practice
 	// session does not end it, `radius` wide. It is only ever the computer's, in a room opened for practice.
@@ -1523,6 +1581,13 @@ func DefaultConfig() Config {
 		FoeGravity: 800, SlamSpeed: 900, SlamRadius: 100, SlamDamage: 10, SmashStunDuration: 1, SmashDistance: 150, SlamPause: 0.4, HangDuration: 0.3, TailBindDuration: 1}
 	c.Eevee.Ram = RamCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 5, SummonDuration: 0.6, Speed: 550, Distance: 800, Width: 180, Damage: 5, LiftHeight: 60,
 		CarryInterval: 0.3, CarryDamage: 3, LandingDamage: 10}, CarryFlames: 10, FinishFlames: 5, FlameDamage: 5, FlameRadius: 90, FinishLaunchHeight: 5, FinishFlameInterval: 0.12}
+	c.Eevee.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	eg := &c.Eevee.Gigantamax // the ultimate: a great Eevee that hugs its prey into its fur and calls stars down on it
+	eg.RingDuration, eg.MaxHP, eg.WalkSpeed, eg.Radius, eg.Duration = 1.2, 300, 160, 45, 15
+	eg.Embrace = embraceCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, Cooldown: 8, SummonDuration: 0.5, Speed: 600, Distance: 900, Width: 220, Damage: 15, LiftHeight: 0,
+		CarryInterval: 0.3, CarryDamage: 5, LandingDamage: 20}, FurSlow: 0.5, FurDuration: 3}
+	eg.Sand = sandCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, Cooldown: 7, Count: 4, Interval: 0.2, Angle: 70, Speed: 900, Length: 700, Width: 120, Damage: 8, Knockback: 60}
+	eg.Stars = starsCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, Cooldown: 10, Count: 5, Interval: 0.4, FallDuration: 0.8, Radius: 130, Damage: 25, Knockback: 80, WarningRadius: 130, Scale: 1}
 	gn := &c.Greninja
 	gn.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	gn.Clone.HP, gn.Clone.Duration, gn.Clone.Max = 30, 12, 6
@@ -1765,6 +1830,9 @@ func (c Config) validate() error {
 	if err := tmp.validateSkills(); err != nil {
 		return fmt.Errorf("gengar.gigantamax.ghost_fire is checked like gengar.ghost_fire, and: %w", err)
 	}
+	if err := c.Eevee.Gigantamax.validate(); err != nil {
+		return fmt.Errorf("eevee.gigantamax: %w", err)
+	}
 	cg := c.Charizard.Gigantamax
 	if cg.MaxHP <= 0 || !(cg.WalkSpeed > 0) || !(cg.Radius > 0) || !(cg.Duration > 0) {
 		return fmt.Errorf("charizard.gigantamax: max_hp (%d), walk_speed (%v), radius (%v) and duration (%v) must be above 0", cg.MaxHP, cg.WalkSpeed, cg.Radius, cg.Duration)
@@ -1778,6 +1846,33 @@ func (c Config) validate() error {
 }
 
 // validate checks the Gigantamax Gengar's body and its Lick, Devour and Ghost Fire fan.
+func (eg EeveeGmaxCfg) validate() error {
+	st, em := eg.Stars, eg.Embrace
+	for name, v := range map[string]float64{"max_hp": float64(eg.MaxHP), "walk_speed": eg.WalkSpeed, "radius": eg.Radius, "duration": eg.Duration,
+		"embrace.speed": em.Speed, "embrace.distance": em.Distance, "embrace.width": em.Width, "embrace.carry_interval": em.CarryInterval,
+		"sand.count": float64(eg.Sand.Count), "sand.angle": eg.Sand.Angle, "sand.speed": eg.Sand.Speed, "sand.length": eg.Sand.Length, "sand.width": eg.Sand.Width,
+		"stars.fall_duration": st.FallDuration, "stars.radius": st.Radius, "stars.scale": st.Scale, "stars.count": float64(st.Count)} {
+		if !(v > 0) || math.IsInf(v, 0) {
+			return fmt.Errorf("%s must be above 0, got %v", name, v)
+		}
+	}
+	for name, v := range map[string]float64{"ring_duration": eg.RingDuration, "embrace.cooldown": em.Cooldown, "embrace.summon_duration": em.SummonDuration, "embrace.lift_height": em.LiftHeight,
+		"embrace.fur_duration": em.FurDuration, "embrace.damage": float64(em.Damage), "embrace.carry_damage": float64(em.CarryDamage), "embrace.landing_damage": float64(em.LandingDamage),
+		"stars.cooldown": st.Cooldown, "stars.knockback": st.Knockback, "stars.warning_radius": st.WarningRadius, "stars.interval": st.Interval, "stars.damage": float64(st.Damage),
+		"sand.cooldown": eg.Sand.Cooldown, "sand.interval": eg.Sand.Interval, "sand.damage": float64(eg.Sand.Damage), "sand.knockback": eg.Sand.Knockback} {
+		if !(v >= 0) || math.IsInf(v, 0) {
+			return fmt.Errorf("%s must be 0 or more, got %v", name, v)
+		}
+	}
+	if !(em.FurSlow >= 0 && em.FurSlow < 1) {
+		return fmt.Errorf("embrace.fur_slow must be 0 or more and below 1, got %v", em.FurSlow)
+	}
+	if st.Count > maxIcicles {
+		return fmt.Errorf("stars.count must be at most %d, got %d", maxIcicles, st.Count)
+	}
+	return nil
+}
+
 func (gg GengarGmaxCfg) validate() error {
 	for _, f := range []struct {
 		name string
@@ -1938,6 +2033,7 @@ func (c Config) validateSkills() error {
 		{"charizard.ultimate.max", c.Charizard.Ultimate.Max, 0},
 		{"vulpix.ultimate.max", c.Vulpix.Ultimate.Max, 0},
 		{"gengar.ultimate.max", c.Gengar.Ultimate.Max, 0},
+		{"eevee.ultimate.max", c.Eevee.Ultimate.Max, 0},
 		{"snorlax.ultimate.max", c.Snorlax.Ultimate.Max, 0},
 		{"gyarados.ultimate.max", c.Gyarados.Ultimate.Max, 0},
 		{"gyarados.whirlpool.radius", c.Gyarados.Whirlpool.Radius, 0},
@@ -2386,6 +2482,11 @@ func (c Config) validateSkills() error {
 		{"gengar.ultimate.gain_per_second", c.Gengar.Ultimate.GainPerSecond},
 		{"gengar.ultimate.gain_ultimate_dealt", c.Gengar.Ultimate.GainUltDealt},
 		{"gengar.gigantamax.ring_duration", c.Gengar.Gigantamax.RingDuration},
+		{"eevee.ultimate.gain_taken", c.Eevee.Ultimate.GainTaken},
+		{"eevee.ultimate.gain_dealt", c.Eevee.Ultimate.GainDealt},
+		{"eevee.ultimate.gain_per_second", c.Eevee.Ultimate.GainPerSecond},
+		{"eevee.ultimate.gain_ultimate_dealt", c.Eevee.Ultimate.GainUltDealt},
+		{"eevee.gigantamax.ring_duration", c.Eevee.Gigantamax.RingDuration},
 		{"vulpix.glaciate.ring_duration", c.Vulpix.Glaciate.RingDuration},
 		{"vulpix.glaciate.distance", c.Vulpix.Glaciate.Distance},
 		{"vulpix.glaciate.icicle.damage", float64(c.Vulpix.Glaciate.Icicle.Damage)},
@@ -2544,6 +2645,9 @@ func (c Config) validateSkills() error {
 		"golem.rock_tomb":                    c.Golem.RockTomb.Reach,
 		"golem.rock_fall":                    c.Golem.RockFall.Reach,
 		"gengar.gigantamax.lick":             c.Gengar.Gigantamax.Lick.Reach,
+		"eevee.gigantamax.embrace":           c.Eevee.Gigantamax.Embrace.Reach,
+		"eevee.gigantamax.stars":             c.Eevee.Gigantamax.Stars.Reach,
+		"eevee.gigantamax.sand":              c.Eevee.Gigantamax.Sand.Reach,
 		"gengar.gigantamax.devour":           c.Gengar.Gigantamax.Devour.Reach,
 	} {
 		if !(r.MinHeight >= -minHeightFloor && r.MaxHeight >= r.MinHeight) { // also rejects NaN
@@ -2926,6 +3030,7 @@ func (c *Config) hpFields() []struct {
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
+		{&c.Eevee.Gigantamax.MaxHP, &c.Eevee.MaxHP, &c.Eevee.Gigantamax.HPPercent},
 	}
 }
 
