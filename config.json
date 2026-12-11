@@ -329,98 +329,6 @@
       "shard_rehit_interval": 1
     }
   },
-  "gengar": {
-    "select_slot": 8,
-    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
-    "hp_percent": 0.95,
-    "walk_speed": 155,
-    "radius": 18,
-    "shadow_sneak": {
-      "min_height": 0, "max_height": 60, "height": -10, "duration": 1.4, "cooldown": 10,
-      "shadow_speed_first_half": 480, "shadow_speed_second_half": 420, "shadow_radius": 140,
-      "silence_duration": 1.6
-    },
-    "ghost_fire": {
-      "min_height": 0,
-      "max_height": 60,
-      "cooldown": 6,
-      "ring_radius": 550,
-      "spread_speed": 650,
-      "convergence_speed": 450,
-      "damage": 5,
-      "count": 16,
-      "radius": 25,
-      "rehit_interval": 1.3,
-      "hp": 10,
-      "mass": 20
-    },
-    "shadow_ball": {
-      "min_height": 0,
-      "max_height": 60,
-      "ball_scale": 0.7,
-      "damage": 15,
-      "cooldown": 6,
-      "slam_radius": 150,
-      "speed": 600,
-      "charge_time": 0.4,
-      "radius": 60,
-      "hp": 30,
-      "mass": 50,
-      "gravity": 135,
-      "pull_duration": 6,
-      "gravity_radius": 230
-    },
-    "gigantamax": {
-      "ring_duration": 1,
-      "hp_percent": 1.8,
-      "walk_speed": 120,
-      "radius": 130,
-      "duration": 12,
-      "ghost_fire": {
-        "min_height": 0,
-        "max_height": 60,
-        "cooldown": 7,
-        "ring_radius": 550,
-        "spread_speed": 650,
-        "convergence_speed": 400,
-        "damage": 2,
-        "count": 10,
-        "radius": 50,
-        "rehit_interval": 1.5,
-        "hp": 10,
-        "mass": 20,
-        "angle": 90
-      },
-      "lick": {
-        "min_height": 0,
-        "max_height": 80,
-        "charge_duration": 0.7,
-        "recharge_duration": 0.4,
-        "speed": 800,
-        "length": 520,
-        "width": 85,
-        "damage": 5,
-        "pull_speed": 900,
-        "bite_duration": 0.35,
-        "bite_damage": 10,
-        "bite_stun_duration": 1.5,
-        "cooldown": 4,
-        "tongue_scale": 1,
-        "bite_scale": 1
-      },
-      "devour": {
-        "min_height": 0,
-        "max_height": 80,
-        "gravity_radius": 480,
-        "silence_radius": 125,
-        "gravity": 100,
-        "gravity_duration": 7,
-        "silence_duration": 7,
-        "cooldown": 12,
-        "scale": 1
-      }
-    }
-  },
   "snorlax": {
     "select_slot": 5,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
@@ -802,8 +710,100 @@
     "shuriken": { "min_height": 0, "max_height": 60, "cooldown": 6, "count": 3, "angle": 12, "speed": 450, "radius": 10, "hp": 4, "damage": 5, "clone_damage": 2, "mass": 20, "scale": 1 },
     "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 480, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 25, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
   },
-  "magikarp": {
+  "gengar": {
     "select_slot": 12,
+    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "hp_percent": 0.95,
+    "walk_speed": 155,
+    "radius": 18,
+    "shadow_sneak": {
+      "min_height": 0, "max_height": 60, "height": -10, "duration": 1.4, "cooldown": 10,
+      "shadow_speed_first_half": 480, "shadow_speed_second_half": 420, "shadow_radius": 140,
+      "silence_duration": 1.6
+    },
+    "ghost_fire": {
+      "min_height": 0,
+      "max_height": 60,
+      "cooldown": 6,
+      "ring_radius": 550,
+      "spread_speed": 650,
+      "convergence_speed": 450,
+      "damage": 5,
+      "count": 16,
+      "radius": 25,
+      "rehit_interval": 1.3,
+      "hp": 10,
+      "mass": 20
+    },
+    "shadow_ball": {
+      "min_height": 0,
+      "max_height": 60,
+      "ball_scale": 0.7,
+      "damage": 15,
+      "cooldown": 6,
+      "slam_radius": 150,
+      "speed": 600,
+      "charge_time": 0.4,
+      "radius": 60,
+      "hp": 30,
+      "mass": 50,
+      "gravity": 135,
+      "pull_duration": 6,
+      "gravity_radius": 230
+    },
+    "gigantamax": {
+      "ring_duration": 1,
+      "hp_percent": 1.8,
+      "walk_speed": 120,
+      "radius": 130,
+      "duration": 12,
+      "ghost_fire": {
+        "min_height": 0,
+        "max_height": 60,
+        "cooldown": 7,
+        "ring_radius": 550,
+        "spread_speed": 650,
+        "convergence_speed": 400,
+        "damage": 2,
+        "count": 10,
+        "radius": 50,
+        "rehit_interval": 1.5,
+        "hp": 10,
+        "mass": 20,
+        "angle": 90
+      },
+      "lick": {
+        "min_height": 0,
+        "max_height": 80,
+        "charge_duration": 0.7,
+        "recharge_duration": 0.4,
+        "speed": 800,
+        "length": 520,
+        "width": 85,
+        "damage": 5,
+        "pull_speed": 900,
+        "bite_duration": 0.35,
+        "bite_damage": 10,
+        "bite_stun_duration": 1.5,
+        "cooldown": 4,
+        "tongue_scale": 1,
+        "bite_scale": 1
+      },
+      "devour": {
+        "min_height": 0,
+        "max_height": 80,
+        "gravity_radius": 480,
+        "silence_radius": 125,
+        "gravity": 100,
+        "gravity_duration": 7,
+        "silence_duration": 7,
+        "cooldown": 12,
+        "scale": 1
+      }
+    }
+  },
+  "magikarp": {
+    "select_slot": 8,
     "hp_percent": 1.20,
     "walk_speed": 95,
     "radius": 10,
