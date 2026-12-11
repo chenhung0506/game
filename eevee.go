@@ -206,6 +206,7 @@ func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 				p.endZap(0)
 			}
 			p.EvQ, p.PoChargeT, p.PoCD = false, po.ChargeDuration, po.Cooldown
+			g.aimPounce(i)
 			return events
 		}
 		events = append(events, g.pounceStart(i)...)
@@ -276,17 +277,15 @@ func (g *Game) pounceStart(i int) []Event {
 		p.endZap(0)
 	}
 	p.EvQ = false
-	ux, uy := g.castDir(i, Input{})
+	if po.ChargeDuration <= 0 { // (with a charge the way and the spot were fixed when it began)
+		g.aimPounce(i)
+	}
+	ux, uy := p.EvDX, p.EvDY
 	back := 2 * g.radius(i)
 	if j := g.nearestFoe(i); j >= 0 {
-		f := &g.P[j]
-		if math.Hypot(f.X-p.X, f.Y-p.Y) > 1e-9 {
-			ux, uy = unit(f.X-p.X, f.Y-p.Y)
-		}
 		back = g.radius(i) + g.radius(j)
 	}
-	p.EvDX, p.EvDY = ux, uy
-	p.PoX0, p.PoY0, p.PoPillarN, p.PoPillarIn = p.X, p.Y, 0, 0
+	p.PoPillarN, p.PoPillarIn = 0, 0
 	v := math.Sqrt(2 * po.FoeGravity * po.KickHeight)
 	t := 2 * v / po.FoeGravity
 	top := v / po.FoeGravity // seconds to the top of the foe's flight; it floats there hang_duration, and Eevee jumps so that it is over the foe, at the middle of its own jump, when that is over
@@ -298,6 +297,19 @@ func (g *Game) pounceStart(i int) []Event {
 	p.PoTX = math.Min(math.Max(cx+ux*po.KickDistance/t*top-ux*back, 0), g.court.Length)
 	p.PoTY = math.Min(math.Max(cy+uy*po.KickDistance/t*top-uy*back, 0), g.court.Width)
 	return nil
+}
+
+// aimPounce fixes where Pounce's pillars will rise: along the way to the nearest foe (else the way Eevee faces) from where Eevee stands now. With a charge this is done when the
+// charge begins, so neither the foe moving nor anything else shifts the pillars while it gathers (and the page can mark them).
+func (g *Game) aimPounce(i int) {
+	p := &g.P[i]
+	ux, uy := g.castDir(i, Input{})
+	if j := g.nearestFoe(i); j >= 0 {
+		if f := &g.P[j]; math.Hypot(f.X-p.X, f.Y-p.Y) > 1e-9 {
+			ux, uy = unit(f.X-p.X, f.Y-p.Y)
+		}
+	}
+	p.EvDX, p.EvDY, p.PoX0, p.PoY0 = ux, uy, p.X, p.Y
 }
 
 // pillarSpot is where pillar n (1..3) rises: along Eevee's way, pillar_distance from where it stood and pillar_spacing between one and the next.

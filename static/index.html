@@ -4232,12 +4232,10 @@ function drawRamWarning(p, d) {
   ctx.restore();
 }
 
-// Pounce's warning: while Eevee gathers water (p.poc) the three circles the pillars will rise in are marked, toward the foe (the way the server aims them); the pillars rising wipe it away.
+// Pounce's warning: while Eevee gathers water (p.poc) the three circles the pillars will rise in are marked, along the way the server fixed when the gathering began; the pillars rising wipe it away.
 function drawPounceWarning(si, p, d) {
   if (!(p.poc > 0) || d.x === null) return;
-  const j = foeOf(si), f = disp[j];
-  if (!f || f.x === null) return;
-  const L = Math.hypot(f.x - d.x, f.y - d.y) || 1, ux = (f.x - d.x) / L, uy = (f.y - d.y) / L, k = 1 - p.poc / Math.max(eeveeCfg.pcharge, 1e-6);
+  const ux = p.evx || 0, uy = p.evy || 0, k = 1 - p.poc / Math.max(eeveeCfg.pcharge, 1e-6); // the way was fixed when the gathering began
   ctx.save();
   for (let n = 0; n < 3; n++) {
     const r = eeveeCfg.pdist + n * eeveeCfg.pspace, x = d.x + ux * r, y = d.y + uy * r;

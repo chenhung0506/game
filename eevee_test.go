@@ -357,3 +357,25 @@ func TestPounceSmashDamageHurtsTheFoeOnTheSlapFromTheAir(t *testing.T) {
 		t.Fatalf("the foe took %d, want slam %d + three pillars %d + smash 7", got, po.SlamDamage, 3*po.PillarDamage)
 	}
 }
+
+func TestPounceFixesItsPillarsWhenTheChargeBeginsWhateverTheFoeDoesAfter(t *testing.T) {
+	g := eev(150)
+	po := g.cfg.Eevee.Pounce
+	x0, y0 := g.P[0].X, g.P[0].Y
+	press(g, 0, Input{Pounce: true})
+	g.P[1].Y = y0 + 400 // the foe slips away to the side while Eevee gathers
+	n := 0
+	for k := 0; k < 120 && n < 3; k++ {
+		for _, e := range g.Step(dt) {
+			if e.T == "evpillar" {
+				n++
+				if want := x0 + po.PillarDistance + float64(n-1)*po.PillarSpacing; math.Abs(e.X-want) > 1e-6 || math.Abs(e.Y-y0) > 1e-6 {
+					t.Fatalf("pillar %d rose at (%v,%v), want (%v,%v)", n, e.X, e.Y, want, y0)
+				}
+			}
+		}
+	}
+	if n != 3 {
+		t.Fatalf("%d pillars rose", n)
+	}
+}
