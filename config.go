@@ -1519,7 +1519,7 @@ func DefaultConfig() Config {
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
 		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 0.1}}
-	c.Eevee.Pounce = pounceCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Height: 200, Duration: 0.5, HighestPointDuration: 0.2, Cooldown: 1, ChargeDuration: 0.4, KickRadius: 100, KickDistance: 300, KickHeight: 300,
+	c.Eevee.Pounce = pounceCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Height: 200, Duration: 0.5, HighestPointDuration: 0.2, Cooldown: 1, ChargeDuration: 0.4, PillarDistance: 150, PillarSpacing: 160, PillarInterval: 0.2, PillarRadius: 70, PillarDamage: 5, PillarDuration: 0.6, KickDistance: 300, KickHeight: 300,
 		FoeGravity: 800, SlamSpeed: 900, SlamRadius: 100, SlamDamage: 10, SmashStunDuration: 1, SmashDistance: 150, SlamPause: 0.4, HangDuration: 0.3, TailBindDuration: 1}
 	c.Eevee.Ram = RamCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 5, SummonDuration: 0.6, Speed: 550, Distance: 800, Width: 180, Damage: 5, LiftHeight: 60,
 		CarryInterval: 0.3, CarryDamage: 3, LandingDamage: 10}, CarryFlames: 10, FinishFlames: 5, FlameDamage: 5, FlameRadius: 90, FinishLaunchHeight: 5, FinishFlameInterval: 0.12}
@@ -3006,9 +3006,9 @@ type eeveeComboCfg struct {
 	ParalyzeDuration []float64 `json:"paralyze_duration"`
 }
 
-// pounceCfg is Eevee's Pounce (J): the foe within `kick_radius` of its body is kicked up at 45 degrees (`kick_distance` away, `kick_height` high, falling under `foe_gravity`), Eevee leaps
+// pounceCfg is Eevee's Pounce (J): three water pillars rise one after another in front of it (`pillar_*`); a foe the first catches is pushed on to the second, then to the third, which kicks it up at 45 degrees (`kick_distance` away, `kick_height` high, falling under `foe_gravity`), Eevee leaps
 // after it (`height` high, `duration` seconds, `highest_point_duration` of them at the top, over where the foe will be) and slaps it down at `slam_speed`; where it lands
-// the foes within `slam_radius` take `slam_damage`. Nothing happens (and no cooldown) when no foe is in reach.
+// the foes within `slam_radius` take `slam_damage`. Eevee jumps whether or not a pillar caught anyone.
 type pounceCfg struct {
 	Reach
 	Height               float64 `json:"height"`
@@ -3018,7 +3018,12 @@ type pounceCfg struct {
 	DiveDuration         float64 `json:"dive_duration"` // seconds it takes to dive down again after the pause (0 = half of `duration`)
 	Cooldown             float64 `json:"cooldown"`
 	ChargeDuration       float64 `json:"charge_duration"` // seconds Eevee stands still gathering water before it kicks the foe up (0 = it kicks at once)
-	KickRadius           float64 `json:"kick_radius"`
+	PillarDistance       float64 `json:"pillar_distance"` // the first water pillar rises this far in front of Eevee's centre...
+	PillarSpacing        float64 `json:"pillar_spacing"`  // ...and each next one this much farther
+	PillarInterval       float64 `json:"pillar_interval"` // seconds between one pillar and the next
+	PillarRadius         float64 `json:"pillar_radius"`   // a pillar catches the foes within this (and their bodies)
+	PillarDamage         int     `json:"pillar_damage"`   // each pillar's damage; the first two push the foe on to the next pillar, the third throws it up
+	PillarDuration       float64 `json:"pillar_duration"` // how long a pillar stands (the picture only)
 	KickDistance         float64 `json:"kick_distance"`
 	KickHeight           float64 `json:"kick_height"`
 	FoeGravity           float64 `json:"foe_gravity"`
@@ -3026,6 +3031,7 @@ type pounceCfg struct {
 	SlamRadius           float64 `json:"slam_radius"`
 	SlamDamage           int     `json:"slam_damage"`
 	SmashStunDuration    float64 `json:"smash_stun_duration"` // the foe is stunned this long when slapped down
+	SmashDamage          int     `json:"smash_damage"`        // the slap from the air hurts the foe this much (0 = it only stuns and drives it down; the landing is slam_damage)
 	SmashDistance        float64 `json:"smash_distance"`      // the slap sends the foe down and forward this far along the way Eevee faces (0 = straight down)
 	SlamPause            float64 `json:"slam_pause"`          // after the slap Eevee stays in the air this long before it dives and brings its tail down (0 = it dives at once)
 	HangDuration         float64 `json:"hang_duration"`       // the foe floats still at the top of its flight this long before Eevee slaps it down (Eevee waits to jump until it is time)

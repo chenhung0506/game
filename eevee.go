@@ -18,8 +18,9 @@ import (
 // them up. It rides on the Surf code (Player.SurfT/SurfLeft/SurfBy..., waveOf).
 
 const (
-	eeveeBlows = 4   // blows in the Quick Attack chain
-	finishHold = 0.3 // seconds a foe stays up after a finishing flame (so it stays up while they follow one another)
+	eeveeBlows   = 4   // blows in the Quick Attack chain
+	eeveePillars = 3   // pillars of water in Pounce
+	finishHold   = 0.3 // seconds a foe stays up after a finishing flame (so it stays up while they follow one another)
 )
 
 // stepEevee runs the three skills and reports whether Eevee is rooted this tick (the walking code stays out of it).
@@ -185,52 +186,29 @@ func (g *Game) zapMove(i int, dt float64) []Event {
 
 // ---- Pounce ----
 
-// pounceTarget is the nearest foe within kick_radius of Eevee's body that can be kicked (not held by something else), or -1.
-func (g *Game) pounceTarget(i int) int {
-	p := &g.P[i]
-	po := g.cfg.Eevee.Pounce
-	best, bestD := -1, math.Inf(1)
-	for _, j := range g.foes(i) {
-		f := &g.P[j]
-		d := math.Hypot(f.X-p.X, f.Y-p.Y)
-		if f.Held || !po.Reach.hits(f) || d > g.radius(i)+g.radius(j)+po.KickRadius || d >= bestD {
-			continue
-		}
-		best, bestD = j, d
-	}
-	return best
-}
-
 func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 	var events []Event
 	p := &g.P[i]
 	po := g.cfg.Eevee.Pounce
-	if p.PoChargeT > 0 { // gathering water, rooted; when it is gathered the foe in reach then is kicked (none: the cast is lost, the cooldown stays)
+	events = append(events, g.stepPillars(i, dt)...)
+	if p.PoChargeT > 0 { // gathering water, rooted; when it is gathered the pillars rise (and Eevee jumps whether or not they hit anyone)
 		if p.PoChargeT -= dt; p.PoChargeT > 1e-9 {
-			return nil
+			return events
 		}
 		p.PoChargeT = 0
-		j := g.pounceTarget(i)
-		if j < 0 {
-			return nil
-		}
-		events = g.pounceStart(i, j)
+		events = append(events, g.pounceStart(i)...)
 	} else if p.PoLeft == 0 {
 		if !in.Pounce || p.PoCD > 0 || p.EvPhase != 0 || p.surfing() || p.Z != 0 {
-			return nil
-		}
-		j := g.pounceTarget(i)
-		if j < 0 {
-			return nil
+			return events
 		}
 		if po.ChargeDuration > 0 {
 			if p.EvChain { // pouncing from between the blows of a chain ends it, with no cooldown
 				p.endZap(0)
 			}
 			p.EvQ, p.PoChargeT, p.PoCD = false, po.ChargeDuration, po.Cooldown
-			return nil
+			return events
 		}
-		events = g.pounceStart(i, j)
+		events = append(events, g.pounceStart(i)...)
 	}
 	if p.PoSmashed && p.PoPause > 0 { // after the slap it hangs where it is
 		p.PoPause = math.Max(p.PoPause-dt, 0)
@@ -289,33 +267,102 @@ func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 	return events
 }
 
-// pounceStart kicks foe j up and away and sets Eevee off after it: to where the foe will be when the jump is half over, just short of it.
-func (g *Game) pounceStart(i, j int) []Event {
-	p, f := &g.P[i], &g.P[j]
+// pounceStart raises the three pillars (stepPillars, one after another) and sets Eevee off: it jumps only if the third pillar throws a foe up, to where the foe the third pillar
+// throws up will be when the jump is half over, just short of it.
+func (g *Game) pounceStart(i int) []Event {
+	p := &g.P[i]
 	po := g.cfg.Eevee.Pounce
 	if p.EvChain || p.EvPhase != 0 { // pouncing from between the blows of a chain ends it, with no cooldown
 		p.endZap(0)
 	}
 	p.EvQ = false
-	ux, uy := unit(f.X-p.X, f.Y-p.Y)
-	if math.Hypot(f.X-p.X, f.Y-p.Y) < 1e-9 {
-		ux, uy = g.castDir(i, Input{})
+	ux, uy := g.castDir(i, Input{})
+	back := 2 * g.radius(i)
+	if j := g.nearestFoe(i); j >= 0 {
+		f := &g.P[j]
+		if math.Hypot(f.X-p.X, f.Y-p.Y) > 1e-9 {
+			ux, uy = unit(f.X-p.X, f.Y-p.Y)
+		}
+		back = g.radius(i) + g.radius(j)
 	}
 	p.EvDX, p.EvDY = ux, uy
+	p.PoX0, p.PoY0, p.PoPillarN, p.PoPillarIn = p.X, p.Y, 0, 0
 	v := math.Sqrt(2 * po.FoeGravity * po.KickHeight)
 	t := 2 * v / po.FoeGravity
-	f.ArcOn, f.Held, f.VZ, f.ArcBounce, f.ArcG, f.ArcBy, f.ArcWater = true, true, v, 0, po.FoeGravity, i+1, false
-	f.ArcVX, f.ArcVY = ux*po.KickDistance/t, uy*po.KickDistance/t
-	ts, dive := po.jumpTimes()
 	top := v / po.FoeGravity // seconds to the top of the foe's flight; it floats there hang_duration, and Eevee jumps so that it is over the foe, at the middle of its own jump, when that is over
-	f.ArcHang = po.HangDuration
-	delay := math.Max(0, top+po.HangDuration-ts)
-	back := g.radius(i) + g.radius(j)
-	p.PoLeft, p.PoCD, p.PoTarget, p.PoSmashed, p.PoTS = ts+dive+delay, po.Cooldown, j+1, false, ts
-	p.PoX0, p.PoY0 = p.X, p.Y
-	p.PoTX = math.Min(math.Max(f.X+f.ArcVX*top-ux*back, 0), g.court.Length)
-	p.PoTY = math.Min(math.Max(f.Y+f.ArcVY*top-uy*back, 0), g.court.Width)
-	return []Event{{T: "evkick", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: ux, DY: uy}}
+	ts, dive := po.jumpTimes()
+	lastAt := float64(eeveePillars-1) * po.PillarInterval // the third pillar rises then; Eevee leaves the ground only if it threw a foe up
+	delay := math.Max(lastAt+1.0/tickRate, lastAt+top+po.HangDuration-ts)
+	p.PoLeft, p.PoCD, p.PoTarget, p.PoSmashed, p.PoTS = ts+dive+delay, po.Cooldown, 0, false, ts
+	cx, cy := g.pillarSpot(i, eeveePillars)
+	p.PoTX = math.Min(math.Max(cx+ux*po.KickDistance/t*top-ux*back, 0), g.court.Length)
+	p.PoTY = math.Min(math.Max(cy+uy*po.KickDistance/t*top-uy*back, 0), g.court.Width)
+	return nil
+}
+
+// pillarSpot is where pillar n (1..3) rises: along Eevee's way, pillar_distance from where it stood and pillar_spacing between one and the next.
+func (g *Game) pillarSpot(i, n int) (float64, float64) {
+	p := &g.P[i]
+	po := g.cfg.Eevee.Pounce
+	d := po.PillarDistance + float64(n-1)*po.PillarSpacing
+	return math.Min(math.Max(p.PoX0+p.EvDX*d, 0), g.court.Length), math.Min(math.Max(p.PoY0+p.EvDY*d, 0), g.court.Width)
+}
+
+// stepPillars slides the foes the pillars have pushed, and raises the next pillar when it is due (one every pillar_interval).
+func (g *Game) stepPillars(i int, dt float64) []Event {
+	var events []Event
+	p := &g.P[i]
+	for j := range g.P {
+		if f := &g.P[j]; f.PshBy == i+1 {
+			f.X = math.Min(math.Max(f.X+f.PshVX*dt, 0), g.court.Length)
+			f.Y = math.Min(math.Max(f.Y+f.PshVY*dt, 0), g.court.Width)
+			if f.PshT -= dt; f.PshT < 1e-9 {
+				f.PshBy, f.PshT = 0, 0
+			}
+		}
+	}
+	if p.PoPillarN >= eeveePillars || p.PoLeft == 0 {
+		return events
+	}
+	po := g.cfg.Eevee.Pounce
+	for p.PoPillarIn -= dt; p.PoPillarN < eeveePillars && p.PoPillarIn < 1e-9; p.PoPillarIn += po.PillarInterval {
+		p.PoPillarN++
+		events = append(events, g.pillar(i, p.PoPillarN)...)
+	}
+	if p.PoPillarN == eeveePillars && p.PoTarget == 0 && p.PoLeft > 0 && !p.PoSmashed && p.Z == 0 { // the pillars caught no one: there is nothing to jump after
+		p.PoLeft = 0
+	}
+	return events
+}
+
+// pillar raises pillar n: each foe it catches takes pillar_damage; the first two push it on to the next pillar, the third throws it up (as high as Pounce always has).
+func (g *Game) pillar(i, n int) []Event {
+	p := &g.P[i]
+	po := g.cfg.Eevee.Pounce
+	cx, cy := g.pillarSpot(i, n)
+	events := []Event{{T: "evpillar", S: i, X: cx, Y: cy, R: po.PillarRadius, K: n, L: po.PillarDuration}}
+	for _, j := range g.foes(i) {
+		f := &g.P[j]
+		if f.Held || !po.Reach.hits(f) || math.Hypot(f.X-cx, f.Y-cy) > po.PillarRadius+g.radius(j) {
+			continue
+		}
+		g.hit(f, po.PillarDamage)
+		if n < eeveePillars {
+			nx, ny := g.pillarSpot(i, n+1)
+			push := math.Max(po.PillarInterval*0.8, 1.0/tickRate)
+			f.PshBy, f.PshT, f.PshVX, f.PshVY = i+1, push, (nx-f.X)/push, (ny-f.Y)/push
+			g.stun(f, push)
+			continue
+		}
+		v := math.Sqrt(2 * po.FoeGravity * po.KickHeight)
+		t := 2 * v / po.FoeGravity
+		f.ArcOn, f.Held, f.VZ, f.ArcBounce, f.ArcG, f.ArcBy, f.ArcWater = true, true, v, 0, po.FoeGravity, i+1, false
+		f.ArcVX, f.ArcVY = p.EvDX*po.KickDistance/t, p.EvDY*po.KickDistance/t
+		f.ArcHang = po.HangDuration
+		p.PoTarget = j + 1
+		events = append(events, Event{T: "evkick", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: p.EvDX, DY: p.EvDY})
+	}
+	return events
 }
 
 // waterSlam is a foe that Pounce slapped down landing: the foes of whoever slapped it near the spot take slam_damage, in a burst of water.
@@ -486,7 +533,7 @@ func (c Config) validateEevee() error {
 		}
 	}
 	for name, v := range map[string]float64{"combo.use_window": cb.UseWindow, "combo.cooldown": cb.Cooldown, "combo.hop_duration": cb.HopDuration, "combo.radius": cb.Radius,
-		"pounce.cooldown": po.Cooldown, "pounce.rise_duration": po.RiseDuration, "pounce.dive_duration": po.DiveDuration, "pounce.charge_duration": po.ChargeDuration, "pounce.kick_radius": po.KickRadius, "pounce.kick_distance": po.KickDistance, "pounce.slam_radius": po.SlamRadius, "pounce.smash_stun_duration": po.SmashStunDuration, "pounce.smash_distance": po.SmashDistance, "pounce.slam_pause": po.SlamPause, "pounce.hang_duration": po.HangDuration, "pounce.tail_bind_duration": po.TailBindDuration,
+		"pounce.cooldown": po.Cooldown, "pounce.rise_duration": po.RiseDuration, "pounce.dive_duration": po.DiveDuration, "pounce.charge_duration": po.ChargeDuration, "pounce.pillar_distance": po.PillarDistance, "pounce.pillar_spacing": po.PillarSpacing, "pounce.pillar_interval": po.PillarInterval, "pounce.pillar_radius": po.PillarRadius, "pounce.pillar_duration": po.PillarDuration, "pounce.kick_distance": po.KickDistance, "pounce.slam_radius": po.SlamRadius, "pounce.smash_stun_duration": po.SmashStunDuration, "pounce.smash_distance": po.SmashDistance, "pounce.slam_pause": po.SlamPause, "pounce.hang_duration": po.HangDuration, "pounce.tail_bind_duration": po.TailBindDuration,
 		"ram.flame_radius": rm.FlameRadius, "ram.finish_launch_height": rm.FinishLaunchHeight, "ram.finish_flame_interval": rm.FinishFlameInterval} {
 		if !(v >= 0) || math.IsInf(v, 0) {
 			return fmt.Errorf("eevee.%s must not be negative, got %v", name, v)
@@ -501,7 +548,7 @@ func (c Config) validateEevee() error {
 	if !(po.HighestPointDuration >= 0 && po.HighestPointDuration <= po.Duration) {
 		return fmt.Errorf("eevee.pounce.highest_point_duration must be 0 up to duration, got %v", po.HighestPointDuration)
 	}
-	for name, v := range map[string]int{"pounce.slam_damage": po.SlamDamage, "ram.damage": rm.Damage, "ram.carry_damage": rm.CarryDamage, "ram.landing_damage": rm.LandingDamage,
+	for name, v := range map[string]int{"pounce.slam_damage": po.SlamDamage, "pounce.pillar_damage": po.PillarDamage, "pounce.smash_damage": po.SmashDamage, "ram.damage": rm.Damage, "ram.carry_damage": rm.CarryDamage, "ram.landing_damage": rm.LandingDamage,
 		"ram.flame_damage": rm.FlameDamage, "ram.carry_flames": rm.CarryFlames, "ram.finish_flames": rm.FinishFlames} {
 		if v < 0 {
 			return fmt.Errorf("eevee.%s must not be negative, got %d", name, v)
@@ -542,6 +589,7 @@ func (g *Game) pounceSlap(i int) []Event {
 		p.PoX0, p.PoY0 = p.X, p.Y
 		p.PoTX = math.Min(math.Max(f.X+p.EvDX*(po.SmashDistance-back), 0), g.court.Length)
 		p.PoTY = math.Min(math.Max(f.Y+p.EvDY*(po.SmashDistance-back), 0), g.court.Width)
+		g.hit(f, po.SmashDamage)
 		g.stun(f, po.SmashStunDuration)
 		events = append(events, Event{T: "evsplash", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: p.EvDX, DY: p.EvDY, R: po.SlamRadius})
 	}

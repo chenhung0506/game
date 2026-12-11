@@ -305,38 +305,44 @@ type Player struct {
 	// (EvDX, EvDY); the sidestep goes along (EvSX, EvSY)), EvHits the slots the leap has hurt already. Pounce: PoLeft seconds left of the jump (PoCD its cooldown), at slot
 	// PoTarget-1, over (PoX0, PoY0) to (PoTX, PoTY) by PoTS seconds, PoSmashed once the foe has been slapped down. Ram: EvRide while its wave runs, EvFlameN the flames burst on
 	// the way, and the flames that burst where it ended (EvFinLeft more, the next in EvFinIn, round (EvFinX, EvFinY)).
-	EvChain   bool    `json:"-"`
-	EvN       int     `json:"evn"`
-	EvWin     float64 `json:"-"`
-	EvCD      float64 `json:"evcd"`
-	EvQ       bool    `json:"-"`
-	EvHeld    bool    `json:"-"`
-	EvPhase   int     `json:"evp"`
-	EvT       float64 `json:"evt"`
-	EvDX      float64 `json:"evx"`
-	EvDY      float64 `json:"evy"`
-	EvSX      float64 `json:"-"`
-	EvSY      float64 `json:"-"`
-	EvLeft    float64 `json:"-"`
-	EvHits    int     `json:"-"`
-	PoLeft    float64 `json:"pol"`
-	PoCD      float64 `json:"pocd"`
-	PoZ0      float64 `json:"-"` // the height Eevee slapped from, and the seconds it still hangs there before it dives
-	PoPause   float64 `json:"poh"`
-	PoChargeT float64 `json:"poc"` // seconds of Pounce's gathering of water left (rooted)
-	PoTarget  int     `json:"-"`
-	PoSmashed bool    `json:"-"`
-	PoX0      float64 `json:"-"`
-	PoY0      float64 `json:"-"`
-	PoTX      float64 `json:"-"`
-	PoTY      float64 `json:"-"`
-	PoTS      float64 `json:"-"`
-	EvRide    bool    `json:"-"`
-	EvFlameN  int     `json:"-"`
-	EvFinLeft int     `json:"-"`
-	EvFinIn   float64 `json:"-"`
-	EvFinX    float64 `json:"-"`
-	EvFinY    float64 `json:"-"`
+	EvChain    bool    `json:"-"`
+	EvN        int     `json:"evn"`
+	EvWin      float64 `json:"-"`
+	EvCD       float64 `json:"evcd"`
+	EvQ        bool    `json:"-"`
+	EvHeld     bool    `json:"-"`
+	EvPhase    int     `json:"evp"`
+	EvT        float64 `json:"evt"`
+	EvDX       float64 `json:"evx"`
+	EvDY       float64 `json:"evy"`
+	EvSX       float64 `json:"-"`
+	EvSY       float64 `json:"-"`
+	EvLeft     float64 `json:"-"`
+	EvHits     int     `json:"-"`
+	PoLeft     float64 `json:"pol"`
+	PoCD       float64 `json:"pocd"`
+	PoZ0       float64 `json:"-"` // the height Eevee slapped from, and the seconds it still hangs there before it dives
+	PoPause    float64 `json:"poh"`
+	PoChargeT  float64 `json:"poc"` // seconds of Pounce's gathering of water left (rooted)
+	PoTarget   int     `json:"-"`
+	PoPillarN  int     `json:"-"` // pillars raised so far (3 = done), the seconds to the next, and whoever pushed this player along (slot+1) with the seconds and speed left
+	PoPillarIn float64 `json:"-"`
+	PshBy      int     `json:"-"`
+	PshT       float64 `json:"-"`
+	PshVX      float64 `json:"-"`
+	PshVY      float64 `json:"-"`
+	PoSmashed  bool    `json:"-"`
+	PoX0       float64 `json:"-"`
+	PoY0       float64 `json:"-"`
+	PoTX       float64 `json:"-"`
+	PoTY       float64 `json:"-"`
+	PoTS       float64 `json:"-"`
+	EvRide     bool    `json:"-"`
+	EvFlameN   int     `json:"-"`
+	EvFinLeft  int     `json:"-"`
+	EvFinIn    float64 `json:"-"`
+	EvFinX     float64 `json:"-"`
+	EvFinY     float64 `json:"-"`
 	// A foe Eevee slapped down with Pounce: it lands in a burst of water (ArcWater), made by slot ArcBy-1.
 	ArcWater bool    `json:"-"`
 	ArcHang  float64 `json:"-"` // seconds the kicked foe still floats at the top of its flight

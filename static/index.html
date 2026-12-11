@@ -167,7 +167,7 @@ const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
-let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4 }; // Eevee's, from 'hi'
+let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
 let gnCfg = { clone: 12, clonehp: 30, xscale: 1, xdist: 320, wscale: 1, wradius: 12, gscale: 1, gradius: 40, gblast: 150, split: 220 }; // Greninja's numbers, from 'hi'
@@ -287,6 +287,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'evhit') shake = Math.max(shake, 5 + 2 * (ev.k || 0));
       if (ev.t === 'evsplash') shake = Math.max(shake, 8);
       if (ev.t === 'evslam') shake = Math.max(shake, 16);
+      if (ev.t === 'evpillar') shake = Math.max(shake, 4);
       if (ev.t === 'evflame') shake = Math.max(shake, ev.k ? 8 : 4);
       if (ev.t === 'tree') shake = 18;
       if (ev.t === 'mega') { shake = 14; addMegaCracks(ev); }
@@ -3321,7 +3322,7 @@ function drawTelegraph() {
   for (const si of beamSlots()) drawFan(snap.p[si], disp[si]);
   for (const si of slotsOf(14)) drawTailWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(14)) drawSurf(snap.p[si], disp[si]);
-  for (const si of slotsOf(13)) drawRam(snap.p[si], disp[si]);
+  for (const si of slotsOf(13)) { drawRam(snap.p[si], disp[si]); drawRamWarning(snap.p[si], disp[si]); drawPounceWarning(si, snap.p[si], disp[si]); }
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
@@ -4221,7 +4222,32 @@ function fireBloom(x, y, R, k, seed) {
   ctx.restore();
 }
 
-// A Ram on the ground: no lane marked. Close in front of Eevee, as it rides, a dense run of fire bursts (as many as the ram bursts flames, carry_flames), each swelling from a spark into a
+// Ram's warning: while Eevee calls the wave up (p.sft) the lane it will run is marked on the ground for both players; the ride starting (p.sfl on its own) wipes it away.
+function drawRamWarning(p, d) {
+  if (!(p.sft > 0)) return;
+  const k = 1 - p.sft / Math.max(eeveeCfg.ramsum, 1e-6), W = eeveeCfg.ramw, R = bodyR(p);
+  ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
+  ctx.fillStyle = `rgba(255,110,20,${0.1 + 0.14 * k})`; ctx.fillRect(0, -W / 2, eeveeCfg.ramd + R, W);
+  ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(190,50,0,0.75)'; ctx.lineWidth = 2; ctx.strokeRect(0, -W / 2, eeveeCfg.ramd + R, W); ctx.setLineDash([]);
+  ctx.restore();
+}
+
+// Pounce's warning: while Eevee gathers water (p.poc) the three circles the pillars will rise in are marked, toward the foe (the way the server aims them); the pillars rising wipe it away.
+function drawPounceWarning(si, p, d) {
+  if (!(p.poc > 0) || d.x === null) return;
+  const j = foeOf(si), f = disp[j];
+  if (!f || f.x === null) return;
+  const L = Math.hypot(f.x - d.x, f.y - d.y) || 1, ux = (f.x - d.x) / L, uy = (f.y - d.y) / L, k = 1 - p.poc / Math.max(eeveeCfg.pcharge, 1e-6);
+  ctx.save();
+  for (let n = 0; n < 3; n++) {
+    const r = eeveeCfg.pdist + n * eeveeCfg.pspace, x = d.x + ux * r, y = d.y + uy * r;
+    ctx.fillStyle = `rgba(70,170,240,${0.12 + 0.14 * k})`; ctx.beginPath(); ctx.arc(x, y, eeveeCfg.prad, 0, 7); ctx.fill();
+    ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(20,100,185,0.8)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+// A Ram on the ground (the lane is drawRamWarning's, and only while the wave is called up). Close in front of Eevee, as it rides, a dense run of fire bursts (as many as the ram bursts flames, carry_flames), each swelling from a spark into a
 // big fireball in turn; behind it a trail of older ones, bigger and fainter the further back.
 function drawRam(p, d) {
   if (!(p.sfl > 0 && !(p.sft > 0))) return;
@@ -4322,6 +4348,40 @@ function drawEvSlam(f) {
       for (let s = 0; s < 5; s++) { const b = s * 1.257 + n; ctx.beginPath(); ctx.arc(x + Math.cos(b) * 16 * (k - 0.5) * 3, y + Math.sin(b) * 16 * (k - 0.5) * 3 + 20 * (k - 0.5), 3, 0, 7); ctx.fill(); }
     }
   }
+  ctx.restore();
+}
+
+// A pillar of water (Pounce): a tall column of stacked wavy bands, capped with a round head ringed by beads, shooting up from the ground and sinking back (the shape of a retro-game water spout, in sky blue).
+function drawEvPillar(f) {
+  const life = f.l || 0.6, k = Math.min(1, f.age / life), R = f.r || 70, W = R * 0.62, T = 0.22;
+  const grow = k < T ? 1 - Math.pow(1 - k / T, 3) : k > 0.8 ? (1 - k) / 0.2 : 1, H = 190 * grow, a = Math.min(1, (1 - k) * 4);
+  ctx.save(); ctx.translate(f.x, f.y);
+  ctx.fillStyle = `rgba(90,190,245,${0.22 * a})`; ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fill(); // the ground it catches
+  ctx.strokeStyle = `rgba(20,110,190,${0.7 * a})`; ctx.setLineDash([8, 6]); ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+  ctx.rotate(-ROT);
+  if (H > 2) {
+    const g = ctx.createLinearGradient(-W, 0, W, 0);
+    g.addColorStop(0, '#2f8fd8'); g.addColorStop(0.45, '#bfeaff'); g.addColorStop(1, '#4aaee8');
+    ctx.fillStyle = g; ctx.strokeStyle = '#0d4f8c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(-W, 0); ctx.lineTo(-W, -H); ctx.lineTo(W, -H); ctx.lineTo(W, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.beginPath(); ctx.rect(-W, -H, 2 * W, H); ctx.clip(); // the wavy bands, running up the column
+    ctx.strokeStyle = '#f4fcff'; ctx.lineWidth = 3.5; ctx.lineJoin = 'round';
+    const step = 15, run = (f.age * 90) % step;
+    for (let y = -run; y > -H - step; y -= step) {
+      ctx.beginPath();
+      for (let n = 0; n <= 6; n++) { const x = -W + (2 * W * n) / 6, yy = y + (n % 2 ? -5 : 5); n ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy); }
+      ctx.stroke();
+    }
+    ctx.restore();
+    const cy = -H, cw = W * 1.25; // the cap
+    ctx.fillStyle = '#9fdcff'; ctx.strokeStyle = '#0d4f8c'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.ellipse(0, cy, cw, W * 0.55, 0, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#f4fcff';
+    for (let n = 0; n < 14; n++) { const b = (n / 14) * 6.2832; ctx.beginPath(); ctx.arc(Math.cos(b) * cw, cy + Math.sin(b) * W * 0.55, 3.2, 0, 7); ctx.fill(); }
+    ctx.beginPath(); ctx.ellipse(-cw * 0.25, cy - W * 0.12, cw * 0.4, W * 0.16, 0, 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = `rgba(160,220,250,${0.8 * a})`; // drops thrown off the foot
+  for (let n = 0; n < 8; n++) { const b = n * 0.785 + 0.3, d = R * 0.5 * Math.min(1, k * 4), h = 26 * Math.sin(Math.PI * Math.min(1, k * 3)); ctx.beginPath(); ctx.arc(Math.cos(b) * d, Math.sin(b) * d * 0.5 - h, 4, 0, 7); ctx.fill(); }
   ctx.restore();
 }
 
@@ -8046,7 +8106,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
@@ -8067,6 +8127,7 @@ function frameBody() {
       else if (f.t === 'evhit' || f.t === 'evkick') drawEvHit(f);
       else if (f.t === 'evsplash') { drawJumpHit(f, true); drawEvSplash(f); }
       else if (f.t === 'evslam') drawEvSlam(f);
+      else if (f.t === 'evpillar') drawEvPillar(f);
       else if (f.t === 'evflame') drawEvFlame(f);
       else if (f.t === 'tail') drawTailWhip(f);
       else if (f.t === 'tree') drawTreeSlam(f);

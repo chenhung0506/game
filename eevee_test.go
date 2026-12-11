@@ -89,14 +89,14 @@ func TestQuickAttackLeapHurtsAFoeOnlyOncePerBlow(t *testing.T) {
 }
 
 func TestPounceKicksTheFoeUpAndSlapsItDownInABurstOfWater(t *testing.T) {
-	g := eev(60)
+	g := eev(150) // in the first pillar
 	po := g.cfg.Eevee.Pounce
 	hp := g.P[1].HP
 	ev := press(g, 0, Input{Pounce: true})
 	if g.P[0].PoChargeT <= 0 || g.P[1].ArcOn {
 		t.Fatalf("it should be gathering water first: PoChargeT %v, foe ArcOn %v", g.P[0].PoChargeT, g.P[1].ArcOn)
 	}
-	for n := 0; n < int(po.ChargeDuration*tickRate)+2 && evCount(ev, "evkick") == 0; n++ {
+	for n := 0; n < int((po.ChargeDuration+3*po.PillarInterval)*tickRate)+4 && evCount(ev, "evkick") == 0; n++ {
 		ev = g.Step(dt)
 	}
 	if evCount(ev, "evkick") != 1 || !g.P[1].ArcOn || g.P[0].PoLeft <= 0 {
@@ -142,8 +142,8 @@ func TestPounceKicksTheFoeUpAndSlapsItDownInABurstOfWater(t *testing.T) {
 	if math.Abs(maxZ-po.Height) > 1 {
 		t.Fatalf("Eevee rose to %v, want %v", maxZ, po.Height)
 	}
-	if got := hp - g.P[1].HP; got != po.SlamDamage {
-		t.Fatalf("the foe took %d, want slam_damage %d", got, po.SlamDamage)
+	if got := hp - g.P[1].HP; got != po.SlamDamage+3*po.PillarDamage {
+		t.Fatalf("the foe took %d, want slam_damage %d plus three pillars of %d", got, po.SlamDamage, po.PillarDamage)
 	}
 	if tailStun < po.TailBindDuration-0.1 {
 		t.Fatalf("the tail slam left the foe bound %v, want about %v", tailStun, po.TailBindDuration)
@@ -153,18 +153,52 @@ func TestPounceKicksTheFoeUpAndSlapsItDownInABurstOfWater(t *testing.T) {
 	}
 }
 
-func TestPounceWithNoFoeInReachDoesNothingAndCostsNothing(t *testing.T) {
+func TestPounceThatCatchesNoOneRaisesThePillarsButEeveeStaysOnTheGround(t *testing.T) {
 	g := eev(900)
+	ev := press(g, 0, Input{Pounce: true})
+	pillars, maxZ := 0, 0.0
+	for n := 0; n < 200; n++ {
+		pillars += evCount(ev, "evpillar")
+		maxZ = math.Max(maxZ, g.P[0].Z)
+		ev = g.Step(dt)
+	}
+	if pillars != 3 || maxZ != 0 || g.P[1].ArcOn || g.P[0].PoLeft != 0 {
+		t.Fatalf("pillars %d, Eevee rose to %v (want it to stay down), foe ArcOn %v, PoLeft %v", pillars, maxZ, g.P[1].ArcOn, g.P[0].PoLeft)
+	}
+}
+
+func TestPouncePillarsPushAFoeFromOneToTheNextThenThrowItUp(t *testing.T) {
+	g := eev(150)
+	po := g.cfg.Eevee.Pounce
+	x0 := g.P[0].X
+	hp := g.P[1].HP
 	press(g, 0, Input{Pounce: true})
-	if g.P[0].PoLeft != 0 || g.P[0].PoCD != 0 || g.P[1].ArcOn {
-		t.Fatalf("PoLeft %v PoCD %v: it should not have started", g.P[0].PoLeft, g.P[0].PoCD)
+	var xs []float64
+	for n := 0; n < 90; n++ {
+		for _, e := range g.Step(dt) {
+			if e.T == "evpillar" {
+				xs = append(xs, g.P[1].X)
+			}
+		}
+	}
+	if len(xs) != 3 {
+		t.Fatalf("pillars rose %d times, want 3", len(xs))
+	}
+	for k, x := range xs {
+		want := x0 + po.PillarDistance + float64(k)*po.PillarSpacing
+		if math.Abs(x-want) > po.PillarRadius {
+			t.Fatalf("at pillar %d the foe was at %v, want near %v", k+1, x, want)
+		}
+	}
+	if got := hp - g.P[1].HP; got < 3*po.PillarDamage {
+		t.Fatalf("the foe took %d, want all three pillars (%d each)", got, po.PillarDamage)
 	}
 }
 
 func TestPounceCutShortByAStunComesDownAndTheFoeStillLands(t *testing.T) {
-	g := eev(60)
+	g := eev(150)
 	press(g, 0, Input{Pounce: true})
-	steps(g, int(g.cfg.Eevee.Pounce.ChargeDuration*tickRate)+6)
+	steps(g, int((g.cfg.Eevee.Pounce.ChargeDuration+3*g.cfg.Eevee.Pounce.PillarInterval)*tickRate)+6)
 	g.stun(&g.P[0], 1)
 	steps(g, 90)
 	if g.P[0].Z != 0 || g.P[0].PoLeft != 0 || g.P[1].ArcOn || g.P[1].Held {
@@ -307,5 +341,19 @@ func TestQuickAttackLeapGoesTheWayTheStickIsHeldAndAtTheFoeWithNoStick(t *testin
 		if math.Abs(gx-tc.dx*want) > 10 || math.Abs(gy-tc.dy*want) > 10 {
 			t.Fatalf("%s: the leap went (%.0f, %.0f), want (%.0f, %.0f)", tc.name, gx, gy, tc.dx*want, tc.dy*want)
 		}
+	}
+}
+
+func TestPounceSmashDamageHurtsTheFoeOnTheSlapFromTheAir(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Eevee.Pounce.SmashDamage = 7
+	g := duel(cfg, eevee, snorlax)
+	g.P[1].X, g.P[1].Y = g.P[0].X+150, g.P[0].Y
+	hp := g.P[1].HP
+	press(g, 0, Input{Pounce: true})
+	steps(g, 200)
+	po := g.cfg.Eevee.Pounce
+	if got := hp - g.P[1].HP; got != po.SlamDamage+3*po.PillarDamage+7 {
+		t.Fatalf("the foe took %d, want slam %d + three pillars %d + smash 7", got, po.SlamDamage, 3*po.PillarDamage)
 	}
 }
