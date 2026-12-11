@@ -309,6 +309,9 @@ func (g *Game) solidBody(b *Ball) (Reach, float64) {
 	fb := g.cfg.Vulpix.FreezeBeam
 	switch {
 	case b.K == ballRock:
+		if b.Rad > 0 {
+			return rockReach, b.Rad
+		}
 		return rockReach, g.cfg.Terrain.Rock.Radius
 	case b.K == ballStone:
 		rt := g.cfg.Golem.RockTomb

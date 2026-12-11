@@ -40,6 +40,72 @@ type TerrainMix struct {
 	Water  bool    `json:"water"`
 	Lava   bool    `json:"lava"`
 	Weight float64 `json:"weight"`
+	// LavaCfg, WaterCfg and RockCfg (all optional) set this kind of round's own count, sizes and so on for that ground; a field left out keeps the
+	// value of the top-level lava / water / rock block. Whether lava or water is laid at all is still the two booleans above.
+	LavaCfg  *LavaOverride  `json:"lava_cfg,omitempty"`
+	WaterCfg *WaterOverride `json:"water_cfg,omitempty"`
+	RockCfg  *RockOverride  `json:"rock_cfg,omitempty"`
+}
+
+// ZoneOverride is the fields of TerrainZoneCfg a scenario may replace.
+type ZoneOverride struct {
+	Count     *int     `json:"count,omitempty"`
+	MinLength *float64 `json:"min_length,omitempty"`
+	MaxLength *float64 `json:"max_length,omitempty"`
+	MinWidth  *float64 `json:"min_width,omitempty"`
+	MaxWidth  *float64 `json:"max_width,omitempty"`
+}
+
+type LavaOverride struct {
+	ZoneOverride
+	DamagePerSecond *float64 `json:"damage_per_second,omitempty"`
+}
+
+type WaterOverride struct {
+	ZoneOverride
+	Slow       *float64 `json:"slow,omitempty"`
+	SpawnClear *float64 `json:"spawn_clear,omitempty"`
+	EdgeSnap   *float64 `json:"edge_snap,omitempty"`
+}
+
+type RockOverride struct {
+	Count  *int     `json:"count,omitempty"`
+	Radius *float64 `json:"radius,omitempty"`
+	HP     *int     `json:"hp,omitempty"`
+}
+
+func set[T any](dst *T, src *T) {
+	if src != nil {
+		*dst = *src
+	}
+}
+
+func (o ZoneOverride) apply(z *TerrainZoneCfg) {
+	set(&z.Count, o.Count)
+	set(&z.MinLength, o.MinLength)
+	set(&z.MaxLength, o.MaxLength)
+	set(&z.MinWidth, o.MinWidth)
+	set(&z.MaxWidth, o.MaxWidth)
+}
+
+// resolve is the terrain config as this kind of round has it: the top-level blocks with the scenario's overrides on top.
+func (t TerrainCfg) resolve(m TerrainMix) TerrainCfg {
+	if m.LavaCfg != nil {
+		m.LavaCfg.apply(&t.Lava.TerrainZoneCfg)
+		set(&t.Lava.DamagePerSecond, m.LavaCfg.DamagePerSecond)
+	}
+	if m.WaterCfg != nil {
+		m.WaterCfg.apply(&t.Water.TerrainZoneCfg)
+		set(&t.Water.Slow, m.WaterCfg.Slow)
+		set(&t.Water.SpawnClear, m.WaterCfg.SpawnClear)
+		set(&t.Water.EdgeSnap, m.WaterCfg.EdgeSnap)
+	}
+	if m.RockCfg != nil {
+		set(&t.Rock.Count, m.RockCfg.Count)
+		set(&t.Rock.Radius, m.RockCfg.Radius)
+		set(&t.Rock.HP, m.RockCfg.HP)
+	}
+	return t
 }
 
 // TerrainCfg is the three kinds of ground (config key `terrain`).
@@ -91,6 +157,18 @@ func (t TerrainCfg) validate() error {
 	if !(t.CenterClear >= 0 && t.CenterClear <= 1000) {
 		return fmt.Errorf("terrain.center_clear must be between 0 and 1000, got %v", t.CenterClear)
 	}
+	if err := t.validateBlocks(); err != nil {
+		return err
+	}
+	for i, m := range t.Mix { // every scenario's own numbers have to be as sound as the top-level ones
+		if err := t.resolve(m).validateBlocks(); err != nil {
+			return fmt.Errorf("terrain.mix[%d]: %w", i, err)
+		}
+	}
+	return nil
+}
+
+func (t TerrainCfg) validateBlocks() error {
 	if err := t.Lava.validate("lava"); err != nil {
 		return err
 	}
@@ -147,9 +225,18 @@ type Rect struct {
 
 // Terrain is the ground laid this round. RockHP is the full HP of a field rock, for the page's cracks.
 type Terrain struct {
-	Lava   []Rect `json:"lava,omitempty"`
-	Water  []Rect `json:"water,omitempty"`
-	RockHP int    `json:"rhp,omitempty"`
+	Lava   []Rect      `json:"lava,omitempty"`
+	Water  []Rect      `json:"water,omitempty"`
+	RockHP int         `json:"rhp,omitempty"`
+	cfg    *TerrainCfg // this round's lava damage and pool slow (the scenario's own, if it has them); nil = the config's
+}
+
+// terrainCfg is the terrain numbers in force this round.
+func (g *Game) terrainCfg() TerrainCfg {
+	if g.Terrain != nil && g.Terrain.cfg != nil {
+		return *g.Terrain.cfg
+	}
+	return g.cfg.Terrain
 }
 
 // has is whether the point is inside the ellipse that fits the rectangle (a circle when it is square).
@@ -208,10 +295,10 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 func (g *Game) layTerrain() {
 	g.Terrain = nil
 	tc := g.cfg.Terrain
-	if tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
+	if len(tc.Mix) == 0 && tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
 		return
 	}
-	if len(tc.Mix) > 0 { // this round's kind of ground (tc is a copy): the rocks stay, the water and the lava only if the pick has them
+	if len(tc.Mix) > 0 { // this round's kind of ground (tc is a copy): its own numbers on top, the water and the lava only if the pick has them
 		sum := 0.0
 		for _, m := range tc.Mix {
 			sum += m.Weight
@@ -224,6 +311,7 @@ func (g *Game) layTerrain() {
 			}
 			pick -= c.Weight
 		}
+		tc = tc.resolve(m)
 		if !m.Water {
 			tc.Water.Count = 0
 		}
@@ -231,13 +319,16 @@ func (g *Game) layTerrain() {
 			tc.Lava.Count = 0
 		}
 	}
+	if tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
+		return
+	}
 	var zones, rocks []Rect                                                      // a rock may stand on lava or in a pool; lava and pools do not overlap each other, and rocks do not overlap each other
 	free := func(r Rect, taken []Rect, mayMeetMirror bool, clear float64) bool { // clear of the spawn points and of what is laid of its kind, and (unless it may) of its own mirror image
 		m := g.mirror(r)
 		if !mayMeetMirror && r.overlaps(m) {
 			return false
 		}
-		if d := g.cfg.Terrain.CenterClear; d > 0 && r.nearEllipse(g.court.Length/2, g.court.Width/2, d) { // its mirror image is as near the middle as it is
+		if d := tc.CenterClear; d > 0 && r.nearEllipse(g.court.Length/2, g.court.Width/2, d) { // its mirror image is as near the middle as it is
 			return false
 		}
 		for _, o := range [2]Rect{r, m} {
@@ -289,7 +380,7 @@ func (g *Game) layTerrain() {
 		}
 		return out
 	}
-	t := &Terrain{RockHP: tc.Rock.HP}
+	t := &Terrain{RockHP: tc.Rock.HP, cfg: &tc}
 	rr := tc.Rock.Radius
 	for n := 0; n < tc.Rock.Count; n++ {
 		for try := 0; try < terrainTries; try++ {
@@ -314,7 +405,7 @@ func (g *Game) layTerrain() {
 // stepTerrain burns whoever stands in lava at ground level. HP comes off in whole points as they add up, and is taken from the
 // ultimate's reckoning (hpAdj): the ground is nobody's attack, so it fills no charge for either side.
 func (g *Game) stepTerrain(dt float64) {
-	dps := g.cfg.Terrain.Lava.DamagePerSecond
+	dps := g.terrainCfg().Lava.DamagePerSecond
 	if g.Terrain == nil || dps <= 0 || len(g.Terrain.Lava) == 0 {
 		return
 	}
@@ -336,7 +427,7 @@ func (g *Game) stepTerrain(dt float64) {
 // waterFactor is how fast slot i walks where it stands in a pool, compared with usual.
 func (g *Game) waterFactor(i int) float64 {
 	if p := &g.P[i]; g.Terrain != nil && groundReach.hits(p) && anyHas(g.Terrain.Water, p.X, p.Y) {
-		return 1 - g.cfg.Terrain.Water.Slow
+		return 1 - g.terrainCfg().Water.Slow
 	}
 	return 1
 }

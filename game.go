@@ -868,6 +868,9 @@ func (g *Game) ballRadius(b *Ball) float64 {
 	case ballStone:
 		return g.cfg.Golem.RockTomb.StoneRadius
 	case ballRock:
+		if b.Rad > 0 { // this round's rocks may be sized by their scenario
+			return b.Rad
+		}
 		return g.cfg.Terrain.Rock.Radius
 	case ballFist:
 		return g.brawler(b.Owner).CometPunch.Radius

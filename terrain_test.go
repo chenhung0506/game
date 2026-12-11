@@ -439,7 +439,7 @@ func TestTerrainMixPicksTheKindOfGroundByWeight(t *testing.T) {
 	cfg := terrainConfig()
 	cfg.Terrain.Water.SpawnClear, cfg.Terrain.CenterClear = 20, 0
 	cfg.Terrain.Water.Count, cfg.Terrain.Lava.Count = 1, 1
-	cfg.Terrain.Mix = []TerrainMix{{true, true, 40}, {true, false, 30}, {false, true, 30}}
+	cfg.Terrain.Mix = []TerrainMix{{Water: true, Lava: true, Weight: 40}, {Water: true, Weight: 30}, {Lava: true, Weight: 30}}
 	if err := cfg.validate(); err != nil {
 		t.Fatal(err)
 	}
@@ -475,8 +475,37 @@ func TestTerrainMixPicksTheKindOfGroundByWeight(t *testing.T) {
 	if got[0] != 0 {
 		t.Errorf("%d rounds with neither", got[0])
 	}
-	cfg.Terrain.Mix = []TerrainMix{{true, true, 0}}
+	cfg.Terrain.Mix = []TerrainMix{{Water: true, Lava: true}}
 	if cfg.validate() == nil {
 		t.Error("weights adding up to 0 were accepted")
+	}
+}
+
+// Each scenario of terrain.mix may carry its own lava / water / rock numbers; what it leaves out keeps the top-level value.
+func TestTerrainScenarioOverrides(t *testing.T) {
+	cfg := terrainConfig()
+	cfg.Terrain.Lava.Count, cfg.Terrain.Water.Count, cfg.Terrain.Rock.Count = 1, 1, 1
+	one, five, big := 1, 5, 70.0
+	cfg.Terrain.Mix = []TerrainMix{{Water: true, Lava: true, Weight: 1,
+		LavaCfg: &LavaOverride{ZoneOverride: ZoneOverride{Count: &five}},
+		RockCfg: &RockOverride{Count: &one, Radius: &big}}}
+	for seed := uint64(1); seed <= 20; seed++ {
+		g := NewGame(cfg)
+		g.rng = rand.New(rand.NewPCG(seed, 7))
+		g.Reset()
+		if n := len(g.Terrain.Lava); n < 2 || n > 10 || n%2 != 0 {
+			t.Fatalf("lava %d, want pairs of up to 5", n)
+		}
+		if len(g.Terrain.Water) > 2 || len(g.Balls) != 2 || g.Balls[0].Rad != 70 {
+			t.Fatalf("water %d balls %d rad %v", len(g.Terrain.Water), len(g.Balls), g.Balls[0].Rad)
+		}
+	}
+	if cfg.Terrain.Lava.Count != 1 {
+		t.Fatal("the config itself was changed")
+	}
+	bad := -1.0
+	cfg.Terrain.Mix[0].WaterCfg = &WaterOverride{Slow: &bad}
+	if cfg.Terrain.validate() == nil {
+		t.Fatal("a bad scenario number was accepted")
 	}
 }
