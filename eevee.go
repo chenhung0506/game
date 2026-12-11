@@ -359,6 +359,9 @@ func (g *Game) pillar(i, n int) []Event {
 			continue
 		}
 		g.hit(f, po.PillarDamage)
+		if g.gatheringBall(f) { // past its ring a gathering ultimate cannot be broken: the pillar hurts, nothing more
+			continue
+		}
 		if n < eeveePillars {
 			nx, ny := g.pillarSpot(i, n+1)
 			push := math.Max(po.PillarInterval*0.8, 1.0/tickRate)
@@ -441,6 +444,9 @@ func (g *Game) endRam(i int) []Event {
 	for v := range g.P {
 		if f := &g.P[v]; f.SurfBy == i+1 {
 			f.SurfBy, f.SurfOff, f.SurfIn, f.Held = 0, 0, 0, false
+			if g.gatheringBall(f) { // set down, not thrown up: a gathering ultimate past its ring goes on
+				continue
+			}
 			g.launch(f, math.Max(f.Z, rm.LiftHeight), finishHold)
 			f.JuggleFall = rm.LandingDamage
 		}
@@ -495,7 +501,7 @@ func (g *Game) flame(i int, x, y float64, finish bool) Event {
 			continue
 		}
 		g.hit(f, rm.FlameDamage)
-		if finish && rm.FinishLaunchHeight > 0 {
+		if finish && rm.FinishLaunchHeight > 0 && !g.gatheringBall(f) {
 			h := f.Z
 			if f.Juggle {
 				h = math.Max(h, f.JuggleH)

@@ -379,3 +379,29 @@ func TestPounceFixesItsPillarsWhenTheChargeBeginsWhateverTheFoeDoesAfter(t *test
 		t.Fatalf("%d pillars rose", n)
 	}
 }
+
+// A foe past the ring of its ultimate's gathering is not broken by Pounce or Ram: it takes the damage but is not thrown up.
+func TestPounceAndRamDoNotThrowUpAFoeGatheringItsBall(t *testing.T) {
+	for _, skill := range []string{"pounce", "ram"} {
+		cfg := DefaultConfig()
+		cfg.Ash.MegatonPunch.BallDuration = 9
+		g := duel(cfg, eevee, ash)
+		g.P[1].X, g.P[1].Y = g.P[0].X+150, g.P[0].Y
+		g.P[1].MegaT = 8.5
+		hp := g.P[1].HP
+		in := Input{Pounce: true}
+		if skill == "ram" {
+			in = Input{Ram: true}
+		}
+		press(g, 0, in)
+		for n := 0; n < 150; n++ {
+			g.Step(dt)
+			if f := &g.P[1]; f.ArcOn || f.Juggle || f.MegaT == 0 {
+				t.Fatalf("%s: tick %d the foe was thrown up or its gathering broken (ArcOn %v Juggle %v MegaT %v)", skill, n, f.ArcOn, f.Juggle, f.MegaT)
+			}
+		}
+		if g.P[1].HP >= hp {
+			t.Fatalf("%s: the foe took no damage", skill)
+		}
+	}
+}
