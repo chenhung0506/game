@@ -7666,7 +7666,7 @@ function drawTeamHud() {
       ctx.beginPath(); ctx.arc(x, y, 15, 0, 7);
       ctx.fillStyle = fallen ? '#555' : now ? '#f7cf3a' : '#2b3340'; ctx.fill();
       ctx.strokeStyle = now ? '#fff' : '#889'; ctx.lineWidth = now ? 2.5 : 1; ctx.stroke();
-      ctx.fillStyle = now ? '#222' : fallen ? '#999' : '#dde'; ctx.fillText(k >= 0 ? NAMES[k][0] : '?', x, y + 1);
+      ctx.fillStyle = now ? '#222' : fallen ? '#999' : '#dde'; ctx.fillText(k >= 0 ? FORMS[k][0] : '?', x, y + 1);
       if (fallen) { ctx.strokeStyle = '#e44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 11, y - 11); ctx.lineTo(x + 11, y + 11); ctx.moveTo(x + 11, y - 11); ctx.lineTo(x - 11, y + 11); ctx.stroke(); }
     }
   });
