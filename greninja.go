@@ -16,12 +16,13 @@ import (
 // A clone stands still and does nothing: it has `clone.hp`, lasts `clone.duration` seconds, and is hurt by every skill that hurts
 // a projectile. A body keeps at most `clone.max` clones; a new one past that takes the oldest one's place.
 type greninjaCfg struct {
-	MaxHP     int      `json:"-"`          // derived: top-level `hp` × `hp_percent`
-	HPPercent float64  `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
-	WalkSpeed float64  `json:"walk_speed"`
-	Radius    float64  `json:"radius"`
-	Ultimate  Ultimate `json:"ultimate"`
-	Clone     struct {
+	MaxHP      int      `json:"-"`           // derived: top-level `hp` × `hp_percent`
+	HPPercent  float64  `json:"hp_percent"`  // this character's full HP as a fraction of the top-level `hp`
+	SelectSlot int      `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+	WalkSpeed  float64  `json:"walk_speed"`
+	Radius     float64  `json:"radius"`
+	Ultimate   Ultimate `json:"ultimate"`
+	Clone      struct {
 		HP       int     `json:"hp"`
 		Duration float64 `json:"duration"` // seconds a clone stays
 		Max      int     `json:"max"`      // clones one body may have at a time

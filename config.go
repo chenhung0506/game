@@ -525,10 +525,11 @@ type Config struct {
 		Web    CourtConfig `json:"web"`
 	} `json:"court"`
 	Pikachu struct {
-		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
-		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
+		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		// Volt Tackle (the main button): Pikachu, wrapped in lightning, dashes `distance` in `duration` along the
 		// direction held. It can be used `max_uses` times in a row; if they are not all spent within `use_window`
 		// seconds of the first, the cooldown starts anyway. Touching the opponent hurts and paralyzes it (no
@@ -625,11 +626,12 @@ type Config struct {
 		Ultimate Ultimate `json:"ultimate"` // how fast the charge for Thousand Volt fills
 	} `json:"pikachu"`
 	Snorlax struct {
-		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
-		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
-		Jump      struct {
+		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
+		Jump       struct {
 			Reach              // the landing shock: who it hurts, by height
 			Height     float64 `json:"height"`
 			Duration   float64 `json:"duration"`
@@ -669,8 +671,9 @@ type Config struct {
 		Sleep    SleepCfg `json:"sleep"`
 	} `json:"snorlax"`
 	Charizard struct {
-		MaxHP       int            `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent   float64        `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
+		MaxHP       int            `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent   float64        `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot  int            `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
 		WalkSpeed   float64        `json:"walk_speed"`
 		Radius      float64        `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		Fly         FlyCfg         `json:"fly"`
@@ -681,10 +684,11 @@ type Config struct {
 		Gigantamax CharizardGmaxCfg `json:"gigantamax"`
 	} `json:"charizard"`
 	Chikorita struct {
-		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
-		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
+		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		// Leaf Slash (the main button): Chikorita hops `jump_distance` the way it is walking, `jump_duration` seconds
 		// in the air at the top `jump_height` (no damage on landing), then whips the leaf on its head `slashes` times,
 		// `slash_interval` seconds each: the first from the upper left to the lower right, the second from the upper
@@ -777,10 +781,11 @@ type Config struct {
 		} `json:"giant_vines"`
 	} `json:"chikorita"`
 	Vulpix struct {
-		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
-		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
+		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
 		// Frost Field (the main button): Vulpix rides an iceberg for `spray_duration` seconds, sliding at
 		// `slide_speed` along the stick (or the way it faces) and unable to stop. The iceberg is `radius` wide and
 		// leaves a trail of frost as wide, which stays `duration` seconds. A body whose centre is on the frost (at a
@@ -883,11 +888,12 @@ type Config struct {
 		} `json:"glaciate"`
 	} `json:"vulpix"`
 	Rowlet struct {
-		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
-		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"`   // body size: drawn at this size, and it widens what skills can hit
-		FlyHigh   float64 `json:"fly_high"` // Rowlet is always this high in the air: only skills whose min_height..max_height take it in can hurt it
+		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"`   // body size: drawn at this size, and it widens what skills can hit
+		FlyHigh    float64 `json:"fly_high"` // Rowlet is always this high in the air: only skills whose min_height..max_height take it in can hurt it
 		// Tailwind (the main button): Rowlet runs `speed` for `duration` seconds along a circle of `radius`, starting
 		// along the direction held and curving towards the opponent's side, like a car skidding round. It covers
 		// speed x duration / radius of the circle. It hurts nobody.
@@ -990,8 +996,9 @@ type Config struct {
 	// Magikarp evolves into Gyarados (the red one): each hop it lands from counts, and the `evolve_hops`-th landing
 	// evolves it, keeping the share of its HP it has left. The two have their own HP, speed and size.
 	Magikarp struct {
-		MaxHP      int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent  float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
+		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
 		WalkSpeed  float64 `json:"walk_speed"`
 		Radius     float64 `json:"radius"`
 		EvolveHops int     `json:"evolve_hops"`
@@ -1055,8 +1062,9 @@ type Config struct {
 	// A flame is a projectile in Game.Balls with `hp` and `mass`: the opponent's balls and skills wear it down and a flame
 	// wears them down by its `damage`, as fire balls do.
 	Gengar struct {
-		MaxHP       int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent   float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
+		MaxHP       int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent   float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
+		SelectSlot  int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
 		WalkSpeed   float64 `json:"walk_speed"`
 		Radius      float64 `json:"radius"`
 		ShadowSneak struct {
@@ -1110,13 +1118,14 @@ type Config struct {
 	Golem golemCfg `json:"golem"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
-		MaxHP     int           `json:"-"`          // derived: top-level `hp` × `hp_percent`
-		HPPercent float64       `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
-		WalkSpeed float64       `json:"walk_speed"`
-		Radius    float64       `json:"radius"`
-		Combo     eeveeComboCfg `json:"combo"`
-		Pounce    pounceCfg     `json:"pounce"`
-		Ram       RamCfg        `json:"ram"`
+		MaxHP      int           `json:"-"`           // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64       `json:"hp_percent"`  // this character's full HP as a fraction of the top-level `hp`
+		SelectSlot int           `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+		WalkSpeed  float64       `json:"walk_speed"`
+		Radius     float64       `json:"radius"`
+		Combo      eeveeComboCfg `json:"combo"`
+		Pounce     pounceCfg     `json:"pounce"`
+		Ram        RamCfg        `json:"ram"`
 	} `json:"eevee"`
 	// The practice dummy (the mode "打木樁"): a stump that stands still and never hits back (a blow can still knock it back, and it stays where it lands), with `max_hp` so high that a practice
 	// session does not end it, `radius` wide. It is only ever the computer's, in a room opened for practice.
@@ -1128,11 +1137,12 @@ type Config struct {
 
 // BrawlerCfg is the numbers of one of the two brawlers (Ash and Machamp): the tree slam, the comet punch and the rock tomb.
 type BrawlerCfg struct {
-	MaxHP     int      `json:"-"`          // derived: top-level `hp` × `hp_percent`
-	HPPercent float64  `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp` (0.875 = 87.5%)
-	WalkSpeed float64  `json:"walk_speed"`
-	Radius    float64  `json:"radius"`
-	Ultimate  Ultimate `json:"ultimate"` // Ash only (Machamp has none): the charge the Megaton Punch, which is his ultimate (Z), needs
+	MaxHP      int      `json:"-"`           // derived: top-level `hp` × `hp_percent`
+	HPPercent  float64  `json:"hp_percent"`  // this character's full HP as a fraction of the top-level `hp` (0.875 = 87.5%)
+	SelectSlot int      `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+	WalkSpeed  float64  `json:"walk_speed"`
+	Radius     float64  `json:"radius"`
+	Ultimate   Ultimate `json:"ultimate"` // Ash only (Machamp has none): the charge the Megaton Punch, which is his ultimate (Z), needs
 	// Tree slam (the main button): Machamp jumps `jump_distance` along the direction held (else the way it faces) in
 	// `jump_duration` seconds, `jump_height` up; on landing it pulls a tree out of the ground and holds it up for
 	// `charge_duration` seconds (rooted, with the shape it will smash down drawn on the ground for the opponent), then
@@ -1637,6 +1647,7 @@ func DefaultConfig() Config {
 		FireRadius: 380, FireDuration: 8, FireDamage: 6, FireInterval: 0.5, FireMaxHeight: 30}
 	cg.FireBreath.Radius, cg.FireBreath.Damage, cg.FireBreath.HP, cg.FireBreath.Quantity = 28, 6, 12, 30
 	cg.SeismicToss.Radius, cg.SeismicToss.Damage, cg.SeismicToss.FireRadius = 160, 60, 320
+	c.setSelectSlots()
 	c.setHPPercents() // the defaults above are written as HP (of a shared 100), so the percents follow from them
 	return c
 }
@@ -1716,6 +1727,9 @@ func (b BurstPunchCfg) validate() error {
 
 // validate checks the whole config: the numbers of every character, and then the Gigantamax Machamp's own (its three skills are checked just like Machamp's).
 func (c Config) validate() error {
+	if err := c.validateSelectSlots(); err != nil {
+		return err
+	}
 	if m := c.Vulpix.Glaciate.Meteor; m.Height <= 0 || m.Angle < 1 || m.Angle > 90 {
 		return fmt.Errorf("vulpix.glaciate.meteor: height must be above 0 and angle between 1 and 90, got height %v angle %v", m.Height, m.Angle)
 	}
@@ -2794,8 +2808,9 @@ func (c *Config) brawlerOf(kind int) *BrawlerCfg {
 
 // jigglypuffCfg and rollKickCfg are Config.Jigglypuff and its roll kick (see there).
 type jigglypuffCfg struct {
-	MaxHP       int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-	HPPercent   float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp` (0.875 = 87.5%)
+	MaxHP       int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+	HPPercent   float64 `json:"hp_percent"`  // this character's full HP as a fraction of the top-level `hp` (0.875 = 87.5%)
+	SelectSlot  int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
 	WalkSpeed   float64 `json:"walk_speed"`
 	Radius      float64 `json:"radius"`
 	Gravity     float64 `json:"gravity"`      // pulls the foes it throws (a stomped or kicked foe is a ball)
@@ -3028,4 +3043,39 @@ type RamCfg struct {
 	FlameRadius         float64 `json:"flame_radius"`
 	FinishLaunchHeight  float64 `json:"finish_launch_height"`
 	FinishFlameInterval float64 `json:"finish_flame_interval"`
+}
+
+// selectSlots lists every pickable character's `select_slot`, indexed by kind.
+func (c *Config) selectSlots() [kinds]*int {
+	return [kinds]*int{&c.Pikachu.SelectSlot, &c.Snorlax.SelectSlot, &c.Charizard.SelectSlot, &c.Chikorita.SelectSlot, &c.Vulpix.SelectSlot, &c.Rowlet.SelectSlot, &c.Magikarp.SelectSlot,
+		&c.Ash.SelectSlot, &c.Machamp.SelectSlot, &c.Gengar.SelectSlot, &c.Jigglypuff.SelectSlot, &c.Greninja.SelectSlot, &c.Golem.SelectSlot, &c.Eevee.SelectSlot}
+}
+
+// setSelectSlots gives the defaults the order the choice screen has always had (the kind numbers are not that order).
+func (c *Config) setSelectSlots() {
+	for k, v := range [kinds]int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14} {
+		*c.selectSlots()[k] = v
+	}
+}
+
+// validateSelectSlots makes sure the characters take the places 1..kinds on the choice screen once each, so none is hidden under another.
+func (c *Config) validateSelectSlots() error {
+	var seen [kinds + 1]bool
+	for k, p := range c.selectSlots() {
+		v := *p
+		if v < 1 || v > kinds || seen[v] {
+			return fmt.Errorf("select_slot of character %d is %d: every character needs its own place from 1 to %d on the choice screen", k, v, kinds)
+		}
+		seen[v] = true
+	}
+	return nil
+}
+
+// selectSlotList is the `select_slot` of each character, indexed by kind (for the `hi` message).
+func (c Config) selectSlotList() []int {
+	out := make([]int, 0, kinds)
+	for _, p := range c.selectSlots() {
+		out = append(out, *p)
+	}
+	return out
 }

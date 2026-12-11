@@ -367,3 +367,27 @@ func TestHPIsSharedHPTimesPercent(t *testing.T) {
 		t.Fatalf("the defaults must keep charizard at 120")
 	}
 }
+
+func TestSelectSlotDecidesWhereACharacterSitsOnTheChoiceScreen(t *testing.T) {
+	def := DefaultConfig()
+	if got, want := def.selectSlotList(), []int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("default places = %v, want the order the screen has always had: %v", got, want)
+	}
+	if _, err := LoadConfig("config.json"); err != nil { // the shipped file gives every character its own place
+		t.Fatal(err)
+	}
+	// Pikachu (1) and Eevee (14) trade places: an ordinary edit
+	cfg, err := LoadConfig(writeConfig(t, `{"pikachu": {"select_slot": 14}, "eevee": {"select_slot": 1}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.selectSlotList(); got[0] != 14 || got[13] != 1 {
+		t.Fatalf("places = %v, want Pikachu 14 and Eevee 1", got)
+	}
+	// two characters on one place, or a place off the screen, is refused
+	for _, body := range []string{`{"eevee": {"select_slot": 1}}`, `{"eevee": {"select_slot": 15}}`, `{"eevee": {"select_slot": 0}}`} {
+		if _, err := LoadConfig(writeConfig(t, body)); err == nil || !strings.Contains(err.Error(), "select_slot") {
+			t.Fatalf("%s: err = %v, want a select_slot error", body, err)
+		}
+	}
+}

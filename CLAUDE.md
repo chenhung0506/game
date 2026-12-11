@@ -141,6 +141,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 `snorlax.{max_hp,walk_speed,radius,ice_punch,jump,hyper_beam}`、`charizard.{max_hp,walk_speed,radius,fly,fire_breath,seismic_toss}`、`chikorita.{max_hp,walk_speed,radius,leaf_slash,razor_leaf,vine_whip}`、`vulpix.{max_hp,walk_speed,radius,frost_field,ice_storm,freeze_beam}`、`rowlet.{max_hp,walk_speed,radius,fly_high,tailwind,arrows,tornado}`、`magikarp.{max_hp,walk_speed,radius,evolve_hops,jump}`、`ash.{…}`、`gengar.{max_hp,walk_speed,radius,shadow_sneak,ghost_fire,shadow_ball}`、`golem.{max_hp,walk_speed,radius,roll,rock_slide,rock_tomb,ultimate,rock_fall}`、`machamp.{…}`（小智與怪力：`max_hp,walk_speed,radius,tree_slam,comet_punch`，欄位相同、數值各自設定，怪力預設比小智略低）、`gyarados.{max_hp,walk_speed,radius,wave,tail_whip}`（暴鯉龍的死光是自己的 `gyarados.hyper_beam`）。每個欄位的意思看 `config.go` 的註解。
 
 - 每個攻擊技能區塊都有 `min_height` / `max_height`（需 0 ≤ min ≤ max），沒寫就用 `DefaultConfig()` 的值。
+- **選角畫面的位置**：每隻能選的角色（14 隻，不含暴鯉龍與木樁）的區塊裡有 `select_slot`（1＝第一個，由左至右、由上至下；`hi.slot` 依角色編號帶給前端，`buildCards` 用它當 CSS order）。14 隻必須剛好用掉 1～14 各一次，重複或超出會被拒絕（`validateSelectSlots`）；想對調兩隻就把兩邊的數字互換。新增角色時要加一個欄位、`selectSlots()` 加一格、預設值順延一個位置。
 - 讀檔時**不認識的欄位或不合理的值會讓伺服器拒絕啟動**（刻意的，避免打錯字默默吃不到設定）。
   改完先跑 `go test ./...`，裡面有測試會載入這份 `config.json`。
 - 檔案缺欄位就用 `DefaultConfig()` 的值。**預設值與 `config.json` 不同**（例如預設場地是 2000x1000）；

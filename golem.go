@@ -16,11 +16,12 @@ import (
 // only makes the drawn boulder bigger.
 // Rock Tomb (K): a jump of `height` over `duration` seconds, steered in the air; the landing raises `count` stones in a ring `ring_radius` out.
 type golemCfg struct {
-	MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
-	HPPercent float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
-	WalkSpeed float64 `json:"walk_speed"`
-	Radius    float64 `json:"radius"`
-	Roll      struct {
+	MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
+	HPPercent  float64 `json:"hp_percent"`  // this character's full HP as a fraction of the top-level `hp`
+	SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
+	WalkSpeed  float64 `json:"walk_speed"`
+	Radius     float64 `json:"radius"`
+	Roll       struct {
 		Reach
 		StartSpeed float64 `json:"start_speed"`
 		EndSpeed   float64 `json:"end_speed"`
