@@ -90,6 +90,10 @@ type Input struct {
 	// button's own stick while it is held and sends the cast when it is let go. (0,0) = no direction chosen: at the opponent.
 	CastX float64 `json:"tx"`
 	CastY float64 `json:"ty"`
+	// The direction the Freeze Beam's landing point and the Rock Tomb's ring are steered while the skill runs, on a phone: the page lets the player drag the
+	// skill's own button (the right stick). (0,0) = not steering with it: the walk keys / left stick steer as before (a keyboard, a computer player).
+	SteerX float64 `json:"sx"`
+	SteerY float64 `json:"sy"`
 }
 
 type Player struct {
@@ -1063,19 +1067,20 @@ func (g *Game) Step(dt float64) []Event {
 		// Bound by a vine or paralyzed by a Volt Tackle: no walking and no movement skill (the others still work).
 		if p.BoundT > 0 || p.ParalyzeT > 0 {
 			in.DX, in.DY, in.Skill, in.Punch, in.Toss, in.Pounce, in.Ram = 0, 0, false, false, false, false, false
+			in.SteerX, in.SteerY = 0, 0
 		}
 		if p.SilentT > 0 { // under a Gengar's shadow: it can walk, but no skill starts
-			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY}
+			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY}
 		}
 		if p.SleepT > 0 { // asleep: no walking and no skill, whatever the keys say; the sleep itself goes on whatever is done to it (stepSleep)
 			in = Input{}
 		}
 		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 || p.FallN > 0 { // gathering the ultimate (or diving): no other skill starts
-			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY}
+			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY}
 		} else if p.Kind == pikachu && g.cfg.Pikachu.ThousandVolt.RootedWhileBolts && g.voltBoltsOut(i) {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
 		} else if p.Kind == chikorita && (g.giantOut(i) || (in.Ult && p.Charge >= g.cfg.Chikorita.Ultimate.Max)) { // Giant Vines is on, or starts now: nothing else does
-			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, Ult: in.Ult}
+			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Ult: in.Ult}
 		}
 		for _, t := range []*float64{&p.BoundT, &p.ParalyzeT, &p.SlowT, &p.SilentT} {
 			if *t > 0 {

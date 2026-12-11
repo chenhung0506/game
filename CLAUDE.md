@@ -351,3 +351,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - 木木梟龍捲風（含神鳥猛攻留下的）會磨對手的所有固態物：冰柱照舊被捲上天並每 `spin_interval` 扣 `spin_damage`；石頭與場地岩石留在原地只扣血（`grindPillars`）。
 - 千萬伏特的閃電不再和固態物對撞（`clashBalls` 跳過），改成碰到對手的固態物就直接扣 `contact_damage`、算一次 `Ball.Hits`（和打到人一樣累計 `hits_to_explode`，滿了當場爆炸），閃電繼續飛、HP 不變；間隔看 `rehit_interval`，0＝只碰一次（`stepVoltBolt`）。
 - **範圍／直線／身體類技能也會磨固態物**：`hurtClones`（`cloneharm.go`）現在同時打忍蛙分身與對手的冰柱、石頭、場地岩石（`hurtSolids` 只打固態物）；所有原本呼叫它的招式（拔樹、百萬噸拳擊、連環出拳、爆裂拳、藤蔓、冰封世界、衝浪、漩渦、火海、地震、火焰鳥爆炸…）因此自動生效。另外新接上的：伏特攻擊衝刺（每次衝刺每個固態物一次，`hurtSolidsOnce`／`newAttack`）、舔舌（舌頭伸出時一次）、冰光線（光束帶子內每 `interval` 秒，`hurtSolidsEvery`／`Ball.SolidCD`）、冰山滑行（撞到就扣 `contact_damage` 並爆炸）、巨型水手裏劍爆炸、閃電拳的閃電、擺尾（新欄位 `gyarados.tail_whip.damage`：扇形裡的對手、分身與固態物都受這個傷害，預設 0）。
+
+## 冰光線與岩石封鎖的操控（右搖桿）
+
+手機版：按住「冰光線」「岩石封鎖」的小按鈕，往外拖曳就是操控方向（`PAD` 第三格 `'steer'`，前端 `hold` 的 steer 分支、`steerAim`，送 `Input.SteerX/SteerY`，json `sx`/`sy`）；技能進行中（`zt>0`／`rkp===1`）左搖桿被忽略。放開按鈕（或拖回死區 14px）＝沒在推，岩石封鎖就跳出去。電腦版與電腦玩家沒有 Steer，維持 WASD／`DX,DY`（`steerDir`，`magikarp.go`：Steer 優先，沒有就退回 `DX/DY` 與 `AimX/AimY`）。測試 `steer_test.go`。

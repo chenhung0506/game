@@ -261,3 +261,15 @@ func (g *Game) castDir(i int, in Input) (float64, float64) {
 	}
 	return unit(float64(p.FX), float64(p.FY))
 }
+
+// steerDir is the way a steered skill (the Freeze Beam's landing point, the Rock Tomb's ring) is being pushed this tick: the skill's own button dragged
+// on a phone (Input.SteerX/SteerY), else the walk keys or the left stick, which is the player's aim. ok is false when nothing is pushed.
+func steerDir(p *Player, in Input) (float64, float64, bool) {
+	if n := math.Hypot(in.SteerX, in.SteerY); n > 1e-9 && !math.IsInf(n, 0) {
+		return in.SteerX / n, in.SteerY / n, true
+	}
+	if in.DX != 0 || in.DY != 0 {
+		return p.AimX, p.AimY, true
+	}
+	return 0, 0, false
+}

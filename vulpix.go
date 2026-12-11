@@ -127,8 +127,8 @@ func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 		g.raisePillars(i, p.FBeamX, p.FBeamY, p.FBeamX, p.FBeamY)
 	} else if p.FBeamT > 0 {
 		x0, y0 := p.FBeamX, p.FBeamY
-		if in.DX != 0 || in.DY != 0 { // the stick's exact direction, else the 8-way keys: the same as the aim
-			p.FBeamX, p.FBeamY = g.clampBeamEnd(p, x0+p.AimX*fb.Speed*dt, y0+p.AimY*fb.Speed*dt)
+		if ux, uy, ok := steerDir(p, in); ok { // the skill's own button dragged, else the walk keys (8-way) or the stick's exact direction
+			p.FBeamX, p.FBeamY = g.clampBeamEnd(p, x0+ux*fb.Speed*dt, y0+uy*fb.Speed*dt)
 		}
 		g.raisePillars(i, x0, y0, p.FBeamX, p.FBeamY)
 	}

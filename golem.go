@@ -374,10 +374,10 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			}
 			return events, true
 		}
-		stick := in.DX != 0 || in.DY != 0
-		if stick { // the stick's exact direction, else the 8-way keys: the same as the aim
+		ux, uy, stick := steerDir(p, in)
+		if stick { // the skill's own button dragged, else the walk keys (8-way) or the stick's exact direction
 			p.RockMoved = true
-			zx, zy := p.RockZX+p.AimX*rt.AimSpeed*dt, p.RockZY+p.AimY*rt.AimSpeed*dt
+			zx, zy := p.RockZX+ux*rt.AimSpeed*dt, p.RockZY+uy*rt.AimSpeed*dt
 			if d := math.Hypot(zx-p.X, zy-p.Y); d > rt.AimRange && d > 0 {
 				zx, zy = p.X+(zx-p.X)/d*rt.AimRange, p.Y+(zy-p.Y)/d*rt.AimRange
 			}

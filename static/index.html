@@ -660,6 +660,7 @@ let last = '';
 // `aiming` is the held one: { x, y } the direction on screen (0, 0 = none), kbd when it is the keyboard's. `cast` is the
 // direction sent with the cast, which lasts a moment (a few ticks) so the server cannot miss it.
 let aiming = null, cast = { x: 0, y: 0 };
+let steerAim = { x: 0, y: 0 }; // the Freeze Beam and the Rock Tomb on a phone: the way their own button is dragged while it is held (a unit vector on screen, 0,0 = none)
 const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 14: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
 const CAST_PULSE = 120; // ms
 const aimKey = (k) => k === 12 ? 'j' : 'k'; // the Golem's aimed skill (Rock Slide) is J; every other character's is K
@@ -683,14 +684,17 @@ function sendInput() {
   // the keyboard is the same for every character: WASD walks, space is the main skill, K and J the two others
   let sx = keyAim ? 0 : (k('d') ? 1 : 0) - (k('a') ? 1 : 0);
   let sy = keyAim ? 0 : (k('s') ? 1 : 0) - (k('w') ? 1 : 0);
-  if (stick.x || stick.y) { sx = stick.x; sy = stick.y; }
+  const me = snap && snap.p && snap.p[you], steered = !!me && (me.zt > 0 || me.rkp === 1); // the beam / the ring is being steered: the left stick has nothing to do with it, its button does
+  if ((stick.x || stick.y) && !steered) { sx = stick.x; sy = stick.y; }
   const c = Math.cos(ROT), s = Math.sin(ROT);
+  const sa = steered ? { x: 0, y: 0 } : stickAim;
   const msg = JSON.stringify({
     dx: Math.round(sx * c + sy * s) || 0,
     dy: Math.round(-sx * s + sy * c) || 0,
     // the aim of the Electro Ball and the Ice Punch: the stick's exact direction (2 decimals is 0.6 degrees)
-    ax: Math.round((stickAim.x * c + stickAim.y * s) * 100) / 100 || 0,
-    ay: Math.round((-stickAim.x * s + stickAim.y * c) * 100) / 100 || 0,
+    ax: Math.round((sa.x * c + sa.y * s) * 100) / 100 || 0,
+    ay: Math.round((-sa.x * s + sa.y * c) * 100) / 100 || 0,
+    sx: Math.round((steerAim.x * c + steerAim.y * s) * 100) / 100 || 0, sy: Math.round((-steerAim.x * s + steerAim.y * c) * 100) / 100 || 0, // the Freeze Beam and the Rock Tomb: their button dragged
     // J is the left of the two small buttons on the pad (the first of its two), K the right one
     skill: k(' ') || touch.skill, thunder: k('j') || touch.thunder, ball: touch.ball, beam: k('j') || touch.beam, punch: k('k') || touch.punch,
     // the keys are shared between the characters (J and K each do whatever the one you play has); the server uses the ones that fit
@@ -711,7 +715,7 @@ addEventListener('keydown', (e) => {
   keys.add(n); sendInput();
 });
 addEventListener('keyup', (e) => { const n = e.key.toLowerCase(); keys.delete(n); if (n === aimKey(padKind) && aiming && aiming.kbd) endAim(true); sendInput(); });
-addEventListener('blur', () => { endAim(false); keys.clear(); stick = { x: 0, y: 0 }; stickAim = { x: 0, y: 0 }; for (const n in touch) touch[n] = false; sendInput(); }); // no stuck keys after alt-tab
+addEventListener('blur', () => { endAim(false); steerAim = { x: 0, y: 0 }; keys.clear(); stick = { x: 0, y: 0 }; stickAim = { x: 0, y: 0 }; for (const n in touch) touch[n] = false; sendInput(); }); // no stuck keys after alt-tab
 addEventListener('contextmenu', (e) => { if (PORTRAIT) e.preventDefault(); }); // a long press must not open a menu
 
 // Keep the page from zooming. The viewport tag and touch-action cover most browsers; iOS Safari ignores
@@ -751,7 +755,7 @@ const PAD = [
   { main: ['跳躍', 'skill'], small: [['死光', 'beam'], ['冰拳', 'punch']], ult: ['睡覺', 'ult'] }, // Snorlax: Z puts it to sleep, healing it; // Snorlax
   { main: ['飛行', 'skill'], small: [['噴火', 'fire'], ['上投', 'toss']], ult: ['極巨化', 'ult'] }, // Charizard: Z turns it into the Gigantamax Charizard; the three skills keep their names and buttons
   { main: ['葉刃', 'skill'], small: [['飛葉', 'razor'], ['藤鞭', 'vine', true]], ult: ['瘋狂植物', 'ult'] }, // Chikorita
-  { main: ['冰山', 'skill'], small: [['冰風暴', 'storm'], ['冰光線', 'freeze']], ult: ['冰封世界', 'ult'] }, // Vulpix
+  { main: ['冰山', 'skill'], small: [['冰風暴', 'storm'], ['冰光線', 'freeze', 'steer']], ult: ['冰封世界', 'ult'] }, // Vulpix
   { main: ['空氣斬', 'skill'], small: [['箭雨', 'arrow'], ['龍捲風', 'twister']], ult: ['神鳥猛攻', 'ult'] }, // Rowlet
   { main: ['彈跳', 'skill'], small: [['泡沫光線', 'fire']] }, // Magikarp: the Bubble Beam is the small button (J)
   { main: ['連環拳', 'skill'], small: [['拔樹', 'tree'], ['飛膝踢', 'comet']], ult: ['百萬噸', 'ult'] }, // Ash: the chain of punches is the main skill (sent as Skill, personsInput on the server sorts out what it is), the tree and the Comet Punch the small ones, the Megaton Punch the ultimate
@@ -759,7 +763,7 @@ const PAD = [
   { main: ['暗影潛行', 'skill'], small: [['鬼火', 'gfire'], ['影子球', 'sball', true]], ult: ['極巨化', 'ult'] }, // Gengar: Z turns it into the Gigantamax Gengar, whose three buttons are the Lick, the Devour and the fan of fire
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
-  { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
+  { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
@@ -795,6 +799,21 @@ function buildPad() {
       const pct = document.createElement('div'); pct.className = 'pct'; b.append(pct); b.classList.add('ult'); ultBtn = { b, span, pct };
     } else cdBtns.push({ span, field: CD[padKind][name][0], total: CD[padKind][name][1], b, label, gmLabel: padKind === 9 && name === 'skill' ? '舔舌' : padKind === 9 && name === 'sball' ? '吞噬' : padKind === 8 && name === 'rock' ? '閃電拳' : padKind === 8 && name === 'skill' ? '爆裂拳' : padKind === 2 && name === 'skill' ? '地獄滅焰' : null }); // gmLabel: what the button says while Machamp is Gigantamax
     if (padKind === 0 && name === 'skill') { usesBadge = document.createElement('div'); usesBadge.className = 'uses'; b.append(usesBadge); }
+    if (aimed === 'steer') { // the Freeze Beam and the Rock Tomb: press to start it, then drag the button like a stick to move the beam's end / the ring while it is held
+      const ring = document.createElement('div'), dot = document.createElement('div'); ring.className = 'aimring'; dot.className = 'aimdot'; b.append(ring, dot);
+      const DEAD = 14, MAXR = 56;
+      const drag = (e) => {
+        const r = b.getBoundingClientRect(), vx = e.clientX - (r.left + r.width / 2), vy = e.clientY - (r.top + r.height / 2), len = Math.hypot(vx, vy), pull = Math.min(len, MAXR);
+        steerAim = len < DEAD ? { x: 0, y: 0 } : { x: vx / len, y: vy / len };
+        dot.style.transform = len ? `translate(${vx / len * pull}px, ${vy / len * pull}px)` : '';
+        sendInput();
+      };
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (id !== null) return; id = e.pointerId; b.setPointerCapture(id); touch[name] = true; b.classList.add('on', 'aim'); drag(e); });
+      b.addEventListener('pointermove', (e) => { if (e.pointerId === id) drag(e); });
+      const end = (e) => { if (e.pointerId !== id) return; id = null; touch[name] = false; steerAim = { x: 0, y: 0 }; b.classList.remove('on', 'aim'); dot.style.transform = ''; sendInput(); };
+      for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, end);
+      return;
+    }
     if (aimed) { // the button turns into a stick while it is held: the way it is dragged is the way the skill goes
       const ring = document.createElement('div'), dot = document.createElement('div'); ring.className = 'aimring'; dot.className = 'aimdot'; b.append(ring, dot);
       // The straight balls (the Electro Ball, the Shadow Ball) are aimed like a stick that starts where the finger went down, with a dead zone: a tap, or a finger that
