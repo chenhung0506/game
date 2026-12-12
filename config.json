@@ -103,6 +103,7 @@
       "bolt_colors": ["#facc15", "#ff8c1a", "#ff3e6c"],
       "tip_ball_scale": 1.2,
       "rooted_while_bolts": true,
+      "root_duration": 3,
       "explosion_damage": 4,
       "explosion_radius": 120
     }
@@ -527,6 +528,7 @@
       "follow_speed": 350,
       "terminal_time": 3, 
       "ring_duration": 0.7,
+      "root_duration": 7.3,
       "head_radius": 40,
       "head_width": 50,
       "worm_out_length": 80,

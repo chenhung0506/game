@@ -190,7 +190,12 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	if !ok || p.Kind != pikachu { // Ash's is the Megaton Punch, started by stepMachamp
 		return nil, false
 	}
-	held := p.Kind == pikachu && g.cfg.Pikachu.ThousandVolt.RootedWhileBolts && g.voltBoltsOut(i) // the bolts it let go are still out
+	if p.VoltRootT > 0 {
+		if p.VoltRootT -= dt; p.VoltRootT < 1e-9 {
+			p.VoltRootT = 0
+		}
+	}
+	held := p.Kind == pikachu && g.voltRooted(i) // the bolts it let go are still out, and root_duration is not over
 	if p.UltT == 0 && in.Ult && p.Charge >= u.Max {
 		p.Charge = 0
 		p.UltT = g.cfg.Pikachu.ThousandVolt.RingDuration + g.cfg.Pikachu.ThousandVolt.BallDuration
@@ -217,7 +222,7 @@ func (g *Game) liftUltimate(i int, dt float64) {
 		return
 	}
 	want := 0.0
-	if p.UltT > 0 || (tv.RootedWhileBolts && g.voltBoltsOut(i)) {
+	if p.UltT > 0 || g.voltRooted(i) {
 		want = tv.JumpHeight
 		p.Lifted = true
 	}
@@ -244,7 +249,17 @@ func (g *Game) thousandVolt(i int) []Event {
 		reach := math.Max(off, tv.RingRadius) // where the bolt ends its flight out
 		g.Balls = append(g.Balls, Ball{K: ballVolt, Idx: n, Owner: i, Side: i + 1, X: p.X + ux*off, Y: p.Y + uy*off, AnchorX: math.Min(math.Max(p.X+ux*reach, 0), g.court.Length), AnchorY: math.Min(math.Max(p.Y+uy*reach, 0), g.court.Width), DX: ux, DY: uy, Left: math.Max(0, tv.RingRadius-off), HP: tv.HP, Life: tv.TerminalTime, Burst: burst})
 	}
+	p.VoltRootT = tv.RootDuration // how long it stays rooted from here; with no root_duration the bar counts the longest the bolts last
+	if p.VoltRootT == 0 {
+		p.VoltRootT = tv.TerminalTime
+	}
 	return []Event{{T: "ult", X: p.X, Y: p.Y, R: tv.RingRadius, K: p.Kind}}
+}
+
+// voltRooted is whether Pikachu slot i is held in place by its Thousand Volt: its bolts are out (rooted_while_bolts) and, if root_duration is set, that many seconds have not passed.
+func (g *Game) voltRooted(i int) bool {
+	tv := g.cfg.Pikachu.ThousandVolt
+	return g.P[i].Kind == pikachu && tv.RootedWhileBolts && g.voltBoltsOut(i) && (tv.RootDuration <= 0 || g.P[i].VoltRootT > 0)
 }
 
 // voltBoltsOut is whether slot i still has a Thousand Volt bolt in the air.

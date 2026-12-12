@@ -7779,7 +7779,26 @@ function drawPlayer(i, p) {
       ctx.fillStyle = '#000a'; ctx.fillRect(-20, hudTop - 29 * bs, 40, 4);
       ctx.fillStyle = ch >= 1 ? (Math.floor(performance.now() / 200) % 2 ? '#fff6a8' : '#ffd21f') : '#e0b020'; ctx.fillRect(-20, hudTop - 29 * bs, 40 * ch, 4);
     }
+    drawCastBars(p, hudTop, bs);
   });
+}
+
+// The cast bar (詠唱: the gathering before a skill goes off, filling from the left) and the channel bar (引導: the time held in place after it, running out from the right),
+// in the character's own colours, under the HP and charge bars. The server sends what is left and the whole of it (cst/csd, cht/chd).
+const BAR_COL = [['#e8b800', '#fff0a0'], ['#2f8f9f', '#a8e6ee'], ['#ee6a10', '#ffc080'], ['#4aae3a', '#b6f0a0'], ['#4aa8ee', '#c6e8ff'], ['#9aae38', '#e0f090'], ['#e8503c', '#ffb0a0'], ['#d62f2f', '#ffb0b0'], ['#5a70b0', '#c0ccf0'], ['#8a4cc8', '#d8b8f4'], ['#f070b0', '#ffc8e4'], ['#2f68d0', '#a8c8ff'], ['#8a6a48', '#dcc0a0'], ['#b06c30', '#f0c898'], ['#3a64c8', '#a8c0f4']]; // each kind's colour and a light one
+function drawCastBars(p, hudTop, bs) {
+  const col = BAR_COL[p.k] || BAR_COL[0];
+  const bar = (y, left, whole, fillFromLeft, color, label) => {
+    const u = Math.min(1, Math.max(0, left / whole)), w = 40, h = 5, x = -20, f = fillFromLeft ? 1 - u : u; // a cast fills as time goes, a channel empties
+    ctx.fillStyle = '#000b'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
+    ctx.fillStyle = color; ctx.fillRect(x, y, w * f, h);
+    ctx.strokeStyle = '#fff9'; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
+    ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000c';
+    const t = `${label} ${left.toFixed(1)}`; ctx.strokeText(t, x + w + 4, y + h); ctx.fillStyle = color; ctx.fillText(t, x + w + 4, y + h);
+  };
+  let y = hudTop - 22 * bs;
+  if (p.cst > 0 && p.csd > 0) { bar(y, p.cst, p.csd, true, col[0], '詠唱'); y += 9; }
+  if (p.cht > 0 && p.chd > 0) bar(y, p.cht, p.chd, false, col[1], '引導');
 }
 
 // Volt Tackles left: the running chain's, else all of them once the cooldown is over, else none.

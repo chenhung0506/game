@@ -1077,7 +1077,7 @@ func (b *Bot) chikorita(c *bctx) Input {
 	if p.LeafPhase == leafSlash && p.FrozenT == 0 && !p.Held {
 		return c.move(c.ux, c.uy) // each swing carries it the way the stick is held: at the opponent
 	}
-	if p.FrozenT > 0 || p.Held || p.vineBusy() || p.LeafPhase != leafNone || g.giantOut(c.me) {
+	if p.FrozenT > 0 || p.Held || p.vineBusy() || p.LeafPhase != leafNone || g.giantRooted(c.me) {
 		return c.stay() // rooted (the Giant Vines root it too), or the leaf hop is moving it
 	}
 	th := c.th

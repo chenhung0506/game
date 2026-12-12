@@ -674,6 +674,7 @@ type Config struct {
 			LinkWidth        float64   `json:"link_width"`         // how thick the line of lightning joining a bolt to its Pikachu is drawn (looks only)
 			JumpHeight       float64   `json:"jump_height"`        // how high Pikachu flips up while it gathers and stays until its bolts are done (it rises and comes down over ring_duration)
 			RootedWhileBolts bool      `json:"rooted_while_bolts"` // Pikachu cannot walk or dash from the cast until none of its bolts is left (gone or exploded)
+			RootDuration     float64   `json:"root_duration"`      // with rooted_while_bolts: at most this many seconds after the bolts go out it stays rooted (the channel bar counts it down); 0 = until the last bolt is gone (the bar then counts terminal_time)
 			HitsToExplode    int       `json:"hits_to_explode"`    // a bolt blows up at once on its Nth touch of a foe (0: never early)
 			ExplosionDamage  int       `json:"explosion_damage"`
 			ExplosionRadius  float64   `json:"explosion_radius"`
@@ -821,6 +822,7 @@ type Config struct {
 			Interval       float64 `json:"interval"`
 			ChargeDuration float64 `json:"charge_duration"`
 			SwingDuration  float64 `json:"swing_duration"`
+			RootDuration   float64 `json:"root_duration"` // seconds after the head goes out that Chikorita stays rooted (the channel bar counts it down); 0 = until the last vine has landed (the bar then counts the longest that can take)
 			TrunkLength    float64 `json:"trunk_length"`
 			TrunkWidth     float64 `json:"trunk_width"` // how wide it is where it comes out of the ground...
 			TipWidth       float64 `json:"tip_width"`   // ...and at its tip: what it hits is that root-shaped taper
@@ -2420,6 +2422,8 @@ func (c Config) validateSkills() error {
 		{"gengar.shadow_sneak.shadow_speed_first_half", c.Gengar.ShadowSneak.ShadowSpeedFirstHalf},
 		{"gengar.shadow_sneak.shadow_speed_second_half", c.Gengar.ShadowSneak.ShadowSpeedSecondHalf},
 		{"pikachu.thousand_volt.ring_duration", c.Pikachu.ThousandVolt.RingDuration},
+		{"pikachu.thousand_volt.root_duration", c.Pikachu.ThousandVolt.RootDuration},
+		{"chikorita.giant_vines.root_duration", c.Chikorita.GiantVines.RootDuration},
 		{"pikachu.thousand_volt.ball_duration", c.Pikachu.ThousandVolt.BallDuration},
 		{"pikachu.thousand_volt.bolt_start", c.Pikachu.ThousandVolt.BoltStart},
 		{"pikachu.thousand_volt.bolt_interval", c.Pikachu.ThousandVolt.BoltInterval},

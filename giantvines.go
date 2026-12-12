@@ -27,6 +27,11 @@ func (g *Game) giantOut(i int) bool {
 	return false
 }
 
+// giantRooted is whether slot i is held in place by its Giant Vines: they are out and, if root_duration is set, that many seconds have not passed since the head went out.
+func (g *Game) giantRooted(i int) bool {
+	return g.giantOut(i) && (g.cfg.Chikorita.GiantVines.RootDuration <= 0 || g.P[i].GvRootT > 0)
+}
+
 // slow slows p by the share k of its walking speed for at least d seconds (nothing happens for d <= 0). Slows do not add up: while it lasts
 // the strongest of them counts.
 func (g *Game) slow(p *Player, d, k float64) {
@@ -56,6 +61,11 @@ func vineHits(x, y, ux, uy, bx, by, r, length, w0, w1 float64) bool {
 // `ring_duration` (Player.UltT; a stun, a freeze or a catch ends it, see Step) and then the head goes out. It says whether Chikorita is rooted by the skill this tick.
 func (g *Game) stepGiantCast(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
 	p := &g.P[i]
+	if p.GvRootT > 0 {
+		if p.GvRootT -= dt; p.GvRootT < 1e-9 {
+			p.GvRootT = 0
+		}
+	}
 	if p.UltT > 0 {
 		if p.UltT -= dt; p.UltT >= 1e-9 {
 			return nil, true
@@ -65,7 +75,7 @@ func (g *Game) stepGiantCast(i int, in Input, u Ultimate, dt float64) ([]Event, 
 	}
 	out := g.giantOut(i)
 	if out || !in.Ult || p.Charge < u.Max || p.LeafPhase != leafNone || p.vineBusy() || p.Z != 0 || p.Held {
-		return nil, out
+		return nil, g.giantRooted(i)
 	}
 	p.Charge = 0
 	if rd := g.cfg.Chikorita.GiantVines.RingDuration; rd > 0 {
@@ -82,6 +92,10 @@ func (g *Game) sendGiantHead(i int) []Event {
 	if dx == 0 && dy == 0 {
 		dx, dy = float64(p.FX), float64(p.FY)
 		dx, dy = unit(dx, dy)
+	}
+	gv := g.cfg.Chikorita.GiantVines
+	if p.GvRootT = gv.RootDuration; p.GvRootT == 0 { // no root_duration: the bar counts the longest the whole thing can take
+		p.GvRootT = gv.TerminalTime + gv.SpreadTime + float64(max(gv.Count-1, 0))*gv.Interval + gv.ChargeDuration + gv.SwingDuration
 	}
 	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime})
 	return []Event{{T: "gvcast", X: p.X, Y: p.Y, K: p.Kind}}

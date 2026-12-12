@@ -1,0 +1,153 @@
+package main
+
+import (
+	"encoding/json"
+	"math"
+	"strings"
+	"testing"
+)
+
+func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
+	cfg := DefaultConfig()
+	tv := &cfg.Pikachu.ThousandVolt
+	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.RootDuration = 0.6, 0.4, true, 1.5
+	g := duel(cfg, pikachu, snorlax)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+	g.P[0].In = Input{Ult: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	p := &g.P[0]
+	if math.Abs(p.CastD-1) > dt+1e-9 || p.CastT <= 0 || p.CastT > p.CastD {
+		t.Fatalf("cast bar %v of %v, want a gathering of the whole 1s", p.CastT, p.CastD)
+	}
+	was := p.CastT
+	steps(g, 5)
+	if p.CastT >= was || p.CastD != 1 && math.Abs(p.CastD-1) > dt+1e-9 {
+		t.Fatalf("cast bar should drain toward the cast: %v then %v of %v", was, p.CastT, p.CastD)
+	}
+	steps(g, secs(1)) // the gathering is over: the channel begins
+	if p.CastT != 0 || p.ChanT <= 0 || math.Abs(p.ChanD-1.5) > 1e-6 {
+		t.Fatalf("cast %v channel %v of %v, want no cast and a channel of root_duration", p.CastT, p.ChanT, p.ChanD)
+	}
+	x := p.X
+	g.P[0].In = Input{DX: 1}
+	steps(g, secs(1))
+	if p.X != x {
+		t.Fatal("Pikachu walked inside root_duration")
+	}
+	steps(g, secs(0.7)) // 1.7s after the bolts went out: root_duration (1.5s) is over, though the bolts live 3s
+	if p.ChanT != 0 || !g.voltBoltsOut(0) {
+		t.Fatalf("channel %v, bolts out %v: want the bar gone with the bolts still flying", p.ChanT, g.voltBoltsOut(0))
+	}
+	if g.P[0].In = (Input{DX: 1}); true {
+		steps(g, 3)
+	}
+	if p.X == x {
+		t.Fatal("Pikachu is still rooted after root_duration")
+	}
+}
+
+func TestThousandVoltWithoutRootDurationIsRootedUntilTheBoltsAreGone(t *testing.T) {
+	cfg := DefaultConfig()
+	tv := &cfg.Pikachu.ThousandVolt
+	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.RootDuration = 0.1, 0.1, true, 0
+	g := duel(cfg, pikachu, snorlax)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+	g.P[0].In = Input{Ult: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, secs(0.4))
+	if !g.voltRooted(0) || g.P[0].ChanD != tv.TerminalTime {
+		t.Fatalf("rooted %v channel of %v, want rooted with a bar of terminal_time", g.voltRooted(0), g.P[0].ChanD)
+	}
+}
+
+func TestGiantVinesRootDurationFreesChikoritaWhileTheVinesStillFall(t *testing.T) {
+	cfg := DefaultConfig()
+	gv := &cfg.Chikorita.GiantVines
+	gv.RingDuration, gv.RootDuration = 0.5, 1
+	g := duel(cfg, chikorita, snorlax)
+	g.P[1].X, g.P[1].Y = 1900, 900
+	g.P[0].Charge = cfg.Chikorita.Ultimate.Max
+	g.P[0].In = Input{Ult: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	if p := &g.P[0]; p.CastT <= 0 || math.Abs(p.CastD-0.5) > dt+1e-9 {
+		t.Fatalf("cast %v of %v, want the ring_duration gathering", p.CastT, p.CastD)
+	}
+	steps(g, secs(0.6))
+	p := &g.P[0]
+	if p.ChanT <= 0 || math.Abs(p.ChanD-1) > 1e-6 || !g.giantRooted(0) {
+		t.Fatalf("channel %v of %v rooted %v, want a channel of root_duration", p.ChanT, p.ChanD, g.giantRooted(0))
+	}
+	steps(g, secs(1.1))
+	if !g.giantOut(0) || g.giantRooted(0) || p.ChanT != 0 {
+		t.Fatalf("vines out %v rooted %v channel %v, want it free with the vines still coming", g.giantOut(0), g.giantRooted(0), p.ChanT)
+	}
+	x := p.X
+	g.P[0].In = Input{DX: 1}
+	steps(g, 3)
+	if p.X == x {
+		t.Fatal("Chikorita could not walk after root_duration")
+	}
+}
+
+func TestGlaciateShowsItsGatheringAndItsRootTime(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Vulpix.Glaciate.RingDuration, cfg.Vulpix.Glaciate.RootDuration = 0.5, 2
+	g := glaGame(cfg)
+	g.P[0].Charge = cfg.Vulpix.Ultimate.Max
+	gpress(g, Input{Ult: true})
+	p := &g.P[0]
+	if p.CastT <= 0 || math.Abs(p.CastD-0.5) > dt+1e-9 {
+		t.Fatalf("cast %v of %v", p.CastT, p.CastD)
+	}
+	steps(g, secs(0.6))
+	if p.CastT != 0 || p.ChanT <= 0 || math.Abs(p.ChanD-1.5) > dt+1e-9 {
+		t.Fatalf("cast %v channel %v of %v, want the rest of root_duration (2 - 0.5)", p.CastT, p.ChanT, p.ChanD)
+	}
+	steps(g, secs(2))
+	if p.ChanT != 0 {
+		t.Fatalf("channel %v left after root_duration", p.ChanT)
+	}
+}
+
+func TestCastBarFollowsATimerThatChangesItsWholeAndIsGoneWhenItIsBroken(t *testing.T) {
+	g := duel(DefaultConfig(), pikachu, snorlax)
+	g.P[0].BallT = 0.9 // an Electro Ball gathering
+	g.Step(dt)
+	if g.P[0].CastD < 0.85 || g.P[0].CastD > 0.95 {
+		t.Fatalf("whole %v", g.P[0].CastD)
+	}
+	g.P[0].BallT = 0
+	g.Step(dt)
+	if g.P[0].CastT != 0 || g.P[0].CastD != 0 {
+		t.Fatalf("bar %v of %v after the gathering ended", g.P[0].CastT, g.P[0].CastD)
+	}
+}
+
+func TestSnapshotCarriesTheBars(t *testing.T) {
+	g := duel(DefaultConfig(), pikachu, snorlax)
+	g.P[0].CastT, g.P[0].CastD, g.P[0].ChanT, g.P[0].ChanD = 1, 2, 3, 4
+	b, _ := json.Marshal(g.P)
+	for _, k := range []string{`"cst":`, `"csd":`, `"cht":`, `"chd":`} {
+		if !strings.Contains(string(b), k) {
+			t.Errorf("snapshot lacks %s", k)
+		}
+	}
+}
+
+func TestRootDurationsAreChecked(t *testing.T) {
+	for name, f := range map[string]func(*Config){
+		"volt":  func(c *Config) { c.Pikachu.ThousandVolt.RootDuration = -1 },
+		"vines": func(c *Config) { c.Chikorita.GiantVines.RootDuration = -1 },
+	} {
+		c := DefaultConfig()
+		f(&c)
+		if c.validate() == nil {
+			t.Errorf("%s: a negative root_duration should be refused", name)
+		}
+	}
+}

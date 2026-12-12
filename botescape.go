@@ -39,7 +39,7 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 			return in, true
 		}
 	case chikorita:
-		if p.LeafCD == 0 && p.LeafPhase == leafNone && !p.vineBusy() && !g.giantOut(c.me) && p.Z == 0 {
+		if p.LeafCD == 0 && p.LeafPhase == leafNone && !p.vineBusy() && !g.giantRooted(c.me) && p.Z == 0 {
 			in.Skill = true
 			return in, true
 		}

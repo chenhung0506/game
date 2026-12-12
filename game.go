@@ -105,10 +105,18 @@ type Player struct {
 	HP   int     `json:"hp"`
 	In   Input   `json:"-"`
 	// The ultimate's charge, 0..Ultimate.Max of the character; only a character that has an ultimate gains any.
-	Charge   float64 `json:"uc"`
-	Lifted   bool    `json:"-"`   // Thousand Volt has Pikachu off the ground (so nothing else's Z is touched)
-	GlaRootT float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to root_duration
-	UltT     float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
+	Charge float64 `json:"uc"`
+	Lifted bool    `json:"-"` // Thousand Volt has Pikachu off the ground (so nothing else's Z is touched)
+	// The cast bar (the gathering of a skill, filling left to right) and the channel bar (the rooted time after it, running out right to left): what is left and the whole of it, for the page (castbar.go).
+	CastT     float64 `json:"cst,omitempty"`
+	CastD     float64 `json:"csd,omitempty"`
+	ChanT     float64 `json:"cht,omitempty"`
+	ChanD     float64 `json:"chd,omitempty"`
+	bars      barTracks
+	VoltRootT float64 `json:"-"`   // Thousand Volt: seconds Pikachu is still rooted after its bolts went out (root_duration)
+	GvRootT   float64 `json:"-"`   // Giant Vines: seconds Chikorita is still rooted after the head went out (root_duration)
+	GlaRootT  float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to root_duration
+	UltT      float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
 	// Brave Bird (Rowlet's ultimate): it is diving (rooted, out of the player's hands) at (BirdTX, BirdTY);
 	// Juggle is a body it threw up: Held in the air for JuggleT more seconds (-1 once they are over and it is coming down).
 	BirdDive   bool       `json:"bbd"`
@@ -1094,9 +1102,9 @@ func (g *Game) Step(dt float64) []Event {
 		}
 		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 || p.FallN > 0 { // gathering the ultimate (or diving): no other skill starts
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY}
-		} else if p.Kind == pikachu && g.cfg.Pikachu.ThousandVolt.RootedWhileBolts && g.voltBoltsOut(i) {
+		} else if p.Kind == pikachu && g.voltRooted(i) {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
-		} else if p.Kind == chikorita && (g.giantOut(i) || (in.Ult && p.Charge >= g.cfg.Chikorita.Ultimate.Max)) { // Giant Vines is on, or starts now: nothing else does
+		} else if p.Kind == chikorita && (g.giantRooted(i) || (in.Ult && p.Charge >= g.cfg.Chikorita.Ultimate.Max)) { // Giant Vines is on, or starts now: nothing else does
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Ult: in.Ult}
 		}
 		for _, t := range []*float64{&p.BoundT, &p.ParalyzeT, &p.SlowT, &p.SilentT, &p.FurT} {
@@ -1505,6 +1513,7 @@ func (g *Game) Step(dt float64) []Event {
 		}
 	}
 	g.gainCharge(hp0, dt)
+	g.stepBars()
 	return events
 }
 
