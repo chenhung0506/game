@@ -1,10 +1,11 @@
 name: Deploy
 
-# Manual only: Actions tab -> Deploy -> Run workflow (works from the GitHub mobile site).
+# Runs on every push to main (a merged PR is a push to main), or by hand: Actions tab -> Deploy -> Run workflow.
 # Same steps as ./deploy.sh: test, then pull origin/main on the server and recreate the game container.
-# To deploy on every merge instead, add:  push: { branches: [main] }
-# (do not do that while you also run ./deploy.sh after each push: the container would be recreated twice).
+# Do not also run ./deploy.sh after merging: the container would be recreated twice.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       skip_tests:
