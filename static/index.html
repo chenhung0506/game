@@ -7790,7 +7790,7 @@ function drawCastBars(p, hudTop, bs) {
   const bar = (y, left, whole, fillFromLeft, color, label) => {
     const u = Math.min(1, Math.max(0, left / whole)), w = 40, h = 5, x = -20, f = fillFromLeft ? 1 - u : u; // a cast fills as time goes, a channel empties
     ctx.fillStyle = '#000b'; ctx.fillRect(x - 1, y - 1, w + 2, h + 2);
-    ctx.fillStyle = color; ctx.fillRect(fillFromLeft ? x : x + w * (1 - f), y, w * f, h); // a cast fills from the left; a channel is used up from the left, leaving the right end
+    ctx.fillStyle = color; ctx.fillRect(x, y, w * f, h); // a cast fills from the left; a channel is used up from the right, its right end running back toward the left
     ctx.strokeStyle = '#fff9'; ctx.lineWidth = 1; ctx.strokeRect(x - 0.5, y - 0.5, w + 1, h + 1);
     ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'left'; ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = '#000c';
     const t = `${label} ${left.toFixed(1)}`; ctx.strokeText(t, x + w + 4, y + h); ctx.fillStyle = color; ctx.fillText(t, x + w + 4, y + h);
