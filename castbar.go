@@ -1,6 +1,7 @@
 package main
 
-// The cast bar and the channel bar the page draws over a character.
+// The cast bar and the channel bar the page draws over a character. (A channel is also a skill that holds the character for its own duration: Thunder, the Hug's
+// stars and sand, Sleep, Fly, the breaths, Bubble Beam, the Rock Tomb's wait, Roll, Shadow Sneak, Devour and the Comet Punch: the skill's own duration is the channel.)
 //
 // The cast bar (詠唱) is the gathering of a skill before it goes off (every skill's ring_duration, charge_time, charge_duration and the like): it fills from the
 // left. The channel bar (引導) is the time a character is held in place after a skill went off (Thousand Volt's, Giant Vines' and Glaciate's root_duration, a
@@ -10,7 +11,7 @@ package main
 
 const (
 	nCastBars = 18
-	nChanBars = 8
+	nChanBars = 20
 )
 
 // barTracks remembers, for each timer a bar can read, what it was last tick and what it was when it began.
@@ -34,7 +35,12 @@ func (p *Player) castTimers() (t [nCastBars]*float64) {
 // chanTimers lists the timers that hold p in place after the skill went off.
 func (g *Game) chanTimers(i int) (t [nChanBars]*float64) {
 	p := &g.P[i]
-	t = [nChanBars]*float64{&p.GlaRootT, nil, nil, &p.VineRecT, &p.TwistRecT, &p.RechargeT, &p.PunchRecover, nil}
+	t = [nChanBars]*float64{&p.GlaRootT, nil, nil, &p.VineRecT, &p.TwistRecT, &p.RechargeT, &p.PunchRecover, nil,
+		nil, &p.StarT, &p.SandT, &p.SleepT, &p.FlyT, &p.BreathT, &p.BubbleT, &p.RockWait, &p.GolRollT, &p.SneakT, &p.DevourT, &p.CometT}
+	if p.ThunderLeft > 0 { // Thunder: the wait for the next bolt and the bolts after it
+		p.thunderT = p.ThunderIn + float64(p.ThunderLeft-1)*g.cfg.Pikachu.Thunder.Interval
+		t[8] = &p.thunderT
+	}
 	if g.voltRooted(i) {
 		t[1] = &p.VoltRootT
 	}

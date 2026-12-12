@@ -527,7 +527,7 @@
       "max_height": 100,
       "follow_speed": 350,
       "terminal_time": 3, 
-      "ring_duration": 0.7,
+      "ring_duration": 0.8,
       "root_duration": 7.3,
       "head_radius": 40,
       "head_width": 50,
@@ -741,7 +741,7 @@
     "walk_speed": 155,
     "radius": 18,
     "shadow_sneak": {
-      "min_height": 0, "max_height": 60, "height": -10, "duration": 1.4, "cooldown": 10,
+      "min_height": 0, "max_height": 60, "height": -10, "duration": 1.8, "cooldown": 10,
       "shadow_speed_first_half": 480, "shadow_speed_second_half": 420, "shadow_radius": 140,
       "silence_duration": 1.6
     },
@@ -817,10 +817,10 @@
         "min_height": 0,
         "max_height": 80,
         "gravity_radius": 480,
-        "silence_radius": 125,
+        "silence_radius": 130,
         "gravity": 100,
-        "gravity_duration": 7,
-        "silence_duration": 7,
+        "gravity_duration": 8,
+        "silence_duration": 6,
         "cooldown": 12,
         "scale": 1
       }
@@ -892,13 +892,13 @@
     "whirlpool": {
       "min_height": 0,
       "max_height": 200,
-      "ring_duration": 0.8,
+      "ring_duration": 1,
       "distance": 350,
       "radius": 350,
-      "duration": 5,
+      "duration": 4,
       "gravity": 150,
       "interval": 0.5,
-      "damage": 3,
+      "damage": 5,
       "geyser_radius": 180,
       "geyser_damage": 25,
       "launch_height": 400,

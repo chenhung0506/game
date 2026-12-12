@@ -151,3 +151,38 @@ func TestRootDurationsAreChecked(t *testing.T) {
 		}
 	}
 }
+
+func TestSkillsThatRunForTheirOwnDurationAreChannels(t *testing.T) {
+	cfg := DefaultConfig()
+	for name, tc := range map[string]struct {
+		kind int
+		set  func(p *Player)
+		want float64
+	}{
+		"sleep":     {snorlax, func(p *Player) { p.SleepT = 3 }, 3},
+		"fly":       {charizard, func(p *Player) { p.FlyT = 2 }, 2},
+		"breath":    {charizard, func(p *Player) { p.BreathT = 1.5 }, 1.5},
+		"bubble":    {magikarp, func(p *Player) { p.BubbleT = 1.2 }, 1.2},
+		"rock tomb": {golem, func(p *Player) { p.RockWait = 0.8 }, 0.8},
+		"roll":      {golem, func(p *Player) { p.GolRollT = 2.5 }, 2.5},
+		"sneak":     {gengar, func(p *Player) { p.SneakT = 2 }, 2},
+		"devour":    {gengar, func(p *Player) { p.DevourT = 4 }, 4},
+		"comet":     {machamp, func(p *Player) { p.CometT = 1 }, 1},
+		"stars":     {eevee, func(p *Player) { p.StarT = 1.6 }, 1.6},
+		"sand":      {eevee, func(p *Player) { p.SandT = 1.1 }, 1.1},
+	} {
+		g := duel(cfg, tc.kind, snorlax)
+		tc.set(&g.P[0])
+		g.stepBars()
+		if p := g.P[0]; math.Abs(p.ChanD-tc.want) > 1e-9 || p.ChanT != tc.want || p.CastT != 0 {
+			t.Errorf("%s: channel %v of %v, cast %v, want a channel of %v", name, p.ChanT, p.ChanD, p.CastT, tc.want)
+		}
+	}
+	g := duel(cfg, pikachu, snorlax)
+	th := cfg.Pikachu.Thunder
+	g.P[0].ThunderLeft, g.P[0].ThunderIn = th.Strikes, th.Delay
+	g.stepBars()
+	if want := th.Delay + float64(th.Strikes-1)*th.Interval; math.Abs(g.P[0].ChanD-want) > 1e-9 {
+		t.Errorf("thunder: channel of %v, want %v (the delay and the gaps between the bolts)", g.P[0].ChanD, want)
+	}
+}

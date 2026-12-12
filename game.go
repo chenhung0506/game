@@ -113,6 +113,7 @@ type Player struct {
 	ChanT     float64 `json:"cht,omitempty"`
 	ChanD     float64 `json:"chd,omitempty"`
 	bars      barTracks
+	thunderT  float64 // Thunder: seconds to its last bolt, worked out for the channel bar
 	VoltRootT float64 `json:"-"`   // Thousand Volt: seconds Pikachu is still rooted after its bolts went out (root_duration)
 	GvRootT   float64 `json:"-"`   // Giant Vines: seconds Chikorita is still rooted after the head went out (root_duration)
 	GlaRootT  float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to root_duration
