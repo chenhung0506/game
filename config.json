@@ -1059,7 +1059,7 @@
       "damage": 15,
       "launch_height": 80,
       "launch_duration": 0.2,
-      "free_in_air": true,
+      "free_in_air": false,
       "cooldown": 6,
       "show_warning": true,
       "slide_text": "閃身步",
