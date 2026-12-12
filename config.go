@@ -528,6 +528,9 @@ type embraceCfg struct {
 	WaveCfg
 	FurSlow     float64 `json:"fur_slow"`
 	FurDuration float64 `json:"fur_duration"`
+	// SilenceDuration is how long a foe in the hug can start no skill (Player.SilentT), counted like fur_duration from the last moment it was in the hug. It is its own
+	// time, separate from the slow's. 0 = no silence.
+	SilenceDuration float64 `json:"silence_duration"`
 }
 
 // sandCfg is Sand-Attack (K, in place of Ram): Eevee turns its back on the nearest foe and paws the ground for count x interval seconds (rooted), and every `interval`
@@ -1863,7 +1866,7 @@ func (eg EeveeGmaxCfg) validate() error {
 		}
 	}
 	for name, v := range map[string]float64{"ring_duration": eg.RingDuration, "embrace.cooldown": em.Cooldown, "embrace.summon_duration": em.SummonDuration, "embrace.lift_height": em.LiftHeight,
-		"embrace.fur_duration": em.FurDuration, "embrace.damage": float64(em.Damage), "embrace.carry_damage": float64(em.CarryDamage), "embrace.landing_damage": float64(em.LandingDamage),
+		"embrace.fur_duration": em.FurDuration, "embrace.silence_duration": em.SilenceDuration, "embrace.damage": float64(em.Damage), "embrace.carry_damage": float64(em.CarryDamage), "embrace.landing_damage": float64(em.LandingDamage),
 		"stars.cooldown": st.Cooldown, "stars.knockback": st.Knockback, "stars.warning_radius": st.WarningRadius, "stars.interval": st.Interval, "stars.channeling_duration": st.ChannelingDuration, "sand.channeling_duration": eg.Sand.ChannelingDuration, "stars.damage": float64(st.Damage),
 		"sand.cooldown": eg.Sand.Cooldown, "sand.interval": eg.Sand.Interval, "sand.damage": float64(eg.Sand.Damage), "sand.knockback": eg.Sand.Knockback} {
 		if !(v >= 0) || math.IsInf(v, 0) {

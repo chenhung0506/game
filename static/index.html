@@ -706,6 +706,7 @@ function sendInput() {
     storm: k('j') || touch.storm, freeze: k('k') || touch.freeze,
     arrow: k('j') || touch.arrow, twister: k('k') || touch.twister,
     comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, pounce: k('j') || touch.pounce, ram: k('k') || touch.ram, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
+    pad: touch.rock, // the Rock Tomb's own button is held (a phone): it alone steers the ring and letting it go casts
     tail: touch.tail, tx: Math.round(cast.x * 100) / 100 || 0, ty: Math.round(cast.y * 100) / 100 || 0, // the tail and the vines are cast when the button is let go (see endAim), not while it is held
   });
   if (msg !== last && ws.readyState === 1) { ws.send(msg); last = msg; }

@@ -36,3 +36,20 @@ func TestRockTombRingFollowsTheSteerDirectionAndLetGoJumps(t *testing.T) {
 		t.Fatal("letting the button go did not send the Golem to the ring")
 	}
 }
+
+// On a phone (Input.Pad) the left stick has no say over the ring, and letting the button go casts even if it was never dragged.
+func TestRockTombOnAPhoneIgnoresTheLeftStickAndReleaseCasts(t *testing.T) {
+	g := gol(DefaultConfig(), snorlax)
+	g.P[0].X, g.P[0].Y = 1000, 500
+	g.P[0].In = Input{Rock: true, Pad: true, DX: 1, AimX: 1}
+	steps(g, 10)
+	p := g.P[0]
+	if p.RockPh != 1 || p.RockZX != 1000 {
+		t.Fatalf("phase %d ring x %v: the left stick must not move the ring or end the aiming", p.RockPh, p.RockZX)
+	}
+	g.P[0].In = Input{DX: 1, AimX: 1} // the button is let go while the left stick is still pushed
+	g.Step(dt)
+	if g.P[0].RockPh == 1 {
+		t.Fatal("letting the button go did not cast while the left stick was pushed")
+	}
+}

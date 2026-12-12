@@ -359,7 +359,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 
 	// ---- Rock Tomb: spin on the spot while the stick moves the ring, then jump to it as a ball; the landing hurts, throws up and raises stones ----
 	if in.Rock && rt.Enabled && idle && p.RockCD == 0 {
-		p.RockPh, p.RockT, p.RockCD, p.RockMoved = 1, rt.AimDuration, rt.Cooldown, false
+		p.RockPh, p.RockT, p.RockCD, p.RockMoved, p.RockPad = 1, rt.AimDuration, rt.Cooldown, false, in.Pad
 		p.RockZX, p.RockZY = p.X, p.Y
 	}
 	startJump := func() {
@@ -375,6 +375,12 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			return events, true
 		}
 		ux, uy, stick := steerDir(p, in)
+		if p.RockPad { // a phone: only the button's own drag steers, and letting the button go is the cast
+			ux, uy, stick = 0, 0, false
+			if n := math.Hypot(in.SteerX, in.SteerY); n > 1e-9 {
+				ux, uy, stick = in.SteerX/n, in.SteerY/n, true
+			}
+		}
 		if stick { // the skill's own button dragged, else the walk keys (8-way) or the stick's exact direction
 			p.RockMoved = true
 			zx, zy := p.RockZX+ux*rt.AimSpeed*dt, p.RockZY+uy*rt.AimSpeed*dt
@@ -383,7 +389,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			}
 			p.RockZX, p.RockZY = math.Min(math.Max(zx, 0), g.court.Length), math.Min(math.Max(zy, 0), g.court.Width)
 		}
-		if p.RockT -= dt; (!stick && p.RockMoved) || p.RockT < 1e-9 { // let go (or out of time): off it jumps, after jump_delay
+		if p.RockT -= dt; (p.RockPad && !in.Pad) || (!p.RockPad && !stick && p.RockMoved) || p.RockT < 1e-9 { // let go (or out of time): off it jumps, after jump_delay
 			if rt.JumpDelay > 0 {
 				p.RockWait = rt.JumpDelay
 			} else {

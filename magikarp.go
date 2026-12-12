@@ -250,6 +250,7 @@ func (g *Game) stepSurf(dt float64) {
 			em := g.cfg.Eevee.Gigantamax.Embrace
 			f.FurT = math.Max(f.FurT, em.FurDuration)
 			g.slow(f, em.FurDuration, em.FurSlow)
+			f.SilentT = math.Max(f.SilentT, em.SilenceDuration)
 		}
 		for f.SurfIn -= dt; f.SurfIn < 1e-9; f.SurfIn += wv.CarryInterval { // a loop so a tiny interval cannot lose ticks
 			g.hit(f, wv.CarryDamage)

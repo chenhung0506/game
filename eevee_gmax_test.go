@@ -226,3 +226,20 @@ func TestChannelingDurationZeroKeepsTheOldRootTimeAndNegativeIsRefused(t *testin
 		}
 	}
 }
+
+func TestHugSilencesTheFoeForItsOwnTimeApartFromTheSlow(t *testing.T) {
+	g := gmaxEev(120)
+	g.cfg.Eevee.Gigantamax.Embrace.FurDuration = 5
+	g.cfg.Eevee.Gigantamax.Embrace.SilenceDuration = 2
+	press(g, 0, Input{Skill: true, DX: 1})
+	for n := 0; n < 200 && !(g.P[1].FurT > 0); n++ {
+		g.Step(dt)
+	}
+	for n := 0; n < 600 && g.P[0].surfing(); n++ {
+		g.Step(dt)
+	}
+	g.Step(dt)
+	if s := g.P[1].SilentT; s < 1.8 || s > 2.01 || g.P[1].SlowT < 4.8 {
+		t.Fatalf("after the release silence %v (want about 2) slow %v (want about 5)", s, g.P[1].SlowT)
+	}
+}
