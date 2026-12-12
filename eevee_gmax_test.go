@@ -171,3 +171,58 @@ func TestHugWrapsTheFoeInFurAndSlowsItAfterItIsLetGo(t *testing.T) {
 		t.Fatalf("after the release fur %v slow %v, wanted about %v", g.P[1].FurT, g.P[1].SlowT, em.FurDuration)
 	}
 }
+
+func TestChannelingDurationFreesEeveeBeforeTheStarsAndSandAreDone(t *testing.T) {
+	for _, skill := range []string{"stars", "sand"} {
+		g := gmaxEev(300)
+		eg := &g.cfg.Eevee.Gigantamax
+		eg.Stars.Count, eg.Stars.Interval, eg.Stars.ChannelingDuration = 5, 1, 1
+		eg.Sand.Count, eg.Sand.Interval, eg.Sand.ChannelingDuration = 5, 1, 1
+		in := Input{Pounce: true}
+		timer := func() float64 { return g.P[0].StarT }
+		if skill == "sand" {
+			in, timer = Input{Ram: true}, func() float64 { return g.P[0].SandT }
+		}
+		press(g, 0, in)
+		if got := g.P[0].ChanD; got < 0.9 || got > 1.05 || timer() <= 0 {
+			t.Fatalf("%s: channel bar %v of %v, want the 1s channeling_duration", skill, g.P[0].ChanT, got)
+		}
+		g.P[0].In = Input{DX: 1}
+		x := g.P[0].X
+		steps(g, secs(0.5))
+		if g.P[0].X != x {
+			t.Fatalf("%s: walked inside channeling_duration", skill)
+		}
+		steps(g, secs(0.7))
+		if timer() != 0 || g.P[0].ChanT != 0 {
+			t.Fatalf("%s: still channeling at 1.2s", skill)
+		}
+		x = g.P[0].X
+		steps(g, 3)
+		if g.P[0].X == x {
+			t.Fatalf("%s: still rooted after channeling_duration", skill)
+		}
+		if len(g.Stars)+len(g.Sands) == 0 {
+			t.Fatalf("%s: the cast should still be going on after Eevee is free", skill)
+		}
+	}
+}
+
+func TestChannelingDurationZeroKeepsTheOldRootTimeAndNegativeIsRefused(t *testing.T) {
+	g := gmaxEev(300)
+	st := g.cfg.Eevee.Gigantamax.Stars
+	press(g, 0, Input{Pounce: true})
+	if want := float64(st.Count) * st.Interval; st.ChannelingDuration != 0 || want <= 0 || g.P[0].ChanD < want-0.1 {
+		t.Fatalf("channel %v, want count x interval %v", g.P[0].ChanD, want)
+	}
+	for _, f := range []func(*Config){
+		func(c *Config) { c.Eevee.Gigantamax.Stars.ChannelingDuration = -1 },
+		func(c *Config) { c.Eevee.Gigantamax.Sand.ChannelingDuration = -1 },
+	} {
+		c := DefaultConfig()
+		f(&c)
+		if c.validate() == nil {
+			t.Fatal("a negative channeling_duration should be refused")
+		}
+	}
+}

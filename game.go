@@ -114,9 +114,9 @@ type Player struct {
 	ChanD     float64 `json:"chd,omitempty"`
 	bars      barTracks
 	thunderT  float64 // Thunder: seconds to its last bolt, worked out for the channel bar
-	VoltRootT float64 `json:"-"`   // Thousand Volt: seconds Pikachu is still rooted after its bolts went out (root_duration)
-	GvRootT   float64 `json:"-"`   // Giant Vines: seconds Chikorita is still rooted after the head went out (root_duration)
-	GlaRootT  float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to root_duration
+	VoltRootT float64 `json:"-"`   // Thousand Volt: seconds Pikachu is still rooted after its bolts went out (channeling_duration)
+	GvRootT   float64 `json:"-"`   // Giant Vines: seconds Chikorita is still rooted after the head went out (channeling_duration)
+	GlaRootT  float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to channeling_duration
 	UltT      float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
 	// Brave Bird (Rowlet's ultimate): it is diving (rooted, out of the player's hands) at (BirdTX, BirdTY);
 	// Juggle is a body it threw up: Held in the air for JuggleT more seconds (-1 once they are over and it is coming down).

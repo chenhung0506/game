@@ -38,7 +38,10 @@ func (g *Game) stepEeveeGmax(i int, in Input, dt float64) ([]Event, bool) {
 		events = append(events, g.surf(i, math.Min(em.Speed*dt, p.SurfLeft))...)
 	}
 	if sd := gm.Sand; in.Ram && p.SandCD == 0 && p.SandT == 0 && p.StarT == 0 && !p.surfing() && !p.EvEmb && p.Z == 0 {
-		p.SandCD, p.SandT = sd.Cooldown, float64(sd.Count)*sd.Interval
+		p.SandCD, p.SandT = sd.Cooldown, sd.ChannelingDuration
+		if p.SandT == 0 {
+			p.SandT = float64(sd.Count) * sd.Interval
+		}
 		ux, uy := g.castDir(i, Input{}) // the foe, and the sand goes that way: behind Eevee, which has turned its back on it
 		for n := 0; n < sd.Count; n++ {
 			g.Sands = append(g.Sands, sandWave{Owner: i, X: p.X, Y: p.Y, DX: ux, DY: uy, Wait: float64(n) * sd.Interval})
@@ -52,7 +55,10 @@ func (g *Game) stepEeveeGmax(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	if st := gm.Stars; in.Pounce && p.StarCD == 0 && len(g.Stars) < maxStarCasts {
-		p.StarCD, p.StarT = st.Cooldown, float64(st.Count)*st.Interval
+		p.StarCD, p.StarT = st.Cooldown, st.ChannelingDuration
+		if p.StarT == 0 {
+			p.StarT = float64(st.Count) * st.Interval
+		}
 		g.Stars = append(g.Stars, starCast{Owner: i})
 	}
 	if p.StarT > 0 { // calling the stars down: it cannot move

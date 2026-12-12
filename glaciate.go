@@ -36,7 +36,7 @@ type glaciateCast struct {
 // icicles begin to come. It says whether Vulpix is rooted by the gathering.
 func (g *Game) stepGlaciateCast(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
 	p, gl := &g.P[i], g.cfg.Vulpix.Glaciate
-	if p.UltT == 0 && p.GlaRootT > 0 { // the gathering is over but Vulpix is still held for root_duration
+	if p.UltT == 0 && p.GlaRootT > 0 { // the gathering is over but Vulpix is still held for channeling_duration
 		if p.GlaRootT -= dt; p.GlaRootT < 1e-9 {
 			p.GlaRootT = 0
 		}
@@ -48,13 +48,13 @@ func (g *Game) stepGlaciateCast(i int, in Input, u Ultimate, dt float64) ([]Even
 		}
 		p.Charge = 0
 		if p.UltT = gl.RingDuration; p.UltT == 0 {
-			p.GlaRootT = gl.RootDuration
+			p.GlaRootT = gl.ChannelingDuration
 			return g.startGlaciate(i), p.GlaRootT > 0
 		}
 	}
 	if p.UltT -= dt; p.UltT < 1e-9 {
 		p.UltT = 0
-		p.GlaRootT = math.Max(0, gl.RootDuration-gl.RingDuration)
+		p.GlaRootT = math.Max(0, gl.ChannelingDuration-gl.RingDuration)
 		return g.startGlaciate(i), true // rooted through the tick it begins, free from the next
 	}
 	return nil, true

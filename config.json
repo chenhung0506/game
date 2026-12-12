@@ -103,7 +103,7 @@
       "bolt_colors": ["#facc15", "#ff8c1a", "#ff3e6c"],
       "tip_ball_scale": 1.2,
       "rooted_while_bolts": true,
-      "root_duration": 3,
+      "channeling_duration": 3.5,
       "explosion_damage": 4,
       "explosion_radius": 120
     }
@@ -113,8 +113,8 @@
     "gigantamax": {
       "ring_duration": 1.2, "hp_percent": 1.5, "walk_speed": 160, "radius": 100, "duration": 15,
       "embrace": {"min_height": 0, "max_height": 80, "cooldown": 8, "summon_duration": 0.5, "speed": 350, "distance": 1800, "width": 350, "damage": 15, "lift_height": 50, "carry_interval": 0.3, "carry_damage": 5, "landing_damage": 10, "fur_slow": 0.5, "fur_duration": 8},
-      "sand": {"min_height": 0, "max_height": 80, "cooldown": 5, "count": 5, "interval": 0.6, "angle": 70, "speed": 1200, "length": 700, "width": 120, "damage": 3, "knockback": 60},
-      "stars": {"min_height": 0, "max_height": 80, "cooldown": 7, "count": 5, "interval": 1, "fall_duration": 1.6, "radius": 170, "damage": 8, "knockback": 80, "warning_radius": 160, "scale": 1.7}
+      "sand": {"min_height": 0, "max_height": 80, "cooldown": 5, "count": 5, "interval": 0.6, "channeling_duration": 3, "angle": 70, "speed": 1200, "length": 700, "width": 120, "damage": 3, "knockback": 60},
+      "stars": {"min_height": 0, "max_height": 80, "cooldown": 7, "count": 5, "interval": 1, "channeling_duration": 4, "fall_duration": 1.6, "radius": 170, "damage": 8, "knockback": 80, "warning_radius": 160, "scale": 1.7}
     },
     "select_slot": 2,
     "hp_percent": 1,
@@ -238,7 +238,7 @@
       "min_height": 0,
       "max_height": 60,
       "ring_duration": 1.2,
-      "root_duration": 4,
+      "channeling_duration": 4,
       "duration": 5,
       "count": 40,
       "radius": 250,
@@ -528,7 +528,7 @@
       "follow_speed": 350,
       "terminal_time": 3, 
       "ring_duration": 0.8,
-      "root_duration": 7.3,
+      "channeling_duration": 6,
       "head_radius": 40,
       "head_width": 50,
       "worm_out_length": 80,

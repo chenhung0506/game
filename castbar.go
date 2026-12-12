@@ -4,7 +4,7 @@ package main
 // stars and sand, Sleep, Fly, the breaths, Bubble Beam, the Rock Tomb's wait, Roll, Shadow Sneak, Devour and the Comet Punch: the skill's own duration is the channel.)
 //
 // The cast bar (詠唱) is the gathering of a skill before it goes off (every skill's ring_duration, charge_time, charge_duration and the like): it fills from the
-// left. The channel bar (引導) is the time a character is held in place after a skill went off (Thousand Volt's, Giant Vines' and Glaciate's root_duration, a
+// left. The channel bar (引導) is the time a character is held in place after a skill went off (Thousand Volt's, Giant Vines' and Glaciate's channeling_duration, a
 // recharge_duration): it runs out from the right. Neither is a state of its own: each reads the timer the skill already counts down, and takes the whole of it from the
 // value the timer had when it began, so a skill that changes its own time (the Burst Punch's charge, cut by the combo punches) is drawn right, and a new skill with a
 // wind-up only has to be listed here.

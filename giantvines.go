@@ -27,9 +27,9 @@ func (g *Game) giantOut(i int) bool {
 	return false
 }
 
-// giantRooted is whether slot i is held in place by its Giant Vines: they are out and, if root_duration is set, that many seconds have not passed since the head went out.
+// giantRooted is whether slot i is held in place by its Giant Vines: they are out and, if channeling_duration is set, that many seconds have not passed since the head went out.
 func (g *Game) giantRooted(i int) bool {
-	return g.giantOut(i) && (g.cfg.Chikorita.GiantVines.RootDuration <= 0 || g.P[i].GvRootT > 0)
+	return g.giantOut(i) && (g.cfg.Chikorita.GiantVines.ChannelingDuration <= 0 || g.P[i].GvRootT > 0)
 }
 
 // slow slows p by the share k of its walking speed for at least d seconds (nothing happens for d <= 0). Slows do not add up: while it lasts
@@ -94,7 +94,7 @@ func (g *Game) sendGiantHead(i int) []Event {
 		dx, dy = unit(dx, dy)
 	}
 	gv := g.cfg.Chikorita.GiantVines
-	if p.GvRootT = gv.RootDuration; p.GvRootT == 0 { // no root_duration: the bar counts the longest the whole thing can take
+	if p.GvRootT = gv.ChannelingDuration; p.GvRootT == 0 { // no channeling_duration: the bar counts the longest the whole thing can take
 		p.GvRootT = gv.TerminalTime + gv.SpreadTime + float64(max(gv.Count-1, 0))*gv.Interval + gv.ChargeDuration + gv.SwingDuration
 	}
 	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime})

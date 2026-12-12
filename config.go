@@ -535,15 +535,17 @@ type embraceCfg struct {
 // at a height inside min_height..max_height takes `damage` once from each fan and is knocked back `knockback` along the fan.
 type sandCfg struct {
 	Reach
-	Cooldown  float64 `json:"cooldown"` // counted from the press
-	Count     int     `json:"count"`
-	Interval  float64 `json:"interval"`
-	Angle     float64 `json:"angle"`
-	Speed     float64 `json:"speed"`
-	Length    float64 `json:"length"`
-	Width     float64 `json:"width"`
-	Damage    int     `json:"damage"`
-	Knockback float64 `json:"knockback"`
+	Cooldown float64 `json:"cooldown"` // counted from the press
+	// ChannelingDuration is the seconds Eevee stays rooted from the press (the channel bar counts it down); the fans leave all the same. 0 = until the last fan has left (count x interval).
+	ChannelingDuration float64 `json:"channeling_duration"`
+	Count              int     `json:"count"`
+	Interval           float64 `json:"interval"`
+	Angle              float64 `json:"angle"`
+	Speed              float64 `json:"speed"`
+	Length             float64 `json:"length"`
+	Width              float64 `json:"width"`
+	Damage             int     `json:"damage"`
+	Knockback          float64 `json:"knockback"`
 }
 
 // starsCfg is the Swift Stars: `count` huge stars called down from the sky one every `interval` seconds, each on the foe nearest Eevee as it is when the star is called. A star
@@ -551,15 +553,17 @@ type sandCfg struct {
 // (plus their bodies, at a height inside min_height..max_height) take `damage`. `scale` only makes the picture bigger.
 type starsCfg struct {
 	Reach
-	Cooldown      float64 `json:"cooldown"` // counted from the press
-	Count         int     `json:"count"`
-	Interval      float64 `json:"interval"`
-	FallDuration  float64 `json:"fall_duration"`
-	Radius        float64 `json:"radius"`
-	Damage        int     `json:"damage"`
-	Knockback     float64 `json:"knockback"`      // how far a foe it hits is pushed away from where it lands
-	WarningRadius float64 `json:"warning_radius"` // the ring shown on the ground while it falls (0: as wide as `radius`); only the picture
-	Scale         float64 `json:"scale"`
+	Cooldown float64 `json:"cooldown"` // counted from the press
+	// ChannelingDuration is the seconds Eevee stays rooted from the press (the channel bar counts it down); the stars fall all the same. 0 = until the last star has been called (count x interval).
+	ChannelingDuration float64 `json:"channeling_duration"`
+	Count              int     `json:"count"`
+	Interval           float64 `json:"interval"`
+	FallDuration       float64 `json:"fall_duration"`
+	Radius             float64 `json:"radius"`
+	Damage             int     `json:"damage"`
+	Knockback          float64 `json:"knockback"`      // how far a foe it hits is pushed away from where it lands
+	WarningRadius      float64 `json:"warning_radius"` // the ring shown on the ground while it falls (0: as wide as `radius`); only the picture
+	Scale              float64 `json:"scale"`
 }
 
 // Config holds the tuning values. Distances are in game units and times are in seconds.
@@ -645,39 +649,39 @@ type Config struct {
 			Reach
 			// Once a bolt has flown out it chases the nearest foe; with hunt_hp above 0 it goes first for the nearest projectile of a foe that has at least that much HP (a big attack, like the Inferno's
 			// bird; not a standing pillar or stone) within hunt_range (0: anywhere), and only when there is none does it chase the foe.
-			HuntHP           int       `json:"hunt_hp"`
-			HuntRange        float64   `json:"hunt_range"`
-			RingDuration     float64   `json:"ring_duration"`
-			BallDuration     float64   `json:"ball_duration"`
-			BoltStart        float64   `json:"bolt_start"`
-			BoltCount        int       `json:"bolt_count"` // 0..20
-			BoltInterval     float64   `json:"bolt_interval"`
-			BoltOffsets      []float64 `json:"bolt_offsets"`
-			RingScale        float64   `json:"ring_scale"`
-			BallScale        float64   `json:"ball_scale"`
-			BoltColors       []string  `json:"bolt_colors"` // "#rrggbb": bolt n of a cast gets the (n mod how many there are)-th
-			SkyDark          float64   `json:"sky_dark"`    // 0..1: how dark the screen goes while a Thousand Volt is on (looks only; fades in and out)
-			FlashEvery       int       `json:"flash_every"` // the screen flashes white, clear, black, clear, each for this many frames, on each Thousand Volt explosion and Thunder strike; 0 = no flashing (looks only)
-			FlashAlpha       float64   `json:"flash_alpha"` // 0..1: how strong the flash is
-			RingRadius       float64   `json:"ring_radius"`
-			SpreadSpeed      float64   `json:"spread_speed"`
-			FollowSpeed      float64   `json:"follow_speed"`
-			ContactDamage    int       `json:"contact_damage"`
-			Count            int       `json:"count"`
-			Radius           float64   `json:"radius"`
-			RehitInterval    float64   `json:"rehit_interval"`
-			HP               int       `json:"hp"`
-			Mass             float64   `json:"mass"`
-			Knockback        float64   `json:"knockback"`
-			TerminalTime     float64   `json:"terminal_time"`
-			TipBallScale     float64   `json:"tip_ball_scale"`     // how big the ball of electricity a bolt is drawn as is, as a multiple of `radius` (looks only; 0: no ball drawn)
-			LinkWidth        float64   `json:"link_width"`         // how thick the line of lightning joining a bolt to its Pikachu is drawn (looks only)
-			JumpHeight       float64   `json:"jump_height"`        // how high Pikachu flips up while it gathers and stays until its bolts are done (it rises and comes down over ring_duration)
-			RootedWhileBolts bool      `json:"rooted_while_bolts"` // Pikachu cannot walk or dash from the cast until none of its bolts is left (gone or exploded)
-			RootDuration     float64   `json:"root_duration"`      // with rooted_while_bolts: at most this many seconds after the bolts go out it stays rooted (the channel bar counts it down); 0 = until the last bolt is gone (the bar then counts terminal_time)
-			HitsToExplode    int       `json:"hits_to_explode"`    // a bolt blows up at once on its Nth touch of a foe (0: never early)
-			ExplosionDamage  int       `json:"explosion_damage"`
-			ExplosionRadius  float64   `json:"explosion_radius"`
+			HuntHP             int       `json:"hunt_hp"`
+			HuntRange          float64   `json:"hunt_range"`
+			RingDuration       float64   `json:"ring_duration"`
+			BallDuration       float64   `json:"ball_duration"`
+			BoltStart          float64   `json:"bolt_start"`
+			BoltCount          int       `json:"bolt_count"` // 0..20
+			BoltInterval       float64   `json:"bolt_interval"`
+			BoltOffsets        []float64 `json:"bolt_offsets"`
+			RingScale          float64   `json:"ring_scale"`
+			BallScale          float64   `json:"ball_scale"`
+			BoltColors         []string  `json:"bolt_colors"` // "#rrggbb": bolt n of a cast gets the (n mod how many there are)-th
+			SkyDark            float64   `json:"sky_dark"`    // 0..1: how dark the screen goes while a Thousand Volt is on (looks only; fades in and out)
+			FlashEvery         int       `json:"flash_every"` // the screen flashes white, clear, black, clear, each for this many frames, on each Thousand Volt explosion and Thunder strike; 0 = no flashing (looks only)
+			FlashAlpha         float64   `json:"flash_alpha"` // 0..1: how strong the flash is
+			RingRadius         float64   `json:"ring_radius"`
+			SpreadSpeed        float64   `json:"spread_speed"`
+			FollowSpeed        float64   `json:"follow_speed"`
+			ContactDamage      int       `json:"contact_damage"`
+			Count              int       `json:"count"`
+			Radius             float64   `json:"radius"`
+			RehitInterval      float64   `json:"rehit_interval"`
+			HP                 int       `json:"hp"`
+			Mass               float64   `json:"mass"`
+			Knockback          float64   `json:"knockback"`
+			TerminalTime       float64   `json:"terminal_time"`
+			TipBallScale       float64   `json:"tip_ball_scale"`      // how big the ball of electricity a bolt is drawn as is, as a multiple of `radius` (looks only; 0: no ball drawn)
+			LinkWidth          float64   `json:"link_width"`          // how thick the line of lightning joining a bolt to its Pikachu is drawn (looks only)
+			JumpHeight         float64   `json:"jump_height"`         // how high Pikachu flips up while it gathers and stays until its bolts are done (it rises and comes down over ring_duration)
+			RootedWhileBolts   bool      `json:"rooted_while_bolts"`  // Pikachu cannot walk or dash from the cast until none of its bolts is left (gone or exploded)
+			ChannelingDuration float64   `json:"channeling_duration"` // with rooted_while_bolts: at most this many seconds after the bolts go out it stays rooted (the channel bar counts it down); 0 = until the last bolt is gone (the bar then counts terminal_time)
+			HitsToExplode      int       `json:"hits_to_explode"`     // a bolt blows up at once on its Nth touch of a foe (0: never early)
+			ExplosionDamage    int       `json:"explosion_damage"`
+			ExplosionRadius    float64   `json:"explosion_radius"`
 		} `json:"thousand_volt"`
 		Ultimate Ultimate `json:"ultimate"` // how fast the charge for Thousand Volt fills
 	} `json:"pikachu"`
@@ -809,32 +813,32 @@ type Config struct {
 		// big the head and the vines are drawn.
 		GiantVines struct {
 			Reach
-			FollowSpeed    float64 `json:"follow_speed"`
-			TerminalTime   float64 `json:"terminal_time"`
-			RingDuration   float64 `json:"ring_duration"` // seconds Chikorita stands rooted gathering (rings close in on it) before the head goes out; a stun, a freeze or a catch ends it (see ring_interrupt_loss); 0 = the head goes out at once
-			HeadRadius     float64 `json:"head_radius"`
-			HeadWidth      float64 `json:"head_width"`
-			WormOut        float64 `json:"worm_out_length"` // looks only: the head runs under the ground like a worm: it is out of the ground for this far...
-			WormIn         float64 `json:"worm_in_length"`  // ...then under it for this far, and so on (a stretch that came out stays until the skill is over)
-			Count          int     `json:"count"`           // 1..maxGiantVines
-			RingRadius     float64 `json:"ring_radius"`
-			SpreadTime     float64 `json:"spread_time"` // seconds the first vine takes to be spread out from where the head surfaced to its place on the ring (each later one takes `interval` longer, so they spread out slower and slower: it is also when each comes out)
-			Interval       float64 `json:"interval"`
-			ChargeDuration float64 `json:"charge_duration"`
-			SwingDuration  float64 `json:"swing_duration"`
-			RootDuration   float64 `json:"root_duration"` // seconds after the head goes out that Chikorita stays rooted (the channel bar counts it down); 0 = until the last vine has landed (the bar then counts the longest that can take)
-			TrunkLength    float64 `json:"trunk_length"`
-			TrunkWidth     float64 `json:"trunk_width"` // how wide it is where it comes out of the ground...
-			TipWidth       float64 `json:"tip_width"`   // ...and at its tip: what it hits is that root-shaped taper
-			TrunkScale     float64 `json:"trunk_scale"`
-			Damage         int     `json:"damage"`
-			SlowDuration   float64 `json:"slow_duration"`
-			Slow           float64 `json:"slow"`          // 0..1
-			StunHits       int     `json:"stun_hits"`     // a foe that has been hit by this many vines of one cast (and again every this many more) is stunned for stun_duration seconds; 0 = never
-			StunDuration   float64 `json:"stun_duration"` // 0 = no stun
-			RingScale      float64 `json:"ring_scale"`    // looks only: the size of the rings that close in on a vine as it stands up (the Thousand Volt's ring_duration look)
-			Linger         float64 `json:"linger"`
-			ShowWarning    bool    `json:"show_warning"` // false: the shape each vine will hit is not drawn on the ground (the rings, the vine rising and the hit are; the bot still reads where it will hit)
+			FollowSpeed        float64 `json:"follow_speed"`
+			TerminalTime       float64 `json:"terminal_time"`
+			RingDuration       float64 `json:"ring_duration"` // seconds Chikorita stands rooted gathering (rings close in on it) before the head goes out; a stun, a freeze or a catch ends it (see ring_interrupt_loss); 0 = the head goes out at once
+			HeadRadius         float64 `json:"head_radius"`
+			HeadWidth          float64 `json:"head_width"`
+			WormOut            float64 `json:"worm_out_length"` // looks only: the head runs under the ground like a worm: it is out of the ground for this far...
+			WormIn             float64 `json:"worm_in_length"`  // ...then under it for this far, and so on (a stretch that came out stays until the skill is over)
+			Count              int     `json:"count"`           // 1..maxGiantVines
+			RingRadius         float64 `json:"ring_radius"`
+			SpreadTime         float64 `json:"spread_time"` // seconds the first vine takes to be spread out from where the head surfaced to its place on the ring (each later one takes `interval` longer, so they spread out slower and slower: it is also when each comes out)
+			Interval           float64 `json:"interval"`
+			ChargeDuration     float64 `json:"charge_duration"`
+			SwingDuration      float64 `json:"swing_duration"`
+			ChannelingDuration float64 `json:"channeling_duration"` // seconds after the head goes out that Chikorita stays rooted (the channel bar counts it down); 0 = until the last vine has landed (the bar then counts the longest that can take)
+			TrunkLength        float64 `json:"trunk_length"`
+			TrunkWidth         float64 `json:"trunk_width"` // how wide it is where it comes out of the ground...
+			TipWidth           float64 `json:"tip_width"`   // ...and at its tip: what it hits is that root-shaped taper
+			TrunkScale         float64 `json:"trunk_scale"`
+			Damage             int     `json:"damage"`
+			SlowDuration       float64 `json:"slow_duration"`
+			Slow               float64 `json:"slow"`          // 0..1
+			StunHits           int     `json:"stun_hits"`     // a foe that has been hit by this many vines of one cast (and again every this many more) is stunned for stun_duration seconds; 0 = never
+			StunDuration       float64 `json:"stun_duration"` // 0 = no stun
+			RingScale          float64 `json:"ring_scale"`    // looks only: the size of the rings that close in on a vine as it stands up (the Thousand Volt's ring_duration look)
+			Linger             float64 `json:"linger"`
+			ShowWarning        bool    `json:"show_warning"` // false: the shape each vine will hit is not drawn on the ground (the rings, the vine rising and the hit are; the bot still reads where it will hit)
 		} `json:"giant_vines"`
 	} `json:"chikorita"`
 	Vulpix struct {
@@ -910,14 +914,14 @@ type Config struct {
 		// `duration` seconds. min_height/max_height are the heights a landing hurts and a standing icicle blocks.
 		Glaciate struct {
 			Reach
-			RingDuration float64 `json:"ring_duration"`
-			RootDuration float64 `json:"root_duration"` // seconds from the press until Vulpix may walk and use skills again (the gathering counts in it; at most ring_duration: freed when the gathering ends)
-			Duration     float64 `json:"duration"`
-			Count        int     `json:"count"`
-			Radius       float64 `json:"radius"`
-			Distance     float64 `json:"distance"`   // the furthest from Vulpix the middle of the circle may be (0: on Vulpix)
-			RingScale    float64 `json:"ring_scale"` // looks only: how big the gathering rings are drawn
-			Icicle       struct {
+			RingDuration       float64 `json:"ring_duration"`
+			ChannelingDuration float64 `json:"channeling_duration"` // seconds from the press until Vulpix may walk and use skills again (the gathering counts in it; at most ring_duration: freed when the gathering ends)
+			Duration           float64 `json:"duration"`
+			Count              int     `json:"count"`
+			Radius             float64 `json:"radius"`
+			Distance           float64 `json:"distance"`   // the furthest from Vulpix the middle of the circle may be (0: on Vulpix)
+			RingScale          float64 `json:"ring_scale"` // looks only: how big the gathering rings are drawn
+			Icicle             struct {
 				FallDuration float64 `json:"fall_duration"`
 				Damage       int     `json:"damage"`
 				DamageRadius float64 `json:"damage_radius"`
@@ -1494,7 +1498,7 @@ func DefaultConfig() Config {
 	gl := &c.Vulpix.Glaciate
 	gl.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance, gl.RingScale = 0.8, 4, 12, 300, 300, 1
-	gl.RootDuration = 4
+	gl.ChannelingDuration = 4
 	gl.Icicle.FallDuration, gl.Icicle.Damage, gl.Icicle.DamageRadius, gl.Icicle.Slow, gl.Icicle.SlowDuration = 0.8, 10, 100, 0.4, 2
 	gl.Icicle.HP, gl.Icicle.Radius, gl.Icicle.Scale, gl.Icicle.Duration = 30, 30, 1, 8
 	c.Vulpix.FreezeBeam.Interval = 0.5 // damage, freeze_hits and width stay 0: the beam only blocks and hurts when configured
@@ -1860,7 +1864,7 @@ func (eg EeveeGmaxCfg) validate() error {
 	}
 	for name, v := range map[string]float64{"ring_duration": eg.RingDuration, "embrace.cooldown": em.Cooldown, "embrace.summon_duration": em.SummonDuration, "embrace.lift_height": em.LiftHeight,
 		"embrace.fur_duration": em.FurDuration, "embrace.damage": float64(em.Damage), "embrace.carry_damage": float64(em.CarryDamage), "embrace.landing_damage": float64(em.LandingDamage),
-		"stars.cooldown": st.Cooldown, "stars.knockback": st.Knockback, "stars.warning_radius": st.WarningRadius, "stars.interval": st.Interval, "stars.damage": float64(st.Damage),
+		"stars.cooldown": st.Cooldown, "stars.knockback": st.Knockback, "stars.warning_radius": st.WarningRadius, "stars.interval": st.Interval, "stars.channeling_duration": st.ChannelingDuration, "sand.channeling_duration": eg.Sand.ChannelingDuration, "stars.damage": float64(st.Damage),
 		"sand.cooldown": eg.Sand.Cooldown, "sand.interval": eg.Sand.Interval, "sand.damage": float64(eg.Sand.Damage), "sand.knockback": eg.Sand.Knockback} {
 		if !(v >= 0) || math.IsInf(v, 0) {
 			return fmt.Errorf("%s must be 0 or more, got %v", name, v)
@@ -2047,7 +2051,7 @@ func (c Config) validateSkills() error {
 		{"golem.ultimate.max", c.Golem.Ultimate.Max, 0},
 		{"greninja.ultimate.max", c.Greninja.Ultimate.Max, 0},
 		{"snorlax.sleep.sleep_duration", c.Snorlax.Sleep.SleepDuration, 0},
-		{"vulpix.glaciate.root_duration", c.Vulpix.Glaciate.RootDuration, 0},
+		{"vulpix.glaciate.channeling_duration", c.Vulpix.Glaciate.ChannelingDuration, 0},
 		{"vulpix.glaciate.duration", c.Vulpix.Glaciate.Duration, 0},
 		{"vulpix.glaciate.radius", c.Vulpix.Glaciate.Radius, 0},
 		{"vulpix.glaciate.ring_scale", c.Vulpix.Glaciate.RingScale, 0},
@@ -2422,8 +2426,8 @@ func (c Config) validateSkills() error {
 		{"gengar.shadow_sneak.shadow_speed_first_half", c.Gengar.ShadowSneak.ShadowSpeedFirstHalf},
 		{"gengar.shadow_sneak.shadow_speed_second_half", c.Gengar.ShadowSneak.ShadowSpeedSecondHalf},
 		{"pikachu.thousand_volt.ring_duration", c.Pikachu.ThousandVolt.RingDuration},
-		{"pikachu.thousand_volt.root_duration", c.Pikachu.ThousandVolt.RootDuration},
-		{"chikorita.giant_vines.root_duration", c.Chikorita.GiantVines.RootDuration},
+		{"pikachu.thousand_volt.channeling_duration", c.Pikachu.ThousandVolt.ChannelingDuration},
+		{"chikorita.giant_vines.channeling_duration", c.Chikorita.GiantVines.ChannelingDuration},
 		{"pikachu.thousand_volt.ball_duration", c.Pikachu.ThousandVolt.BallDuration},
 		{"pikachu.thousand_volt.bolt_start", c.Pikachu.ThousandVolt.BoltStart},
 		{"pikachu.thousand_volt.bolt_interval", c.Pikachu.ThousandVolt.BoltInterval},

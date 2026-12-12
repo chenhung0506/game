@@ -267,22 +267,22 @@ func TestGlaciateWithoutAMeteorRadiusSendsNoMeteor(t *testing.T) {
 	}
 }
 
-func TestVulpixStaysHeldUntilRootDurationAfterTheGlaciateBeginsThenWalksFree(t *testing.T) {
+func TestVulpixStaysHeldUntilChannelingDurationAfterTheGlaciateBeginsThenWalksFree(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Vulpix.Glaciate.RingDuration = 0.5
-	cfg.Vulpix.Glaciate.RootDuration = 2
+	cfg.Vulpix.Glaciate.ChannelingDuration = 2
 	g := glaGame(cfg)
 	g.P[0].Charge = cfg.Vulpix.Ultimate.Max
 	gpress(g, Input{Ult: true})
 	g.P[0].In = Input{DX: 1}
 	x0 := g.P[0].X
-	steps(g, secs(1.8)) // 1.8s after the press: still inside root_duration
+	steps(g, secs(1.8)) // 1.8s after the press: still inside channeling_duration
 	if g.P[0].X != x0 {
-		t.Fatal("Vulpix walked before root_duration was over")
+		t.Fatal("Vulpix walked before channeling_duration was over")
 	}
 	steps(g, secs(0.6)) // 2.4s
 	if g.P[0].X == x0 {
-		t.Fatal("Vulpix is still held after root_duration")
+		t.Fatal("Vulpix is still held after channeling_duration")
 	}
 }
 

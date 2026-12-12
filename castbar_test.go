@@ -10,7 +10,7 @@ import (
 func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
 	cfg := DefaultConfig()
 	tv := &cfg.Pikachu.ThousandVolt
-	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.RootDuration = 0.6, 0.4, true, 1.5
+	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.ChannelingDuration = 0.6, 0.4, true, 1.5
 	g := duel(cfg, pikachu, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
 	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
@@ -28,15 +28,15 @@ func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
 	}
 	steps(g, secs(1)) // the gathering is over: the channel begins
 	if p.CastT != 0 || p.ChanT <= 0 || math.Abs(p.ChanD-1.5) > 1e-6 {
-		t.Fatalf("cast %v channel %v of %v, want no cast and a channel of root_duration", p.CastT, p.ChanT, p.ChanD)
+		t.Fatalf("cast %v channel %v of %v, want no cast and a channel of channeling_duration", p.CastT, p.ChanT, p.ChanD)
 	}
 	x := p.X
 	g.P[0].In = Input{DX: 1}
 	steps(g, secs(1))
 	if p.X != x {
-		t.Fatal("Pikachu walked inside root_duration")
+		t.Fatal("Pikachu walked inside channeling_duration")
 	}
-	steps(g, secs(0.7)) // 1.7s after the bolts went out: root_duration (1.5s) is over, though the bolts live 3s
+	steps(g, secs(0.7)) // 1.7s after the bolts went out: channeling_duration (1.5s) is over, though the bolts live 3s
 	if p.ChanT != 0 || !g.voltBoltsOut(0) {
 		t.Fatalf("channel %v, bolts out %v: want the bar gone with the bolts still flying", p.ChanT, g.voltBoltsOut(0))
 	}
@@ -44,14 +44,14 @@ func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
 		steps(g, 3)
 	}
 	if p.X == x {
-		t.Fatal("Pikachu is still rooted after root_duration")
+		t.Fatal("Pikachu is still rooted after channeling_duration")
 	}
 }
 
-func TestThousandVoltWithoutRootDurationIsRootedUntilTheBoltsAreGone(t *testing.T) {
+func TestThousandVoltWithoutChannelingDurationIsRootedUntilTheBoltsAreGone(t *testing.T) {
 	cfg := DefaultConfig()
 	tv := &cfg.Pikachu.ThousandVolt
-	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.RootDuration = 0.1, 0.1, true, 0
+	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.ChannelingDuration = 0.1, 0.1, true, 0
 	g := duel(cfg, pikachu, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
 	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
@@ -64,10 +64,10 @@ func TestThousandVoltWithoutRootDurationIsRootedUntilTheBoltsAreGone(t *testing.
 	}
 }
 
-func TestGiantVinesRootDurationFreesChikoritaWhileTheVinesStillFall(t *testing.T) {
+func TestGiantVinesChannelingDurationFreesChikoritaWhileTheVinesStillFall(t *testing.T) {
 	cfg := DefaultConfig()
 	gv := &cfg.Chikorita.GiantVines
-	gv.RingDuration, gv.RootDuration = 0.5, 1
+	gv.RingDuration, gv.ChannelingDuration = 0.5, 1
 	g := duel(cfg, chikorita, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
 	g.P[0].Charge = cfg.Chikorita.Ultimate.Max
@@ -80,7 +80,7 @@ func TestGiantVinesRootDurationFreesChikoritaWhileTheVinesStillFall(t *testing.T
 	steps(g, secs(0.6))
 	p := &g.P[0]
 	if p.ChanT <= 0 || math.Abs(p.ChanD-1) > 1e-6 || !g.giantRooted(0) {
-		t.Fatalf("channel %v of %v rooted %v, want a channel of root_duration", p.ChanT, p.ChanD, g.giantRooted(0))
+		t.Fatalf("channel %v of %v rooted %v, want a channel of channeling_duration", p.ChanT, p.ChanD, g.giantRooted(0))
 	}
 	steps(g, secs(1.1))
 	if !g.giantOut(0) || g.giantRooted(0) || p.ChanT != 0 {
@@ -90,13 +90,13 @@ func TestGiantVinesRootDurationFreesChikoritaWhileTheVinesStillFall(t *testing.T
 	g.P[0].In = Input{DX: 1}
 	steps(g, 3)
 	if p.X == x {
-		t.Fatal("Chikorita could not walk after root_duration")
+		t.Fatal("Chikorita could not walk after channeling_duration")
 	}
 }
 
 func TestGlaciateShowsItsGatheringAndItsRootTime(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Vulpix.Glaciate.RingDuration, cfg.Vulpix.Glaciate.RootDuration = 0.5, 2
+	cfg.Vulpix.Glaciate.RingDuration, cfg.Vulpix.Glaciate.ChannelingDuration = 0.5, 2
 	g := glaGame(cfg)
 	g.P[0].Charge = cfg.Vulpix.Ultimate.Max
 	gpress(g, Input{Ult: true})
@@ -106,11 +106,11 @@ func TestGlaciateShowsItsGatheringAndItsRootTime(t *testing.T) {
 	}
 	steps(g, secs(0.6))
 	if p.CastT != 0 || p.ChanT <= 0 || math.Abs(p.ChanD-1.5) > dt+1e-9 {
-		t.Fatalf("cast %v channel %v of %v, want the rest of root_duration (2 - 0.5)", p.CastT, p.ChanT, p.ChanD)
+		t.Fatalf("cast %v channel %v of %v, want the rest of channeling_duration (2 - 0.5)", p.CastT, p.ChanT, p.ChanD)
 	}
 	steps(g, secs(2))
 	if p.ChanT != 0 {
-		t.Fatalf("channel %v left after root_duration", p.ChanT)
+		t.Fatalf("channel %v left after channeling_duration", p.ChanT)
 	}
 }
 
@@ -139,15 +139,15 @@ func TestSnapshotCarriesTheBars(t *testing.T) {
 	}
 }
 
-func TestRootDurationsAreChecked(t *testing.T) {
+func TestChannelingDurationsAreChecked(t *testing.T) {
 	for name, f := range map[string]func(*Config){
-		"volt":  func(c *Config) { c.Pikachu.ThousandVolt.RootDuration = -1 },
-		"vines": func(c *Config) { c.Chikorita.GiantVines.RootDuration = -1 },
+		"volt":  func(c *Config) { c.Pikachu.ThousandVolt.ChannelingDuration = -1 },
+		"vines": func(c *Config) { c.Chikorita.GiantVines.ChannelingDuration = -1 },
 	} {
 		c := DefaultConfig()
 		f(&c)
 		if c.validate() == nil {
-			t.Errorf("%s: a negative root_duration should be refused", name)
+			t.Errorf("%s: a negative channeling_duration should be refused", name)
 		}
 	}
 }
