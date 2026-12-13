@@ -2225,14 +2225,16 @@ function artMagikarp(c, x, y, t, pose) {
     c.bezierCurveTo(-3, 10.5, 6, 11, 10, 8.5); c.bezierCurveTo(14, 6, 15, 0, 13.5, -4); c.quadraticCurveTo(13, -6, 12, -7); c.closePath(); // one smooth curve round the face, no kink by the mouth
   };
   c.lineCap = 'round'; // one barbel trails behind the body, the body covering where it leaves the mouth
-  c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(7, 9, -3 + wag * 3, 13 + wag * 2); c.stroke();
-  c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(7, 9, -3 + wag * 3, 13 + wag * 2); c.stroke();
+  c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(5, 11, -8 + wag * 3, 16 + wag * 2); c.stroke();
+  c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(5, 11, -8 + wag * 3, 16 + wag * 2); c.stroke();
   body(); c.fillStyle = R; c.fill();
   c.save(); body(); c.clip();
   c.strokeStyle = 'rgba(150,45,20,.4)'; c.lineWidth = 0.7; // the segmented scale lines
   for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
     c.beginPath(); c.arc(-8.5 + col * 4.4 + (row % 2) * 2.2, -6 + row * 4, 2.7, -1.15, 1.15); c.stroke(); // arcs bulging towards the head, like the official segment lines
   }
+  const sh = c.createLinearGradient(0, 3, 0, 11.5); sh.addColorStop(0, 'rgba(140,35,15,0)'); sh.addColorStop(1, 'rgba(140,35,15,.6)');
+  c.fillStyle = sh; c.fillRect(-14, 3, 30, 9); // a darker red shade along the lower edge of the body
   c.restore();
   body(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
   c.strokeStyle = RD; c.lineWidth = 0.9; c.lineCap = 'round'; // the gill curve behind the eye
@@ -2246,11 +2248,11 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
   c.lineCap = 'round'; // the long pale yellow barbels sweep back along its body, curving as they trail, and sway with the flop
-  for (const [sy, cx2, cy2, ex, ey] of [[5, 9, 13, 1, 18]]) { // the other barbel lies over the body
+  for (const [sy, cx2, cy2, ex, ey] of [[5, 8, 15, -2, 23]]) { // the other barbel lies over the body
     c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
     c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
   }
-  crown(-1, 0.7, 2); // the lower crown, over the barbels, 2 units up from before
+  crown(-1, 0.7, 5); // the lower crown, over the barbels, rooted at the body's lower edge
   ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
   ov(c, 8, -3.5, 3.5, 3.5, '#fff'); ov(c, 8.4, -3.4, 0.75, 0.75, '#1d1d1d', 0, null); // a big, blank eye, tiny pupil
   c.restore();
