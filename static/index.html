@@ -2264,7 +2264,7 @@ function artMagikarp(c, x, y, t, pose) {
   c.save(); c.translate(10, 2); c.rotate(Math.PI / 6); c.translate(-10, -2); // swung 30 degrees clockwise about where it sticks to the body
   for (const [col, w] of [[OUTLINE, 2.3], [PALE, 1.4]]) {
     c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(10, 2);
-    c.bezierCurveTo(6, 8, 2, 12, -2 + wag * 3, 13.5 + wag * 2); c.quadraticCurveTo(-5 + wag * 3, 14.5 + wag * 2, -8 + wag * 3, 11 + wag * 2); c.stroke();
+    c.bezierCurveTo(6, 7, 3, 10, -1 + wag * 3, 10.5 + wag * 2); c.quadraticCurveTo(-5 + wag * 3, 11 + wag * 2, -8 + wag * 3, 15 + wag * 2); c.stroke(); // bends up from the middle, then the tail end bends back down
   }
   c.restore();
   c.restore();
