@@ -707,7 +707,7 @@ function drawCards() {
     } else if (k === 5) { // Rowlet perches on its branch with folded wings, then flies up, hovers flapping, and settles back down
       const P = 9, u = t % P, ease = (x) => x < 0.5 ? 2 * x * x : 1 - 2 * (1 - x) * (1 - x);
       const f = u < 4 ? 0 : u < 4.8 ? ease((u - 4) / 0.8) : u < 8 ? 1 : 1 - ease((u - 8) / 0.8); // 4s perched, 0.8s up, hover, 0.8s back down
-      art(c, k, Math.sin(t * 1.7) * 3 * f, -f * 6, t, 0, f < 0.08 ? { ...IDLE, fold: true } : { ...IDLE, mv: 0.4 });
+      art(c, k, Math.sin(t * 1.7) * 3 * f, -f * 6, t, 0, u < 4 || u > 8.55 ? { ...IDLE, fold: true } : { ...IDLE, mv: 0.4 }); // wings fold for the last stretch of landing, so they never flicker open on touchdown
     } else art(c, k, 0, 0, t, k === 2 && Math.sin(t * 0.8) > 0.2 ? 1 : 0, IDLE); // Charizard now and then beats its wings hard
     c.restore();
     if (k === 3) meadow(c, cvs.width, t, false); // the front half of the meadow, over its feet
@@ -1895,7 +1895,7 @@ function artVulpix(c, x, y, t, pose) {
 // Rowlet (the grass owl): a round brown body with a white heart-shaped face, ear tufts, and a green leaf tied at the
 // neck like a bow. It never lands, so the wings beat all the time and the body bobs.
 function artRowlet(c, x, y, t, pose) {
-  const { dir, mv } = pose, flap = Math.sin(t * 19) * 0.55, bob = Math.sin(t * 5.5) * 1.4 - mv;
+  const { dir, mv } = pose, flap = Math.sin(t * 19) * 0.55, bob = pose.fold ? 0 : Math.sin(t * 5.5) * 1.4 - mv; // perched, it sits perfectly still
   const BR = '#e9c298', BD = '#c99a68', WING = '#e9c298', WL = '#f4f1ea', BEAK = '#e8b64c', G = '#1fae9b', GD = '#12806e', FOOT = '#e8873a';
   const feather = (side, k, col, line) => { // one big pointed feather pointing outwards, scaled by k
     c.save(); c.scale(side * k, k);
