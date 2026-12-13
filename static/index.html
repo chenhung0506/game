@@ -2216,8 +2216,8 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.stroke();
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
-  const crown = (flip, k = 1, dy = 0, col = PALE) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1, a little smaller)
-    c.save(); c.translate(0, dy); c.scale(k, flip * k); c.translate(-1, 0);
+  const crown = (flip, k = 1, dy = 0, col = PALE, dx = 0) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1, a little smaller)
+    c.save(); c.translate(dx, dy); c.scale(k, flip * k); c.translate(-1, 0);
     c.beginPath(); c.moveTo(-6, -8); c.lineTo(-8, -16); c.lineTo(-3, -12); c.lineTo(0, -18); c.lineTo(3, -12); c.lineTo(7, -15.5); c.lineTo(6, -8);
     c.quadraticCurveTo(0, -10, -6, -8); c.closePath();
     c.fillStyle = col; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke(); c.restore();
@@ -2259,11 +2259,11 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.stroke();
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
-  crown(-1, 0.7, 0); // lying down, the lower crown rides 4 units higher, tucked against the belly // the lower crown, over the barbels, rooted at the body's lower edge
+  crown(-1, 0.7, 0, PALE, 1.5); // the lower crown a little to the right // lying down, the lower crown rides 4 units higher, tucked against the belly // the lower crown, over the barbels, rooted at the body's lower edge
   ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
   ov(c, 8, -5.1, 3.5, 2.7, '#fff'); ov(c, 8.4, -5, 0.75, 0.58, '#1d1d1d', 0, null); // a big, blank eye flattened 15% vertically, tiny pupil
   c.lineCap = 'round'; // the nearer barbel on the very top layer, pressed to the body, its far end bending sharply back
-  c.save(); c.translate(10, 1.3); c.rotate(Math.PI / 6); c.translate(-10, -2); // the whole barbel a little higher // swung 30 degrees clockwise about where it sticks to the body
+  c.save(); c.translate(10, 1.3); c.rotate(Math.PI / 9); c.translate(-10, -2); // swung 20 degrees clockwise about where it sticks to the body, the whole barbel a little higher
   for (const [col, w] of [[OUTLINE, 2.3], [PALE, 1.4]]) {
     c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(10, 2);
     c.bezierCurveTo(6, 6, 1, 9.5, -3 + wag * 3, 7.5 + wag * 2); c.quadraticCurveTo(-6.5 + wag * 3, 8 + wag * 2, -9 + wag * 3, 16 + wag * 2); c.stroke(); // the up-bend carries further before the tail end turns down
