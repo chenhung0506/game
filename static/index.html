@@ -2189,57 +2189,64 @@ function ashSide(c, sw, pn) {
   c.beginPath(); c.moveTo(3.6, -13.4); c.bezierCurveTo(8, -12.6, 14, -12.4, 16, -13.8); c.lineTo(15.6, -13.2); c.bezierCurveTo(13, -11.8, 8, -12, 3.8, -12.6); c.closePath(); c.fillStyle = REDD; c.fill();
 }
 
-// Magikarp, drawn after the official art: a plump orange-red carp seen from the side (it faces the way it last
-// walked), with a yellow crown-shaped dorsal fin, a big yellow fan tail, yellow side fins, a cream belly, pink
-// round lips with long yellow barbels, and a big blank eye. It flops its tail all the time, harder as it moves.
+// Magikarp, drawn after the official pictures: a plump orange-red carp seen from the side (it faces the way it
+// last walked), lying on the ground. White tail and side fins (the tail edged top and bottom with body-coloured
+// lines), pale yellow crown fins on its back and under its belly, pink lips parted in a tall oval, long pale
+// yellow barbels hanging from its mouth, and a big blank eye with a tiny pupil. It flops its tail all the time,
+// harder as it moves.
 function artMagikarp(c, x, y, t, pose) {
   const { dir, mv } = pose, wag = Math.sin(t * (7 + 9 * mv)) * (0.28 + 0.2 * mv), bob = Math.sin(t * 4) * 1.2 - mv;
-  const R = '#e8542e', RD = '#b9361f', CREAM = '#f7e5b4', GOLD = '#f3c640', GOLDD = '#d99a1f';
+  const R = '#e8542e', RD = '#b9361f', PALE = '#f7e07a', WHITE = '#fdfdf8';
   c.save(); c.translate(x, y + bob);
   if (dir === 2) c.scale(-1, 1);
-  c.save(); c.translate(-10, 0); c.rotate(wag); // the tail: a big yellow fan, forked, hinged at the body
-  c.beginPath(); c.moveTo(2, -2.5);
-  c.bezierCurveTo(-4, -7, -9, -11, -13, -12); c.bezierCurveTo(-11, -7, -10.5, -3.5, -11, 0);
-  c.bezierCurveTo(-10.5, 3.5, -11, 7, -13, 12); c.bezierCurveTo(-9, 11, -4, 7, 2, 2.5); c.closePath();
-  c.fillStyle = GOLD; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
-  c.strokeStyle = GOLDD; c.lineWidth = 0.8; // the fan's rays
-  for (const ey of [-8, -4, 0, 4, 8]) { c.beginPath(); c.moveTo(0, ey * 0.25); c.quadraticCurveTo(-6, ey * 0.7, -11.5, ey); c.stroke(); }
+  c.save(); c.translate(-9, 0); c.rotate(wag); // the tail: a big white fan, hinged at the body
+  const tail = () => {
+    c.beginPath(); c.moveTo(2, -3);
+    c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.bezierCurveTo(-12, -7, -11.5, -3.5, -12, 0);
+    c.bezierCurveTo(-11.5, 3.5, -12, 7, -14, 13); c.bezierCurveTo(-9, 12, -4, 8, 2, 3); c.closePath();
+  };
+  tail(); c.fillStyle = WHITE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
+  c.strokeStyle = 'rgba(120,130,150,.55)'; c.lineWidth = 0.7; // faint rays in the white membrane
+  for (const ey of [-7, 0, 7]) { c.beginPath(); c.moveTo(0, ey * 0.3); c.quadraticCurveTo(-6, ey * 0.75, -12.5, ey); c.stroke(); }
+  c.strokeStyle = R; c.lineWidth = 1.7; c.lineCap = 'round'; // body-coloured lines along the tail's top and bottom edges, as in the official art
+  c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.stroke();
+  c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
-  c.beginPath(); // the crown fin on its back: three yellow points
-  c.moveTo(-7, -7); c.lineTo(-9, -15); c.lineTo(-3.5, -11.5); c.lineTo(-1, -17.5); c.lineTo(2.5, -11.5); c.lineTo(7, -15); c.lineTo(6.5, -7);
-  c.quadraticCurveTo(0, -9.5, -7, -7); c.closePath();
-  c.fillStyle = GOLD; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
-  const body = () => { // a plump carp: round head at the right, narrow where the tail joins
-    c.beginPath(); c.moveTo(13, -5.5);
-    c.bezierCurveTo(8, -10, -2, -10.5, -8, -6.5); c.bezierCurveTo(-11.5, -4, -11.5, 2, -8, 5.5);
-    c.bezierCurveTo(-3, 10, 6, 11, 10.5, 7.5); c.bezierCurveTo(14, 4.5, 14.5, -1.5, 13, -5.5); c.closePath();
+  const crown = (flip) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1)
+    c.save(); c.scale(1, flip); c.translate(-1, 0);
+    c.beginPath(); c.moveTo(-6, -8); c.lineTo(-8, -16); c.lineTo(-3, -12); c.lineTo(0, -18); c.lineTo(3, -12); c.lineTo(7, -15.5); c.lineTo(6, -8);
+    c.quadraticCurveTo(0, -10, -6, -8); c.closePath();
+    c.fillStyle = PALE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke(); c.restore();
+  };
+  crown(1); crown(-1);
+  const body = () => { // a plump carp, belly flattened where it lies: round head at the right, narrow where the tail joins
+    c.beginPath(); c.moveTo(13, -6);
+    c.bezierCurveTo(8, -10.5, -2, -11, -8, -7); c.bezierCurveTo(-11.5, -4, -11.5, 3, -8, 7);
+    c.bezierCurveTo(-3, 10.5, 7, 11, 11, 8); c.bezierCurveTo(14.5, 5, 14.5, -2, 13, -6); c.closePath();
   };
   body(); c.fillStyle = R; c.fill();
   c.save(); body(); c.clip();
-  ov(c, 2, 8, 11, 5.5, CREAM, 0, null); // the cream belly
-  c.strokeStyle = 'rgba(150,45,20,.45)'; c.lineWidth = 0.7; // rows of scales
+  c.strokeStyle = 'rgba(150,45,20,.4)'; c.lineWidth = 0.7; // the segmented scale lines
   for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
-    c.beginPath(); c.arc(-7 + col * 4.4 + (row % 2) * 2.2, -6.5 + row * 3.6, 2.5, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+    c.beginPath(); c.arc(-7 + col * 4.4 + (row % 2) * 2.2, -7 + row * 4, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
   }
   c.restore();
   body(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
   c.strokeStyle = RD; c.lineWidth = 0.9; c.lineCap = 'round'; // the gill curve behind the eye
-  c.beginPath(); c.arc(4.5, 0.5, 6.5, -0.9, 0.9); c.stroke();
-  c.save(); c.translate(-3, 8.5); c.rotate(0.5 + wag * 0.6); // a small yellow fin under the belly
-  poly(c, [[0, 0], [-5, 4.5], [-1, 5.5], [2.5, 2]], GOLD); c.restore();
-  c.save(); c.translate(1.5, 3); c.rotate(-0.35 - wag * 0.8); // the side fin, flapping with the tail
-  c.beginPath(); c.moveTo(0, -2); c.bezierCurveTo(-6, -1, -8.5, 2, -8, 5.5); c.bezierCurveTo(-4, 6, -0.5, 4, 1.5, 1); c.closePath();
-  c.fillStyle = GOLD; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
-  c.strokeStyle = GOLDD; c.lineWidth = 0.7;
-  for (const ey of [0.5, 2.5, 4.5]) { c.beginPath(); c.moveTo(0.5, 0); c.quadraticCurveTo(-4, ey * 0.6, -7.5, ey); c.stroke(); }
+  c.beginPath(); c.arc(4, 0.5, 7, -0.95, 0.95); c.stroke();
+  c.save(); c.translate(3, 1); c.rotate(-0.15 - wag * 0.7); // the white side fin, a broad triangle pointing back and down, flapping with the tail
+  c.beginPath(); c.moveTo(2, -3.5); c.bezierCurveTo(-3, -3, -8, 0, -11, 5); c.bezierCurveTo(-6, 5.5, -1, 4.5, 2.5, 2); c.closePath();
+  c.fillStyle = WHITE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
+  c.strokeStyle = 'rgba(120,130,150,.55)'; c.lineWidth = 0.7;
+  for (const ey of [0.5, 2.5, 4.2]) { c.beginPath(); c.moveTo(1.5, -1); c.quadraticCurveTo(-4, ey * 0.5, -10, ey); c.stroke(); }
   c.restore();
-  c.lineCap = 'round'; // the long yellow barbels from the corners of its mouth, swaying with the flop
-  for (const [cy, ey] of [[-3, -7], [8, 13]]) {
-    c.strokeStyle = OUTLINE; c.lineWidth = 2.4; c.beginPath(); c.moveTo(13, 2.5); c.quadraticCurveTo(19, cy, 21 + wag * 3, ey + wag * 4); c.stroke();
-    c.strokeStyle = GOLD; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, 2.5); c.quadraticCurveTo(19, cy, 21 + wag * 3, ey + wag * 4); c.stroke();
+  c.lineCap = 'round'; // the long pale yellow barbels, hanging down from its mouth and swaying with the flop
+  for (const [sx, ex] of [[12.5, 10], [13.5, 16]]) {
+    c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(sx, 4.5); c.quadraticCurveTo(sx + 1, 11, ex + wag * 3, 17 + wag * 2); c.stroke();
+    c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(sx, 4.5); c.quadraticCurveTo(sx + 1, 11, ex + wag * 3, 17 + wag * 2); c.stroke();
   }
-  ov(c, 13.2, 2.5, 2.7, 2.7, '#f2a0a0'); ov(c, 13.6, 2.5, 1.3, 1.3, '#8a3a2e', 0, null); // pink round lips, mouth agape
-  ov(c, 8, -3.5, 3.6, 3.6, '#fff'); ov(c, 8.7, -3.3, 1.7, 1.7, '#1d1d1d', 0, null); ov(c, 9.2, -4.1, 0.6, 0.6, '#fff', 0, null); // a big, blank eye
+  ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
+  ov(c, 8, -3.5, 3.5, 3.5, '#fff'); ov(c, 8.4, -3.4, 0.75, 0.75, '#1d1d1d', 0, null); // a big, blank eye, tiny pupil
   c.restore();
 }
 
