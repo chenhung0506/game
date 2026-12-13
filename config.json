@@ -353,7 +353,7 @@
     }
   },
   "snorlax": {
-    "select_slot": 5,
+    "select_slot": 7,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "sleep": { "ring_duration": 0.5, "sleep_duration": 10, "delay": 1, "health_hp": 200 },
     "hp_percent": 1.2,
@@ -392,7 +392,7 @@
     }
   },
   "charizard": {
-    "select_slot": 6,
+    "select_slot": 8,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
     "hp_percent": 1.1,
     "walk_speed": 130,
@@ -475,7 +475,7 @@
     }
   },
   "chikorita": {
-    "select_slot": 7,
+    "select_slot": 5,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.1,
     "walk_speed": 140,
@@ -827,7 +827,7 @@
     }
   },
   "magikarp": {
-    "select_slot": 8,
+    "select_slot": 6,
     "hp_percent": 1.20,
     "walk_speed": 95,
     "radius": 10,
