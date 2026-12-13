@@ -538,7 +538,7 @@ document.getElementById('repick').onclick = () => send({ repick: true });
 document.getElementById('exitdummy').onclick = () => { const q = new URLSearchParams(location.search); q.set('play', 'computer'); location.search = q.toString(); }; // practice has no end: leave for the computer's room, whose lobby has the other ways to play
 // The cards show the real art, moving: the same drawing the arena uses.
 function meadow(c, w, t, back) { // Chikorita's meadow, in card coordinates: the back half of the oval is drawn before Chikorita so grass grows behind it, the front half after, over its feet. Blades push up from the middle outwards, flowers open among them, pollen drifts up; then it all settles back and sprouts again
-  const cx = w / 2, ground = 164, P = 10, u = t % P; // ground: where its feet stand on the card. One cycle is 10 seconds in the ratio 3:4:3 — 3 with no meadow, 4 growing, 3 fully grown
+  const cx = w / 2, ground = 164, P = 10, u = t % P; // ground: where its feet stand on the card. One cycle is 10 seconds in the ratio 2:5:3 — 2 with no meadow, 5 growing, 3 fully grown
   const clamp01 = (v) => Math.min(1, Math.max(0, v)), ease = (v) => 1 - (1 - v) ** 3, fade = u > P - 0.4 ? clamp01((P - u) / 0.4) : 1; // a quick settle at the very end of the grown stretch, before the bare stretch
   const hash = (n, m) => ((n * m) % 100) / 100; // a fixed scatter, the same every frame
   c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
@@ -551,7 +551,7 @@ function meadow(c, w, t, back) { // Chikorita's meadow, in card coordinates: the
   blades.sort((p, q) => p.baseY - q.baseY); // back blades first, front ones over them
   for (const { n, dx, dy, rr, baseY, depth } of blades) { if ((dy < 0) !== back) continue; // the top half of the oval grows behind Chikorita, the bottom half in front of its feet // short grass: nearer blades stand lower on the card and a little taller, and every blade sways in the same breeze
     const tall = (7 + hash(n, 71) * 7) * (0.9 + depth * 0.25); // the back of the oval stands nearly as tall as the front, or its top edge disappears
-    const g = ease(clamp01((u - 3 - rr * 2.6 - hash(n, 29) * 0.4) / 0.9)); if (g <= 0) continue; // nothing before second 3, then it sprouts from the middle of the oval outwards, all up by second 7
+    const g = ease(clamp01((u - 2 - rr * 3.4 - hash(n, 29) * 0.5) / 1)); if (g <= 0) continue; // nothing before second 2, then it sprouts from the middle of the oval outwards, all up by second 7
     const sway = Math.sin(t * 1.9 + dx * 0.055 + n) * 1.6, lean = (hash(n, 83) * 2 - 1) * 4 + sway, tipX = cx + dx + lean * g, tipY = baseY - tall * g;
     c.globalAlpha = fade * (0.78 + depth * 0.22); c.strokeStyle = GREENS[n % GREENS.length]; c.lineWidth = 1.5 + depth;
     c.beginPath(); c.moveTo(cx + dx, baseY); c.quadraticCurveTo(cx + dx + lean * 0.25, baseY - tall * g * 0.6, tipX, tipY); c.stroke();
@@ -565,7 +565,7 @@ function meadow(c, w, t, back) { // Chikorita's meadow, in card coordinates: the
   for (let n = 0; n < 15; n++) { // the flowers: a stem grows first, then the petals open round a yellow middle
     const dx = -91 + n * 13 + (hash(n, 41) * 2 - 1) * 3, hy = 35 * Math.sqrt(Math.max(0, 1 - (dx / 102) ** 2)), baseY = ground + 1 + (n % 2 ? hy * 0.8 : -hy * 0.75), tall = 12 + hash(n, 67) * 10; // spaced evenly across the oval, alternating between its back row (behind Chikorita) and its front row, on shorter stems
     if ((baseY < ground + 1) !== back) continue; // flowers rooted in the back half peek out from behind it too
-    const g = ease(clamp01((u - 3.6 - Math.abs(dx) / 102 * 1.4 - hash(n, 31) * 0.4) / 0.9)); if (g <= 0) continue; // flowers follow the grass, open by second 7
+    const g = ease(clamp01((u - 2.7 - Math.abs(dx) / 102 * 1.8 - hash(n, 31) * 0.5) / 1)); if (g <= 0) continue; // flowers follow the grass, open by second 7
     const sway = Math.sin(t * 1.9 + dx * 0.055 + n * 2) * 2.6, headX = cx + dx + sway * g, headY = baseY - tall * g;
     c.globalAlpha = fade; c.strokeStyle = '#3c8f3a'; c.lineWidth = 1.8;
     c.beginPath(); c.moveTo(cx + dx, baseY); c.quadraticCurveTo(cx + dx + sway * 0.2, baseY - tall * g * 0.6, headX, headY); c.stroke();
@@ -577,7 +577,7 @@ function meadow(c, w, t, back) { // Chikorita's meadow, in card coordinates: the
   }
   for (let n = 0; !back && n < 18; n++) { // pollen and tiny seeds drifting up off the meadow, catching the light
     const ph = (t * 0.07 + hash(n, 43)) % 1, x = cx + (hash(n, 61) * 2 - 1) * 98 + Math.sin(t * 1.3 + n * 2.1) * 7, y = ground - 4 - ph * 78;
-    c.globalAlpha = fade * clamp01((u - 3) / 2) * Math.sin(Math.PI * ph) * 0.75; // pollen only once the meadow is on its way up c.fillStyle = n % 3 ? '#fff3b0' : '#d9f7b8';
+    c.globalAlpha = fade * clamp01((u - 2) / 2.5) * Math.sin(Math.PI * ph) * 0.75; // pollen only once the meadow is on its way up c.fillStyle = n % 3 ? '#fff3b0' : '#d9f7b8';
     c.beginPath(); c.arc(x, y, 1 + hash(n, 79) * 1.4, 0, 7); c.fill();
   }
   c.restore();
@@ -631,7 +631,7 @@ function drawCards() {
       c.save(); c.translate(0, ground); c.scale(1, 0.3); c.fillStyle = `rgba(0,0,0,${0.28 - 0.14 * f})`; c.beginPath(); c.arc(0, 0, 11 - 3 * f, 0, 7); c.fill(); c.restore(); // its shadow on the ground, smaller and fainter while it is up
       art(c, k, 0, -f * H, t, 0, f > 0.02 && f < 0.98 ? { ...IDLE, mv: 0.6 } : IDLE); // it flaps harder while it is moving
     } else if (k === 3) { // Chikorita stands on a little meadow: a soft patch of ground under its feet (the grass and flowers themselves are drawn over its feet, below)
-      c.save(); c.translate(0, 20); c.scale(1, 0.34); c.globalAlpha = Math.min(1, Math.max(0.3, (t % 10 - 1.5) / 1.5)); // the oval glows faintly while bare, brightens as the meadow is about to sprout
+      c.save(); c.translate(0, 20); c.scale(1, 0.34); c.globalAlpha = Math.min(1, Math.max(0.3, (t % 10 - 0.5) / 1.5)); // the oval glows faintly while bare, brightens as the meadow is about to sprout
       const g = c.createRadialGradient(0, 0, 4, 0, 0, 42.5); g.addColorStop(0, 'rgba(105,190,80,.38)'); g.addColorStop(0.65, 'rgba(80,165,65,.22)'); g.addColorStop(1, 'rgba(70,150,60,0)');
       c.fillStyle = g; c.beginPath(); c.arc(0, 0, 42.5, 0, 7); c.fill();
       c.restore();
@@ -2189,23 +2189,57 @@ function ashSide(c, sw, pn) {
   c.beginPath(); c.moveTo(3.6, -13.4); c.bezierCurveTo(8, -12.6, 14, -12.4, 16, -13.8); c.lineTo(15.6, -13.2); c.bezierCurveTo(13, -11.8, 8, -12, 3.8, -12.6); c.closePath(); c.fillStyle = REDD; c.fill();
 }
 
-// Magikarp: an orange-red fish with a cream belly, long whiskers and big dull eyes, seen from the side (it faces the
-// way it last walked). It flops its tail all the time, harder as it moves.
+// Magikarp, drawn after the official art: a plump orange-red carp seen from the side (it faces the way it last
+// walked), with a yellow crown-shaped dorsal fin, a big yellow fan tail, yellow side fins, a cream belly, pink
+// round lips with long yellow barbels, and a big blank eye. It flops its tail all the time, harder as it moves.
 function artMagikarp(c, x, y, t, pose) {
   const { dir, mv } = pose, wag = Math.sin(t * (7 + 9 * mv)) * (0.28 + 0.2 * mv), bob = Math.sin(t * 4) * 1.2 - mv;
-  const R = '#ee5a36', RD = '#b9361f', CREAM = '#f7e5b4', GOLD = '#f3c640';
+  const R = '#e8542e', RD = '#b9361f', CREAM = '#f7e5b4', GOLD = '#f3c640', GOLDD = '#d99a1f';
   c.save(); c.translate(x, y + bob);
   if (dir === 2) c.scale(-1, 1);
-  c.save(); c.translate(-11, 0); c.rotate(wag); // the tail fin, hinged at the body
-  poly(c, [[2, 0], [-9, -9], [-5, 0], [-9, 9]], RD); c.restore();
-  poly(c, [[-5, -7], [-2, -15], [2, -8], [5, -14], [8, -6]], RD); // the back fin
-  ov(c, 0, 0, 12.5, 9.2, R);
-  ov(c, 1.5, 3.8, 9.5, 4.6, CREAM, 0, null);
-  c.save(); c.translate(-1, 2); c.rotate(-0.4 - wag); poly(c, [[0, 0], [-6, 3], [-3, 7], [1, 3]], RD); c.restore(); // a side fin
-  ov(c, 11, 1.8, 3, 2.2, CREAM); // the lips
-  c.strokeStyle = GOLD; c.lineWidth = 1.2; c.lineCap = 'round'; // the whiskers
-  for (const sgn of [-1, 1]) { c.beginPath(); c.moveTo(11.5, 1.5); c.quadraticCurveTo(17, 1.5 + sgn * 4, 20 + wag * 4, 1.5 + sgn * (8 + wag * 5)); c.stroke(); }
-  ov(c, 6, -2.8, 3.2, 3.4, '#fff'); ov(c, 6.6, -2.6, 1.5, 1.8, '#1d1d1d', 0, null); // a big, blank eye
+  c.save(); c.translate(-10, 0); c.rotate(wag); // the tail: a big yellow fan, forked, hinged at the body
+  c.beginPath(); c.moveTo(2, -2.5);
+  c.bezierCurveTo(-4, -7, -9, -11, -13, -12); c.bezierCurveTo(-11, -7, -10.5, -3.5, -11, 0);
+  c.bezierCurveTo(-10.5, 3.5, -11, 7, -13, 12); c.bezierCurveTo(-9, 11, -4, 7, 2, 2.5); c.closePath();
+  c.fillStyle = GOLD; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
+  c.strokeStyle = GOLDD; c.lineWidth = 0.8; // the fan's rays
+  for (const ey of [-8, -4, 0, 4, 8]) { c.beginPath(); c.moveTo(0, ey * 0.25); c.quadraticCurveTo(-6, ey * 0.7, -11.5, ey); c.stroke(); }
+  c.restore();
+  c.beginPath(); // the crown fin on its back: three yellow points
+  c.moveTo(-7, -7); c.lineTo(-9, -15); c.lineTo(-3.5, -11.5); c.lineTo(-1, -17.5); c.lineTo(2.5, -11.5); c.lineTo(7, -15); c.lineTo(6.5, -7);
+  c.quadraticCurveTo(0, -9.5, -7, -7); c.closePath();
+  c.fillStyle = GOLD; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
+  const body = () => { // a plump carp: round head at the right, narrow where the tail joins
+    c.beginPath(); c.moveTo(13, -5.5);
+    c.bezierCurveTo(8, -10, -2, -10.5, -8, -6.5); c.bezierCurveTo(-11.5, -4, -11.5, 2, -8, 5.5);
+    c.bezierCurveTo(-3, 10, 6, 11, 10.5, 7.5); c.bezierCurveTo(14, 4.5, 14.5, -1.5, 13, -5.5); c.closePath();
+  };
+  body(); c.fillStyle = R; c.fill();
+  c.save(); body(); c.clip();
+  ov(c, 2, 8, 11, 5.5, CREAM, 0, null); // the cream belly
+  c.strokeStyle = 'rgba(150,45,20,.45)'; c.lineWidth = 0.7; // rows of scales
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
+    c.beginPath(); c.arc(-7 + col * 4.4 + (row % 2) * 2.2, -6.5 + row * 3.6, 2.5, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  }
+  c.restore();
+  body(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
+  c.strokeStyle = RD; c.lineWidth = 0.9; c.lineCap = 'round'; // the gill curve behind the eye
+  c.beginPath(); c.arc(4.5, 0.5, 6.5, -0.9, 0.9); c.stroke();
+  c.save(); c.translate(-3, 8.5); c.rotate(0.5 + wag * 0.6); // a small yellow fin under the belly
+  poly(c, [[0, 0], [-5, 4.5], [-1, 5.5], [2.5, 2]], GOLD); c.restore();
+  c.save(); c.translate(1.5, 3); c.rotate(-0.35 - wag * 0.8); // the side fin, flapping with the tail
+  c.beginPath(); c.moveTo(0, -2); c.bezierCurveTo(-6, -1, -8.5, 2, -8, 5.5); c.bezierCurveTo(-4, 6, -0.5, 4, 1.5, 1); c.closePath();
+  c.fillStyle = GOLD; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke();
+  c.strokeStyle = GOLDD; c.lineWidth = 0.7;
+  for (const ey of [0.5, 2.5, 4.5]) { c.beginPath(); c.moveTo(0.5, 0); c.quadraticCurveTo(-4, ey * 0.6, -7.5, ey); c.stroke(); }
+  c.restore();
+  c.lineCap = 'round'; // the long yellow barbels from the corners of its mouth, swaying with the flop
+  for (const [cy, ey] of [[-3, -7], [8, 13]]) {
+    c.strokeStyle = OUTLINE; c.lineWidth = 2.4; c.beginPath(); c.moveTo(13, 2.5); c.quadraticCurveTo(19, cy, 21 + wag * 3, ey + wag * 4); c.stroke();
+    c.strokeStyle = GOLD; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, 2.5); c.quadraticCurveTo(19, cy, 21 + wag * 3, ey + wag * 4); c.stroke();
+  }
+  ov(c, 13.2, 2.5, 2.7, 2.7, '#f2a0a0'); ov(c, 13.6, 2.5, 1.3, 1.3, '#8a3a2e', 0, null); // pink round lips, mouth agape
+  ov(c, 8, -3.5, 3.6, 3.6, '#fff'); ov(c, 8.7, -3.3, 1.7, 1.7, '#1d1d1d', 0, null); ov(c, 9.2, -4.1, 0.6, 0.6, '#fff', 0, null); // a big, blank eye
   c.restore();
 }
 
