@@ -2240,6 +2240,8 @@ function artMagikarp(c, x, y, t, pose) {
   }
   const sh = c.createLinearGradient(0, 3, 0, 11.5); sh.addColorStop(0, 'rgba(140,35,15,0)'); sh.addColorStop(1, 'rgba(110,22,8,.95)');
   c.fillStyle = sh; c.fillRect(-14, 3, 30, 9); // a darker red shade along the lower edge of the body
+  const sh2 = c.createRadialGradient(12, 10, 1, 12, 10, 10); sh2.addColorStop(0, 'rgba(110,22,8,.9)'); sh2.addColorStop(1, 'rgba(110,22,8,0)');
+  c.fillStyle = sh2; c.fillRect(0, -2, 17, 14); // and the deep red reaches right up to the mouth
   c.restore();
   body(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
   c.strokeStyle = RD; c.lineWidth = 0.9; c.lineCap = 'round'; // the gill curve behind the eye
@@ -2252,14 +2254,14 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.stroke();
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
-  c.lineCap = 'round'; // the long pale yellow barbels sweep back along its body, curving as they trail, and sway with the flop
-  for (const [sy, cx2, cy2, ex, ey] of [[2, 3.5, 8.5, -5.5, 12.5]]) { // the nearer barbel, shifted left and up, pressed flat against the body as it lies
-    c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(10, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
-    c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(10, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
-  }
   crown(-1, 0.7, 0); // lying down, the lower crown rides 4 units higher, tucked against the belly // the lower crown, over the barbels, rooted at the body's lower edge
   ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
   ov(c, 8, -4.5, 3.5, 3.5, '#fff'); ov(c, 8.4, -4.4, 0.75, 0.75, '#1d1d1d', 0, null); // the eye 1 unit higher // a big, blank eye, tiny pupil
+  c.lineCap = 'round'; // the nearer barbel on the very top layer, pressed to the body, its far end bending sharply back
+  for (const [col, w] of [[OUTLINE, 2.3], [PALE, 1.4]]) {
+    c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(10, 2);
+    c.bezierCurveTo(6, 8, 2, 12, -2 + wag * 3, 13.5 + wag * 2); c.quadraticCurveTo(-5 + wag * 3, 14.5 + wag * 2, -8 + wag * 3, 11 + wag * 2); c.stroke();
+  }
   c.restore();
 }
 
