@@ -2218,11 +2218,11 @@ function artMagikarp(c, x, y, t, pose) {
     c.quadraticCurveTo(0, -10, -6, -8); c.closePath();
     c.fillStyle = PALE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke(); c.restore();
   };
-  crown(1); crown(-1, 0.7, 4); // the lower crown sits 4 units further down
+  crown(1); // the lower crown is drawn later, over the barbels
   const body = () => { // a plump carp, belly flattened where it lies: round head at the right, narrow where the tail joins
-    c.beginPath(); c.moveTo(13, -6);
-    c.bezierCurveTo(8, -10.5, -2, -11, -8, -7); c.bezierCurveTo(-11.5, -4, -11.5, 3, -8, 7);
-    c.bezierCurveTo(-3, 10.5, 7, 11, 11, 8); c.bezierCurveTo(14.5, 5, 14.5, -2, 13, -6); c.closePath();
+    c.beginPath(); c.moveTo(12, -7);
+    c.bezierCurveTo(7, -11, -2, -11, -8, -7); c.bezierCurveTo(-11.5, -4, -11.5, 3, -8, 7);
+    c.bezierCurveTo(-3, 10.5, 6, 11, 10, 8.5); c.bezierCurveTo(14, 6, 15, 0, 13.5, -4); c.quadraticCurveTo(13, -6, 12, -7); c.closePath(); // one smooth curve round the face, no kink by the mouth
   };
   c.lineCap = 'round'; // one barbel trails behind the body, the body covering where it leaves the mouth
   c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(7, 9, -3 + wag * 3, 13 + wag * 2); c.stroke();
@@ -2250,6 +2250,7 @@ function artMagikarp(c, x, y, t, pose) {
     c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
     c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
   }
+  crown(-1, 0.7, 2); // the lower crown, over the barbels, 2 units up from before
   ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
   ov(c, 8, -3.5, 3.5, 3.5, '#fff'); ov(c, 8.4, -3.4, 0.75, 0.75, '#1d1d1d', 0, null); // a big, blank eye, tiny pupil
   c.restore();
