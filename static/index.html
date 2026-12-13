@@ -2229,8 +2229,10 @@ function artMagikarp(c, x, y, t, pose) {
     c.bezierCurveTo(-3, 10.5, 6, 11, 10, 8.5); c.bezierCurveTo(14, 6, 15, 0, 13.5, -4); c.quadraticCurveTo(13, -6, 12, -7); c.closePath(); // one smooth curve round the face, no kink by the mouth
   };
   c.lineCap = 'round'; // one barbel trails behind the body, the body covering where it leaves the mouth
-  c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(3, 12, -11 + wag * 3, 18 + wag * 2); c.stroke();
-  c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(3, 12, -11 + wag * 3, 18 + wag * 2); c.stroke(); // as long as the upper barbel
+  for (const [col, w] of [[OUTLINE, 2.3], [PALE, 1.4]]) { // as long as the upper barbel, with the same two bends: up from the middle, then down at the end
+    c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(13, 3.5);
+    c.bezierCurveTo(8, 9, 4, 13.5, 0 + wag * 3, 12.5 + wag * 2); c.quadraticCurveTo(-5 + wag * 3, 12 + wag * 2, -11 + wag * 3, 19 + wag * 2); c.stroke();
+  }
   c.save(); c.translate(0, 10.5); c.scale(1, 0.24); // the soft contact shadow where the belly presses the ground
   const cs = c.createRadialGradient(0, 0, 2, 0, 0, 17); cs.addColorStop(0, 'rgba(0,0,0,.4)'); cs.addColorStop(0.7, 'rgba(0,0,0,.22)'); cs.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = cs; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); c.restore();
