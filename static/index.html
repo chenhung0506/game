@@ -2228,7 +2228,11 @@ function artMagikarp(c, x, y, t, pose) {
   c.lineCap = 'round'; // one barbel trails behind the body, the body covering where it leaves the mouth
   c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(5, 11, -8 + wag * 3, 16 + wag * 2); c.stroke();
   c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, 3.5); c.quadraticCurveTo(5, 11, -8 + wag * 3, 16 + wag * 2); c.stroke();
-  body(); c.fillStyle = R; c.fill();
+  c.save(); c.translate(0, 10.5); c.scale(1, 0.24); // the soft contact shadow where the belly presses the ground
+  const cs = c.createRadialGradient(0, 0, 2, 0, 0, 17); cs.addColorStop(0, 'rgba(0,0,0,.4)'); cs.addColorStop(0.7, 'rgba(0,0,0,.22)'); cs.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = cs; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); c.restore();
+  const bg = c.createLinearGradient(0, -11, 0, 11); bg.addColorStop(0, '#f26c3d'); bg.addColorStop(0.55, R); bg.addColorStop(1, '#cf4220');
+  body(); c.fillStyle = bg; c.fill(); // light from above, deepening towards the ground
   c.save(); body(); c.clip();
   c.strokeStyle = 'rgba(150,45,20,.4)'; c.lineWidth = 0.7; // the segmented scale lines
   for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
@@ -2249,11 +2253,11 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
   c.lineCap = 'round'; // the long pale yellow barbels sweep back along its body, curving as they trail, and sway with the flop
-  for (const [sy, cx2, cy2, ex, ey] of [[5, 8, 15, -2, 23]]) { // the other barbel lies over the body
+  for (const [sy, cx2, cy2, ex, ey] of [[5, 7, 12, -2, 16]]) { // the nearer barbel is pressed flat against the body as it lies
     c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(13, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
     c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(13, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
   }
-  crown(-1, 0.7, 4); // the lower crown, over the barbels, rooted at the body's lower edge
+  crown(-1, 0.7, 0); // lying down, the lower crown rides 4 units higher, tucked against the belly // the lower crown, over the barbels, rooted at the body's lower edge
   ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
   ov(c, 8, -3.5, 3.5, 3.5, '#fff'); ov(c, 8.4, -3.4, 0.75, 0.75, '#1d1d1d', 0, null); // a big, blank eye, tiny pupil
   c.restore();
