@@ -2212,13 +2212,13 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.stroke();
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
-  const crown = (flip, k = 1) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1, a little smaller)
-    c.save(); c.scale(k, flip * k); c.translate(-1, 0);
+  const crown = (flip, k = 1, dy = 0) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1, a little smaller)
+    c.save(); c.translate(0, dy); c.scale(k, flip * k); c.translate(-1, 0);
     c.beginPath(); c.moveTo(-6, -8); c.lineTo(-8, -16); c.lineTo(-3, -12); c.lineTo(0, -18); c.lineTo(3, -12); c.lineTo(7, -15.5); c.lineTo(6, -8);
     c.quadraticCurveTo(0, -10, -6, -8); c.closePath();
     c.fillStyle = PALE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke(); c.restore();
   };
-  crown(1); crown(-1, 0.7);
+  crown(1); crown(-1, 0.7, 4); // the lower crown sits 4 units further down
   const body = () => { // a plump carp, belly flattened where it lies: round head at the right, narrow where the tail joins
     c.beginPath(); c.moveTo(13, -6);
     c.bezierCurveTo(8, -10.5, -2, -11, -8, -7); c.bezierCurveTo(-11.5, -4, -11.5, 3, -8, 7);
@@ -2237,7 +2237,7 @@ function artMagikarp(c, x, y, t, pose) {
   body(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
   c.strokeStyle = RD; c.lineWidth = 0.9; c.lineCap = 'round'; // the gill curve behind the eye
   c.beginPath(); c.arc(4, 0.5, 7, -0.95, 0.95); c.stroke();
-  c.save(); c.translate(4, 1); c.rotate(-0.1 - wag * 0.7); c.scale(0.6, 0.6); // the side fin is the tail's shape at 0.6 size: a white trapezoid fan, orange-edged, flapping with the tail
+  c.save(); c.translate(4, 1); c.rotate(0.16 - wag * 0.7); c.scale(0.6, 0.6); // turned 15 degrees clockwise from before // the side fin is the tail's shape at 0.6 size: a white trapezoid fan, orange-edged, flapping with the tail
   tail(); c.fillStyle = WHITE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 1.3; c.lineJoin = 'round'; c.stroke();
   c.strokeStyle = 'rgba(120,130,150,.55)'; c.lineWidth = 1.1;
   for (const ey of [-7, 0, 7]) { c.beginPath(); c.moveTo(0, ey * 0.3); c.quadraticCurveTo(-6, ey * 0.75, -12.5, ey); c.stroke(); }
