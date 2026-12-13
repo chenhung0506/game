@@ -2199,6 +2199,7 @@ function artMagikarp(c, x, y, t, pose) {
   const R = '#e8542e', RD = '#b9361f', PALE = '#f7e07a', WHITE = '#fdfdf8';
   c.save(); c.translate(x, y + bob);
   if (dir === 2) c.scale(-1, 1);
+  c.translate(0, 2.5); c.rotate(-0.1); c.scale(1.05, 0.86); // lying on its belly: flattened a little, head tipped up, settled onto the ground
   c.save(); c.translate(-9, 0); c.rotate(wag); // the tail: a big white fan, hinged at the body
   const tail = () => {
     c.beginPath(); c.moveTo(2, -3);
