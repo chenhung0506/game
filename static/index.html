@@ -2213,13 +2213,13 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, -3); c.bezierCurveTo(-4, -8, -9, -12, -14, -13); c.stroke();
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
-  const crown = (flip, k = 1, dy = 0) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1, a little smaller)
+  const crown = (flip, k = 1, dy = 0, col = PALE) => { // a pale yellow crown fin, three points, on the back (flip 1) or under the belly (flip -1, a little smaller)
     c.save(); c.translate(0, dy); c.scale(k, flip * k); c.translate(-1, 0);
     c.beginPath(); c.moveTo(-6, -8); c.lineTo(-8, -16); c.lineTo(-3, -12); c.lineTo(0, -18); c.lineTo(3, -12); c.lineTo(7, -15.5); c.lineTo(6, -8);
     c.quadraticCurveTo(0, -10, -6, -8); c.closePath();
-    c.fillStyle = PALE; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke(); c.restore();
+    c.fillStyle = col; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.lineJoin = 'round'; c.stroke(); c.restore();
   };
-  crown(1); // the lower crown is drawn later, over the barbels
+  crown(1, 1, 0, '#e8c33a'); // the upper crown a deeper gold; the lower crown is drawn later, over the barbels
   const body = () => { // a plump carp, belly flattened where it lies: round head at the right, narrow where the tail joins
     c.beginPath(); c.moveTo(12, -7);
     c.bezierCurveTo(7, -11, -2, -11, -8, -7); c.bezierCurveTo(-11.5, -4, -11.5, 3, -8, 7);
@@ -2231,14 +2231,14 @@ function artMagikarp(c, x, y, t, pose) {
   c.save(); c.translate(0, 10.5); c.scale(1, 0.24); // the soft contact shadow where the belly presses the ground
   const cs = c.createRadialGradient(0, 0, 2, 0, 0, 17); cs.addColorStop(0, 'rgba(0,0,0,.4)'); cs.addColorStop(0.7, 'rgba(0,0,0,.22)'); cs.addColorStop(1, 'rgba(0,0,0,0)');
   c.fillStyle = cs; c.beginPath(); c.arc(0, 0, 17, 0, 7); c.fill(); c.restore();
-  const bg = c.createLinearGradient(0, -11, 0, 11); bg.addColorStop(0, '#f26c3d'); bg.addColorStop(0.55, R); bg.addColorStop(1, '#b93a1c');
+  const bg = c.createLinearGradient(0, -11, 0, 11); bg.addColorStop(0, '#f26c3d'); bg.addColorStop(0.55, R); bg.addColorStop(1, '#a83218');
   body(); c.fillStyle = bg; c.fill(); // light from above, deepening towards the ground
   c.save(); body(); c.clip();
   c.strokeStyle = 'rgba(150,45,20,.4)'; c.lineWidth = 0.7; // the segmented scale lines
   for (let row = 0; row < 4; row++) for (let col = 0; col < 5; col++) {
     c.beginPath(); c.arc(-8.5 + col * 4.4 + (row % 2) * 2.2, -6 + row * 4, 2.7, -1.15, 1.15); c.stroke(); // arcs bulging towards the head, like the official segment lines
   }
-  const sh = c.createLinearGradient(0, 3, 0, 11.5); sh.addColorStop(0, 'rgba(140,35,15,0)'); sh.addColorStop(1, 'rgba(125,28,10,.85)');
+  const sh = c.createLinearGradient(0, 3, 0, 11.5); sh.addColorStop(0, 'rgba(140,35,15,0)'); sh.addColorStop(1, 'rgba(110,22,8,.95)');
   c.fillStyle = sh; c.fillRect(-14, 3, 30, 9); // a darker red shade along the lower edge of the body
   c.restore();
   body(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
@@ -2253,9 +2253,9 @@ function artMagikarp(c, x, y, t, pose) {
   c.beginPath(); c.moveTo(2, 3); c.bezierCurveTo(-4, 8, -9, 12, -14, 13); c.stroke();
   c.restore();
   c.lineCap = 'round'; // the long pale yellow barbels sweep back along its body, curving as they trail, and sway with the flop
-  for (const [sy, cx2, cy2, ex, ey] of [[3.5, 5, 10, -4, 14]]) { // the nearer barbel, shifted left and up, pressed flat against the body as it lies
-    c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(11.5, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
-    c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(11.5, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
+  for (const [sy, cx2, cy2, ex, ey] of [[2, 3.5, 8.5, -5.5, 12.5]]) { // the nearer barbel, shifted left and up, pressed flat against the body as it lies
+    c.strokeStyle = OUTLINE; c.lineWidth = 2.3; c.beginPath(); c.moveTo(10, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
+    c.strokeStyle = PALE; c.lineWidth = 1.4; c.beginPath(); c.moveTo(10, sy); c.quadraticCurveTo(cx2, cy2, ex + wag * 3, ey + wag * 2); c.stroke();
   }
   crown(-1, 0.7, 0); // lying down, the lower crown rides 4 units higher, tucked against the belly // the lower crown, over the barbels, rooted at the body's lower edge
   ov(c, 14, 1, 2.3, 3.8, '#f28bb4'); ov(c, 14.3, 1, 1.1, 2.4, '#8a3a4e', 0, null); // pink lips parted in a tall oval
