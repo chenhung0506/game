@@ -45,7 +45,8 @@
       "tail_step_distance": 260,
       "tail_damage": 5,
       "tail_duration": 0.5,
-      "tail_length": 1.8
+      "tail_length": 1.8,
+      "tail_jump_height": 60
     },
     "thunder": {
       "min_height": 0,
