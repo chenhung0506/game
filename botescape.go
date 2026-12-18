@@ -28,7 +28,7 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 	bc := g.brawler(c.me)
 	switch p.Kind {
 	case pikachu:
-		if p.DashT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.BallT == 0 && p.ThunderLeft == 0 {
+		if p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.BallT == 0 && p.ThunderLeft == 0 {
 			in.Skill = true
 			return in, true
 		}

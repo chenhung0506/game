@@ -609,6 +609,13 @@ type Config struct {
 			Damage           int     `json:"damage"`
 			Mass             float64 `json:"mass"`
 			Scale            float64 `json:"scale"` // how big the ball of lightning Pikachu is wrapped in is drawn, as a multiple of `radius`; looks only
+			// After each dash ends Pikachu steps toward the nearest foe and slaps it with its (steel) tail:
+			// it moves `tail_step_distance` over `tail_duration` seconds (so one whole attack lasts
+			// `duration` + `tail_duration`), and a foe the tail reaches (within `radius` + its body, in the
+			// same height band) takes `tail_damage` once. `tail_duration` 0 turns the tail slap off.
+			TailStepDistance float64 `json:"tail_step_distance"` // how far the step toward the foe carries Pikachu
+			TailDamage       int     `json:"tail_damage"`        // damage of the tail slap, once per dash
+			TailDuration     float64 `json:"tail_duration"`      // seconds the step-and-slap takes after the dash; the whole attack is duration + tail_duration
 		} `json:"volt_tackle"`
 		// Thunder: every bolt also takes `damage` off every projectile (fire balls, stones, pillars...) of the other player inside `radius`.
 		Thunder struct {
@@ -1326,6 +1333,9 @@ func DefaultConfig() Config {
 	c.Pikachu.VoltTackle.Damage = 5
 	c.Pikachu.VoltTackle.Mass = 60
 	c.Pikachu.VoltTackle.Scale = 1
+	c.Pikachu.VoltTackle.TailStepDistance = 60
+	c.Pikachu.VoltTackle.TailDamage = 5
+	c.Pikachu.VoltTackle.TailDuration = 0.35
 	c.Pikachu.Thunder.Reach = anyHeight
 	c.Pikachu.ElectroBall.Reach = groundReach
 	c.Snorlax.Jump.Reach = groundReach
@@ -2242,6 +2252,9 @@ func (c Config) validateSkills() error {
 		{"pikachu.volt_tackle.cooldown", c.Pikachu.VoltTackle.Cooldown},
 		{"pikachu.volt_tackle.paralyze_duration", c.Pikachu.VoltTackle.ParalyzeDuration},
 		{"pikachu.volt_tackle.damage", float64(c.Pikachu.VoltTackle.Damage)},
+		{"pikachu.volt_tackle.tail_step_distance", c.Pikachu.VoltTackle.TailStepDistance},
+		{"pikachu.volt_tackle.tail_damage", float64(c.Pikachu.VoltTackle.TailDamage)},
+		{"pikachu.volt_tackle.tail_duration", c.Pikachu.VoltTackle.TailDuration},
 		{"pikachu.volt_tackle.mass", c.Pikachu.VoltTackle.Mass},
 		{"charizard.seismic_toss.mass", c.Charizard.SeismicToss.Mass},
 		{"pikachu.thunder.interval", c.Pikachu.Thunder.Interval},

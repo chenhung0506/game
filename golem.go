@@ -12,7 +12,8 @@ import (
 // min_height..max_height) takes `damage` and is pushed `knockback` along the roll, once for each roll. A wall bounces it.
 // Rock Slide (J, aimed like the Shadow Ball): a boulder is lobbed `speed` x `duration` out at most, flies `duration` seconds in an arc `height`
 // high and where it comes down hurts what is within `slam_radius` of it for `damage`, once, and sends `shard_count` shards out that do not come
-// back (`shard_spread_speed` fast, `shard_spread_distance` far, `shard_radius` wide, `shard_damage` between them for a foe, once). `ball_scale`
+// back (`shard_spread_speed` fast, `shard_spread_distance` far, `shard_radius` wide, `shard_damage` between them for a foe, once). A foe the
+// boulder itself hits is stunned `stun_duration` seconds (0: no stun); the shards never stun. `ball_scale`
 // only makes the drawn boulder bigger.
 // Rock Tomb (K): a jump of `height` over `duration` seconds, steered in the air; the landing raises `count` stones in a ring `ring_radius` out.
 type golemCfg struct {
@@ -36,6 +37,7 @@ type golemCfg struct {
 		Reach
 		BallScale           float64 `json:"ball_scale"`
 		Damage              int     `json:"damage"`
+		StunDuration        float64 `json:"stun_duration"` // seconds a foe the boulder itself hits is stunned (the shards never stun; 0: no stun)
 		Height              float64 `json:"height"`
 		Duration            float64 `json:"duration"`
 		Cooldown            float64 `json:"cooldown"`
@@ -133,7 +135,7 @@ func (c *Config) defaultGolem() {
 	r.StartSpeed, r.EndSpeed, r.Duration, r.TurnRate, r.Knockback, r.Damage, r.Cooldown, r.Rehit = 250, 900, 2.5, 3, 250, 15, 8, 0.5
 	rs := &gl.RockSlide
 	rs.Reach = Reach{MinHeight: 0, MaxHeight: 60}
-	rs.BallScale, rs.Damage, rs.Height, rs.Duration, rs.Cooldown, rs.SlamRadius, rs.Speed = 1, 25, 150, 0.9, 6, 110, 500
+	rs.BallScale, rs.Damage, rs.StunDuration, rs.Height, rs.Duration, rs.Cooldown, rs.SlamRadius, rs.Speed = 1, 25, 1, 150, 0.9, 6, 110, 500
 	rs.ShardSpreadSpeed, rs.ShardRadius, rs.ShardSpreadDistance, rs.ShardCount, rs.ShardDamage = 260, 20, 220, 10, 5
 	rs.ShardArmDelay, rs.ShardRehit, rs.ChargeTime, rs.ShardHP = 0, 0, 0, 1
 	rt := &gl.RockTomb
@@ -166,8 +168,8 @@ func (c Config) validateGolem() error {
 	if !(r.StartSpeed > 0 && r.EndSpeed > 0 && r.Duration > 0 && r.TurnRate >= 0 && r.Knockback >= 0 && r.Damage >= 0 && r.Cooldown >= 0 && r.Rehit >= 0 && r.MinHeight <= r.MaxHeight) {
 		return fmt.Errorf("golem.roll: start_speed, end_speed and duration above 0, turn_rate, knockback, damage, cooldown and rehit_interval not negative, min_height not above max_height")
 	}
-	if !(rs.Duration > 0 && rs.Speed > 0 && rs.SlamRadius > 0 && rs.BallScale >= 0 && rs.Damage >= 0 && rs.Height >= 0 && rs.Cooldown >= 0 && rs.MinHeight <= rs.MaxHeight) {
-		return fmt.Errorf("golem.rock_slide: duration, speed and slam_radius above 0, ball_scale, damage, height and cooldown not negative, min_height not above max_height")
+	if !(rs.Duration > 0 && rs.Speed > 0 && rs.SlamRadius > 0 && rs.BallScale >= 0 && rs.Damage >= 0 && rs.StunDuration >= 0 && rs.Height >= 0 && rs.Cooldown >= 0 && rs.MinHeight <= rs.MaxHeight) {
+		return fmt.Errorf("golem.rock_slide: duration, speed and slam_radius above 0, ball_scale, damage, stun_duration, height and cooldown not negative, min_height not above max_height")
 	}
 	if !(rs.ShardCount >= 0 && rs.ShardCount <= 100 && rs.ShardSpreadSpeed >= 0 && rs.ShardRadius >= 0 && rs.ShardSpreadDistance >= 0 && rs.ShardDamage >= 0 && rs.ShardArmDelay >= 0 && rs.ShardRehit >= 0 && rs.ChargeTime >= 0 && rs.ShardHP >= 1) {
 		return fmt.Errorf("golem.rock_slide: shard_count 0..100, the other shard numbers not negative, shard_hp at least 1")
@@ -456,6 +458,7 @@ func (g *Game) rockSlideBlast(owner int, x, y float64) []Event {
 	for _, j := range g.foes(owner) {
 		if foe := &g.P[j]; rs.Reach.hits(foe) && math.Hypot(foe.X-x, foe.Y-y) <= rs.SlamRadius+g.radius(j) {
 			g.hit(foe, rs.Damage)
+			g.stun(foe, rs.StunDuration) // the boulder stuns; the shards it sends out do not
 		}
 	}
 	g.hurtClones(owner, rs.Reach, rs.Damage, circle(x, y, rs.SlamRadius))

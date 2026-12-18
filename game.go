@@ -145,6 +145,10 @@ type Player struct {
 	VoltLeft     int     `json:"vn"`  // uses left in the running chain (0 = no chain: the next press starts one)
 	VoltT        float64 `json:"vw"`  // seconds left to spend them before the cooldown starts anyway
 	VoltHit      bool    `json:"-"`   // this dash has already struck
+	VoltTailT    float64 `json:"vtt"` // Volt Tackle tail slap: seconds of the step-and-slap after the dash left
+	VoltTailX    float64 `json:"vtx"` // unit direction of that step, toward the nearest foe when the dash ended
+	VoltTailY    float64 `json:"vty"`
+	VoltTailHit  bool    `json:"-"` // this tail slap has already struck
 	ParalyzeT    float64 `json:"pz"`  // seconds left paralyzed by a Volt Tackle: cannot walk or use a movement skill
 
 	// Hyper Beam: charge (BeamT) -> sweep (SweepT) -> recharge (RechargeT).
@@ -1077,7 +1081,7 @@ func (g *Game) Step(dt float64) []Event {
 			keep := carried && g.gatheringBall(p) // a wave or a toss does not break an ultimate that is past its ring: it goes on from where the body is held
 			if !keep {
 				g.refundRing(i)
-				p.DashT, p.BallT, p.BreathT, p.UltT, p.BirdDive = 0, 0, 0, 0, false // a dash, a charge, a breath or a gathering ultimate in progress is cut short
+				p.DashT, p.VoltTailT, p.BallT, p.BreathT, p.UltT, p.BirdDive = 0, 0, 0, 0, 0, false // a dash, a charge, a breath or a gathering ultimate in progress is cut short
 				g.dropToss(i)                                                       // a Charizard caught mid-toss lets go
 				g.dropInferno(i)                                                    // and a bird it was still calling is gone
 				g.dropLeaf(i)                                                       // a Chikorita mid-hop or mid-slash is stopped
@@ -1147,7 +1151,7 @@ func (g *Game) Step(dt float64) []Event {
 				p.VoltLeft, p.VoltT, p.DashCD = 0, 0, vt.Cooldown
 			}
 		}
-		if p.Kind == pikachu && in.Skill && p.DashT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
+		if p.Kind == pikachu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
 			dx, dy := float64(in.DX), float64(in.DY)
 			if dx == 0 && dy == 0 {
 				dx, dy = float64(p.FX), float64(p.FY)
@@ -1332,7 +1336,7 @@ func (g *Game) Step(dt float64) []Event {
 			if in.Thunder && p.ThunderLeft == 0 && p.ThunderCD == 0 && p.BallT == 0 {
 				p.ThunderLeft, p.ThunderIn = th.Strikes, th.Delay
 				p.ThunderCD = th.Cooldown
-				p.DashT = 0                             // a dash in progress (or begun this tick) stops: casting roots Pikachu at once
+				p.DashT, p.VoltTailT = 0, 0             // a dash in progress (or begun this tick) stops: casting roots Pikachu at once
 				p.ShadowX, p.ShadowY = other.X, other.Y // appears right where the opponent stands
 			}
 			casting = p.ThunderLeft > 0 // rooted through the tick of the last bolt, free from the next
@@ -1374,7 +1378,7 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			if in.Ball && p.BallT == 0 && p.ThunderLeft == 0 && p.BallCD == 0 {
 				p.BallT, p.BallCD = bc.ChargeTime, bc.Cooldown
-				p.DashT = 0 // charging roots Pikachu at once
+				p.DashT, p.VoltTailT = 0, 0 // charging roots Pikachu at once
 				p.BallLock = false
 				if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 && !math.IsInf(n, 0) {
 					p.BallDX, p.BallDY, p.BallLock = in.CastX/n, in.CastY/n, true
@@ -1411,11 +1415,47 @@ func (g *Game) Step(dt float64) []Event {
 			p.Y = math.Min(math.Max(p.Y+p.DashY*v*step, 0), g.court.Width)
 			if p.DashT -= step; p.DashT < 1e-9 {
 				p.DashT = 0
+				if vt.TailDuration > 0 { // the dash is over: step toward the nearest foe and slap it with the tail
+					p.VoltTailT, p.VoltTailHit = vt.TailDuration, false // same AtkID: a solid is worn down once per whole attack
+					p.VoltTailX, p.VoltTailY = p.DashX, p.DashY
+					best := -1.0
+					for _, j := range g.foes(i) {
+						foe := &g.P[j]
+						if d := math.Hypot(foe.X-p.X, foe.Y-p.Y); best < 0 || d < best {
+							best = d
+							if d > 1e-9 {
+								p.VoltTailX, p.VoltTailY = (foe.X-p.X)/d, (foe.Y-p.Y)/d
+							}
+						}
+					}
+				}
 			}
 			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.Damage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r }) // the body wears down what it runs into
 			for _, j := range g.foes(i) {
 				if foe := &g.P[j]; !p.VoltHit && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
 					events = append(events, g.contact(i, j, vt.Mass)...)
+				}
+			}
+		} else if p.VoltTailT > 0 {
+			// The tail slap after a Volt Tackle dash: Pikachu steps tail_step_distance toward the foe over
+			// tail_duration (steering locked, like the dash), turning as it goes so the tail swings round;
+			// a foe within radius + its body along the step takes tail_damage once.
+			step := math.Min(dt, p.VoltTailT)
+			x0, y0 := p.X, p.Y
+			if vt.TailDuration > 0 {
+				v := vt.TailStepDistance / vt.TailDuration
+				p.X = math.Min(math.Max(p.X+p.VoltTailX*v*step, 0), g.court.Length)
+				p.Y = math.Min(math.Max(p.Y+p.VoltTailY*v*step, 0), g.court.Width)
+			}
+			if p.VoltTailT -= step; p.VoltTailT < 1e-9 {
+				p.VoltTailT = 0
+			}
+			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.TailDamage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r })
+			for _, j := range g.foes(i) {
+				if foe := &g.P[j]; !p.VoltTailHit && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
+					p.VoltTailHit = true
+					g.hit(foe, vt.TailDamage)
+					events = append(events, Event{T: "volttail", X: foe.X, Y: foe.Y, R: vt.Radius})
 				}
 			}
 		} else if n := math.Hypot(float64(in.DX), float64(in.DY)); !busy && !casting && n > 0 {
@@ -2468,7 +2508,7 @@ func (g *Game) cut(i int) {
 	p := &g.P[i]
 	switch p.Kind {
 	case pikachu:
-		p.DashT = 0
+		p.DashT, p.VoltTailT = 0, 0
 	case snorlax:
 		p.PunchLeft, p.PunchRecover = 0, g.cfg.Snorlax.IcePunch.RechargeDuration
 	case charizard:

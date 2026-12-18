@@ -33,9 +33,9 @@ func dashStarts(g *Game, n int) []int {
 
 func TestVoltTackleChainsMaxUsesThenCoolsDown(t *testing.T) {
 	g := voltGame(DefaultConfig()) // 3 uses, a 0.2s dash (6 ticks), a 0.6s cooldown (18 ticks)
-	got := dashStarts(g, 35)       // the second chain's first dash is the fourth
-	if len(got) != 4 || got[0] != 1 || got[1] != 7 || got[2] != 13 || got[3] < 31 || got[3] > 32 {
-		t.Fatalf("dashes began on ticks %v, want 1, 7, 13 back to back, then the cooldown (0.6s from the third) until ~31", got)
+	got := dashStarts(g, 60) // the second chain's first dash is the fourth; each dash is followed by its 0.35s tail slap
+	if len(got) != 4 || got[0] != 1 || got[1] < 17 || got[1] > 19 || got[2] < 34 || got[2] > 37 || got[3] <= got[2]+17 {
+		t.Fatalf("dashes began on ticks %v, want 1, then each next after dash (0.2s) + tail slap (0.35s), then the cooldown", got)
 	}
 }
 
@@ -84,9 +84,9 @@ func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
 	if p := g.P[1]; p.ParalyzeT < cfg.Pikachu.VoltTackle.ParalyzeDuration-0.1 || p.ParalyzeT > cfg.Pikachu.VoltTackle.ParalyzeDuration {
 		t.Fatalf("paralysis %v, want about %v", p.ParalyzeT, cfg.Pikachu.VoltTackle.ParalyzeDuration)
 	}
-	steps(g, 10)
-	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.Damage; g.P[1].HP != want {
-		t.Fatalf("Snorlax HP %d, want %d: one hit per dash", g.P[1].HP, want)
+	steps(g, 30) // the dash, then the tail slap stepping back toward the Snorlax it passed
+	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.Damage - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+		t.Fatalf("Snorlax HP %d, want %d: one dash hit and one tail slap per dash", g.P[1].HP, want)
 	}
 
 	// Paralysis stops walking and the movement skills (jump); the other skills still work.
@@ -278,9 +278,61 @@ func TestVoltTackleStateIsInTheSnapshot(t *testing.T) {
 	g.Step(dt)
 	g.P[1].ParalyzeT = 1
 	b, _ := json.Marshal(g.P)
-	for _, k := range []string{`"vd":`, `"vn":`, `"vw":`, `"pz":`} {
+	for _, k := range []string{`"vd":`, `"vn":`, `"vw":`, `"pz":`, `"vtt":`, `"vtx":`, `"vty":`} {
 		if !strings.Contains(string(b), k) {
 			t.Errorf("snapshot lacks %s", k)
 		}
+	}
+}
+
+
+// After each dash Pikachu steps tail_step_distance toward the foe over tail_duration and slaps it with
+// its tail for tail_damage, once; the whole attack lasts duration + tail_duration.
+func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.Distance = 100
+	cfg.Pikachu.VoltTackle.Radius = 40
+	g := voltGame(cfg)
+	g.P[1].X = 700 // the dash (500 -> 600) falls short; the 60 step (600 -> 660) brings the tail in reach
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30) // dash 0.2s + tail slap 0.35s, with room to spare
+	if g.P[0].VoltTailT != 0 || g.P[0].DashT != 0 {
+		t.Fatalf("dash %v tail %v, want the whole attack over", g.P[0].DashT, g.P[0].VoltTailT)
+	}
+	if x := g.P[0].X; x < 655 || x > 665 {
+		t.Fatalf("Pikachu x=%v, want about 660: dash 100 then a 60 step toward the foe", x)
+	}
+	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+		t.Fatalf("Snorlax HP %d, want %d: only the tail slap landed, once", g.P[1].HP, want)
+	}
+}
+
+func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.Distance = 100
+	g := voltGame(cfg)
+	g.P[1].X = 900 // far beyond dash + step + reach
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if g.P[1].HP != cfg.Snorlax.MaxHP {
+		t.Fatalf("Snorlax HP %d, want untouched: the tail never reached it", g.P[1].HP)
+	}
+	if x := g.P[0].X; x < 655 || x > 665 {
+		t.Fatalf("Pikachu x=%v, want about 660: it still stepped toward the foe", x)
+	}
+
+	cfg.Pikachu.VoltTackle.TailDuration = 0 // no tail slap at all
+	g = voltGame(cfg)
+	g.P[1].X = 700
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if g.P[0].VoltTailT != 0 || g.P[0].X > 605 || g.P[1].HP != cfg.Snorlax.MaxHP {
+		t.Fatalf("tail_duration 0: tail %v x=%v foe hp %d, want no step and no slap", g.P[0].VoltTailT, g.P[0].X, g.P[1].HP)
 	}
 }

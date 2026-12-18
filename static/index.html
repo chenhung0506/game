@@ -166,7 +166,7 @@ let ballCfg = { radius: 14, hp: 30, charge: 0.5, scale: 1 }; // Electro Ball, fr
 let punchCfg = { charge: 0.4, radius: 40, freeze: 1.5, distance: 250 }; // Ice Punch, from 'hi'
 const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
-let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1 }; // Volt Tackle, from 'hi'
+let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1, taildur: 0.35, tailstep: 60, taildmg: 5 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
 let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
@@ -4090,6 +4090,19 @@ function drawVolt() {
         ctx.strokeStyle = 'rgba(255,250,170,0.7)'; ctx.lineWidth = 2; // a ring that spins round the body
         for (let s = 0; s < 3; s++) { const a0 = performance.now() / 90 + s * 2.1; ctx.beginPath(); ctx.arc(0, cy, R * 1.1, a0, a0 + 1.2); ctx.stroke(); }
         voltTrail.push({ x: d.x, y: d.y, R, age: 0 }); // the afterimage of the charge, left behind
+      }
+      if (p.vtt > 0 && voltCfg.taildur > 0) { // the tail slap after the dash: body turns 180 degrees, steel tail (lengthened, not thickened) swings opposite the face
+        const prog = 1 - Math.max(0, Math.min(1, p.vtt / voltCfg.taildur));
+        const face = Math.atan2(p.vty || 0, p.vtx || 1); // step direction = facing
+        const ang = face + Math.PI + (prog - 0.5) * Math.PI; // tail always opposite the face, sweeping round as the body turns
+        ctx.save(); ctx.translate(0, cy + 10 * bs); ctx.rotate(ang + Math.PI / 2); ctx.scale(bs, bs * 1.5);
+        const tg = ctx.createLinearGradient(-5, 0, 16, -33);
+        tg.addColorStop(0, '#8d99a6'); tg.addColorStop(0.45, '#e8eef4'); tg.addColorStop(0.7, '#aeb9c4'); tg.addColorStop(1, '#f4f8fb');
+        poly(ctx, [[-3, 0], [-5, -8], [1, -9], [-3, -17], [3, -18], [-1, -27], [14, -33], [11, -22], [16, -21], [7, -11], [11, -10], [4, 0]], tg);
+        ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1.1; ctx.beginPath();
+        ctx.moveTo(0, -6); ctx.lineTo(-1, -15); ctx.lineTo(2, -25); ctx.lineTo(11, -30); ctx.stroke();
+        ctx.restore();
+        if (prog > 0.75) sparkBurst(Math.cos(face + Math.PI) * 34 * bs, cy + 10 * bs + Math.sin(face + Math.PI) * 34 * bs, 16 * bs, 5);
       }
       if (p.vn > 0) {
         const N = voltCfg.uses, gap = 11, x0 = -(N - 1) * gap / 2, y = 22 * bs;
