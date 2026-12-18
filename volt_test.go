@@ -323,7 +323,17 @@ func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 	g.P[0].In = Input{DX: 1, Skill: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
-	steps(g, 30)
+	bursts := 0
+	for n := 0; n < 30; n++ {
+		for _, ev := range g.Step(dt) {
+			if ev.T == "volttail" {
+				bursts++
+			}
+		}
+	}
+	if bursts != 1 {
+		t.Fatalf("volttail events %d, want 1: the tail bursts the ground open where it lands, hit or miss", bursts)
+	}
 	if g.P[1].HP != cfg.Snorlax.MaxHP {
 		t.Fatalf("Snorlax HP %d, want untouched: the tail never reached it", g.P[1].HP)
 	}

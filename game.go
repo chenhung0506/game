@@ -1447,16 +1447,23 @@ func (g *Game) Step(dt float64) []Event {
 				p.X = math.Min(math.Max(p.X+p.VoltTailX*v*step, 0), g.court.Length)
 				p.Y = math.Min(math.Max(p.Y+p.VoltTailY*v*step, 0), g.court.Width)
 			}
+			landed := false
 			if p.VoltTailT -= step; p.VoltTailT < 1e-9 {
-				p.VoltTailT = 0
+				p.VoltTailT, landed = 0, true // the tail comes down on the ground at the end of the slap
 			}
 			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.TailDamage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r })
 			for _, j := range g.foes(i) {
 				if foe := &g.P[j]; !p.VoltTailHit && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
 					p.VoltTailHit = true
 					g.hit(foe, vt.TailDamage)
-					events = append(events, Event{T: "volttail", X: foe.X, Y: foe.Y, R: vt.Radius})
+					events = append(events, Event{T: "volttail", X: foe.X, Y: foe.Y, R: math.Max(vt.Radius*2.2, 46)})
 				}
+			}
+			if landed && !p.VoltTailHit {
+				// The tail bursts the ground open where it lands, hit or miss: the strike point is a
+				// tail's reach ahead of Pikachu, the way the slap was aimed.
+				reach := vt.Radius + g.radius(i)
+				events = append(events, Event{T: "volttail", X: p.X + p.VoltTailX*reach, Y: p.Y + p.VoltTailY*reach, R: math.Max(vt.Radius*2.2, 46)})
 			}
 		} else if n := math.Hypot(float64(in.DX), float64(in.DY)); !busy && !casting && n > 0 {
 			// Normalise diagonals so they are not faster. Snorlax steers at its own speeds in
