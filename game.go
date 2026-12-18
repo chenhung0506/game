@@ -148,8 +148,8 @@ type Player struct {
 	VoltTailT    float64 `json:"vtt"` // Volt Tackle tail slap: seconds of the step-and-slap after the dash left
 	VoltTailX    float64 `json:"vtx"` // unit direction of that step, toward the nearest foe when the dash ended
 	VoltTailY    float64 `json:"vty"`
-	VoltTailHit  bool    `json:"-"` // this tail slap has already struck
-	ParalyzeT    float64 `json:"pz"`  // seconds left paralyzed by a Volt Tackle: cannot walk or use a movement skill
+	VoltTailHit  bool    `json:"-"`  // this tail slap has already struck
+	ParalyzeT    float64 `json:"pz"` // seconds left paralyzed by a Volt Tackle: cannot walk or use a movement skill
 
 	// Hyper Beam: charge (BeamT) -> sweep (SweepT) -> recharge (RechargeT).
 	// The client draws the warning fan, the rotating beam and "must recharge" from these.
@@ -1081,13 +1081,16 @@ func (g *Game) Step(dt float64) []Event {
 			keep := carried && g.gatheringBall(p) // a wave or a toss does not break an ultimate that is past its ring: it goes on from where the body is held
 			if !keep {
 				g.refundRing(i)
+				if p.VoltTailT > 0 {
+					p.Z = 0 // the Iron Tail hop is cut short: it drops back to the ground
+				}
 				p.DashT, p.VoltTailT, p.BallT, p.BreathT, p.UltT, p.BirdDive = 0, 0, 0, 0, 0, false // a dash, a charge, a breath or a gathering ultimate in progress is cut short
-				g.dropToss(i)                                                       // a Charizard caught mid-toss lets go
-				g.dropInferno(i)                                                    // and a bird it was still calling is gone
-				g.dropLeaf(i)                                                       // a Chikorita mid-hop or mid-slash is stopped
-				g.dropMachamp(i)                                                    // so is a Machamp mid-jump, mid-smash or mid-flurry
-				g.dropGengar(i)                                                     // and a Gengar comes up out of the ground
-				g.dropGolem(i)                                                      // a Golem stops rolling and a Rock Tomb jump is cut short
+				g.dropToss(i)                                                                       // a Charizard caught mid-toss lets go
+				g.dropInferno(i)                                                                    // and a bird it was still calling is gone
+				g.dropLeaf(i)                                                                       // a Chikorita mid-hop or mid-slash is stopped
+				g.dropMachamp(i)                                                                    // so is a Machamp mid-jump, mid-smash or mid-flurry
+				g.dropGengar(i)                                                                     // and a Gengar comes up out of the ground
+				g.dropGolem(i)                                                                      // a Golem stops rolling and a Rock Tomb jump is cut short
 				p.VineChargeT, p.VineT, p.VineRecT = 0, 0, 0
 				p.FrostT, p.FBeamT = 0, 0                              // Vulpix's spray and beam stop (a storm already running goes on, like Thunder)
 				p.DriftT, p.TwistT, p.TwistRecT, p.ArrowT = 0, 0, 0, 0 // Rowlet's drift and the tornado's charge stop (a tornado already let go goes on)
@@ -1336,6 +1339,9 @@ func (g *Game) Step(dt float64) []Event {
 			if in.Thunder && p.ThunderLeft == 0 && p.ThunderCD == 0 && p.BallT == 0 {
 				p.ThunderLeft, p.ThunderIn = th.Strikes, th.Delay
 				p.ThunderCD = th.Cooldown
+				if p.VoltTailT > 0 {
+					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
+				}
 				p.DashT, p.VoltTailT = 0, 0             // a dash in progress (or begun this tick) stops: casting roots Pikachu at once
 				p.ShadowX, p.ShadowY = other.X, other.Y // appears right where the opponent stands
 			}
@@ -1378,6 +1384,9 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			if in.Ball && p.BallT == 0 && p.ThunderLeft == 0 && p.BallCD == 0 {
 				p.BallT, p.BallCD = bc.ChargeTime, bc.Cooldown
+				if p.VoltTailT > 0 {
+					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
+				}
 				p.DashT, p.VoltTailT = 0, 0 // charging roots Pikachu at once
 				p.BallLock = false
 				if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 && !math.IsInf(n, 0) {
@@ -1437,9 +1446,10 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 		} else if p.VoltTailT > 0 {
-			// The tail slap after a Volt Tackle dash: Pikachu steps tail_step_distance toward the foe over
+			// The tail slap after a Volt Tackle dash: Pikachu hops tail_step_distance toward the foe over
 			// tail_duration (steering locked, like the dash), turning as it goes so the tail swings round;
-			// a foe within radius + its body along the step takes tail_damage once.
+			// its height is a parabola peaking at tail_jump_height, landing as the tail comes down.
+			// A foe within radius + its body along the step takes tail_damage once.
 			step := math.Min(dt, p.VoltTailT)
 			x0, y0 := p.X, p.Y
 			if vt.TailDuration > 0 {
@@ -1450,6 +1460,12 @@ func (g *Game) Step(dt float64) []Event {
 			landed := false
 			if p.VoltTailT -= step; p.VoltTailT < 1e-9 {
 				p.VoltTailT, landed = 0, true // the tail comes down on the ground at the end of the slap
+			}
+			if landed {
+				p.Z = 0
+			} else if vt.TailDuration > 0 {
+				u := 1 - p.VoltTailT/vt.TailDuration
+				p.Z = 4 * vt.TailJumpHeight * u * (1 - u) // a parabola peaking at tail_jump_height halfway
 			}
 			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.TailDamage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r })
 			for _, j := range g.foes(i) {
@@ -2515,6 +2531,9 @@ func (g *Game) cut(i int) {
 	p := &g.P[i]
 	switch p.Kind {
 	case pikachu:
+		if p.VoltTailT > 0 {
+			p.Z = 0 // the Iron Tail hop is cut: it drops back to the ground
+		}
 		p.DashT, p.VoltTailT = 0, 0
 	case snorlax:
 		p.PunchLeft, p.PunchRecover = 0, g.cfg.Snorlax.IcePunch.RechargeDuration

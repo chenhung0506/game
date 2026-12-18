@@ -352,3 +352,52 @@ func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 		t.Fatalf("tail_duration 0: tail %v x=%v foe hp %d, want no step and no slap", g.P[0].VoltTailT, g.P[0].X, g.P[1].HP)
 	}
 }
+
+// The tail step is a hop: Pikachu's height follows a parabola peaking at tail_jump_height halfway
+// through tail_duration and lands (z back to 0, volttail burst) at the end; tail_jump_height 0
+// keeps it on the ground.
+func TestVoltTackleTailStepHopsToJumpHeight(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.Distance = 100
+	cfg.Pikachu.VoltTackle.TailStepDistance = 60
+	cfg.Pikachu.VoltTackle.TailDuration = 0.5
+	cfg.Pikachu.VoltTackle.TailJumpHeight = 60
+	g := voltGame(cfg)
+	g.P[1].X = 900 // far away: the hop still happens and the tail bursts the ground on landing
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	peak, bursts := 0.0, 0
+	for n := 0; n < 60; n++ {
+		for _, ev := range g.Step(dt) {
+			if ev.T == "volttail" {
+				bursts++
+			}
+		}
+		if g.P[0].Z > peak {
+			peak = g.P[0].Z
+		}
+	}
+	if peak < 55 || peak > 60 {
+		t.Fatalf("hop peak z=%v, want about tail_jump_height 60", peak)
+	}
+	if g.P[0].Z != 0 || g.P[0].VoltTailT != 0 {
+		t.Fatalf("after landing z=%v tail=%v, want both 0", g.P[0].Z, g.P[0].VoltTailT)
+	}
+	if bursts != 1 {
+		t.Fatalf("volttail events %d, want 1 on landing", bursts)
+	}
+
+	cfg.Pikachu.VoltTackle.TailJumpHeight = 0 // no hop: it slides along the ground
+	g = voltGame(cfg)
+	g.P[1].X = 900
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	for n := 0; n < 60; n++ {
+		g.Step(dt)
+		if g.P[0].Z != 0 {
+			t.Fatalf("tail_jump_height 0: z=%v, want it to stay on the ground", g.P[0].Z)
+		}
+	}
+}
