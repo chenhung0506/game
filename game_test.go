@@ -371,8 +371,9 @@ func TestDashStopsAtArenaWall(t *testing.T) {
 }
 
 func TestDashCooldownBlocksChainDashing(t *testing.T) {
-	cfg := DefaultConfig()             // 0.2s dash, 0.6s cooldown
-	cfg.Pikachu.VoltTackle.MaxUses = 1 // a single use: the cooldown follows it at once
+	cfg := DefaultConfig()                  // 0.2s dash, 0.6s cooldown
+	cfg.Pikachu.VoltTackle.MaxUses = 1      // a single use: the cooldown follows it at once
+	cfg.Pikachu.VoltTackle.TailDuration = 0 // no tail step: this test measures dash distance alone
 	g := NewGame(cfg)
 	g.P[pikachu].X = 50
 	g.P[pikachu].In = Input{DX: 1, Skill: true} // space held the whole time

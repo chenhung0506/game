@@ -44,7 +44,8 @@
       "scale": 1.5,
       "tail_step_distance": 60,
       "tail_damage": 8,
-      "tail_duration": 0.35
+      "tail_duration": 0.35,
+      "tail_length": 1.8
     },
     "thunder": {
       "min_height": 0,
