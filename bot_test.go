@@ -699,6 +699,7 @@ func TestTheBotFindsTheGapInAVolleyOfArrows(t *testing.T) {
 
 func TestSafeDirLeavesTheCourseOfEveryArrowInAVolley(t *testing.T) {
 	cfg := liveConfig(t)
+	cfg.Pikachu.Radius = 12 // pinned: at the live radius the volley's gap is narrower than the body
 	g := duel(cfg, pikachu, rowlet)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 450, 1100, 450
 	g.P[1].ArrowT = dt

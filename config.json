@@ -28,7 +28,7 @@
     "hp_percent": 0.875,
     "select_slot": 1,
     "walk_speed": 165,
-    "radius": 12,
+    "radius": 15,
     "volt_tackle": {
       "min_height": 0,
       "max_height": 60,
@@ -41,10 +41,10 @@
       "paralyze_duration": 2,
       "damage": 15,
       "mass": 60,
-      "scale": 1.5,
-      "tail_step_distance": 60,
-      "tail_damage": 8,
-      "tail_duration": 0.35,
+      "scale": 1,
+      "tail_step_distance": 260,
+      "tail_damage": 5,
+      "tail_duration": 0.5,
       "tail_length": 1.8
     },
     "thunder": {

@@ -342,7 +342,9 @@ func TestDashDirection(t *testing.T) {
 }
 
 func TestDashWithNoKeysUsesLastFacing(t *testing.T) {
-	g := newTestGame()
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.TailDuration = 0 // no tail step: this test measures the dash alone
+	g := NewGame(cfg)
 	g.P[pikachu].X, g.P[pikachu].Y = 400, 250
 	g.P[pikachu].In = Input{DX: -1}
 	g.Step(dt) // walk left once, so Pikachu now faces left
@@ -358,7 +360,9 @@ func TestDashWithNoKeysUsesLastFacing(t *testing.T) {
 }
 
 func TestDashStopsAtArenaWall(t *testing.T) {
-	g := newTestGame()
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.TailDuration = 0 // no tail step: this test measures the dash alone
+	g := NewGame(cfg)
 	g.P[pikachu].X = arenaW - 10
 	g.P[pikachu].In = Input{DX: 1, Skill: true}
 	for i := 0; i < tickRate; i++ {

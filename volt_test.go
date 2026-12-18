@@ -32,8 +32,10 @@ func dashStarts(g *Game, n int) []int {
 }
 
 func TestVoltTackleChainsMaxUsesThenCoolsDown(t *testing.T) {
-	g := voltGame(DefaultConfig()) // 3 uses, a 0.2s dash (6 ticks), a 0.6s cooldown (18 ticks)
-	got := dashStarts(g, 60)       // the second chain's first dash is the fourth; each dash is followed by its 0.35s tail slap
+	cfg := DefaultConfig()                     // 3 uses, a 0.2s dash (6 ticks), a 0.6s cooldown (18 ticks)
+	cfg.Pikachu.VoltTackle.TailDuration = 0.35 // pinned: this test counts ticks of dash + tail slap
+	g := voltGame(cfg)
+	got := dashStarts(g, 60) // the second chain's first dash is the fourth; each dash is followed by its 0.35s tail slap
 	if len(got) != 4 || got[0] != 1 || got[1] < 17 || got[1] > 19 || got[2] < 34 || got[2] > 37 || got[3] <= got[2]+17 {
 		t.Fatalf("dashes began on ticks %v, want 1, then each next after dash (0.2s) + tail slap (0.35s), then the cooldown", got)
 	}
@@ -292,6 +294,8 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.VoltTackle.Distance = 100
 	cfg.Pikachu.VoltTackle.Radius = 40
+	cfg.Pikachu.VoltTackle.TailStepDistance = 60 // pinned: the geometry below is worked out for a 60 step
+	cfg.Pikachu.VoltTackle.TailDuration = 0.35
 	g := voltGame(cfg)
 	g.P[1].X = 700 // the dash (500 -> 600) falls short; the 60 step (600 -> 660) brings the tail in reach
 	g.P[0].In = Input{DX: 1, Skill: true}
@@ -312,6 +316,8 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.VoltTackle.Distance = 100
+	cfg.Pikachu.VoltTackle.TailStepDistance = 60 // pinned: 900 is far beyond dash + a 60 step + reach
+	cfg.Pikachu.VoltTackle.TailDuration = 0.35
 	g := voltGame(cfg)
 	g.P[1].X = 900 // far beyond dash + step + reach
 	g.P[0].In = Input{DX: 1, Skill: true}
