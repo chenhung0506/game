@@ -898,7 +898,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 		return in
 	}
 	volley := f.Kind == rowlet && f.ArrowT > 0 // the arrows go where it stands when they leave: do not be rooted
-	canDash := p.DashT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ParalyzeT == 0
+	canDash := p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ParalyzeT == 0
 	// aligned reports whether a dash along the best 8-way direction would touch the opponent.
 	aligned := func() (int, int, bool) {
 		dx, dy := dir8(c.ux, c.uy)

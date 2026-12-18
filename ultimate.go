@@ -199,7 +199,7 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	if p.UltT == 0 && in.Ult && p.Charge >= u.Max {
 		p.Charge = 0
 		p.UltT = g.cfg.Pikachu.ThousandVolt.RingDuration + g.cfg.Pikachu.ThousandVolt.BallDuration
-		p.DashT = 0 // gathering roots Pikachu at once
+		p.DashT, p.VoltTailT = 0, 0 // gathering roots Pikachu at once
 		if p.UltT == 0 {
 			return g.thousandVolt(i), false
 		}

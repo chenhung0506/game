@@ -94,6 +94,56 @@ func TestARockSlidesShardsEachHurtTheOpponentOnce(t *testing.T) {
 	}
 }
 
+func TestRockSlideBoulderStunsButItsShardsDoNot(t *testing.T) {
+	cfg := DefaultConfig()
+	sb := &cfg.Golem.RockSlide
+	if sb.StunDuration != 1 {
+		t.Fatalf("default stun_duration %v, want 1", sb.StunDuration)
+	}
+	g := gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 600, 250
+	gpress(g, Input{Slide: true})
+	steps(g, int(sb.Duration*tickRate)+2) // the boulder lands on it
+	if g.P[1].StunT <= 0 || g.P[1].StunT > sb.StunDuration {
+		t.Fatalf("StunT %v: the boulder should stun it for about %v", g.P[1].StunT, sb.StunDuration)
+	}
+	// Shards alone: land the boulder short of the foe so only shards reach it.
+	sb.Damage, sb.ShardCount, sb.ShardRadius, sb.ShardDamage = 0, 36, 60, 7
+	g = gol(cfg, snorlax)
+	g.P[1].X, g.P[1].Y = 600, 250
+	g.Rocks = []rockBall{{Owner: 0, X: 300, Y: 250, X0: 300, Y0: 250, TX: 440, TY: 250}} // lands 160 short: outside the blast
+	hp := g.P[1].HP
+	steps(g, int(sb.Duration*tickRate)+int(sb.ShardSpreadDistance/sb.ShardSpreadSpeed*tickRate)+10)
+	if g.P[1].HP >= hp {
+		t.Fatal("no shard reached it, so the no-stun check means nothing")
+	}
+	if g.P[1].StunT != 0 {
+		t.Fatalf("StunT %v: shards must not stun", g.P[1].StunT)
+	}
+}
+
+func TestRockSlideStunDurationIsConfigurableAndCanBeOff(t *testing.T) {
+	for _, dur := range []float64{0, 2.5} {
+		cfg := DefaultConfig()
+		cfg.Golem.RockSlide.StunDuration = dur
+		g := gol(cfg, snorlax)
+		g.P[1].X, g.P[1].Y = 600, 250
+		gpress(g, Input{Slide: true})
+		steps(g, int(cfg.Golem.RockSlide.Duration*tickRate)+2)
+		if dur == 0 && g.P[1].StunT != 0 {
+			t.Fatalf("StunT %v with stun_duration 0, want no stun", g.P[1].StunT)
+		}
+		if dur > 0 && (g.P[1].StunT <= dur-0.2 || g.P[1].StunT > dur) {
+			t.Fatalf("StunT %v, want about %v", g.P[1].StunT, dur)
+		}
+	}
+	cfg := DefaultConfig()
+	cfg.Golem.RockSlide.StunDuration = -1
+	if err := cfg.validate(); err == nil {
+		t.Fatal("a negative stun_duration should be refused")
+	}
+}
+
 // ---- Rock Tomb ----
 
 // rockTombJump presses the Rock Tomb, pushes the stick along (dx, dy) for `push` ticks and lets go: the Golem then jumps to the ring.
