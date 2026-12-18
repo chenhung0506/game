@@ -616,6 +616,7 @@ type Config struct {
 			TailStepDistance float64 `json:"tail_step_distance"` // how far the step toward the foe carries Pikachu
 			TailDamage       int     `json:"tail_damage"`        // damage of the tail slap, once per dash
 			TailDuration     float64 `json:"tail_duration"`      // seconds the step-and-slap takes after the dash; the whole attack is duration + tail_duration
+			TailLength       float64 `json:"tail_length"`        // how much longer the steel tail is drawn during the slap (1 = normal length, not thicker)
 		} `json:"volt_tackle"`
 		// Thunder: every bolt also takes `damage` off every projectile (fire balls, stones, pillars...) of the other player inside `radius`.
 		Thunder struct {
@@ -1336,6 +1337,7 @@ func DefaultConfig() Config {
 	c.Pikachu.VoltTackle.TailStepDistance = 60
 	c.Pikachu.VoltTackle.TailDamage = 5
 	c.Pikachu.VoltTackle.TailDuration = 0.35
+	c.Pikachu.VoltTackle.TailLength = 1.8
 	c.Pikachu.Thunder.Reach = anyHeight
 	c.Pikachu.ElectroBall.Reach = groundReach
 	c.Snorlax.Jump.Reach = groundReach
@@ -2255,6 +2257,7 @@ func (c Config) validateSkills() error {
 		{"pikachu.volt_tackle.tail_step_distance", c.Pikachu.VoltTackle.TailStepDistance},
 		{"pikachu.volt_tackle.tail_damage", float64(c.Pikachu.VoltTackle.TailDamage)},
 		{"pikachu.volt_tackle.tail_duration", c.Pikachu.VoltTackle.TailDuration},
+		{"pikachu.volt_tackle.tail_length", c.Pikachu.VoltTackle.TailLength},
 		{"pikachu.volt_tackle.mass", c.Pikachu.VoltTackle.Mass},
 		{"charizard.seismic_toss.mass", c.Charizard.SeismicToss.Mass},
 		{"pikachu.thunder.interval", c.Pikachu.Thunder.Interval},
