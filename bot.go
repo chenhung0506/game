@@ -135,6 +135,20 @@ func (b *Bot) steerBeam(g *Game, me int) Input {
 		old := b.hist[n-4].foe
 		vx, vy = (f.X-old.X)/(3*dtBot), (f.Y-old.Y)/(3*dtBot)
 	}
+	if gl, u := g.cfg.Vulpix.Glaciate, g.cfg.Vulpix.Ultimate; gl.BotPreparePercent > 0 && p.Charge >= u.Max*gl.BotPreparePercent {
+		// Preparing Glaciate: the end of the beam walks a ring round the foe, so the pillars it raises box the foe in
+		// and it cannot simply walk out of the icicles. The target is a step further round the ring from where the
+		// end is now (the ring follows the foe as it moves).
+		ring := botRingRadius(g, g.radius(g.nearestFoe(me)))
+		a := math.Atan2(p.FBeamY-f.Y, p.FBeamX-f.X) + 0.6
+		tx, ty := f.X+ring*math.Cos(a), f.Y+ring*math.Sin(a)
+		if dx, dy := tx-p.FBeamX, ty-p.FBeamY; math.Hypot(dx, dy) > 6 {
+			in.AimX, in.AimY = unit(dx, dy)
+			in.DX, in.DY = dir8(dx, dy)
+		}
+		b.held = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY}
+		return in
+	}
 	tx, ty := f.X, f.Y
 	for k := 0; k < 2; k++ { // the time the end needs to get there, with the foe moved on by then
 		t := math.Min(math.Hypot(tx-p.FBeamX, ty-p.FBeamY)/fb.Speed, 0.4)
@@ -1286,8 +1300,46 @@ func (c *bctx) closeDanger() float64 {
 		if f.TossCD == 0 && ts.Reach.hits(c.p) {
 			return ts.Length + ts.Radius + c.pr
 		}
+	case jigglypuff:
+		// Jigglypuff is kept at a distance whatever is on cooldown: the roll into its kick covers the most ground
+		// of its close skills (the slap combo and the stomp reach less), and Sing's notes are easier to dodge far off.
+		jp := g.cfg.Jigglypuff
+		return math.Max(jp.RollKick.RollDistance+jp.RollKick.KickRadius, jp.Combo.Ground.LungeDistance+jp.Combo.Ground.Length) + c.pr
 	}
 	return 0
+}
+
+// botRingRadius is how far from the foe's centre the Vulpix bot walks the Freeze Beam's end when it walls the foe in
+// before Glaciate: far enough that the pillars (and the foe inside them) do not shove each other, near enough that
+// the ring of them has no gap.
+func botRingRadius(g *Game, fr float64) float64 {
+	return math.Max(90, fr+g.cfg.Vulpix.FreezeBeam.PillarRadius*2.2)
+}
+
+// foeBoxed says whether the bot's own pillars stand round the foe in most directions, so it cannot simply walk out
+// of Glaciate's circle: of the eight ways out, at least six have a pillar standing on the ring the beam walks.
+func (c *bctx) foeBoxed() bool {
+	ring := botRingRadius(c.g, c.fr)
+	tol := c.g.cfg.Vulpix.FreezeBeam.PillarRadius * 1.6
+	var shut [8]bool
+	for i := range c.balls {
+		b := &c.balls[i]
+		if b.K != ballPillar || b.HP <= 0 || c.g.side(b.Owner) != c.g.side(c.me) {
+			continue
+		}
+		dx, dy := b.X-c.f.X, b.Y-c.f.Y
+		if math.Abs(math.Hypot(dx, dy)-ring) > tol {
+			continue
+		}
+		shut[int(math.Round(math.Atan2(dy, dx)/(math.Pi/4)))&7] = true
+	}
+	n := 0
+	for _, v := range shut {
+		if v {
+			n++
+		}
+	}
+	return n >= 6
 }
 
 // Vulpix opens with the Ice Storm, which chases the opponent and strikes where it stands, and keeps its distance while that works. The
@@ -1320,9 +1372,19 @@ func (b *Bot) vulpix(c *bctx) Input {
 		return c.move(th.ax, th.ay)
 	}
 	danger := f.Kind == rowlet && f.ArrowT > 0
-	if gl, u := g.cfg.Vulpix.Glaciate, g.cfg.Vulpix.Ultimate; p.Charge >= u.Max && p.UltT == 0 && !danger && gl.Reach.hits(f) && c.dist <= gl.Distance+gl.Radius*0.8 {
+	gl, u := g.cfg.Vulpix.Glaciate, g.cfg.Vulpix.Ultimate
+	// From bot_prepare_percent of the charge (95% by default) it prepares Glaciate instead of saving the beam for
+	// later: the Freeze Beam walls the foe in first (steerBeam walks the ring), and the ultimate is only cast once
+	// the foe is boxed in by the pillars, or rooted where it stands -- cast at a foe free to walk, it just walks out.
+	prep := gl.BotPreparePercent > 0 && p.Charge >= u.Max*gl.BotPreparePercent && p.UltT == 0
+	if p.Charge >= u.Max && p.UltT == 0 && !danger && gl.Reach.hits(f) && c.dist <= gl.Distance+gl.Radius*0.8 && (!prep || c.foeBoxed() || c.rootedFor() > 1) {
 		in := c.stay() // the ultimate is charged and the foe is where the icicles will come down: Glaciate
 		in.Ult = true
+		return in
+	}
+	if prep && p.FBeamCD == 0 && !danger && c.rootedFor() == 0 && c.dist >= 120 && c.dist >= keep && c.dist <= fb.Length-botRingRadius(g, c.fr) {
+		in := c.stay()
+		in.Freeze = true // wall the foe in for the ultimate: steerBeam walks the end of the beam round it
 		return in
 	}
 	stormReach := is.FollowSpeed*float64(is.Strikes)*is.Interval + is.Radius + c.fr
@@ -1336,7 +1398,7 @@ func (b *Bot) vulpix(c *bctx) Input {
 		in.Skill = true // the iceberg is the way out: ride away and make distance
 		return in
 	}
-	if keep == 0 && p.FrostCD == 0 && fs.Reach.hits(f) && c.dist >= 120 && c.dist <= fs.SlideSpeed*fs.SprayDuration*0.85 && !danger && b.rng.Float64() < 0.35 {
+	if keep == 0 && !prep && p.FrostCD == 0 && fs.Reach.hits(f) && c.dist >= 120 && c.dist <= fs.SlideSpeed*fs.SprayDuration*0.85 && !danger && b.rng.Float64() < 0.35 {
 		in := c.move(c.ux, c.uy)
 		in.Skill = true
 		return in
@@ -1358,6 +1420,8 @@ func (b *Bot) vulpix(c *bctx) Input {
 	switch {
 	case c.dist < 170 || c.dist < keep:
 		return c.move(-c.ux+tx*0.6, -c.uy+ty*0.6)
+	case prep && c.dist > fb.Length-botRingRadius(g, c.fr):
+		return c.move(c.ux+tx*0.3, c.uy+ty*0.3) // preparing: close to where the beam can walk its ring round the foe
 	case c.dist > lo+160:
 		return c.move(c.ux+tx*0.3, c.uy+ty*0.3)
 	}
