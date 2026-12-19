@@ -135,21 +135,21 @@ type Player struct {
 	JuggleFree bool       `json:"-"` // the throw leaves it free to act in the air (the Uppercut's free_in_air): not Held, only its height is kept
 	JuggleFall int        `json:"-"` // the damage it takes when it lands from the throw (the Rain Whirlpool's geyser; 0 = none)
 
-	FX           int     `json:"fx"` // last non-zero direction held; a dash with no keys goes this way, and so does the ball
-	FY           int     `json:"fy"`
-	AimX         float64 `json:"ax"` // unit vector the Electro Ball and the Ice Punch go along: the stick's, else the last direction held
-	AimY         float64 `json:"ay"`
-	DashT        float64 `json:"vd"`  // Volt Tackle: seconds of the dash left
-	DashX, DashY float64 `json:"-"`   // unit dash direction
-	DashCD       float64 `json:"dcd"` // cooldowns are sent so the client can draw their countdown
-	VoltLeft     int     `json:"vn"`  // uses left in the running chain (0 = no chain: the next press starts one)
-	VoltT        float64 `json:"vw"`  // seconds left to spend them before the cooldown starts anyway
-	VoltHit      bool    `json:"-"`   // this dash has already struck
-	VoltTailT    float64 `json:"vtt"` // Volt Tackle tail slap: seconds of the step-and-slap after the dash left
-	VoltTailX    float64 `json:"vtx"` // unit direction of that step, toward the nearest foe when the dash ended
-	VoltTailY    float64 `json:"vty"`
-	VoltTailHit  bool    `json:"-"`  // this tail slap has already struck
-	ParalyzeT    float64 `json:"pz"` // seconds left paralyzed by a Volt Tackle: cannot walk or use a movement skill
+	FX           int          `json:"fx"` // last non-zero direction held; a dash with no keys goes this way, and so does the ball
+	FY           int          `json:"fy"`
+	AimX         float64      `json:"ax"` // unit vector the Electro Ball and the Ice Punch go along: the stick's, else the last direction held
+	AimY         float64      `json:"ay"`
+	DashT        float64      `json:"vd"`  // Volt Tackle: seconds of the dash left
+	DashX, DashY float64      `json:"-"`   // unit dash direction
+	DashCD       float64      `json:"dcd"` // cooldowns are sent so the client can draw their countdown
+	VoltLeft     int          `json:"vn"`  // uses left in the running chain (0 = no chain: the next press starts one)
+	VoltT        float64      `json:"vw"`  // seconds left to spend them before the cooldown starts anyway
+	VoltHit      bool         `json:"-"`   // this dash has already struck
+	VoltTailT    float64      `json:"vtt"` // Volt Tackle tail slap: seconds of the step-and-slap after the dash left
+	VoltTailX    float64      `json:"vtx"` // unit direction of that step, toward the nearest foe when the dash ended
+	VoltTailY    float64      `json:"vty"`
+	VoltTailHits map[int]bool `json:"-"`  // foes this tail slap (tail or its silver slash) has already struck: one tail_damage each
+	ParalyzeT    float64      `json:"pz"` // seconds left paralyzed by a Volt Tackle: cannot walk or use a movement skill
 
 	// Hyper Beam: charge (BeamT) -> sweep (SweepT) -> recharge (RechargeT).
 	// The client draws the warning fan, the rotating beam and "must recharge" from these.
@@ -1425,7 +1425,7 @@ func (g *Game) Step(dt float64) []Event {
 			if p.DashT -= step; p.DashT < 1e-9 {
 				p.DashT = 0
 				if vt.TailDuration > 0 { // the dash is over: step toward the nearest foe and slap it with the tail
-					p.VoltTailT, p.VoltTailHit = vt.TailDuration, false // same AtkID: a solid is worn down once per whole attack
+					p.VoltTailT, p.VoltTailHits = vt.TailDuration, map[int]bool{} // same AtkID: a solid is worn down once per whole attack
 					p.VoltTailX, p.VoltTailY = p.DashX, p.DashY
 					best := -1.0
 					for _, j := range g.foes(i) {
@@ -1469,18 +1469,33 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.TailDamage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r })
 			for _, j := range g.foes(i) {
-				if foe := &g.P[j]; !p.VoltTailHit && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
-					p.VoltTailHit = true
+				if foe := &g.P[j]; !p.VoltTailHits[j] && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
+					p.VoltTailHits[j] = true
 					g.hit(foe, vt.TailDamage)
-					g.knockBack(p.X, p.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY) // the silver crescent shockwave shoves it away along the slap
-					events = append(events, Event{T: "volttail", X: foe.X, Y: foe.Y, R: math.Max(vt.Radius*2.2, 46), DX: p.VoltTailX, DY: p.VoltTailY})
+					g.knockBack(p.X, p.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY) // shoved away along the slap
 				}
 			}
-			if landed && !p.VoltTailHit {
-				// The tail bursts the ground open where it lands, hit or miss: the strike point is a
-				// tail's reach ahead of Pikachu, the way the slap was aimed.
+			if landed {
+				// The tail slams the ground and swings out a silver crescent slash along the step
+				// direction: it bursts the ground open at the strike point (a tail's reach ahead of
+				// Pikachu) and every foe the slash reaches takes the same tail_damage and knockback
+				// as the tail itself — but a foe the tail already struck is not struck twice.
 				reach := vt.Radius + g.radius(i)
-				events = append(events, Event{T: "volttail", X: p.X + p.VoltTailX*reach, Y: p.Y + p.VoltTailY*reach, R: math.Max(vt.Radius*2.2, 46), DX: p.VoltTailX, DY: p.VoltTailY})
+				sx, sy := p.X+p.VoltTailX*reach, p.Y+p.VoltTailY*reach
+				slashR := math.Max(vt.Radius*2.6, 64)
+				for _, j := range g.foes(i) {
+					foe := &g.P[j]
+					if p.VoltTailHits[j] || !vt.Reach.hits(foe) {
+						continue
+					}
+					// In the slash's sweep: within slashR of the strike point and not behind Pikachu.
+					if math.Hypot(foe.X-sx, foe.Y-sy) <= slashR+g.radius(j) && (foe.X-p.X)*p.VoltTailX+(foe.Y-p.Y)*p.VoltTailY >= 0 {
+						p.VoltTailHits[j] = true
+						g.hit(foe, vt.TailDamage)
+						g.knockBack(p.X, p.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY)
+					}
+				}
+				events = append(events, Event{T: "volttail", X: sx, Y: sy, R: slashR, DX: p.VoltTailX, DY: p.VoltTailY})
 			}
 		} else if n := math.Hypot(float64(in.DX), float64(in.DY)); !busy && !casting && n > 0 {
 			// Normalise diagonals so they are not faster. Snorlax steers at its own speeds in
