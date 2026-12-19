@@ -172,7 +172,7 @@ func (g *Game) zapMove(i int, dt float64) []Event {
 		p.EvHits |= 1 << j
 		g.hit(f, cb.Damage[n])
 		g.knockBack(x0, y0, f, cb.Knockback[n], ux, uy)
-		f.ParalyzeT = math.Max(f.ParalyzeT, cb.ParalyzeDuration[n])
+		g.paralyze(f)
 		events = append(events, Event{T: "evhit", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: ux, DY: uy, K: n})
 	}
 	vx, vy := -uy, ux
@@ -530,7 +530,7 @@ func (c Config) validateEevee() error {
 		v    []float64
 	}{
 		{"combo.duration", cb.Duration}, {"combo.side_distance", cb.SideDistance}, {"combo.leap_distance", cb.LeapDistance},
-		{"combo.knockback", cb.Knockback}, {"combo.paralyze_duration", cb.ParalyzeDuration},
+		{"combo.knockback", cb.Knockback},
 	}
 	for _, l := range lists {
 		if len(l.v) != eeveeBlows {

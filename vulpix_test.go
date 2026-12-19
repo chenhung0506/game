@@ -674,8 +674,8 @@ func TestFrozenVulpixLosesItsBeamAndItsRideWithoutABurst(t *testing.T) {
 	}
 }
 
-func TestBoundOrParalyzedVulpixLosesItsRideWithoutABurst(t *testing.T) {
-	for name, set := range map[string]func(p *Player){"bound": func(p *Player) { p.BoundT = 1 }, "paralyzed": func(p *Player) { p.ParalyzeT = 1 }} {
+func TestBoundVulpixLosesItsRideWithoutABurst(t *testing.T) {
+	for name, set := range map[string]func(p *Player){"bound": func(p *Player) { p.BoundT = 1 }} {
 		g := vg(vulpixConfig())
 		g.P[1].Y = 700
 		g.P[0].In = Input{Skill: true, DX: 1}

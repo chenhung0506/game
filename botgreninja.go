@@ -5,7 +5,7 @@ package main
 func (b *Bot) greninja(c *bctx) Input {
 	g, p := c.g, c.p
 	gn := g.cfg.Greninja
-	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ParalyzeT > 0 || p.UltT > 0 || p.GrDash > 0 {
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.UltT > 0 || p.GrDash > 0 {
 		return c.stay()
 	}
 	if p.Charge >= gn.Ultimate.Max && c.dist <= 900 { // the giant shurikens fly straight at the foe and burst on it

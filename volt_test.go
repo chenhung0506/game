@@ -84,21 +84,28 @@ func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
 	g.P[0].In = Input{DX: 1, Skill: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
-	if p := g.P[1]; p.ParalyzeT < cfg.Pikachu.VoltTackle.ParalyzeDuration-0.1 || p.ParalyzeT > cfg.Pikachu.VoltTackle.ParalyzeDuration {
-		t.Fatalf("paralysis %v, want about %v", p.ParalyzeT, cfg.Pikachu.VoltTackle.ParalyzeDuration)
+	if p := g.P[1]; p.ParalyzeT < cfg.Paralyze.RecoveryTime-0.1 || p.ParalyzeT > cfg.Paralyze.RecoveryTime {
+		t.Fatalf("paralysis %v, want about recovery_time %v", p.ParalyzeT, cfg.Paralyze.RecoveryTime)
 	}
 	steps(g, 30) // the dash, then the tail slap stepping back toward the Snorlax it passed
 	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.Damage - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("Snorlax HP %d, want %d: one dash hit and one tail slap per dash", g.P[1].HP, want)
 	}
 
-	// Paralysis stops walking and the movement skills (jump); the other skills still work.
+	// Paralysis slows walking 100% at first, recovering linearly; skills still cast normally.
+	g.paralyze(&g.P[1]) // fresh paralysis: 100% slow at first
 	x := g.P[1].X
-	g.P[1].In = Input{DX: 1, Skill: true}
+	g.P[1].In = Input{DX: 1}
 	steps(g, 5)
-	if g.P[1].X != x || g.P[1].Z != 0 || g.P[1].VZ != 0 {
-		t.Fatalf("paralyzed Snorlax moved to x=%v z=%v", g.P[1].X, g.P[1].Z)
+	if g.P[1].X-x > 2 {
+		t.Fatalf("paralyzed Snorlax walked to x=%v (from %v): want barely moved at first", g.P[1].X, x)
 	}
+	g.P[1].In = Input{Skill: true} // a movement skill casts normally while paralyzed
+	g.Step(dt)
+	if g.P[1].Z == 0 && g.P[1].VZ == 0 {
+		t.Fatal("paralyzed Snorlax should still be able to jump")
+	}
+	g.P[1].Z, g.P[1].VZ = 0, 0 // back on the ground
 	g.P[1].In = Input{Beam: true}
 	g.Step(dt)
 	if g.P[1].BeamT == 0 {
@@ -106,9 +113,9 @@ func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
 	}
 	g.P[1].In = Input{}
 	g.P[1].BeamT, g.P[1].SweepT, g.P[1].RechargeT = 0, 0, 0
-	steps(g, 60) // 2s: it wears off
+	steps(g, 150) // past the 4s recovery: it wears off
 	if g.P[1].ParalyzeT != 0 {
-		t.Fatalf("paralysis %v after 2s, want it gone", g.P[1].ParalyzeT)
+		t.Fatalf("paralysis %v after recovery, want it gone", g.P[1].ParalyzeT)
 	}
 	g.P[1].In = Input{DX: 1}
 	g.Step(dt)
@@ -487,5 +494,34 @@ func TestVoltTackleTailStepHopsToJumpHeight(t *testing.T) {
 		if g.P[0].Z != 0 {
 			t.Fatalf("tail_jump_height 0: z=%v, want it to stay on the ground", g.P[0].Z)
 		}
+	}
+}
+
+func TestParalysisSlowsFromFullStopAndRecoversLinearly(t *testing.T) {
+	cfg := DefaultConfig() // paralyze.recovery_time = 4
+	g := duel(cfg, pikachu, snorlax)
+	g.paralyze(&g.P[1])
+	if f := g.paralyzeFactor(&g.P[1]); f != 0 {
+		t.Fatalf("factor at once = %v, want 0 (100%% slow)", f)
+	}
+	g.P[1].ParalyzeT = 2 // half recovered
+	if f := g.paralyzeFactor(&g.P[1]); f < 0.49 || f > 0.51 {
+		t.Fatalf("factor halfway = %v, want about 0.5", f)
+	}
+	g.P[1].ParalyzeT = 0
+	if f := g.paralyzeFactor(&g.P[1]); f != 1 {
+		t.Fatalf("factor recovered = %v, want 1", f)
+	}
+	// Re-paralyzing refreshes to full; recovery_time is configurable, 0 disables.
+	g.P[1].ParalyzeT = 1
+	g.paralyze(&g.P[1])
+	if g.P[1].ParalyzeT != 4 {
+		t.Fatalf("refreshed ParalyzeT = %v, want 4", g.P[1].ParalyzeT)
+	}
+	cfg.Paralyze.RecoveryTime = 0
+	g2 := duel(cfg, pikachu, snorlax)
+	g2.paralyze(&g2.P[1])
+	if g2.P[1].ParalyzeT != 0 {
+		t.Fatalf("ParalyzeT = %v with recovery_time 0, want 0", g2.P[1].ParalyzeT)
 	}
 }

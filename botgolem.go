@@ -40,7 +40,7 @@ func (b *Bot) steerTomb(g *Game, me int) Input {
 func (b *Bot) golem(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	gl := g.cfg.Golem
-	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ParalyzeT > 0 {
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held {
 		return c.stay()
 	}
 	if p.RockPh == 2 || p.UltT > 0 {

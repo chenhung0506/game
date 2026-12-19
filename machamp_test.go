@@ -645,10 +645,9 @@ func TestAFistThatLandsPushesTheOpponentBackByTheConfiguredDistance(t *testing.T
 	}
 }
 
-func TestACometPunchWhileBoundOrParalyzedIsThrownInPlace(t *testing.T) {
+func TestACometPunchWhileBoundIsThrownInPlace(t *testing.T) {
 	for name, pin := range map[string]func(p *Player){
 		"bound":     func(p *Player) { p.BoundT = 5 },
-		"paralyzed": func(p *Player) { p.ParalyzeT = 5 },
 	} {
 		g := machM(DefaultConfig(), snorlax)
 		g.P[1].X, g.P[1].Y = 900, 250

@@ -78,7 +78,7 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		"zero volt radius":                             `{"pikachu":{"volt_tackle":{"radius":0}}}`,
 		"zero volt uses":                               `{"pikachu":{"volt_tackle":{"max_uses":0}}}`,
 		"zero volt window":                             `{"pikachu":{"volt_tackle":{"use_window":0}}}`,
-		"negative paralysis":                           `{"pikachu":{"volt_tackle":{"paralyze_duration":-1}}}`,
+		"negative paralysis":                           `{"paralyze":{"recovery_time":-1}}`,
 		"negative volt damage":                         `{"pikachu":{"volt_tackle":{"damage":-1}}}`,
 		"negative volt mass":                           `{"pikachu":{"volt_tackle":{"mass":-1}}}`,
 		"negative toss mass":                           `{"charizard":{"seismic_toss":{"mass":-1}}}`,
@@ -176,7 +176,7 @@ func TestZeroCooldownAndRechargeAreAllowed(t *testing.T) {
 		`{"snorlax":{"ice_punch":{"cooldown":0}}}`,
 		`{"snorlax":{"ice_punch":{"damage":0}}}`, // a pure freeze
 		`{"snorlax":{"ice_punch":{"mass":0}}}`,
-		`{"pikachu":{"volt_tackle":{"paralyze_duration":0,"damage":0,"mass":0}}}`, // a harmless, weightless tackle
+		`{"paralyze":{"recovery_time":0},"pikachu":{"volt_tackle":{"damage":0,"mass":0}}}`, // a harmless, weightless tackle
 		`{"charizard":{"seismic_toss":{"mass":0}}}`,
 		`{"snorlax":{"hyper_beam":{"knockback":0}}}`,     // no push
 		`{"snorlax":{"hyper_beam":{"hit_interval":0}}}`,  // one hit per sweep

@@ -28,7 +28,7 @@ const (
 
 // pinned is whether a vine or a paralysis holds the player on the spot: a skill it is in the middle of goes on (its timers
 // run, its fist or kick still comes), but it does not move.
-func (p *Player) pinned() bool { return p.BoundT > 0 || p.ParalyzeT > 0 }
+func (p *Player) pinned() bool { return p.BoundT > 0 } // paralysis only slows walking now, it does not pin
 
 // isBrawler is whether kind is one of the two that fight with the tree, the fists and the rocks.
 func isBrawler(kind int) bool { return kind == ash || kind == machamp }
@@ -323,7 +323,7 @@ func (g *Game) stepMachamp(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		step := math.Min(dt, p.CometT)
 		adv := math.Min(cp.Distance/cp.Duration*step, math.Max(0, dist(p, other)-g.radius(i)-g.radius(oi)))
-		if p.BoundT > 0 || p.ParalyzeT > 0 { // pinned by a vine or paralyzed: the fists are thrown from where it stands
+		if p.BoundT > 0 { // pinned by a vine: the fists are thrown from where it stands
 			adv = 0
 		}
 		p.X = math.Min(math.Max(p.X+fx*adv, 0), g.court.Length)
@@ -415,7 +415,7 @@ func (g *Game) lightningPunch(i int) []Event {
 		foe := &g.P[j]
 		x, y := foe.X, foe.Y // the bolt comes down where the fist found it
 		g.hit(foe, lp.Damage)
-		foe.ParalyzeT = math.Max(foe.ParalyzeT, lp.ParalyzeDuration)
+		g.paralyze(foe)
 		g.hurtSolids(i, lp.Reach, lp.LightningDamage, circle(x, y, lp.LightningRadius))
 		events = append(events, Event{T: "lpbolt", S: i, X: x, Y: y, R: lp.LightningRadius, DX: p.LpX, DY: p.LpY})
 		for _, k := range g.foes(i) {

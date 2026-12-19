@@ -14,7 +14,7 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 	if th.kind == thNone || !c.cant || th.eta > botHorizon {
 		return Input{}, false
 	}
-	if p.FrozenT > 0 || p.Held || p.StunT > 0 || p.ParalyzeT > 0 || p.BoundT > 0 || p.SilentT > 0 || p.UltT > 0 {
+	if p.FrozenT > 0 || p.Held || p.StunT > 0 || p.BoundT > 0 || p.SilentT > 0 || p.UltT > 0 {
 		return Input{}, false // no skill starts, or the body is not its own
 	}
 	in := Input{AimX: th.ax, AimY: th.ay}

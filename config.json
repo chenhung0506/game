@@ -1,4 +1,5 @@
 {
+  "paralyze": { "recovery_time": 4 },
   "hp": 250,
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,
@@ -38,7 +39,6 @@
       "max_uses": 3,
       "use_window": 3,
       "cooldown": 5,
-      "paralyze_duration": 2,
       "damage": 15,
       "mass": 60,
       "scale": 1,
@@ -55,7 +55,7 @@
       "max_height": 200,
       "delay": 1.2,
       "radius": 130,
-      "damage": 15,
+      "damage": 13,
       "strikes": 3,
       "interval": 0.7,
       "follow_speed": 80,
@@ -72,7 +72,6 @@
       "contact_damage": 10,
       "explosion_damage": 20,
       "knockback": 120,
-      "paralyze_duration": 1,
       "cooldown": 4,
       "mass": 50,
       "scale": 1
@@ -138,8 +137,7 @@
       "damage": [5, 5, 5, 5],
       "side_distance": [90, 90, 90, 90],
       "leap_distance": [230, 230, 230, 230],
-      "knockback": [20, 20, 20, 20],
-      "paralyze_duration": [0.1, 0.1, 0.1, 0.8]
+      "knockback": [20, 20, 20, 20]
     },
     "pounce": {
       "min_height": 0,
@@ -1148,7 +1146,6 @@
         "distance": 350,
         "radius": 120,
         "damage": 15,
-        "paralyze_duration": 1.8,
         "lightning_radius": 250,
         "lightning_damage": 20,
         "cooldown": 6,

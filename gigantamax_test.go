@@ -177,7 +177,7 @@ func TestTheGigantamaxKickIsTheLightningPunchAndTheNormalKickIsNotAvailable(t *t
 func TestTheLightningPunchGathersRootedAimedAtTheFoeThenHitsAndABoltComesDownOnIt(t *testing.T) {
 	cfg := DefaultConfig()
 	lp := &cfg.Machamp.Gigantamax.LightningPunch
-	lp.ChargeDuration, lp.Distance, lp.Radius, lp.Damage, lp.ParalyzeDuration = 0.4, 600, 60, 40, 1
+	lp.ChargeDuration, lp.Distance, lp.Radius, lp.Damage = 0.4, 600, 60, 40
 	lp.LightningRadius, lp.LightningDamage = 150, 30
 	g := lpGame(cfg, 400)
 	hp0 := g.P[1].HP

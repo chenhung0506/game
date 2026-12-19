@@ -390,10 +390,9 @@ func TestHighJumpKickWaitsKickDelayAfterTheSlideAndAimsWhenTheWaitEnds(t *testin
 	}
 }
 
-func TestHighJumpKickHeldByAVineOrParalysisStaysOnTheSpotAndTouchesNobody(t *testing.T) {
+func TestHighJumpKickHeldByAVineStaysOnTheSpotAndTouchesNobody(t *testing.T) {
 	for name, pin := range map[string]func(p *Player){
 		"bound":     func(p *Player) { p.BoundT = 5 },
-		"paralyzed": func(p *Player) { p.ParalyzeT = 5 },
 	} {
 		for _, phase := range []int{kickSlide, kickFly} {
 			g := kickDuel(DefaultConfig(), 300) // the opponent is right in the line of the kick

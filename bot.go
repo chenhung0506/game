@@ -898,7 +898,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 		return in
 	}
 	volley := f.Kind == rowlet && f.ArrowT > 0 // the arrows go where it stands when they leave: do not be rooted
-	canDash := p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ParalyzeT == 0
+	canDash := p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0)
 	// aligned reports whether a dash along the best 8-way direction would touch the opponent.
 	aligned := func() (int, int, bool) {
 		dx, dy := dir8(c.ux, c.uy)
@@ -929,7 +929,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 	}
 
 	// The rest of a chain after a dodge, or a chain begun on an opponent that came too close.
-	if p.VoltLeft > 0 && p.DashT == 0 && p.ParalyzeT == 0 {
+	if p.VoltLeft > 0 && p.DashT == 0 {
 		if dx, dy, ok := aligned(); ok {
 			in := c.stay()
 			in.Skill, in.DX, in.DY = true, dx, dy
@@ -983,7 +983,7 @@ func (b *Bot) snorlax(c *bctx) Input {
 	b.wasAir = air
 	b.comboT = math.Max(0, b.comboT-botEvery*dtBot)
 
-	if p.SleepT > 0 || p.FrozenT > 0 || p.Held || p.ParalyzeT > 0 || busy { // paralyzed it can neither walk, jump nor punch, and a beam would only root it; asleep it can do nothing
+	if p.SleepT > 0 || p.FrozenT > 0 || p.Held || busy { // asleep it can do nothing (paralysis only slows walking, skills still work)
 		return c.stay()
 	}
 	if air {

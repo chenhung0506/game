@@ -224,7 +224,6 @@ type LightningPunchCfg struct {
 	Distance         float64 `json:"distance"`
 	Radius           float64 `json:"radius"`
 	Damage           int     `json:"damage"`
-	ParalyzeDuration float64 `json:"paralyze_duration"`
 	LightningRadius  float64 `json:"lightning_radius"`
 	LightningDamage  int     `json:"lightning_damage"`
 	Cooldown         float64 `json:"cooldown"` // counted from the start of the gathering
@@ -571,6 +570,12 @@ type starsCfg struct {
 
 // Config holds the tuning values. Distances are in game units and times are in seconds.
 type Config struct {
+	// Paralyze is the one paralysis every skill applies (Volt Tackle, Electro Ball, Eevee's combo, Gigantamax Machamp's Lightning Punch):
+	// the foe is slowed 100% at first (it cannot move) and recovers linearly to full walking speed over `recovery_time` seconds;
+	// it can still cast skills normally all the while. Re-paralyzing refreshes the timer back to full. 0 = no paralysis.
+	Paralyze struct {
+		RecoveryTime float64 `json:"recovery_time"`
+	} `json:"paralyze"`
 	// AirScale makes a character look bigger the higher it is above the ground: its picture is drawn (1 + air_scale x height / 100) times as big. 0 = no change. Only the picture; the body (radius) is not changed.
 	AirScale float64 `json:"air_scale"`
 	// HP is the shared base HP; each character's full HP is HP × its `hp_percent` / 100 (rounded), e.g. HP 200 and hp_percent 70 = 140. The Gigantamax forms and the dummy keep their own max_hp.
@@ -605,8 +610,7 @@ type Config struct {
 			MaxUses          int     `json:"max_uses"`
 			UseWindow        float64 `json:"use_window"`
 			Cooldown         float64 `json:"cooldown"` // starts when the last use is spent or the window runs out
-			ParalyzeDuration float64 `json:"paralyze_duration"`
-			Damage           int     `json:"damage"`
+					Damage           int     `json:"damage"`
 			Mass             float64 `json:"mass"`
 			Scale            float64 `json:"scale"` // how big the ball of lightning Pikachu is wrapped in is drawn, as a multiple of `radius`; looks only
 			// After each dash ends Pikachu steps toward the nearest foe and slaps it with its (steel) tail:
@@ -644,7 +648,6 @@ type Config struct {
 			ExplosionRadius  float64 `json:"explosion_radius"` // reach of the blast, from the ball's centre
 			ExplosionDamage  int     `json:"explosion_damage"`
 			Knockback        float64 `json:"knockback"`         // the blast pushes the target this far straight away from its centre
-			ParalyzeDuration float64 `json:"paralyze_duration"` // seconds a foe the blast hits cannot walk or use a movement skill (as after a Volt Tackle); 0: none
 			Cooldown         float64 `json:"cooldown"`          // before the next ball; counted from the start of the charge
 			Mass             float64 `json:"mass"`              // see hyper_beam.mass: a heavier beam pushes the ball back by the difference
 			Scale            float64 `json:"scale"`             // how big the ball and its blast are drawn, times radius and explosion_radius; looks only, the reach is unchanged
@@ -1319,6 +1322,7 @@ type BrawlerCfg struct {
 func DefaultConfig() Config {
 	var c Config
 	c.HP = 100
+	c.Paralyze.RecoveryTime = 4
 	c.RingInterruptLoss = 1
 	c.Terrain = defaultTerrain()
 	c.Court.Mobile = CourtConfig{MinWidth: arenaH, MinLength: arenaW, MaxWidth: arenaH, MaxLength: arenaW, ZoomInDistance: 500, ZoomOutDistance: 800, ZoomSpeed: 0.5} // no zoom: the window is the whole court
@@ -1333,7 +1337,6 @@ func DefaultConfig() Config {
 	c.Pikachu.VoltTackle.MaxUses = 3
 	c.Pikachu.VoltTackle.UseWindow = 2
 	c.Pikachu.VoltTackle.Cooldown = 0.6
-	c.Pikachu.VoltTackle.ParalyzeDuration = 1.5
 	c.Pikachu.VoltTackle.Damage = 5
 	c.Pikachu.VoltTackle.Mass = 60
 	c.Pikachu.VoltTackle.Scale = 1
@@ -1367,7 +1370,6 @@ func DefaultConfig() Config {
 	c.Pikachu.ElectroBall.Knockback = 120
 	c.Pikachu.ElectroBall.Cooldown = 3
 	c.Pikachu.ElectroBall.Scale = 1
-	c.Pikachu.ElectroBall.ParalyzeDuration = 1
 	tv := &c.Pikachu.ThousandVolt
 	tv.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	tv.RingDuration, tv.BallDuration, tv.BoltStart, tv.BoltCount, tv.BoltInterval = 0.6, 1.8, 1.2, 6, 0.2
@@ -1603,7 +1605,7 @@ func DefaultConfig() Config {
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
-		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 0.1}}
+		Knockback: []float64{20, 20, 20, 20}}
 	c.Eevee.Pounce = pounceCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Height: 200, Duration: 0.5, HighestPointDuration: 0.2, Cooldown: 1, ChargeDuration: 0.4, PillarDistance: 150, PillarSpacing: 160, PillarInterval: 0.2, PillarRadius: 70, PillarDamage: 5, PillarDuration: 0.6, KickDistance: 300, KickHeight: 300,
 		FoeGravity: 800, SlamSpeed: 900, SlamRadius: 100, SlamDamage: 10, SmashStunDuration: 1, SmashDistance: 150, SlamPause: 0.4, HangDuration: 0.3, TailBindDuration: 1}
 	c.Eevee.Ram = RamCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 5, SummonDuration: 0.6, Speed: 550, Distance: 800, Width: 180, Damage: 5, LiftHeight: 60,
@@ -1729,7 +1731,7 @@ func DefaultConfig() Config {
 	c.Ash.BurstPunch = gm.BurstPunch // Ash starts with the same Burst Punch, with a long charge and many explosions that his punches shorten and add to
 	c.Ash.BurstPunch.ChargeDuration, c.Ash.BurstPunch.Count = 2, 50
 	c.Machamp.BurstPunch = gm.BurstPunch // not used by Machamp: filled so the file's check is the same
-	gm.LightningPunch = LightningPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, ChargeDuration: 1.2, Distance: 500, Radius: 70, Damage: 40, ParalyzeDuration: 1, LightningRadius: 160, LightningDamage: 30, Cooldown: 9, FistScale: 1, LightningScale: 1}
+	gm.LightningPunch = LightningPunchCfg{Reach: Reach{MinHeight: 0, MaxHeight: 80}, ChargeDuration: 1.2, Distance: 500, Radius: 70, Damage: 40, LightningRadius: 160, LightningDamage: 30, Cooldown: 9, FistScale: 1, LightningScale: 1}
 	gm.CometPunch.Damage, gm.CometPunch.Quantity, gm.CometPunch.Radius = 3, 28, 26
 	c.Charizard.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	cg := &c.Charizard.Gigantamax // the ultimate: bigger and tougher than Charizard, with bigger fire balls and a bigger toss
@@ -1824,6 +1826,9 @@ func (c Config) validate() error {
 	}
 	if m := c.Vulpix.Glaciate.Meteor; m.Height <= 0 || m.Angle < 1 || m.Angle > 90 {
 		return fmt.Errorf("vulpix.glaciate.meteor: height must be above 0 and angle between 1 and 90, got height %v angle %v", m.Height, m.Angle)
+	}
+	if !(c.Paralyze.RecoveryTime >= 0) {
+		return fmt.Errorf("paralyze.recovery_time must not be negative, got %v", c.Paralyze.RecoveryTime)
 	}
 	if !(c.RingInterruptLoss >= 0 && c.RingInterruptLoss <= 1) {
 		return fmt.Errorf("ring_interrupt_loss must be between 0 and 1, got %v", c.RingInterruptLoss)
@@ -2258,7 +2263,6 @@ func (c Config) validateSkills() error {
 		v    float64
 	}{
 		{"pikachu.volt_tackle.cooldown", c.Pikachu.VoltTackle.Cooldown},
-		{"pikachu.volt_tackle.paralyze_duration", c.Pikachu.VoltTackle.ParalyzeDuration},
 		{"pikachu.volt_tackle.damage", float64(c.Pikachu.VoltTackle.Damage)},
 		{"pikachu.volt_tackle.tail_step_distance", c.Pikachu.VoltTackle.TailStepDistance},
 		{"pikachu.volt_tackle.tail_damage", float64(c.Pikachu.VoltTackle.TailDamage)},
@@ -2274,7 +2278,6 @@ func (c Config) validateSkills() error {
 		{"pikachu.thunder.follow_speed", c.Pikachu.Thunder.FollowSpeed},
 		{"pikachu.electro_ball.contact_damage", float64(c.Pikachu.ElectroBall.ContactDamage)},
 		{"pikachu.electro_ball.knockback", c.Pikachu.ElectroBall.Knockback},
-		{"pikachu.electro_ball.paralyze_duration", c.Pikachu.ElectroBall.ParalyzeDuration},
 		{"pikachu.electro_ball.cooldown", c.Pikachu.ElectroBall.Cooldown},
 		{"pikachu.electro_ball.mass", c.Pikachu.ElectroBall.Mass},
 		{"snorlax.hyper_beam.mass", c.Snorlax.HyperBeam.Mass},
@@ -2410,7 +2413,6 @@ func (c Config) validateSkills() error {
 		{"machamp.uppercut.slide_distance", c.Machamp.Uppercut.SlideDistance},
 		{"machamp.gigantamax.lightning_punch.charge_duration", c.Machamp.Gigantamax.LightningPunch.ChargeDuration},
 		{"machamp.gigantamax.lightning_punch.damage", float64(c.Machamp.Gigantamax.LightningPunch.Damage)},
-		{"machamp.gigantamax.lightning_punch.paralyze_duration", c.Machamp.Gigantamax.LightningPunch.ParalyzeDuration},
 		{"machamp.gigantamax.lightning_punch.lightning_damage", float64(c.Machamp.Gigantamax.LightningPunch.LightningDamage)},
 		{"machamp.gigantamax.lightning_punch.cooldown", c.Machamp.Gigantamax.LightningPunch.Cooldown},
 		{"machamp.uppercut.slide_duration", c.Machamp.Uppercut.SlideDuration},
@@ -3144,7 +3146,6 @@ type eeveeComboCfg struct {
 	SideDistance     []float64 `json:"side_distance"`
 	LeapDistance     []float64 `json:"leap_distance"`
 	Knockback        []float64 `json:"knockback"`
-	ParalyzeDuration []float64 `json:"paralyze_duration"`
 }
 
 // pounceCfg is Eevee's Pounce (J): three water pillars rise one after another in front of it (`pillar_*`); a foe the first catches is pushed on to the second, then to the third, which kicks it up at 45 degrees (`kick_distance` away, `kick_height` high, falling under `foe_gravity`), Eevee leaps
