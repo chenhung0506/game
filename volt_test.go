@@ -543,13 +543,13 @@ func TestVoltTackleTailStepHopsToJumpHeight(t *testing.T) {
 }
 
 func TestParalysisSlowsFromFullStopAndRecoversLinearly(t *testing.T) {
-	cfg := DefaultConfig() // paralyze.recovery_time = 4
+	cfg := DefaultConfig() // paralyze.recovery_time = 2
 	g := duel(cfg, pikachu, snorlax)
 	g.paralyze(&g.P[1])
 	if f := g.paralyzeFactor(&g.P[1]); f != 0 {
 		t.Fatalf("factor at once = %v, want 0 (100%% slow)", f)
 	}
-	g.P[1].ParalyzeT = 2 // half recovered
+	g.P[1].ParalyzeT = 1 // half recovered
 	if f := g.paralyzeFactor(&g.P[1]); f < 0.49 || f > 0.51 {
 		t.Fatalf("factor halfway = %v, want about 0.5", f)
 	}
@@ -560,8 +560,8 @@ func TestParalysisSlowsFromFullStopAndRecoversLinearly(t *testing.T) {
 	// Re-paralyzing refreshes to full; recovery_time is configurable, 0 disables.
 	g.P[1].ParalyzeT = 1
 	g.paralyze(&g.P[1])
-	if g.P[1].ParalyzeT != 4 {
-		t.Fatalf("refreshed ParalyzeT = %v, want 4", g.P[1].ParalyzeT)
+	if g.P[1].ParalyzeT != 2 {
+		t.Fatalf("refreshed ParalyzeT = %v, want 2", g.P[1].ParalyzeT)
 	}
 	cfg.Paralyze.RecoveryTime = 0
 	g2 := duel(cfg, pikachu, snorlax)

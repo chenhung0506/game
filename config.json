@@ -1,5 +1,5 @@
 {
-  "paralyze": { "recovery_time": 4 },
+  "paralyze": { "recovery_time": 2 },
   "hp": 250,
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,

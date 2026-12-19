@@ -1323,7 +1323,7 @@ type BrawlerCfg struct {
 func DefaultConfig() Config {
 	var c Config
 	c.HP = 100
-	c.Paralyze.RecoveryTime = 4
+	c.Paralyze.RecoveryTime = 2
 	c.RingInterruptLoss = 1
 	c.Terrain = defaultTerrain()
 	c.Court.Mobile = CourtConfig{MinWidth: arenaH, MinLength: arenaW, MaxWidth: arenaH, MaxLength: arenaW, ZoomInDistance: 500, ZoomOutDistance: 800, ZoomSpeed: 0.5} // no zoom: the window is the whole court
