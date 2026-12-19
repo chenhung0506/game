@@ -91,7 +91,7 @@
       "ball_scale": 1.8,
       "ring_radius": 280,
       "spread_speed": 900,
-      "follow_speed": 500,
+      "follow_speed": 450,
       "contact_damage": 2,
       "count": 12,
       "radius": 20,
@@ -99,7 +99,7 @@
       "hp": 30,
       "mass": 20,
       "knockback": 8,
-      "terminal_time": 3,
+      "terminal_time": 2.5,
       "hits_to_explode": 3,
       "link_width": 14,
       "jump_height": 40,
@@ -751,7 +751,7 @@
     "shadow_sneak": {
       "min_height": 0, "max_height": 60, "height": -10, "duration": 2.2, "cooldown": 10,
       "shadow_speed_first_half": 480, "shadow_speed_second_half": 420, "shadow_radius": 140,
-      "silence_duration": 1.6
+      "silence_duration": 1.2
     },
     "ghost_fire": {
       "min_height": 0,
