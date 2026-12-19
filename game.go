@@ -146,7 +146,7 @@ type Player struct {
 	VoltT        float64      `json:"vw"`  // seconds left to spend them before the cooldown starts anyway
 	VoltHit      bool         `json:"-"`   // this dash has already struck
 	VoltTailT    float64      `json:"vtt"` // Volt Tackle tail slap: seconds of the step-and-slap after the dash left
-	VoltTailX    float64      `json:"vtx"` // unit direction of that step, toward the nearest foe when the dash ended
+	VoltTailX    float64      `json:"vtx"` // unit direction of that step: the stick direction held as the dash ended, else toward the nearest foe
 	VoltTailY    float64      `json:"vty"`
 	VoltTailHits map[int]bool `json:"-"`  // foes this tail slap (tail or its silver slash) has already struck: one tail_damage each
 	ParalyzeT    float64      `json:"pz"` // seconds of paralysis recovery left (paralyze.recovery_time at first): walking slowed, skills normal
@@ -1446,16 +1446,27 @@ func (g *Game) Step(dt float64) []Event {
 			p.Y = math.Min(math.Max(p.Y+p.DashY*v*step, 0), g.court.Width)
 			if p.DashT -= step; p.DashT < 1e-9 {
 				p.DashT = 0
-				if vt.TailDuration > 0 { // the dash is over: step toward the nearest foe and slap it with the tail
+				if vt.TailDuration > 0 { // the dash is over: step and slap with the tail (Iron Tail)
 					p.VoltTailT, p.VoltTailHits = vt.TailDuration, map[int]bool{} // same AtkID: a solid is worn down once per whole attack
 					p.VoltTailX, p.VoltTailY = p.DashX, p.DashY
-					best := -1.0
-					for _, j := range g.foes(i) {
-						foe := &g.P[j]
-						if d := math.Hypot(foe.X-p.X, foe.Y-p.Y); best < 0 || d < best {
-							best = d
-							if d > 1e-9 {
-								p.VoltTailX, p.VoltTailY = (foe.X-p.X)/d, (foe.Y-p.Y)/d
+					if n := math.Hypot(in.AimX, in.AimY); n > 1e-9 && !math.IsInf(n, 0) {
+						// The left stick is being pushed: the tail step goes the way it points
+						// (its exact direction), whatever the nearest foe is doing.
+						p.VoltTailX, p.VoltTailY = in.AimX/n, in.AimY/n
+					} else if in.DX != 0 || in.DY != 0 {
+						// Direction keys held (or the stick's 8-way): step that way instead.
+						n := math.Hypot(float64(in.DX), float64(in.DY))
+						p.VoltTailX, p.VoltTailY = float64(in.DX)/n, float64(in.DY)/n
+					} else {
+						// Nothing held: step toward the nearest foe, as before.
+						best := -1.0
+						for _, j := range g.foes(i) {
+							foe := &g.P[j]
+							if d := math.Hypot(foe.X-p.X, foe.Y-p.Y); best < 0 || d < best {
+								best = d
+								if d > 1e-9 {
+									p.VoltTailX, p.VoltTailY = (foe.X-p.X)/d, (foe.Y-p.Y)/d
+								}
 							}
 						}
 					}
