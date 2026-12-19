@@ -46,7 +46,8 @@
       "tail_damage": 5,
       "tail_duration": 0.5,
       "tail_length": 1.8,
-      "tail_jump_height": 60
+      "tail_jump_height": 60,
+      "tail_knockback": 80
     },
     "thunder": {
       "min_height": 0,

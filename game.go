@@ -1472,14 +1472,15 @@ func (g *Game) Step(dt float64) []Event {
 				if foe := &g.P[j]; !p.VoltTailHit && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
 					p.VoltTailHit = true
 					g.hit(foe, vt.TailDamage)
-					events = append(events, Event{T: "volttail", X: foe.X, Y: foe.Y, R: math.Max(vt.Radius*2.2, 46)})
+					g.knockBack(p.X, p.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY) // the silver crescent shockwave shoves it away along the slap
+					events = append(events, Event{T: "volttail", X: foe.X, Y: foe.Y, R: math.Max(vt.Radius*2.2, 46), DX: p.VoltTailX, DY: p.VoltTailY})
 				}
 			}
 			if landed && !p.VoltTailHit {
 				// The tail bursts the ground open where it lands, hit or miss: the strike point is a
 				// tail's reach ahead of Pikachu, the way the slap was aimed.
 				reach := vt.Radius + g.radius(i)
-				events = append(events, Event{T: "volttail", X: p.X + p.VoltTailX*reach, Y: p.Y + p.VoltTailY*reach, R: math.Max(vt.Radius*2.2, 46)})
+				events = append(events, Event{T: "volttail", X: p.X + p.VoltTailX*reach, Y: p.Y + p.VoltTailY*reach, R: math.Max(vt.Radius*2.2, 46), DX: p.VoltTailX, DY: p.VoltTailY})
 			}
 		} else if n := math.Hypot(float64(in.DX), float64(in.DY)); !busy && !casting && n > 0 {
 			// Normalise diagonals so they are not faster. Snorlax steers at its own speeds in

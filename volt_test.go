@@ -311,6 +311,20 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("Snorlax HP %d, want %d: only the tail slap landed, once", g.P[1].HP, want)
 	}
+	if x := g.P[1].X; x < 700+cfg.Pikachu.VoltTackle.TailKnockback-1 {
+		t.Fatalf("Snorlax x=%v, want knocked back to at least %v by the tail slap", x, 700+cfg.Pikachu.VoltTackle.TailKnockback)
+	}
+
+	cfg.Pikachu.VoltTackle.TailKnockback = 0 // no knockback: the foe stays where the tail caught it
+	g = voltGame(cfg)
+	g.P[1].X = 700
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if g.P[1].X != 700 || g.P[1].HP != cfg.Snorlax.MaxHP-cfg.Pikachu.VoltTackle.TailDamage {
+		t.Fatalf("tail_knockback 0: Snorlax x=%v hp=%d, want unmoved at 700 but still slapped", g.P[1].X, g.P[1].HP)
+	}
 }
 
 func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
