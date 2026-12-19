@@ -937,8 +937,9 @@ type Config struct {
 			Duration           float64 `json:"duration"`
 			Count              int     `json:"count"`
 			Radius             float64 `json:"radius"`
-			Distance           float64 `json:"distance"`   // the furthest from Vulpix the middle of the circle may be (0: on Vulpix)
-			RingScale          float64 `json:"ring_scale"` // looks only: how big the gathering rings are drawn
+			Distance           float64 `json:"distance"`            // the furthest from Vulpix the middle of the circle may be (0: on Vulpix)
+			RingScale          float64 `json:"ring_scale"`          // looks only: how big the gathering rings are drawn
+			BotPreparePercent  float64 `json:"bot_prepare_percent"` // computer only: at this share of the ultimate's charge (0.95 = 95%) a Vulpix bot starts walling the foe in with the Freeze Beam, and only casts Glaciate once the foe is boxed in by the pillars (or rooted); 0 = cast as soon as it is charged, as before
 			Icicle             struct {
 				FallDuration float64 `json:"fall_duration"`
 				Damage       int     `json:"damage"`
@@ -1524,6 +1525,7 @@ func DefaultConfig() Config {
 	gl.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gl.RingDuration, gl.Duration, gl.Count, gl.Radius, gl.Distance, gl.RingScale = 0.8, 4, 12, 300, 300, 1
 	gl.ChannelingDuration = 4
+	gl.BotPreparePercent = 0.95
 	gl.Icicle.FallDuration, gl.Icicle.Damage, gl.Icicle.DamageRadius, gl.Icicle.Slow, gl.Icicle.SlowDuration = 0.8, 10, 100, 0.4, 2
 	gl.Icicle.HP, gl.Icicle.Radius, gl.Icicle.Scale, gl.Icicle.Duration = 30, 30, 1, 8
 	c.Vulpix.FreezeBeam.Interval = 0.5 // damage, freeze_hits and width stay 0: the beam only blocks and hurts when configured
@@ -2343,6 +2345,7 @@ func (c Config) validateSkills() error {
 		{"vulpix.frost_field.boost", c.Vulpix.FrostField.Boost},
 		{"vulpix.frost_field.cooldown", c.Vulpix.FrostField.Cooldown},
 		{"vulpix.frost_field.bot_keep_margin", c.Vulpix.FrostField.BotKeepMargin},
+		{"vulpix.glaciate.bot_prepare_percent", c.Vulpix.Glaciate.BotPreparePercent},
 		{"vulpix.ice_storm.interval", c.Vulpix.IceStorm.Interval},
 		{"vulpix.ice_storm.damage", float64(c.Vulpix.IceStorm.Damage)},
 		{"vulpix.ice_storm.follow_speed", c.Vulpix.IceStorm.FollowSpeed},

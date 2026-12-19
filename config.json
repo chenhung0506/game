@@ -249,6 +249,7 @@
       "count": 40,
       "radius": 250,
       "distance": 400,
+      "bot_prepare_percent": 0.95,
       "ring_scale": 1,
       "icicle": {
         "fall_duration": 0.8,

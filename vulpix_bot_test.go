@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"net/http/httptest"
 	"testing"
 
@@ -166,6 +167,62 @@ func TestTheVulpixBotKeepsAwayFromAReadyClosePunishAndRidesInOnCooldown(t *testi
 		in, ok = firstAct(newBot(vulpix, 13), g, 0, 400)
 		if !ok || !in.Skill || in.DX != 1 {
 			t.Fatalf("%s on cooldown: decision %+v (pressed %v), want a ride at the foe (+x)", tc.name, in, ok)
+		}
+	}
+}
+
+// From bot_prepare_percent (95%) of Glaciate's charge the Vulpix bot prepares the ultimate with the Freeze Beam
+// instead of casting it at a foe free to walk out: at 96% it walls the foe in, at 100% with no pillars round the
+// foe it still does not cast, and once its pillars box the foe in it casts.
+func TestTheVulpixBotWallsTheFoeInBeforeGlaciate(t *testing.T) {
+	scene := func(charge float64) *Game {
+		g := vulpixDuel(300)
+		g.P[1].PunchCD = 99 // no close punish to keep away from
+		g.P[0].StormCD, g.P[0].FrostCD = 99, 99
+		g.P[0].Charge = charge
+		return g
+	}
+	in, ok := firstAct(newBot(vulpix, 21), scene(96), 0, 200)
+	if !ok || !in.Freeze || in.Ult {
+		t.Fatalf("96%% charged: decision %+v (pressed %v), want the Freeze Beam to wall the foe in", in, ok)
+	}
+	b, g := newBot(vulpix, 22), scene(100)
+	g.P[0].FBeamCD = 99 // the beam is spent and nothing boxes the foe in: hold the ultimate
+	for i := 0; i < 400; i++ {
+		if in := b.Decide(g, 0); in.Ult {
+			t.Fatalf("100%% charged, foe not boxed in: decision %+v, want no Glaciate yet", in)
+		}
+	}
+	g = scene(100)
+	ring := botRingRadius(g, g.bodyRadius(&g.P[1]))
+	for k := 0; k < 8; k++ { // its own pillars all round the foe
+		a := float64(k) * math.Pi / 4
+		g.Balls = append(g.Balls, Ball{K: ballPillar, Owner: 0, X: g.P[1].X + ring*math.Cos(a), Y: g.P[1].Y + ring*math.Sin(a), HP: 10, Life: 10})
+	}
+	in, ok = firstAct(newBot(vulpix, 23), g, 0, 200)
+	if !ok || !in.Ult {
+		t.Fatalf("100%% charged, foe boxed in: decision %+v (pressed %v), want Glaciate", in, ok)
+	}
+}
+
+// Against Jigglypuff the Vulpix bot always keeps its distance, whatever Jigglypuff has on cooldown: inside the
+// roll-and-kick reach it rides the iceberg away, and from far off it never rides in.
+func TestTheVulpixBotAlwaysKeepsItsDistanceFromJigglypuff(t *testing.T) {
+	scene := func(d float64) *Game {
+		g := duel(DefaultConfig(), vulpix, jigglypuff)
+		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 250, 700+d, 250
+		g.P[0].StormCD = 99
+		g.P[1].SlapCD, g.P[1].RollCD, g.P[1].JumpSkillCD = 99, 99, 99 // everything on cooldown: still keep away
+		return g
+	}
+	in, ok := firstAct(newBot(vulpix, 31), scene(300), 0, 200)
+	if !ok || !in.Skill || in.DX != -1 {
+		t.Fatalf("jigglypuff close: decision %+v (pressed %v), want the iceberg ridden away (-x)", in, ok)
+	}
+	b, g := newBot(vulpix, 32), scene(600)
+	for i := 0; i < 400; i++ {
+		if in := b.Decide(g, 0); in.Skill && in.DX > 0 {
+			t.Fatalf("jigglypuff far: decision %+v, want no ride at the foe", in)
 		}
 	}
 }
