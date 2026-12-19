@@ -38,7 +38,7 @@
       "duration": 0.2,
       "max_uses": 3,
       "use_window": 4.5,
-      "cooldown": 7,
+      "cooldown": 5,
       "damage": 8,
       "mass": 60,
       "scale": 1,
