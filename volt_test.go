@@ -327,6 +327,39 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 	}
 }
 
+// The silver crescent slash swung out on landing deals the same tail_damage as the tail itself:
+// a foe only the slash reaches is struck once, and a foe the tail already struck is not struck twice.
+func TestVoltTackleSlashDealsTailDamageOnce(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.Distance = 100
+	cfg.Pikachu.VoltTackle.Radius = 40
+	cfg.Pikachu.VoltTackle.TailStepDistance = 60
+	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+
+	g := voltGame(cfg)
+	g.P[1].X = 780 // beyond the tail's reach along the step, but inside the slash swung out on landing
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+		t.Fatalf("slash only: Snorlax HP %d, want %d (one tail_damage from the slash)", g.P[1].HP, want)
+	}
+	if x := g.P[1].X; x < 780+cfg.Pikachu.VoltTackle.TailKnockback-1 {
+		t.Fatalf("slash only: Snorlax x=%v, want knocked back by tail_knockback", x)
+	}
+
+	g = voltGame(cfg)
+	g.P[1].X = 700 // the tail catches it during the step and it is still inside the slash on landing
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	steps(g, 30)
+	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+		t.Fatalf("tail + slash: Snorlax HP %d, want %d (struck once, not twice)", g.P[1].HP, want)
+	}
+}
+
 func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.VoltTackle.Distance = 100

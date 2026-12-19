@@ -4058,18 +4058,22 @@ function ironTailPose(p) {
 // The tail slams the ground: a silver crescent shockwave sweeps out along the slap, and the ground
 // bursts open with cracks and a shock ring (no lightning spray).
 function drawVoltTailBurst(f) {
-  const k = Math.min(1, f.age / 0.7), R = Math.max(f.r || 46, 46) * (0.55 + 1.25 * k);
-  { // the crescent: a moon-shaped silver arc flying out the way the tail struck, swelling as it fades
-    const [sx, sy] = rv(f.dx || 1, f.dy || 0), ang = Math.atan2(sy, sx), e = 1 - (1 - k) * (1 - k);
-    ctx.save(); ctx.translate(f.x + sx * R * 0.9 * e, f.y + sy * R * 0.9 * e); ctx.rotate(ang); ctx.scale(1, 0.72);
-    const cr = R * (0.75 + 0.55 * e), grad = ctx.createLinearGradient(-cr * 0.4, 0, cr, 0);
-    grad.addColorStop(0, `rgba(160,180,200,${0.15 * (1 - k)})`); grad.addColorStop(0.65, `rgba(215,228,240,${0.85 * (1 - k)})`); grad.addColorStop(1, `rgba(255,255,255,${0.95 * (1 - k)})`);
+  const k = Math.min(1, f.age / 0.85), R = Math.max(f.r || 64, 64) * (0.6 + 1.5 * k);
+  { // the crescent slash: a big moon-shaped silver blade sweeping out along the step direction.
+    // fx are drawn in world coordinates (VIEW already turns the arena), so the direction is used
+    // as-is: the blade's convex leading edge faces the way Pikachu charged, in all four directions.
+    const sx = f.dx || 1, sy = f.dy || 0, ang = Math.atan2(sy, sx), e = 1 - (1 - k) * (1 - k);
+    ctx.save(); ctx.translate(f.x + sx * R * 1.15 * e, f.y + sy * R * 1.15 * e); ctx.rotate(ang);
+    const cr = R * (1.05 + 0.7 * e), grad = ctx.createLinearGradient(-cr * 0.4, 0, cr, 0);
+    grad.addColorStop(0, `rgba(150,175,200,${0.35 * (1 - k)})`); grad.addColorStop(0.55, `rgba(215,230,245,${0.95 * (1 - k)})`); grad.addColorStop(1, `rgba(255,255,255,${1 - k})`);
     ctx.fillStyle = grad; ctx.beginPath();
-    ctx.arc(0, 0, cr, -Math.PI * 0.62, Math.PI * 0.62); // outer edge of the moon
-    ctx.arc(-cr * 0.42, 0, cr * 0.82, Math.PI * 0.52, -Math.PI * 0.52, true); // inner edge, hollowing it into a crescent
+    ctx.arc(0, 0, cr, -Math.PI * 0.66, Math.PI * 0.66); // outer edge of the moon, bulging along the charge
+    ctx.arc(-cr * 0.38, 0, cr * 0.84, Math.PI * 0.54, -Math.PI * 0.54, true); // inner edge, hollowing it into a crescent
     ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, 0, cr, -Math.PI * 0.62, Math.PI * 0.62); ctx.stroke(); // bright leading edge
+    ctx.strokeStyle = `rgba(255,255,255,${1 - k})`; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, cr, -Math.PI * 0.66, Math.PI * 0.66); ctx.stroke(); // bright leading edge
+    ctx.strokeStyle = `rgba(190,215,240,${0.8 * (1 - k)})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(-cr * 0.16, 0, cr * 0.9, -Math.PI * 0.6, Math.PI * 0.6); ctx.stroke(); // a second silver rim inside
     ctx.restore();
   }
   ctx.save(); ctx.translate(f.x, f.y); ctx.scale(1, 0.55); // ground plane
@@ -8492,7 +8496,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'volttail' ? 0.7 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'evstar' ? 0.8 : f.t === 'evsand' ? (f.r + egmaxCfg.sdw) / Math.max(egmaxCfg.sdspeed, 1) : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'slam' ? QUAKE_LIFE : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'volttail' ? 0.85 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'evstar' ? 0.8 : f.t === 'evsand' ? (f.r + egmaxCfg.sdw) / Math.max(egmaxCfg.sdspeed, 1) : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);
