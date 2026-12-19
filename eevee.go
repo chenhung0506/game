@@ -172,7 +172,11 @@ func (g *Game) zapMove(i int, dt float64) []Event {
 		p.EvHits |= 1 << j
 		g.hit(f, cb.Damage[n])
 		g.knockBack(x0, y0, f, cb.Knockback[n], ux, uy)
-		g.paralyze(f)
+		dur := g.cfg.Paralyze.RecoveryTime
+		if n < len(cb.ParalyzeDuration) {
+			dur = cb.ParalyzeDuration[n]
+		}
+		g.paralyzeFor(f, dur)
 		events = append(events, Event{T: "evhit", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: ux, DY: uy, K: n})
 	}
 	vx, vy := -uy, ux

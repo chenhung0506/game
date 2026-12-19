@@ -1609,7 +1609,7 @@ func DefaultConfig() Config {
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
-		Knockback: []float64{20, 20, 20, 20}}
+		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 2}}
 	c.Eevee.Pounce = pounceCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Height: 200, Duration: 0.5, HighestPointDuration: 0.2, Cooldown: 1, ChargeDuration: 0.4, PillarDistance: 150, PillarSpacing: 160, PillarInterval: 0.2, PillarRadius: 70, PillarDamage: 5, PillarDuration: 0.6, KickDistance: 300, KickHeight: 300,
 		FoeGravity: 800, SlamSpeed: 900, SlamRadius: 100, SlamDamage: 10, SmashStunDuration: 1, SmashDistance: 150, SlamPause: 0.4, HangDuration: 0.3, TailBindDuration: 1}
 	c.Eevee.Ram = RamCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 5, SummonDuration: 0.6, Speed: 550, Distance: 800, Width: 180, Damage: 5, LiftHeight: 60,
@@ -3143,15 +3143,16 @@ type WaveCfg struct {
 // paralyzed `paralyze_duration[n]`. The chain has `use_window` seconds from its first press; when it is finished or runs out, `cooldown` starts.
 type eeveeComboCfg struct {
 	Reach
-	UseWindow    float64   `json:"use_window"`
-	Cooldown     float64   `json:"cooldown"`
-	HopDuration  float64   `json:"hop_duration"`
-	Radius       float64   `json:"radius"`
-	Duration     []float64 `json:"duration"`
-	Damage       []int     `json:"damage"`
-	SideDistance []float64 `json:"side_distance"`
-	LeapDistance []float64 `json:"leap_distance"`
-	Knockback    []float64 `json:"knockback"`
+	UseWindow        float64   `json:"use_window"`
+	Cooldown         float64   `json:"cooldown"`
+	HopDuration      float64   `json:"hop_duration"`
+	Radius           float64   `json:"radius"`
+	Duration         []float64 `json:"duration"`
+	Damage           []int     `json:"damage"`
+	SideDistance     []float64 `json:"side_distance"`
+	LeapDistance     []float64 `json:"leap_distance"`
+	Knockback        []float64 `json:"knockback"`
+	ParalyzeDuration []float64 `json:"paralyze_duration"` // per blow; empty/short falls back to the top-level paralyze.recovery_time
 }
 
 // pounceCfg is Eevee's Pounce (J): three water pillars rise one after another in front of it (`pillar_*`); a foe the first catches is pushed on to the second, then to the third, which kicks it up at 45 degrees (`kick_distance` away, `kick_height` high, falling under `foe_gravity`), Eevee leaps

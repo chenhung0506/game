@@ -334,48 +334,27 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 	}
 }
 
-// The tail step follows the left stick when it is pushed as the dash ends (its exact
-// direction, or the keys' 8-way); with nothing held it steps toward the nearest foe.
-func TestVoltTackleTailStepFollowsTheStick(t *testing.T) {
+// The tail step always locks onto the nearest foe, whatever the stick or keys are doing.
+func TestVoltTackleTailStepLocksOntoTheFoe(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.VoltTackle.Distance = 100
 	cfg.Pikachu.VoltTackle.TailStepDistance = 60
 	cfg.Pikachu.VoltTackle.TailDuration = 0.35
 
-	// Stick held down (+Y) while the foe is to the right: the step goes down, not at the foe.
-	g := voltGame(cfg)
-	g.P[1].X = 700
-	g.P[0].In = Input{DX: 1, Skill: true}
-	g.Step(dt)
-	g.P[0].In = Input{DY: 1, AimY: 1}
-	steps(g, 16) // dash + tail slap, before walking resumes
-	if x, y := g.P[0].X, g.P[0].Y; x < 595 || x > 605 || y < 305 || y > 315 {
-		t.Fatalf("stick down: Pikachu at (%v,%v), want about (600,310): dash right, then step down", x, y)
-	}
-	if g.P[1].HP != cfg.Snorlax.MaxHP {
-		t.Fatalf("stick down: Snorlax HP %d, want untouched (the tail went the stick's way)", g.P[1].HP)
-	}
-
-	// Keys only (no stick aim): the step goes the keys' way, up here.
-	g = voltGame(cfg)
-	g.P[1].X = 700
-	g.P[0].In = Input{DX: 1, Skill: true}
-	g.Step(dt)
-	g.P[0].In = Input{DY: -1}
-	steps(g, 16) // dash + tail slap, before walking resumes
-	if x, y := g.P[0].X, g.P[0].Y; x < 595 || x > 605 || y < 185 || y > 195 {
-		t.Fatalf("key up: Pikachu at (%v,%v), want about (600,190): dash right, then step up", x, y)
-	}
-
-	// Nothing held: toward the nearest foe, as before (covered in detail by the slap test).
-	g = voltGame(cfg)
-	g.P[1].X = 700
-	g.P[0].In = Input{DX: 1, Skill: true}
-	g.Step(dt)
-	g.P[0].In = Input{}
-	steps(g, 16) // dash + tail slap, before walking resumes
-	if x := g.P[0].X; x < 655 || x > 665 {
-		t.Fatalf("nothing held: Pikachu x=%v, want about 660 (step toward the foe)", x)
+	for name, held := range map[string]Input{
+		"stick down":   {DY: 1, AimY: 1},
+		"key up":       {DY: -1},
+		"nothing held": {},
+	} {
+		g := voltGame(cfg)
+		g.P[1].X = 700
+		g.P[0].In = Input{DX: 1, Skill: true}
+		g.Step(dt)
+		g.P[0].In = held
+		steps(g, 16) // dash + tail slap, before walking resumes
+		if x := g.P[0].X; x < 655 || x > 665 {
+			t.Fatalf("%s: Pikachu x=%v, want about 660 (step toward the foe regardless)", name, x)
+		}
 	}
 }
 

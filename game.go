@@ -149,7 +149,8 @@ type Player struct {
 	VoltTailX    float64      `json:"vtx"` // unit direction of that step: the stick direction held as the dash ended, else toward the nearest foe
 	VoltTailY    float64      `json:"vty"`
 	VoltTailHits map[int]bool `json:"-"`  // foes this tail slap (tail or its silver slash) has already struck: one tail_damage each
-	ParalyzeT    float64      `json:"pz"` // seconds of paralysis recovery left (paralyze.recovery_time at first): walking slowed, skills normal
+	ParalyzeT    float64      `json:"pz"` // seconds of paralysis recovery left: walking slowed, skills normal
+	ParalyzeMax  float64      `json:"-"`  // the full recovery time this paralysis started with (for the slow curve)
 
 	// Hyper Beam: charge (BeamT) -> sweep (SweepT) -> recharge (RechargeT).
 	// The client draws the warning fan, the rotating beam and "must recharge" from these.
@@ -876,18 +877,28 @@ func (g *Game) bodyRadius(p *Player) float64 {
 // paralyze applies the one paralysis (top-level `paralyze` config) to p: slowed 100% at first, recovering
 // linearly to full walking speed over recovery_time seconds; skills still cast normally. Re-paralyzing
 // refreshes the timer back to full. recovery_time 0 = no paralysis.
-func (g *Game) paralyze(p *Player) {
-	if g.cfg.Paralyze.RecoveryTime > 0 {
-		p.ParalyzeT = g.cfg.Paralyze.RecoveryTime
+func (g *Game) paralyze(p *Player) { g.paralyzeFor(p, g.cfg.Paralyze.RecoveryTime) }
+
+// paralyzeFor is paralyze with its own recovery time (Eevee's first three blows only stun the walk for a blink).
+func (g *Game) paralyzeFor(p *Player, dur float64) {
+	if dur > 0 {
+		p.ParalyzeT, p.ParalyzeMax = dur, dur
 	}
 }
 
 // paralyzeFactor is the share of walking speed paralysis leaves p now: 0 the moment it lands, 1 once recovered.
 func (g *Game) paralyzeFactor(p *Player) float64 {
-	if p.ParalyzeT <= 0 || g.cfg.Paralyze.RecoveryTime <= 0 {
+	if p.ParalyzeT <= 0 {
 		return 1
 	}
-	f := 1 - p.ParalyzeT/g.cfg.Paralyze.RecoveryTime
+	max := p.ParalyzeMax
+	if max <= 0 {
+		max = g.cfg.Paralyze.RecoveryTime
+	}
+	if max <= 0 {
+		return 1
+	}
+	f := 1 - p.ParalyzeT/max
 	if f < 0 {
 		return 0
 	}
@@ -1449,16 +1460,7 @@ func (g *Game) Step(dt float64) []Event {
 				if vt.TailDuration > 0 { // the dash is over: step and slap with the tail (Iron Tail)
 					p.VoltTailT, p.VoltTailHits = vt.TailDuration, map[int]bool{} // same AtkID: a solid is worn down once per whole attack
 					p.VoltTailX, p.VoltTailY = p.DashX, p.DashY
-					if n := math.Hypot(in.AimX, in.AimY); n > 1e-9 && !math.IsInf(n, 0) {
-						// The left stick is being pushed: the tail step goes the way it points
-						// (its exact direction), whatever the nearest foe is doing.
-						p.VoltTailX, p.VoltTailY = in.AimX/n, in.AimY/n
-					} else if in.DX != 0 || in.DY != 0 {
-						// Direction keys held (or the stick's 8-way): step that way instead.
-						n := math.Hypot(float64(in.DX), float64(in.DY))
-						p.VoltTailX, p.VoltTailY = float64(in.DX)/n, float64(in.DY)/n
-					} else {
-						// Nothing held: step toward the nearest foe, as before.
+					{ // The tail step always locks onto the nearest foe, whatever the stick is doing.
 						best := -1.0
 						for _, j := range g.foes(i) {
 							foe := &g.P[j]
