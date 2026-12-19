@@ -43,12 +43,16 @@ func (b *Bot) eevee(c *bctx) Input {
 		}
 		return in
 	}
+	// Attack order: Quick Attack first (closing in for it rather than spending the others), then Pounce, then Ram.
 	pillars := ev.Pounce.PillarDistance - 40
 	switch {
-	case p.EvCD == 0 && c.dist <= ev.Combo.LeapDistance[0]+ev.Combo.SideDistance[0] && !danger:
-		in := c.stay()
-		in.Skill = true
-		return in
+	case p.EvCD == 0 && !danger:
+		if c.dist <= ev.Combo.LeapDistance[0]+ev.Combo.SideDistance[0] {
+			in := c.stay()
+			in.Skill = true
+			return in
+		}
+		return c.move(c.ux+tx*0.2, c.uy+ty*0.2) // close in until Quick Attack can reach
 	case p.PoCD == 0 && c.dist >= pillars && c.dist <= ev.Pounce.PillarDistance+2*ev.Pounce.PillarSpacing && !danger:
 		in := c.stay()
 		in.Pounce = true
