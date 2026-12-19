@@ -619,6 +619,7 @@ type Config struct {
 			TailLength       float64 `json:"tail_length"`        // how much longer the steel tail is drawn during the slap (1 = normal length, not thicker)
 			TailJumpHeight   float64 `json:"tail_jump_height"`   // how high Pikachu hops while stepping in for the slap (a parabola peaking at this height, landing as the tail comes down; 0 = it stays on the ground)
 			TailKnockback    float64 `json:"tail_knockback"`     // how far the tail slap knocks a foe it hits, away from Pikachu along the slap; 0 = no knockback
+			TailSlashRange   float64 `json:"tail_slash_range"`   // how far the silver crescent slash swung out on landing reaches from the strike point (foes within it take tail_damage); 0 = the slash reaches nothing
 		} `json:"volt_tackle"`
 		// Thunder: every bolt also takes `damage` off every projectile (fire balls, stones, pillars...) of the other player inside `radius`.
 		Thunder struct {
@@ -1342,6 +1343,7 @@ func DefaultConfig() Config {
 	c.Pikachu.VoltTackle.TailLength = 1.8
 	c.Pikachu.VoltTackle.TailJumpHeight = 60
 	c.Pikachu.VoltTackle.TailKnockback = 80
+	c.Pikachu.VoltTackle.TailSlashRange = 104
 	c.Pikachu.Thunder.Reach = anyHeight
 	c.Pikachu.ElectroBall.Reach = groundReach
 	c.Snorlax.Jump.Reach = groundReach
@@ -2264,6 +2266,7 @@ func (c Config) validateSkills() error {
 		{"pikachu.volt_tackle.tail_length", c.Pikachu.VoltTackle.TailLength},
 		{"pikachu.volt_tackle.tail_jump_height", c.Pikachu.VoltTackle.TailJumpHeight},
 		{"pikachu.volt_tackle.tail_knockback", c.Pikachu.VoltTackle.TailKnockback},
+		{"pikachu.volt_tackle.tail_slash_range", c.Pikachu.VoltTackle.TailSlashRange},
 		{"pikachu.volt_tackle.mass", c.Pikachu.VoltTackle.Mass},
 		{"charizard.seismic_toss.mass", c.Charizard.SeismicToss.Mass},
 		{"pikachu.thunder.interval", c.Pikachu.Thunder.Interval},

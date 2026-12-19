@@ -360,6 +360,47 @@ func TestVoltTackleSlashDealsTailDamageOnce(t *testing.T) {
 	}
 }
 
+// tail_slash_range sets how far the silver crescent slash reaches from the strike point:
+// a small range misses a foe the default catches, a large range catches one further out,
+// and 0 means the slash reaches nothing.
+func TestVoltTackleSlashRangeIsConfigurable(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Pikachu.VoltTackle.Distance = 100
+	cfg.Pikachu.VoltTackle.Radius = 40
+	cfg.Pikachu.VoltTackle.TailStepDistance = 60
+	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+
+	run := func(foeX float64) int {
+		g := voltGame(cfg)
+		g.P[1].X = foeX
+		g.P[0].In = Input{DX: 1, Skill: true}
+		g.Step(dt)
+		g.P[0].In = Input{}
+		steps(g, 30)
+		return g.P[1].HP
+	}
+	want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage
+	if hp := run(780); hp != want {
+		t.Fatalf("default tail_slash_range %v: Snorlax HP %d, want %d (slash reaches it)", cfg.Pikachu.VoltTackle.TailSlashRange, hp, want)
+	}
+	cfg.Pikachu.VoltTackle.TailSlashRange = 10 // too short to reach the same foe
+	if hp := run(780); hp != cfg.Snorlax.MaxHP {
+		t.Fatalf("tail_slash_range 10: Snorlax HP %d, want untouched", hp)
+	}
+	cfg.Pikachu.VoltTackle.TailSlashRange = 0 // the slash reaches nothing
+	if hp := run(780); hp != cfg.Snorlax.MaxHP {
+		t.Fatalf("tail_slash_range 0: Snorlax HP %d, want untouched", hp)
+	}
+	cfg.Pikachu.VoltTackle.TailSlashRange = 220 // long enough to catch a foe further out
+	if hp := run(900); hp != want {
+		t.Fatalf("tail_slash_range 220: Snorlax HP %d, want %d (slash reaches it)", hp, want)
+	}
+	cfg.Pikachu.VoltTackle.TailSlashRange = -1
+	if err := cfg.validate(); err == nil {
+		t.Fatal("tail_slash_range -1: validate passed, want an error")
+	}
+}
+
 func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.VoltTackle.Distance = 100
