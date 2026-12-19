@@ -47,6 +47,7 @@ type Bot struct {
 	strafe  float64 // +1 / -1: which way it circles
 	strafeT float64 // seconds before it may change its mind
 	comboT  float64 // Snorlax: seconds left to follow a landing with the punch
+	voltT   float64 // Pikachu: seconds left to follow a finished Volt Tackle chain with Thunder or an Electro Ball
 	wasAir  bool
 }
 
@@ -56,7 +57,7 @@ func newBot(kind int, seed uint64) *Bot {
 
 // reset forgets the round that just ended.
 func (b *Bot) reset() {
-	b.hist, b.ticks, b.held, b.comboT, b.wasAir = b.hist[:0], 0, Input{}, 0, false
+	b.hist, b.ticks, b.held, b.comboT, b.voltT, b.wasAir = b.hist[:0], 0, Input{}, 0, 0, false
 }
 
 // Decide is the bot's keys for the coming tick in slot me. It must be called once every tick.
@@ -926,7 +927,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 
 	// An opponent that cannot walk away is the time for Thunder, unless something is coming at the bot: the cast
 	// roots it for seconds.
-	if c.rootedFor() >= 0.6 && th.kind == thNone && !volley && p.ThunderCD == 0 && g.cfg.Pikachu.Thunder.Reach.hits(f) {
+	if p.VoltLeft == 0 && c.rootedFor() >= 0.6 && th.kind == thNone && !volley && p.ThunderCD == 0 && g.cfg.Pikachu.Thunder.Reach.hits(f) { // never interrupt a running chain for Thunder: finish all three dashes first
 		in := c.stay()
 		in.Thunder = true
 		return in
@@ -942,17 +943,39 @@ func (b *Bot) pikachu(c *bctx) Input {
 		return c.move(th.ax, th.ay)
 	}
 
-	// The rest of a chain after a dodge, or a chain begun on an opponent that came too close.
-	if p.VoltLeft > 0 && p.DashT == 0 {
-		if dx, dy, ok := aligned(); ok {
-			in := c.stay()
-			in.Skill, in.DX, in.DY = true, dx, dy
-			return in
-		}
-		if c.dist < vt.Distance+vt.Radius+c.fr+150 {
+	// A running chain is always finished: all three dashes go at the opponent before anything else is cast,
+	// so the uses are never left to expire. Closing in counts too, however far the opponent ran.
+	if p.VoltLeft > 0 {
+		b.voltT = 2 // and whatever follows the chain is a combo, below
+		if p.DashT == 0 && p.VoltTailT == 0 {
+			if dx, dy, ok := aligned(); ok {
+				in := c.stay()
+				in.Skill, in.DX, in.DY = true, dx, dy
+				return in
+			}
 			return c.move(c.ux, c.uy) // close in until a dash can reach
 		}
-	} else if canDash && p.VoltLeft == 0 && b.rng.Float64() < 0.5 {
+		return c.stay() // mid-dash or mid-slap: hold still, the next use comes the moment it ends
+	}
+	// The chain is done: combo into Thunder on someone who cannot walk away, else an Electro Ball.
+	if b.voltT > 0 {
+		b.voltT -= botEvery * dtBot
+		if p.DashT == 0 && p.VoltTailT == 0 && th.kind == thNone && !volley {
+			if c.rootedFor() >= 0.6 && p.ThunderCD == 0 && g.cfg.Pikachu.Thunder.Reach.hits(f) {
+				b.voltT = 0
+				in := c.stay()
+				in.Thunder = true
+				return in
+			}
+			if p.BallCD == 0 && bc.Reach.hits(f) {
+				b.voltT = 0
+				in := c.stay()
+				in.Ball = true
+				return in
+			}
+		}
+	}
+	if canDash && p.VoltLeft == 0 && b.rng.Float64() < 0.5 {
 		if dx, dy, ok := aligned(); ok {
 			in := c.stay()
 			in.Skill, in.DX, in.DY = true, dx, dy
