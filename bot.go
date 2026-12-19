@@ -1268,16 +1268,51 @@ func (b *Bot) charizard(c *bctx) Input {
 
 // ---- Vulpix ----
 
+// closeDanger is the reach of a foe's close-range punish that is ready to use (Snorlax's Ice Punch, Charizard's
+// Seismic Toss, the Gigantamax one's included): riding or walking inside it while the skill is off cooldown is
+// suicide, so a bot keeps outside it and only closes in while the skill cools down. 0: no such skill is ready.
+func (c *bctx) closeDanger() float64 {
+	g, f := c.g, c.f
+	switch f.Kind {
+	case snorlax:
+		if ip := g.cfg.Snorlax.IcePunch; f.PunchCD == 0 && ip.Reach.hits(c.p) {
+			return ip.Distance + ip.Radius + c.pr
+		}
+	case charizard:
+		ts := g.cfg.Charizard.SeismicToss
+		if f.GmaxT > 0 {
+			ts = g.cfg.Charizard.Gigantamax.SeismicToss
+		}
+		if f.TossCD == 0 && ts.Reach.hits(c.p) {
+			return ts.Length + ts.Radius + c.pr
+		}
+	}
+	return 0
+}
+
 // Vulpix opens with the Ice Storm, which chases the opponent and strikes where it stands, and keeps its distance while that works. The
 // Frost Field is its way in: it rides the iceberg at the opponent, which bursts on it. The Freeze Beam raises a wall of pillars
 // in the way of an opponent that is within the beam's length (it roots Vulpix while it runs, so it is only tried now and then).
+// Against a foe whose close-range punish is ready (closeDanger) it does not ride in at all: it keeps outside that
+// reach, and if the foe gets inside it, the iceberg is its way out, ridden away to make distance. Only while that
+// skill is on cooldown does it close in and ride at the foe as usual.
 func (b *Bot) vulpix(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	fs, is, fb := g.cfg.Vulpix.FrostField, g.cfg.Vulpix.IceStorm, g.cfg.Vulpix.FreezeBeam
 	if p.FrozenT > 0 || p.Held || p.StunT > 0 {
 		return c.stay()
 	}
+	keep := c.closeDanger() // stay outside this while the foe's close punish is ready
+	if keep > 0 {
+		keep += fs.BotKeepMargin
+	}
 	if p.FrostT > 0 {
+		if keep > 0 && c.dist < keep {
+			return c.move(-c.ux-c.uy*b.strafe*0.4, -c.uy+c.ux*b.strafe*0.4) // ride away: the punish is ready
+		}
+		if keep > 0 {
+			return c.move(-c.uy*b.strafe, c.ux*b.strafe) // out of reach already: circle, do not ride back in
+		}
 		return c.move(c.ux, c.uy) // the ride cannot stop: it is aimed at the opponent
 	}
 	th := c.th
@@ -1296,7 +1331,12 @@ func (b *Bot) vulpix(c *bctx) Input {
 		in.Storm = true
 		return in
 	}
-	if p.FrostCD == 0 && fs.Reach.hits(f) && c.dist >= 120 && c.dist <= fs.SlideSpeed*fs.SprayDuration*0.85 && !danger && b.rng.Float64() < 0.35 {
+	if keep > 0 && c.dist < keep && p.FrostCD == 0 && !danger {
+		in := c.move(-c.ux-c.uy*b.strafe*0.4, -c.uy+c.ux*b.strafe*0.4)
+		in.Skill = true // the iceberg is the way out: ride away and make distance
+		return in
+	}
+	if keep == 0 && p.FrostCD == 0 && fs.Reach.hits(f) && c.dist >= 120 && c.dist <= fs.SlideSpeed*fs.SprayDuration*0.85 && !danger && b.rng.Float64() < 0.35 {
 		in := c.move(c.ux, c.uy)
 		in.Skill = true
 		return in
@@ -1305,15 +1345,18 @@ func (b *Bot) vulpix(c *bctx) Input {
 	if fb.Damage > 0 && fb.Reach.hits(f) {
 		chance = 0.5 // the beam itself hurts and freezes: it is an attack
 	}
-	if p.FBeamCD == 0 && c.dist >= 120 && c.dist <= fb.Length*0.8 && !danger && c.rootedFor() == 0 && b.rng.Float64() < chance {
+	if p.FBeamCD == 0 && c.dist >= 120 && c.dist >= keep && c.dist <= fb.Length*0.8 && !danger && c.rootedFor() == 0 && b.rng.Float64() < chance {
 		in := c.stay()
 		in.Freeze = true // aimed at the opponent: the beam starts toward it
 		return in
 	}
-	const lo = 260.0
+	lo := 260.0
+	if keep > lo {
+		lo = keep
+	}
 	tx, ty := -c.uy*b.strafe, c.ux*b.strafe
 	switch {
-	case c.dist < 170:
+	case c.dist < 170 || c.dist < keep:
 		return c.move(-c.ux+tx*0.6, -c.uy+ty*0.6)
 	case c.dist > lo+160:
 		return c.move(c.ux+tx*0.3, c.uy+ty*0.3)

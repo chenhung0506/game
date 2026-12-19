@@ -27,12 +27,14 @@ func TestTheVulpixBotOpensWithTheIceStormOnAnOpponentWithinItsReach(t *testing.T
 func TestTheVulpixBotRidesTheIcebergAtAnOpponentThatIsFarAndWallsOneThatIsNear(t *testing.T) {
 	g := vulpixDuel(600)
 	g.P[0].StormCD = 99
+	g.P[1].PunchCD = 99 // the Ice Punch is on cooldown, so riding in is safe
 	in, ok := firstAct(newBot(vulpix, 2), g, 0, 400)
 	if !ok || !in.Skill || in.DX != 1 {
 		t.Fatalf("decision %+v (pressed %v), want a ride at the opponent (+x)", in, ok)
 	}
 	g = vulpixDuel(250)
 	g.P[0].StormCD, g.P[0].FrostCD = 99, 99
+	g.P[1].PunchCD = 99 // on cooldown: close enough to wall it in
 	in, ok = firstAct(newBot(vulpix, 3), g, 0, 600)
 	if !ok || !in.Freeze || in.AimX <= 0 {
 		t.Fatalf("decision %+v (pressed %v), want the Freeze Beam aimed at the opponent", in, ok)
@@ -41,7 +43,8 @@ func TestTheVulpixBotRidesTheIcebergAtAnOpponentThatIsFarAndWallsOneThatIsNear(t
 
 func TestTheVulpixBotSteersTheRideAndTheBeamAtTheOpponentAndPressesNothingMeanwhile(t *testing.T) {
 	g := vulpixDuel(400)
-	g.P[0].FrostT = 2 // riding
+	g.P[1].PunchCD = 99 // on cooldown: the ride goes at the opponent
+	g.P[0].FrostT = 2   // riding
 	b := newBot(vulpix, 4)
 	for i := 0; i < 12; i++ {
 		in := b.Decide(g, 0)
@@ -124,5 +127,45 @@ func TestAPersonCanPlayGengarOrVulpixAgainstTheComputerPlayingTheOther(t *testin
 			}
 		}
 		conn.Close()
+	}
+}
+
+// Against a foe whose close-range punish is ready (Snorlax's Ice Punch, Charizard's Seismic Toss) the Vulpix bot
+// keeps its distance: inside that reach it rides the iceberg away, and from far off it never rides in. Only while
+// the punish is on cooldown does it ride at the foe.
+func TestTheVulpixBotKeepsAwayFromAReadyClosePunishAndRidesInOnCooldown(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		foe  int
+		cd   func(g *Game)
+	}{
+		{"snorlax ice punch", snorlax, func(g *Game) { g.P[1].PunchCD = 99 }},
+		{"charizard seismic toss", charizard, func(g *Game) { g.P[1].TossCD = 99 }},
+	} {
+		scene := func(d float64) *Game {
+			g := duel(DefaultConfig(), vulpix, tc.foe)
+			g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 250, 700+d, 250
+			g.P[0].StormCD = 99 // the iceberg is the decision under test
+			return g
+		}
+		// Inside the punish's reach with it ready: ride the iceberg away (-x), not in.
+		in, ok := firstAct(newBot(vulpix, 11), scene(300), 0, 200)
+		if !ok || !in.Skill || in.DX != -1 {
+			t.Fatalf("%s ready and close: decision %+v (pressed %v), want the iceberg ridden away (-x)", tc.name, in, ok)
+		}
+		// Far off with it ready: never ride in, however long it decides.
+		b, g := newBot(vulpix, 12), scene(600)
+		for i := 0; i < 400; i++ {
+			if in := b.Decide(g, 0); in.Skill && in.DX > 0 {
+				t.Fatalf("%s ready and far: decision %+v, want no ride at the foe", tc.name, in)
+			}
+		}
+		// The punish on cooldown: ride at the foe as before.
+		g = scene(600)
+		tc.cd(g)
+		in, ok = firstAct(newBot(vulpix, 13), g, 0, 400)
+		if !ok || !in.Skill || in.DX != 1 {
+			t.Fatalf("%s on cooldown: decision %+v (pressed %v), want a ride at the foe (+x)", tc.name, in, ok)
+		}
 	}
 }
