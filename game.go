@@ -1482,7 +1482,7 @@ func (g *Game) Step(dt float64) []Event {
 				// as the tail itself — but a foe the tail already struck is not struck twice.
 				reach := vt.Radius + g.radius(i)
 				sx, sy := p.X+p.VoltTailX*reach, p.Y+p.VoltTailY*reach
-				slashR := math.Max(vt.Radius*2.6, 64)
+				slashR := vt.TailSlashRange
 				for _, j := range g.foes(i) {
 					foe := &g.P[j]
 					if p.VoltTailHits[j] || !vt.Reach.hits(foe) {
