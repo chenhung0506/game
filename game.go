@@ -149,7 +149,7 @@ type Player struct {
 	VoltTailX    float64      `json:"vtx"` // unit direction of that step, toward the nearest foe when the dash ended
 	VoltTailY    float64      `json:"vty"`
 	VoltTailHits map[int]bool `json:"-"`  // foes this tail slap (tail or its silver slash) has already struck: one tail_damage each
-	ParalyzeT    float64      `json:"pz"` // seconds left paralyzed by a Volt Tackle: cannot walk or use a movement skill
+	ParalyzeT    float64      `json:"pz"` // seconds of paralysis recovery left (paralyze.recovery_time at first): walking slowed, skills normal
 
 	// Hyper Beam: charge (BeamT) -> sweep (SweepT) -> recharge (RechargeT).
 	// The client draws the warning fan, the rotating beam and "must recharge" from these.
@@ -873,6 +873,27 @@ func (g *Game) bodyRadius(p *Player) float64 {
 	return g.cfg.radiusOf(p.Kind)
 }
 
+// paralyze applies the one paralysis (top-level `paralyze` config) to p: slowed 100% at first, recovering
+// linearly to full walking speed over recovery_time seconds; skills still cast normally. Re-paralyzing
+// refreshes the timer back to full. recovery_time 0 = no paralysis.
+func (g *Game) paralyze(p *Player) {
+	if g.cfg.Paralyze.RecoveryTime > 0 {
+		p.ParalyzeT = g.cfg.Paralyze.RecoveryTime
+	}
+}
+
+// paralyzeFactor is the share of walking speed paralysis leaves p now: 0 the moment it lands, 1 once recovered.
+func (g *Game) paralyzeFactor(p *Player) float64 {
+	if p.ParalyzeT <= 0 || g.cfg.Paralyze.RecoveryTime <= 0 {
+		return 1
+	}
+	f := 1 - p.ParalyzeT/g.cfg.Paralyze.RecoveryTime
+	if f < 0 {
+		return 0
+	}
+	return f
+}
+
 func (g *Game) walkSpeedOf(p *Player) float64 {
 	if gm, ok := g.cfg.gigantamaxOf(p.Kind); ok && p.gigantamax() {
 		return gm.WalkSpeed
@@ -1101,8 +1122,9 @@ func (g *Game) Step(dt float64) []Event {
 				p.GrDash = 0                                           // Greninja's X Slash run stops
 			}
 		}
-		// Bound by a vine or paralyzed by a Volt Tackle: no walking and no movement skill (the others still work).
-		if p.BoundT > 0 || p.ParalyzeT > 0 {
+		// Bound by a vine: no walking and no movement skill (the others still work). Paralysis only slows
+		// walking (see paralyzeFactor); skills cast normally.
+		if p.BoundT > 0 {
 			in.DX, in.DY, in.Skill, in.Punch, in.Toss, in.Pounce, in.Ram = 0, 0, false, false, false, false, false
 			in.SteerX, in.SteerY = 0, 0
 		}
@@ -1528,6 +1550,7 @@ func (g *Game) Step(dt float64) []Event {
 			if p.SlowT > 0 {
 				v *= 1 - p.SlowK // and a slow: an arrow's, or a giant vine's
 			}
+			v *= g.paralyzeFactor(p) // paralysis: 100% slow at first, recovering linearly to full speed
 			p.X += float64(in.DX) / n * v * dt
 			p.Y += float64(in.DY) / n * v * dt
 		}
@@ -2039,7 +2062,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 		for _, j := range g.foes(b.Owner) { // the blast hurts every foe in it
 			if foe := &g.P[j]; bc.Reach.hits(foe) && math.Hypot(foe.X-b.X, foe.Y-b.Y) <= bc.ExplosionRadius+g.radius(j) {
 				g.hit(foe, bc.ExplosionDamage)
-				foe.ParalyzeT = math.Max(foe.ParalyzeT, bc.ParalyzeDuration)
+				g.paralyze(foe)
 				g.knockBack(b.X, b.Y, foe, bc.Knockback, b.DX, b.DY)
 			}
 		}
@@ -2566,7 +2589,7 @@ func (g *Game) land(w, v int) []Event {
 		vt := g.cfg.Pikachu.VoltTackle
 		p.VoltHit = true
 		g.hit(victim, vt.Damage)
-		victim.ParalyzeT = math.Max(victim.ParalyzeT, vt.ParalyzeDuration)
+		g.paralyze(victim)
 		return []Event{{T: "paralyze", X: victim.X, Y: victim.Y, R: vt.Radius}}
 	case snorlax:
 		ip := g.cfg.Snorlax.IcePunch

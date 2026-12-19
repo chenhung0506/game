@@ -42,7 +42,7 @@ func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 		g.layFrost(i, p.X, p.Y)
 	}
 	if p.FrostT > 0 {
-		if p.BoundT > 0 || p.ParalyzeT > 0 { // no movement skill while bound or paralyzed: the iceberg is gone, without a burst
+		if p.BoundT > 0 { // no movement skill while bound: the iceberg is gone, without a burst
 			p.FrostT = 0
 		} else {
 			dx, dy := float64(in.DX), float64(in.DY)

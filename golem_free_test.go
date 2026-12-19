@@ -69,8 +69,8 @@ func TestRockfallLandingThrowsTheFoeFreeWithFreeInAirAndItsGatheringGoesOn(t *te
 	}
 }
 
-func TestABoundOrParalyzedGolemIsHeldOnTheSpotWhileItRollsUntilItIsOver(t *testing.T) {
-	for _, bound := range []string{"bound", "paralyzed"} {
+func TestABoundGolemIsHeldOnTheSpotWhileItRollsUntilItIsOver(t *testing.T) {
+	for _, bound := range []string{"bound"} {
 		cfg := DefaultConfig()
 		g := gol(cfg, snorlax)
 		g.P[1].X, g.P[1].Y = 1900, 900 // out of the way

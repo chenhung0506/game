@@ -292,15 +292,6 @@ func TestSnorlaxBeamsAFrozenOpponentWhateverTheDistance(t *testing.T) {
 	}
 }
 
-func TestSnorlaxDoesNotRootItselfWithABeamWhileParalyzed(t *testing.T) {
-	g := snorlaxFacing()
-	g.P[0].X = 800 // right next to it
-	g.P[1].ParalyzeT = 1.5
-	if in, ok := firstAct(newBot(snorlax, 1), g, 1, 30); ok || in.DX != 0 || in.DY != 0 {
-		t.Fatalf("decision = %+v (pressed %v): paralyzed, the beam would only leave it rooted for seconds more", in, ok)
-	}
-}
-
 func TestAPikachuThatIsOnlyStandingThereIsNoThreatToSnorlax(t *testing.T) {
 	g := snorlaxFacing()
 	g.P[0].X = 800 // close, with its dash ready

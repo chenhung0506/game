@@ -6,7 +6,7 @@ package main
 func (b *Bot) eevee(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	ev := g.cfg.Eevee
-	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ParalyzeT > 0 {
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held {
 		return c.stay()
 	}
 	gm := p.gigantamax()

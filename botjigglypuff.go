@@ -7,7 +7,7 @@ func (b *Bot) jigglypuff(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	jp := g.cfg.Jigglypuff
 	gr, ar, rk, jm := jp.Combo.Ground, jp.Combo.Air, jp.RollKick, jp.Jump
-	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ParalyzeT > 0 {
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held {
 		return c.stay()
 	}
 	danger := f.Kind == rowlet && f.ArrowT > 0
