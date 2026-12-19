@@ -220,16 +220,16 @@ type CometPunchCfg struct {
 // it gathers; `fist_scale` and `lightning_scale` only change how big the fist and the bolt are drawn (on top of the size of the body).
 type LightningPunchCfg struct {
 	Reach
-	ChargeDuration   float64 `json:"charge_duration"`
-	Distance         float64 `json:"distance"`
-	Radius           float64 `json:"radius"`
-	Damage           int     `json:"damage"`
-	LightningRadius  float64 `json:"lightning_radius"`
-	LightningDamage  int     `json:"lightning_damage"`
-	Cooldown         float64 `json:"cooldown"` // counted from the start of the gathering
-	ShowWarning      bool    `json:"show_warning"`
-	FistScale        float64 `json:"fist_scale"`
-	LightningScale   float64 `json:"lightning_scale"`
+	ChargeDuration  float64 `json:"charge_duration"`
+	Distance        float64 `json:"distance"`
+	Radius          float64 `json:"radius"`
+	Damage          int     `json:"damage"`
+	LightningRadius float64 `json:"lightning_radius"`
+	LightningDamage int     `json:"lightning_damage"`
+	Cooldown        float64 `json:"cooldown"` // counted from the start of the gathering
+	ShowWarning     bool    `json:"show_warning"`
+	FistScale       float64 `json:"fist_scale"`
+	LightningScale  float64 `json:"lightning_scale"`
 }
 
 // BurstPunchCfg is the Gigantamax Machamp's Burst Punch (its main button, in place of the Uppercut): it first slides `slide_distance` along the stick (facing, with none) in `slide_duration`
@@ -604,15 +604,15 @@ type Config struct {
 		// skill that is running at the same time: the heavier one wins and the lighter one is cut short.
 		VoltTackle struct {
 			Reach
-			Radius           float64 `json:"radius"` // size of the lightning: it touches a body when the two overlap along the dash; drawn at this size
-			Distance         float64 `json:"distance"`
-			Duration         float64 `json:"duration"`
-			MaxUses          int     `json:"max_uses"`
-			UseWindow        float64 `json:"use_window"`
-			Cooldown         float64 `json:"cooldown"` // starts when the last use is spent or the window runs out
-					Damage           int     `json:"damage"`
-			Mass             float64 `json:"mass"`
-			Scale            float64 `json:"scale"` // how big the ball of lightning Pikachu is wrapped in is drawn, as a multiple of `radius`; looks only
+			Radius    float64 `json:"radius"` // size of the lightning: it touches a body when the two overlap along the dash; drawn at this size
+			Distance  float64 `json:"distance"`
+			Duration  float64 `json:"duration"`
+			MaxUses   int     `json:"max_uses"`
+			UseWindow float64 `json:"use_window"`
+			Cooldown  float64 `json:"cooldown"` // starts when the last use is spent or the window runs out
+			Damage    int     `json:"damage"`
+			Mass      float64 `json:"mass"`
+			Scale     float64 `json:"scale"` // how big the ball of lightning Pikachu is wrapped in is drawn, as a multiple of `radius`; looks only
 			// After each dash ends Pikachu steps toward the nearest foe and slaps it with its (steel) tail:
 			// it moves `tail_step_distance` over `tail_duration` seconds (so one whole attack lasts
 			// `duration` + `tail_duration`), and a foe the tail reaches (within `radius` + its body, in the
@@ -639,18 +639,18 @@ type Config struct {
 		// Electro Ball: Pikachu charges, then throws a ball straight at the opponent (the aim follows it). It explodes when it touches
 		// the opponent, when it reaches a wall, or when its HP runs out (the opponent's skills hit it).
 		ElectroBall struct {
-			Reach                    // the body and the blast hit anyone within these heights; above or below, the ball flies past
-			ChargeTime       float64 `json:"charge_time"`      // rooted while charging
-			Speed            float64 `json:"speed"`            // of the ball
-			Radius           float64 `json:"radius"`           // size of the ball; it touches the opponent when the bodies overlap
-			ContactDamage    int     `json:"contact_damage"`   // taken by the opponent the ball flies into, on top of the blast that follows
-			HP               int     `json:"hp"`               // opponent skills that hit the ball take this off; at 0 it explodes
-			ExplosionRadius  float64 `json:"explosion_radius"` // reach of the blast, from the ball's centre
-			ExplosionDamage  int     `json:"explosion_damage"`
-			Knockback        float64 `json:"knockback"`         // the blast pushes the target this far straight away from its centre
-			Cooldown         float64 `json:"cooldown"`          // before the next ball; counted from the start of the charge
-			Mass             float64 `json:"mass"`              // see hyper_beam.mass: a heavier beam pushes the ball back by the difference
-			Scale            float64 `json:"scale"`             // how big the ball and its blast are drawn, times radius and explosion_radius; looks only, the reach is unchanged
+			Reach                   // the body and the blast hit anyone within these heights; above or below, the ball flies past
+			ChargeTime      float64 `json:"charge_time"`      // rooted while charging
+			Speed           float64 `json:"speed"`            // of the ball
+			Radius          float64 `json:"radius"`           // size of the ball; it touches the opponent when the bodies overlap
+			ContactDamage   int     `json:"contact_damage"`   // taken by the opponent the ball flies into, on top of the blast that follows
+			HP              int     `json:"hp"`               // opponent skills that hit the ball take this off; at 0 it explodes
+			ExplosionRadius float64 `json:"explosion_radius"` // reach of the blast, from the ball's centre
+			ExplosionDamage int     `json:"explosion_damage"`
+			Knockback       float64 `json:"knockback"` // the blast pushes the target this far straight away from its centre
+			Cooldown        float64 `json:"cooldown"`  // before the next ball; counted from the start of the charge
+			Mass            float64 `json:"mass"`      // see hyper_beam.mass: a heavier beam pushes the ball back by the difference
+			Scale           float64 `json:"scale"`     // how big the ball and its blast are drawn, times radius and explosion_radius; looks only, the reach is unchanged
 		} `json:"electro_ball"`
 		// Thousand Volt (Z, the ultimate; the button is lit once `ultimate` is full, and the cast empties the charge): Pikachu first
 		// gathers, rooted, for `ring_duration` + `ball_duration` seconds (like the Megaton Punch: rings closing in on the hand, then a
@@ -884,7 +884,8 @@ type Config struct {
 			ContactDamage   int     `json:"contact_damage"`
 			ExplosionRadius float64 `json:"explosion_radius"` // from the iceberg's centre, plus the body's radius
 			ExplosionDamage int     `json:"explosion_damage"`
-			Cooldown        float64 `json:"cooldown"` // counted from the start of the ride
+			Cooldown        float64 `json:"cooldown"`        // counted from the start of the ride
+			BotKeepMargin   float64 `json:"bot_keep_margin"` // computer only: extra distance a Vulpix bot keeps outside a foe's ready close-range punish (Ice Punch, Seismic Toss), riding the iceberg away instead of in; 0 = just outside its reach
 		} `json:"frost_field"`
 		// Ice Storm: a storm appears where Vulpix stands and chases the opponent at `follow_speed`, like Thunder's
 		// shadow. Every `interval` seconds, `strikes` times, it hits anyone within `radius` (plus their body) for
@@ -1497,6 +1498,7 @@ func DefaultConfig() Config {
 	c.Vulpix.FrostField.ExplosionRadius = 120
 	c.Vulpix.FrostField.ExplosionDamage = 15
 	c.Vulpix.FrostField.Cooldown = 10
+	c.Vulpix.FrostField.BotKeepMargin = 60
 	c.Vulpix.IceStorm.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	c.Vulpix.IceStorm.Radius = 80
 	c.Vulpix.IceStorm.Interval = 0.7
@@ -2340,6 +2342,7 @@ func (c Config) validateSkills() error {
 		{"chikorita.vine_whip.cooldown", c.Chikorita.VineWhip.Cooldown},
 		{"vulpix.frost_field.boost", c.Vulpix.FrostField.Boost},
 		{"vulpix.frost_field.cooldown", c.Vulpix.FrostField.Cooldown},
+		{"vulpix.frost_field.bot_keep_margin", c.Vulpix.FrostField.BotKeepMargin},
 		{"vulpix.ice_storm.interval", c.Vulpix.IceStorm.Interval},
 		{"vulpix.ice_storm.damage", float64(c.Vulpix.IceStorm.Damage)},
 		{"vulpix.ice_storm.follow_speed", c.Vulpix.IceStorm.FollowSpeed},
@@ -3137,15 +3140,15 @@ type WaveCfg struct {
 // paralyzed `paralyze_duration[n]`. The chain has `use_window` seconds from its first press; when it is finished or runs out, `cooldown` starts.
 type eeveeComboCfg struct {
 	Reach
-	UseWindow        float64   `json:"use_window"`
-	Cooldown         float64   `json:"cooldown"`
-	HopDuration      float64   `json:"hop_duration"`
-	Radius           float64   `json:"radius"`
-	Duration         []float64 `json:"duration"`
-	Damage           []int     `json:"damage"`
-	SideDistance     []float64 `json:"side_distance"`
-	LeapDistance     []float64 `json:"leap_distance"`
-	Knockback        []float64 `json:"knockback"`
+	UseWindow    float64   `json:"use_window"`
+	Cooldown     float64   `json:"cooldown"`
+	HopDuration  float64   `json:"hop_duration"`
+	Radius       float64   `json:"radius"`
+	Duration     []float64 `json:"duration"`
+	Damage       []int     `json:"damage"`
+	SideDistance []float64 `json:"side_distance"`
+	LeapDistance []float64 `json:"leap_distance"`
+	Knockback    []float64 `json:"knockback"`
 }
 
 // pounceCfg is Eevee's Pounce (J): three water pillars rise one after another in front of it (`pillar_*`); a foe the first catches is pushed on to the second, then to the third, which kicks it up at 45 degrees (`kick_distance` away, `kick_height` high, falling under `foe_gravity`), Eevee leaps

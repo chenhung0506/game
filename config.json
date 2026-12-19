@@ -208,7 +208,8 @@
       "contact_damage": 10,
       "explosion_radius": 100,
       "explosion_damage": 10,
-      "cooldown": 8
+      "cooldown": 8,
+      "bot_keep_margin": 60
     },
     "ice_storm": {
       "min_height": 0,
