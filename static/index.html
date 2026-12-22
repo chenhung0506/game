@@ -1543,6 +1543,88 @@ function artPikachu(c, x, y, t, pose) {
   c.restore();
 }
 
+// New-version Pikachu (chubby silhouette style), side view traced from the
+// clothing silhouette; facing left, mirrored by the caller for right.
+
+// New-version Pikachu front/back, from the user's figurine front reference
+// and the clothing back silhouette.
+function pika2Ear(c, side) {
+  c.save(); c.scale(side, 1); c.rotate(0.55);
+  ov(c, 0, -15, 3.4, 10, '#f7cf3a', 0);
+  poly(c, [[-3.2,-19],[3.2,-19],[1.8,-25],[-1.8,-25]], '#222', null);
+  c.restore();
+}
+function pika2Body(c) {
+  c.beginPath();
+  c.moveTo(-11, -4); c.bezierCurveTo(-12, -15, -6, -19, 0, -19);
+  c.bezierCurveTo(6, -19, 12, -15, 11, -4);
+  c.bezierCurveTo(10, 2, 7, 4, 6.5, 8); c.lineTo(6.5, 13); c.lineTo(-6.5, 13);
+  c.lineTo(-6.5, 8); c.bezierCurveTo(-7, 4, -10, 2, -11, -4); c.closePath();
+  c.fillStyle = '#f7cf3a'; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.7; c.stroke();
+}
+function pika2Tail(c) {
+  poly(c, [[6,12],[10,9],[8,6],[13,5],[10,0],[16,-2],[14,4],[19,5],[13,9],[17,12],[9,14]], '#f7cf3a');
+  poly(c, [[6,12],[10,9],[9,13]], '#7a4a1e', null);
+}
+function artPikachu2Front(c, x, y, t, pose) {
+  c.save(); c.translate(x, y);
+  pika2Tail(c);
+  c.save(); c.translate(-8, -9); pika2Ear(c, -1); c.restore();
+  c.save(); c.translate(8, -9); pika2Ear(c, 1); c.restore();
+  pika2Body(c);
+  ov(c, -5.5, -8, 2.1, 2.9, '#1d1d1d', 0, null);
+  ov(c, 5.5, -8, 2.1, 2.9, '#1d1d1d', 0, null);
+  ov(c, -4.8, -9.4, 0.8, 0.8, '#fff', 0, null);
+  ov(c, 6.2, -9.4, 0.8, 0.8, '#fff', 0, null);
+  ov(c, -10, -3, 2.2, 3.1, '#e8362f', 0, null);
+  ov(c, 10, -3, 2.2, 3.1, '#e8362f', 0, null);
+  ov(c, 0, -5.5, 0.45, 0.35, '#222', 0, null);
+  c.strokeStyle = OUTLINE; c.lineWidth = 0.6; c.beginPath();
+  c.arc(-1.1, -3.8, 1.1, 0.15 * Math.PI, 0.85 * Math.PI);
+  c.arc(1.1, -3.8, 1.1, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  c.beginPath();
+  c.ellipse(-4.5, 7, 1.6, 3.4, 0, 0.1 * Math.PI, 0.95 * Math.PI);
+  c.ellipse(4.5, 7, 1.6, 3.4, 0, 0.05 * Math.PI, 0.9 * Math.PI); c.stroke();
+  ov(c, -4.5, 14, 3, 1.3, '#f7cf3a'); ov(c, 4.5, 14, 3, 1.3, '#f7cf3a');
+  c.restore();
+}
+function artPikachu2Back(c, x, y, t, pose) {
+  c.save(); c.translate(x, y);
+  pika2Tail(c);
+  c.save(); c.translate(-8, -9); pika2Ear(c, -1); c.restore();
+  c.save(); c.translate(8, -9); pika2Ear(c, 1); c.restore();
+  pika2Body(c);
+  ov(c, 0, 6, 4.2, 0.9, '#7a4a1e', 0, null);
+  ov(c, 0, 9.5, 4.2, 0.9, '#7a4a1e', 0, null);
+  ov(c, -4.5, 14, 3, 1.3, '#f7cf3a'); ov(c, 4.5, 14, 3, 1.3, '#f7cf3a');
+  c.restore();
+}
+
+function artPikachu2Side(c, x, y, t, pose) {
+  c.save(); c.translate(x, y);
+  const Y = '#f7cf3a', BR = '#7a4a1e';
+  poly(c, [[2.83, -20.0], [7.37, -20.0], [8.79, -19.55], [9.07, -18.96], [7.37, -16.87], [5.95, -15.82], [3.54, -14.63], [-1.42, -13.44], [-0.71, -10.61], [-0.42, -7.32], [0.71, -4.64], [1.26, -3.0], [2.34, -0.96], [3.6, 1.08], [4.86, 3.12], [4.68, -1.51], [4.68, -2.11], [6.66, -3.3], [7.09, -4.04], [3.54, -10.46], [3.54, -11.05], [5.81, -12.84], [11.06, -16.12], [16.02, -18.51], [17.43, -14.78], [17.86, -10.16], [11.2, -8.07], [9.5, -7.03], [10.91, -2.11], [7.79, -0.32], [8.79, 2.37], [5.67, 4.76], [5.67, 8.48], [4.68, 10.87], [3.12, 12.51], [-0.57, 13.85], [-9.78, 13.85], [-13.46, 13.26], [-13.61, 12.66], [-12.05, 11.76], [-11.62, 11.02], [-12.19, 10.12], [-12.75, 7.89], [-13.18, 1.18], [-13.75, -1.36], [-16.44, -4.94], [-18.0, -8.67], [-18.0, -12.09], [-17.43, -14.33], [-15.73, -14.78], [-13.18, -17.76], [-11.2, -18.96], [-9.78, -19.26], [-6.94, -19.11], [-5.25, -18.51], [-3.26, -17.02], [-0.42, -18.96]], Y);
+  // ear black tip
+  poly(c, [[3.54,-14.63],[5.95,-15.82],[7.37,-16.87],[9.07,-18.96],[8.79,-19.55],[7.37,-20.0],[4.6,-19.9],[4.6,-16.4]], '#222', null);
+  // back stripes: pointed left, right edge flush with the smooth back line
+  for (const [tip, top, bot] of [[[-3.5,-1.8],[1.2,-3.2],[2.3,-1.0]],[[-2.4,2.7],[3.5,0.5],[4.5,3.0]]]) {
+    const pts2 = [];
+    for (let i = 0; i <= 20; i++) { const u = i / 20; pts2.push([tip[0] + (top[0] - tip[0]) * u, tip[1] + (top[1] - tip[1]) * u - 0.4 * 4 * u * (1 - u)]); }
+    for (let i = 20; i >= 0; i--) { const u = i / 20; pts2.push([tip[0] + (bot[0] - tip[0]) * u, tip[1] + (bot[1] - tip[1]) * u + 0.34 * 4 * u * (1 - u)]); }
+    poly(c, pts2, BR, null);
+  }
+  // eye (mirrored highlight), cheek, nose dot, mouth circle, arm
+  ov(c, -11.9, -13.5, 2.0, 2.7, '#1d1d1d', 0, null);
+  ov(c, -12.8, -14.9, 0.75, 0.75, '#fff', 0, null);
+  ov(c, -7.6, -8.1, 2.2, 2.2, '#e8362f', 0, null);
+  ov(c, -17.0, -14.9, 0.55, 0.45, '#222', 0, null);
+  ov(c, -16.2, -8.4, 0.8, 0.8, '#222', 0, null);
+  c.strokeStyle = OUTLINE; c.lineWidth = 0.7; c.beginPath();
+  c.ellipse(-9.7, 1.5, 2.5, 4.2, 0, Math.PI * 0.15, Math.PI * 0.9); c.stroke();
+  c.restore();
+}
+
+
 // Running Pikachu goes down on all fours: hands and feet both hit the ground, in turn (sw is the stride, -1..1).
 // Seen from the side the diagonal pairs move together; seen from the front or the back the hands and feet
 // come and go alternately, the near pair drawn bigger.
