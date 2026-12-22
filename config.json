@@ -852,7 +852,7 @@
       "speed": 250,
       "radius": 14,
       "hp": 4,
-      "damage": 1,
+      "damage": 2,
       "cooldown": 6,
       "mass": 20,
       "duration": 2,
@@ -866,7 +866,7 @@
     }
   },
   "gyarados": {
-    "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
+    "ultimate": { "max": 100, "gain_taken": 0.48, "gain_dealt": 0.72, "gain_ultimate_dealt": 0.48, "gain_per_second": 1.2 },
     "hp_percent": 1.5,
     "walk_speed": 130,
     "radius": 75,
