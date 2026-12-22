@@ -15,7 +15,7 @@ const GameAudio = (() => {
     ac = new Ctx();
     const comp = ac.createDynamicsCompressor();
     comp.connect(ac.destination);
-    musicBus = ac.createGain(); musicBus.gain.value = on.music ? 0.22 : 0; musicBus.connect(comp);
+    musicBus = ac.createGain(); musicBus.gain.value = 0; musicBus.connect(comp);
     sfxBus = ac.createGain(); sfxBus.gain.value = on.sfx ? 0.5 : 0; sfxBus.connect(comp);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0);
@@ -67,6 +67,8 @@ const GameAudio = (() => {
     ice: (t) => { for (const [i, f] of [1760, 2350, 2960].entries()) tone(f, f * 0.98, 0.18, 'triangle', 0.22, t + i * 0.03); noise(0.15, 'highpass', 5000, 7000, 0.3, t); },
     fire: (t) => { noise(0.3, 'lowpass', 600, 2400, 0.6, t); },
     leaf: (t) => { noise(0.14, 'highpass', 2200, 6000, 0.45, t); },
+    // a rushing skill: air tearing past, a climbing whine and the ring of a blade
+    dash: (t) => { noise(0.32, 'bandpass', 500, 4200, 1, t); tone(160, 620, 0.22, 'sawtooth', 0.3, t); noise(0.14, 'highpass', 5000, 8000, 0.6, t + 0.08); tone(2100, 900, 0.16, 'triangle', 0.3, t + 0.08); },
     swish: (t) => { noise(0.18, 'bandpass', 700, 3200, 0.45, t); },
     magic: (t) => { for (const [i, f] of [523, 659, 784].entries()) tone(f, f * 1.01, 0.16, 'triangle', 0.25, t + i * 0.06); },
     power: (t) => { tone(110, 880, 0.6, 'sawtooth', 0.25, t); tone(165, 1320, 0.6, 'square', 0.12, t); noise(0.6, 'bandpass', 300, 3000, 0.3, t); },
@@ -75,7 +77,7 @@ const GameAudio = (() => {
   // Game event type (see Event.T in game.go) -> sound family. An event not listed is silent.
   const EVENTS = {};
   const families = {
-    punch: 'cvhit kickhit uphit slaphit bite lickhit evhit evkick rollhit jstomp',
+    punch: 'xslash cvhit kickhit uphit slaphit bite lickhit evhit evkick rollhit jstomp',
     heavy: 'mega megahit bpfinale glameteor jslam evslam evstar tree gstarboom',
     boom: 'explode bbboom infboom infpop bpboom gslam rslam slam quake stomp',
     elec: 'thunder skybolt paralyze voltburst ult lpbolt volttail',
@@ -83,7 +85,8 @@ const GameAudio = (() => {
     ice: 'freeze iceburst storm glacast glaslam',
     fire: 'evflame',
     leaf: 'leaf airhit gvcast gvplant gvrise gvslam',
-    swish: 'slap tail xslash xstart cvpunch lpunch bpunch lick evleap evhop bounce jumpair gthrow rollkick',
+    dash: 'xstart',
+    swish: 'slap tail cvpunch lpunch bpunch lick evleap evhop bounce jumpair gthrow rollkick',
     magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand',
     power: 'gmax gmaxend gult evolve',
   };
@@ -117,6 +120,52 @@ const GameAudio = (() => {
     }
     charges[i] = { out, nodes, left: dur };
   }
+
+  // ---- a Hyper Beam firing: a roar that lasts as long as the sweep ----
+  const beams = []; // by slot
+
+  function startBeam(i, dur) {
+    if (!ac || !on.sfx || ac.state !== 'running') return;
+    const t = ac.currentTime, out = ac.createGain(), nodes = [];
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(1, t + 0.05);
+    out.gain.setValueAtTime(1, t + Math.max(dur - 0.1, 0.06));
+    out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    out.connect(sfxBus);
+    const run = (src, through, vol) => {
+      const g = ac.createGain();
+      g.gain.value = vol;
+      through.connect(g); g.connect(out);
+      src.start(t); src.stop(t + dur);
+      nodes.push(src);
+    };
+    for (const [type, f, vol] of [['sawtooth', 110, 0.3], ['sawtooth', 113, 0.3], ['square', 440, 0.1], ['sine', 55, 0.6]]) {
+      const o = ac.createOscillator();
+      o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * 1.25, t + dur);
+      run(o, o, vol);
+    }
+    const n = ac.createBufferSource(), band = ac.createBiquadFilter(), lfo = ac.createOscillator(), depth = ac.createGain();
+    n.buffer = noiseBuf; n.loop = true;
+    band.type = 'bandpass'; band.frequency.value = 1400;
+    lfo.frequency.value = 24; depth.gain.value = 800; // the flutter of the beam
+    lfo.connect(depth); depth.connect(band.frequency); lfo.start(t); lfo.stop(t + dur); nodes.push(lfo);
+    n.connect(band);
+    run(n, band, 0.7);
+    beams[i] = { out, nodes };
+  }
+
+  function endBeam(i) {
+    const b = beams[i];
+    if (!b) return;
+    beams[i] = null;
+    b.out.gain.cancelScheduledValues(ac.currentTime);
+    b.out.gain.setTargetAtTime(0.0001, ac.currentTime, 0.02);
+    for (const o of b.nodes) { try { o.stop(ac.currentTime + 0.12); } catch (e) { /* already over */ } }
+  }
+
+  // Is player p running at someone: Ice Punch, the dash of Seismic Toss, High Jump Kick, Uppercut, Golem's or
+  // Jigglypuff's roll. (X Slash sends an event instead; the Volt Tackle is below.)
+  const rushing = (p) => [p.ud > 0, p.gp === 1, p.kkp > 0, p.upp > 0, p.gort > 0, p.rlt > 0];
 
   // endCharge silences slot i's gathering; fired is whether it got to the end (then it bursts).
   function endCharge(i, fired) {
@@ -161,7 +210,11 @@ const GameAudio = (() => {
       const a = old.p[i], b = m.p[i];
       if (!a) continue;
       if (b.hp < a.hp && !(a.gmt > 0 && !(b.gmt > 0))) hurt = true; // leaving a giant form is not a hit
-      if (b.vd > 0 && !(a.vd > 0)) sfx('elec'); // a Volt Tackle dash starts: it has no event of its own
+      if (b.vd > 0 && !(a.vd > 0)) { sfx('elec'); sfx('dash'); } // a Volt Tackle dash starts: it has no event of its own
+      const was = rushing(a);
+      if (rushing(b).some((go, k) => go && !was[k])) sfx('dash');
+      if (b.st > 0 && !(a.st > 0)) startBeam(i, b.st);
+      else if (!(b.st > 0)) endBeam(i);
     }
     if (hurt && !impact) sfx('hit');
   }
@@ -172,7 +225,7 @@ const GameAudio = (() => {
   const TUNES = {
     // Choosing a character: a bright little town march, C major. Verse, chorus, verse with an arpeggio.
     pick: {
-      bpm: 116, drums: 'light', intro: [],
+      level: 0.22, bpm: 116, drums: 'light', intro: [],
       loop: [
         'G4 - C5 E5 D5 - C5 G4 |C', 'A4 - C5 F5 E5 - D5 - |F', 'E5 - G5 E5 C5 - A4 C5 |Am', 'D5 - - B4 G4 - . . |G',
         'G4 - C5 E5 G5 - E5 C5 |C', 'F5 - E5 D5 C5 - A4 - |F', 'D5 E5 F5 D5 B4 - D5 - |G', 'C5 - - - . . G4 . |C',
@@ -184,7 +237,7 @@ const GameAudio = (() => {
     },
     // In a match: a rising fanfare to open, two bouncy parts in G major, then a driving one that leans to E minor.
     battle: {
-      bpm: 186, drums: 'full',
+      level: 0.12, bpm: 186, drums: 'full',
       intro: ['D5 . D5 D5 G5 - B5 - |G', 'E5 . E5 E5 A5 - C6 - |C', 'F#5 G5 A5 B5 C6 D6 E6 F#6 |D', 'G6 - D6 - B5 - G5 - |G'],
       loop: [
         'G5 . B5 D6 . B5 G5 A5 |G', 'B5 . G5 . E5 G5 B5 . |Em', 'C6 . E6 . D6 C6 B5 A5 |C', 'B5 - A5 . F#5 A5 D6 . |D',
@@ -242,12 +295,14 @@ const GameAudio = (() => {
 
   function scene(name) {
     want = name;
-    if (name === 'pick') for (let i = 0; i < charges.length; i++) endCharge(i, false);
+    if (name !== 'pick') return;
+    for (let i = 0; i < charges.length; i++) endCharge(i, false);
+    for (let i = 0; i < beams.length; i++) endBeam(i);
   }
 
   function schedule() {
     if (!ac || ac.state !== 'running' || !on.music) return;
-    if (playing !== want) { playing = want; step = 0; next = ac.currentTime + 0.05; }
+    if (playing !== want) { playing = want; step = 0; next = ac.currentTime + 0.05; musicBus.gain.value = TUNES[want].level; }
     if (next < ac.currentTime) next = ac.currentTime + 0.05; // fell behind (a throttled tab): no burst to catch up
     const tune = TUNES[playing], len = 15 / tune.bpm; // one sixteenth note
     for (; next < ac.currentTime + 0.3; next += len, step++) {
@@ -288,7 +343,7 @@ const GameAudio = (() => {
   function toggle(k) {
     on[k] = !on[k];
     try { localStorage.setItem('audio.' + k, on[k] ? '1' : '0'); } catch (e) { /* private mode */ }
-    if (ac) (k === 'music' ? musicBus : sfxBus).gain.value = on[k] ? (k === 'music' ? 0.22 : 0.5) : 0;
+    if (ac) (k === 'music' ? musicBus : sfxBus).gain.value = on[k] && k === 'sfx' ? 0.5 : 0; // the music's own level is set as its tune starts
     if (k === 'music') playing = null; // start the tune over when it comes back
   }
 
@@ -308,6 +363,10 @@ const GameAudio = (() => {
     box.appendChild(b);
   }
   document.body.appendChild(box);
+
+  // Try at once: a browser that already trusts this site lets the music start with no touch at all.
+  init();
+  if (ac) ac.resume().catch(() => {});
 
   return { scene, snapshot };
 })();
