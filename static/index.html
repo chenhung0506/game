@@ -8168,8 +8168,9 @@ function drawPlayer(i, p) {
   // Shadow stays on the ground and shrinks/fades as the player rises.
   upright(d.x, d.y, () => {
     ctx.fillStyle = `rgba(0,0,0,${0.35 - 0.2 * lift})`;
-    const fy = (p.k === 2 && p.gmt > 0 ? 38 : p.k === 10 ? 18 : 14) * bs; // the Gigantamax Charizard's feet are lower
-    if (!(p.k === 9 && p.gmt > 0)) { ctx.beginPath(); ctx.ellipse(0, fy, 18 * bs * (1 - 0.4 * lift), 7 * bs * (1 - 0.4 * lift), 0, 0, 7); ctx.fill(); } // the Gigantamax Gengar stands in a shadow of its own
+    const giantDragon = p.k === 2 && p.gmt > 0; // it cannot fly: its shadow sits right under its feet, as wide as its stance
+    const fy = (giantDragon ? 35 : p.k === 10 ? 18 : 14) * bs, sw = giantDragon ? 34 : 18, sh = giantDragon ? 9 : 7;
+    if (!(p.k === 9 && p.gmt > 0)) { ctx.beginPath(); ctx.ellipse(0, fy, sw * bs * (1 - 0.4 * lift), sh * bs * (1 - 0.4 * lift), 0, 0, 7); ctx.fill(); } // the Gigantamax Gengar stands in a shadow of its own
     if (d.z > 6) { // in the air: a thin dashed line from the shadow up to the body, so the shadow can be told from whose body it belongs to (white for me, green for a teammate, red for a foe)
       const col = i === you ? '255,255,255' : sideOf(i) === sideOf(you) ? '150,240,175' : '255,130,115', a = Math.min(1, (d.z - 6) / 30);
       ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([4, 5]);

@@ -1013,7 +1013,11 @@ func newMux(cfg Config) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", h.serveWS)
 	mux.HandleFunc("/health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
-	mux.Handle("/", http.FileServer(http.Dir("static")))
+	static := http.FileServer(http.Dir("static"))
+	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "no-cache") // ask again each time (a 304 when unchanged), so a deploy reaches phones at once
+		static.ServeHTTP(w, r)
+	})
 	return mux
 }
 
