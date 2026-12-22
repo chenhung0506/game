@@ -382,6 +382,19 @@ func (c *bctx) findThreat() threat {
 		}
 	}
 
+	for _, s := range g.Showers { // a Meteor Shower's lane: step out of it
+		if ms := cfg.Charizard.Gigantamax.MeteorShower; g.side(s.Owner) != g.side(c.me) && ms.Reach.hits(p) {
+			dx, dy := p.X-s.X, p.Y-s.Y
+			along, across := dx*s.DX+dy*s.DY, dy*s.DX-dx*s.DY
+			if along > -c.pr && along < ms.Distance+c.pr && math.Abs(across) < ms.Width/2+c.pr+15 {
+				side := 1.0
+				if across < 0 {
+					side = -1
+				}
+				consider(threat{thFire, math.Max(0, ms.FallDuration+along/ms.Distance*ms.Duration-s.T), -s.DY * side, s.DX * side})
+			}
+		}
+	}
 	if f.Kind == gyarados && f.surfing() && cfg.Gyarados.Wave.Reach.hits(p) {
 		// a Surf wave being called up or ridden: its lane is on the ground for everyone to see. Off it, sideways, before the front gets there.
 		wv := cfg.Gyarados.Wave
@@ -1264,7 +1277,11 @@ func (b *Bot) charizard(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	cz := g.charizardP(p) // the Gigantamax Charizard plays by its own numbers
 	ts, fb, fly := cz.SeismicToss, cz.FireBreath, cz.Fly
-	if p.FrozenT > 0 || p.Held || p.TossPhase != tossNone || p.InfT > 0 {
+	if p.gigantamax() { // the Meteor Shower is on the toss's button: fire it down the lane at a foe it reaches
+		ms := g.cfg.Charizard.Gigantamax.MeteorShower
+		ts = SeismicTossCfg{Reach: ms.Reach, Length: ms.Distance * 0.9, Speed: math.MaxFloat64} // no lead: it is aimed where the foe is
+	}
+	if p.FrozenT > 0 || p.Held || p.TossPhase != tossNone || p.InfT > 0 || p.MetT > 0 {
 		return c.stay() // rooted (calling its bird too), or the run (and the lift) moves it
 	}
 	th := c.th
@@ -1327,7 +1344,8 @@ func (c *bctx) closeDanger() float64 {
 	case charizard:
 		ts := g.cfg.Charizard.SeismicToss
 		if f.GmaxT > 0 {
-			ts = g.cfg.Charizard.Gigantamax.SeismicToss
+			ms := g.cfg.Charizard.Gigantamax.MeteorShower
+			ts = SeismicTossCfg{Reach: ms.Reach, Length: ms.Distance, Radius: ms.Width / 2}
 		}
 		if f.TossCD == 0 && ts.Reach.hits(c.p) {
 			return ts.Length + ts.Radius + c.pr

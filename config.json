@@ -409,7 +409,7 @@
     "walk_speed": 130,
     "radius": 18,
     "fly": {
-      "duration": 5, "cooldown": 6, "speed": 270, "height": 60, "ring_count": 32, "ring_length": 350
+      "duration": 4, "cooldown": 8, "speed": 270, "height": 60, "ring_count": 32, "ring_length": 350
     },
     "fire_breath": {
       "min_height": 0,
@@ -867,7 +867,7 @@
   },
   "gyarados": {
     "ultimate": { "max": 100, "gain_taken": 0.48, "gain_dealt": 0.72, "gain_ultimate_dealt": 0.48, "gain_per_second": 1.2 },
-    "hp_percent": 1.5,
+    "hp_percent": 1.55,
     "walk_speed": 130,
     "radius": 75,
     "wave": {
@@ -877,10 +877,10 @@
       "summon_duration": 0.6,
       "speed": 550,
       "distance": 800,
-      "width": 180,
+      "width": 210,
       "lift_height": 60,
       "carry_interval": 0.3,
-      "carry_damage": 3,
+      "carry_damage": 4,
       "damage": 5,
       "landing_damage": 10
     },
@@ -890,8 +890,8 @@
       "charge_duration": 0.7,
       "angle": 110,
       "length": 250,
-      "knockback": 140,
-      "stun_duration": 1.5,
+      "knockback": 110,
+      "stun_duration": 1.7,
       "cooldown": 5,
       "damage": 10
     },
