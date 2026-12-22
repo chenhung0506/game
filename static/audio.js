@@ -69,6 +69,12 @@ const GameAudio = (() => {
     leaf: (t) => { noise(0.14, 'highpass', 2200, 6000, 0.45, t); },
     // a rushing skill: air tearing past, a climbing whine and the ring of a blade
     dash: (t) => { noise(0.32, 'bandpass', 500, 4200, 1, t); tone(160, 620, 0.22, 'sawtooth', 0.3, t); noise(0.14, 'highpass', 5000, 8000, 0.6, t + 0.08); tone(2100, 900, 0.16, 'triangle', 0.3, t + 0.08); },
+    // Jigglypuff: the swing of a slap, the smack of one landing, a stomp on someone in the air, a springy hop.
+    // Mostly in the middle and high range, so the music and small speakers do not swallow them.
+    slap: (t) => { noise(0.12, 'bandpass', 900, 4500, 1, t); tone(500, 950, 0.09, 'triangle', 0.3, t); },
+    smack: (t, p) => { noise(0.035, 'highpass', 2500, 5000, 1, t); noise(0.1, 'bandpass', 2000 * p, 700, 1, t); tone(760 * p, 180, 0.09, 'square', 0.45, t); tone(220 * p, 60, 0.13, 'sine', 0.8, t); },
+    stomp: (t, p) => { noise(0.03, 'highpass', 3000, 5000, 1, t); tone(620 * p, 90, 0.24, 'sine', 1, t); tone(420 * p, 80, 0.18, 'square', 0.4, t); noise(0.2, 'bandpass', 1400, 200, 1, t); },
+    boing: (t) => { tone(240, 760, 0.18, 'square', 0.25, t); tone(480, 1500, 0.14, 'triangle', 0.3, t); },
     swish: (t) => { noise(0.18, 'bandpass', 700, 3200, 0.45, t); },
     magic: (t) => { for (const [i, f] of [523, 659, 784].entries()) tone(f, f * 1.01, 0.16, 'triangle', 0.25, t + i * 0.06); },
     power: (t) => { tone(110, 880, 0.6, 'sawtooth', 0.25, t); tone(165, 1320, 0.6, 'square', 0.12, t); noise(0.6, 'bandpass', 300, 3000, 0.3, t); },
@@ -77,16 +83,17 @@ const GameAudio = (() => {
   // Game event type (see Event.T in game.go) -> sound family. An event not listed is silent.
   const EVENTS = {};
   const families = {
-    punch: 'xslash cvhit kickhit uphit slaphit bite lickhit evhit evkick rollhit jstomp',
+    punch: 'xslash cvhit kickhit uphit bite lickhit evhit evkick rollhit',
     heavy: 'mega megahit bpfinale glameteor jslam evslam evstar tree gstarboom',
-    boom: 'explode bbboom infboom infpop bpboom gslam rslam slam quake stomp',
+    boom: 'explode bbboom infboom infpop bpboom gslam rslam slam quake',
     elec: 'thunder skybolt paralyze voltburst ult lpbolt volttail',
     water: 'surf surfhit waterhit evsplash geyser evpillar bubblepop whirlrain whirl',
     ice: 'freeze iceburst storm glacast glaslam',
     fire: 'evflame',
     leaf: 'leaf airhit gvcast gvplant gvrise gvslam',
     dash: 'xstart',
-    swish: 'slap tail cvpunch lpunch bpunch lick evleap evhop bounce jumpair gthrow rollkick',
+    slap: 'slap', smack: 'slaphit', stomp: 'stomp jstomp', boing: 'jumpair bounce',
+    swish: 'tail cvpunch lpunch bpunch lick evleap evhop gthrow rollkick',
     magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand',
     power: 'gmax gmaxend gult evolve',
   };
@@ -182,7 +189,7 @@ const GameAudio = (() => {
     const t = ac.currentTime;
     if (t - (last[name] || 0) < 0.07) return; // the same sound again this soon is only noise
     last[name] = t;
-    const impact = name === 'hit' || name === 'punch' || name === 'heavy' || name === 'boom' || name === 'elec';
+    const impact = name === 'hit' || name === 'punch' || name === 'heavy' || name === 'boom' || name === 'elec' || name === 'smack' || name === 'stomp';
     if (impact) { combo = t - comboAt < 1.2 ? Math.min(combo + 1, 8) : 0; comboAt = t; } // hits in a row climb in pitch
     SOUNDS[name](t, impact ? 1 + combo * 0.07 : 1);
   }
