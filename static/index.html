@@ -90,6 +90,7 @@
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
+<script src="audio.js"></script>
 <script>
 // Portrait is the default (phones): the two players are one above the other and you are always at the
 // bottom, so the arena is turned a quarter turn, a different way for each player. Add ?landscape to the
@@ -256,6 +257,7 @@ ws.onmessage = (e) => {
     if (!snap) { ghosts.length = iceTrail.length = voltTrail.length = smoke.length = flames.length = 0; fx = []; for (const b of beamLook) b.ang = b.tail = null; for (const sh of shadow) sh.x = null; for (const l of stormLook) l.x = null; for (const l of fbLook) l.x = null; for (const d of disp) d.x = null; for (const l of look) l.dir = null; } // a new match starts clean
     const old = snap;
     waiting = false; snap = m; snapAt = performance.now();
+    GameAudio.snapshot(old, m);
     document.getElementById('pick').style.display = 'none';
     if (WATCH) { document.getElementById('bar2').textContent = '觀戰中：大家看的是同一場電腦對戰'; document.getElementById('pick').style.display = 'none'; }
     else if (padKind !== m.p[you].k) { padKind = m.p[you].k; document.getElementById('bar2').textContent = HELP[padKind]; if (PORTRAIT) buildPad(); }
@@ -429,6 +431,7 @@ function buildCards() {
   });
 }
 function showPick() {
+  GameAudio.scene('pick');
   const me = squadMode ? you >> 1 : you; // my place in the lobby's lists: in a 2v2 the two people are 0 and 1, whichever slots they play
   document.getElementById('pick').style.display = 'flex';
   cardEls.forEach(({ el, ord }, k) => {

@@ -30,6 +30,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 | `config.json` | **實際在跑的數值**（會被打包進映像、也掛載到容器）。改這個調手感 |
 | `main.go` | 房間、WebSocket、30 Hz 迴圈、`/health`、靜態檔；`hi` 訊息（連線時送給客戶端的設定） |
 | `static/index.html` | 整個前端：繪圖、鍵盤、手機搖桿與按鈕、特效 |
+| `static/audio.js` | 背景音樂（選角、戰鬥兩首原創曲）與打擊音效，全部用 WebAudio 合成、沒有音檔；`EVENTS` 把事件類型對到音效家族，新事件要有聲音就加進去；沒有事件的命中靠 HP 減少播通用打擊聲；絕招集氣（快照 `uct`／`mgt`）播漸強的蓄力音，中斷就停、放出就爆一聲；左上角兩顆開關記在 localStorage |
 | `*_test.go` | 測試。想知道某個行為怎麼規定，先看對應的測試 |
 | `deploy.sh` | 部署腳本 |
 | `Dockerfile` | 多階段建置，容器內 `/app/game`、`/app/static`、`/app/config.json` |
