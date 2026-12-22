@@ -78,8 +78,8 @@ func TestVoltTackleCooldownStartsWhenTheWindowRunsOut(t *testing.T) {
 }
 
 func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
-	cfg := DefaultConfig()                        // dashes 220 through a Snorlax 60 ahead, and stays overlapping for several ticks
-	cfg.Pikachu.VoltTackle.TailStepDistance = 170 // the dash ends 160 past the Snorlax, so the tail step back must cover that to slap it
+	cfg := DefaultConfig()                 // dashes 220 through a Snorlax 60 ahead, and stays overlapping for several ticks
+	cfg.Pikachu.VoltTackle.Knockback = 220 // the dash shoves the Snorlax ahead of where it ends, so the tail (same way) catches it
 	g := voltGame(cfg)
 	g.P[0].In = Input{DX: 1, Skill: true}
 	g.Step(dt)
@@ -87,7 +87,7 @@ func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
 	if p := g.P[1]; p.ParalyzeT < cfg.Paralyze.RecoveryTime-0.1 || p.ParalyzeT > cfg.Paralyze.RecoveryTime {
 		t.Fatalf("paralysis %v, want about recovery_time %v", p.ParalyzeT, cfg.Paralyze.RecoveryTime)
 	}
-	steps(g, 30) // the dash, then the tail slap stepping back toward the Snorlax it passed
+	steps(g, 30) // the dash, then the tail slap carrying on the same way
 	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.Damage - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("Snorlax HP %d, want %d: one dash hit and one tail slap per dash", g.P[1].HP, want)
 	}
@@ -547,5 +547,27 @@ func TestParalysisSlowsFromFullStopAndRecoversLinearly(t *testing.T) {
 	g2.paralyze(&g2.P[1])
 	if g2.P[1].ParalyzeT != 0 {
 		t.Fatalf("ParalyzeT = %v with recovery_time 0, want 0", g2.P[1].ParalyzeT)
+	}
+}
+
+// The dash shoves the foe the way Pikachu is moving (not away from its body), and the tail step keeps that
+// direction instead of turning toward the foe.
+func TestVoltTackleKnocksBackAlongDashAndTailKeepsDirection(t *testing.T) {
+	cfg := DefaultConfig()
+	g := voltGame(cfg)
+	g.P[1].Y = g.P[0].Y + 20 // off to one side of the dash line
+	x, y := g.P[1].X, g.P[1].Y
+	g.P[0].In = Input{DX: 1, Skill: true}
+	g.Step(dt)
+	g.P[0].In = Input{}
+	if p := g.P[1]; p.X != x+cfg.Pikachu.VoltTackle.Knockback || p.Y != y {
+		t.Fatalf("foe at (%v, %v), want pushed straight along the dash to (%v, %v)", p.X, p.Y, x+cfg.Pikachu.VoltTackle.Knockback, y)
+	}
+	g.P[1].X, g.P[1].Y = 100, 100 // behind: the tail must not turn back for it
+	for i := 0; i < 8; i++ {
+		g.Step(dt)
+	}
+	if p := g.P[0]; p.VoltTailT == 0 || p.VoltTailX != 1 || p.VoltTailY != 0 {
+		t.Fatalf("tail %v heading (%v, %v), want the dash's (1, 0)", p.VoltTailT, p.VoltTailX, p.VoltTailY)
 	}
 }

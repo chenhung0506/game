@@ -1217,7 +1217,11 @@ func (g *Game) Step(dt float64) []Event {
 		if p.Kind == pikachu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
 			dx, dy := float64(in.DX), float64(in.DY)
 			if dx == 0 && dy == 0 {
-				dx, dy = float64(p.FX), float64(p.FY)
+				// No stick: lock onto the nearest foe; standing on it (no direction), the facing.
+				foe := &g.P[g.nearestFoe(i)]
+				if dx, dy = foe.X-p.X, foe.Y-p.Y; math.Hypot(dx, dy) < 1e-9 {
+					dx, dy = float64(p.FX), float64(p.FY)
+				}
 			}
 			n := math.Hypot(dx, dy)
 			p.DashX, p.DashY = dx/n, dy/n
@@ -1487,18 +1491,6 @@ func (g *Game) Step(dt float64) []Event {
 				if vt.TailDuration > 0 { // the dash is over: step and slap with the tail (Iron Tail)
 					p.VoltTailT, p.VoltTailHits = vt.TailDuration, map[int]bool{} // same AtkID: a solid is worn down once per whole attack
 					p.VoltTailX, p.VoltTailY = p.DashX, p.DashY
-					{ // The tail step always locks onto the nearest foe, whatever the stick is doing.
-						best := -1.0
-						for _, j := range g.foes(i) {
-							foe := &g.P[j]
-							if d := math.Hypot(foe.X-p.X, foe.Y-p.Y); best < 0 || d < best {
-								best = d
-								if d > 1e-9 {
-									p.VoltTailX, p.VoltTailY = (foe.X-p.X)/d, (foe.Y-p.Y)/d
-								}
-							}
-						}
-					}
 				}
 			}
 			g.hurtSolidsOnce(i, p.AtkID, vt.Reach, vt.Damage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= vt.Radius+r }) // the body wears down what it runs into
@@ -1534,7 +1526,7 @@ func (g *Game) Step(dt float64) []Event {
 				if foe := &g.P[j]; !p.VoltTailHits[j] && vt.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= vt.Radius+g.radius(j) {
 					p.VoltTailHits[j] = true
 					g.hit(foe, vt.TailDamage)
-					g.knockBack(p.X, p.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY) // shoved away along the slap
+					g.knockBack(foe.X, foe.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY) // shoved the way the attack goes
 				}
 			}
 			if landed {
@@ -1554,7 +1546,7 @@ func (g *Game) Step(dt float64) []Event {
 					if math.Hypot(foe.X-sx, foe.Y-sy) <= slashR+g.radius(j) && (foe.X-p.X)*p.VoltTailX+(foe.Y-p.Y)*p.VoltTailY >= 0 {
 						p.VoltTailHits[j] = true
 						g.hit(foe, vt.TailDamage)
-						g.knockBack(p.X, p.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY)
+						g.knockBack(foe.X, foe.Y, foe, vt.TailKnockback, p.VoltTailX, p.VoltTailY)
 					}
 				}
 				events = append(events, Event{T: "volttail", X: sx, Y: sy, R: slashR, DX: p.VoltTailX, DY: p.VoltTailY})
@@ -2630,7 +2622,9 @@ func (g *Game) land(w, v int) []Event {
 		p.VoltHit = true
 		g.hit(victim, vt.Damage)
 		g.paralyze(victim)
-		return []Event{{T: "paralyze", X: victim.X, Y: victim.Y, R: vt.Radius}}
+		ev := Event{T: "paralyze", X: victim.X, Y: victim.Y, R: vt.Radius}      // where it was struck
+		g.knockBack(victim.X, victim.Y, victim, vt.Knockback, p.DashX, p.DashY) // shoved the way the dash goes
+		return []Event{ev}
 	case snorlax:
 		ip := g.cfg.Snorlax.IcePunch
 		p.PunchHit = true

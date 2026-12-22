@@ -617,6 +617,8 @@ type Config struct {
 			// it moves `tail_step_distance` over `tail_duration` seconds (so one whole attack lasts
 			// `duration` + `tail_duration`), and a foe the tail reaches (within `radius` + its body, in the
 			// same height band) takes `tail_damage` once. `tail_duration` 0 turns the tail slap off.
+			Knockback        float64 `json:"knockback"`          // how far the dash shoves a foe it hits, the way the dash goes; 0 = no knockback
+			HitScale         float64 `json:"hit_scale"`          // size of the burst on the foe the dash hits (drawing only); 0 = none
 			TailStepDistance float64 `json:"tail_step_distance"` // how far the step toward the foe carries Pikachu
 			TailDamage       int     `json:"tail_damage"`        // damage of the tail slap, once per dash
 			TailDuration     float64 `json:"tail_duration"`      // seconds the step-and-slap takes after the dash; the whole attack is duration + tail_duration
@@ -1341,6 +1343,8 @@ func DefaultConfig() Config {
 	c.Pikachu.VoltTackle.Cooldown = 0.6
 	c.Pikachu.VoltTackle.Damage = 5
 	c.Pikachu.VoltTackle.Mass = 60
+	c.Pikachu.VoltTackle.Knockback = 80
+	c.Pikachu.VoltTackle.HitScale = 1
 	c.Pikachu.VoltTackle.Scale = 1
 	c.Pikachu.VoltTackle.TailStepDistance = 60
 	c.Pikachu.VoltTackle.TailDamage = 5
@@ -2268,6 +2272,8 @@ func (c Config) validateSkills() error {
 	}{
 		{"pikachu.volt_tackle.cooldown", c.Pikachu.VoltTackle.Cooldown},
 		{"pikachu.volt_tackle.damage", float64(c.Pikachu.VoltTackle.Damage)},
+		{"pikachu.volt_tackle.hit_scale", c.Pikachu.VoltTackle.HitScale},
+		{"pikachu.volt_tackle.knockback", c.Pikachu.VoltTackle.Knockback},
 		{"pikachu.volt_tackle.tail_step_distance", c.Pikachu.VoltTackle.TailStepDistance},
 		{"pikachu.volt_tackle.tail_damage", float64(c.Pikachu.VoltTackle.TailDamage)},
 		{"pikachu.volt_tackle.tail_duration", c.Pikachu.VoltTackle.TailDuration},

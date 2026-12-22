@@ -311,11 +311,12 @@ func TestDashDirection(t *testing.T) {
 		{"held left", Input{DX: -1, Skill: true}, -1, 0},
 		{"held up", Input{DY: -1, Skill: true}, 0, -1},
 		{"held diagonal", Input{DX: 1, DY: 1, Skill: true}, 1, 1},
-		{"no keys faces right at start", Input{Skill: true}, 1, 0},
+		{"no keys locks onto the foe above", Input{Skill: true}, 0, -1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			g := newTestGame()
 			g.P[pikachu].X, g.P[pikachu].Y = 400, 250
+			g.P[snorlax].X, g.P[snorlax].Y = 400, 20 // straight above
 			g.P[pikachu].In = tc.in
 			for i := 0; i < 60; i++ { // press once, release everything, let the dash finish
 				g.Step(dt)
@@ -341,7 +342,7 @@ func TestDashDirection(t *testing.T) {
 	}
 }
 
-func TestDashWithNoKeysUsesLastFacing(t *testing.T) {
+func TestDashWithNoKeysLocksOntoFoeWhateverTheFacing(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.VoltTackle.TailDuration = 0 // no tail step: this test measures the dash alone
 	g := NewGame(cfg)
@@ -349,13 +350,14 @@ func TestDashWithNoKeysUsesLastFacing(t *testing.T) {
 	g.P[pikachu].In = Input{DX: -1}
 	g.Step(dt) // walk left once, so Pikachu now faces left
 	x := g.P[pikachu].X
+	g.P[snorlax].X, g.P[snorlax].Y = x+600, 250 // behind Pikachu's back
 	g.P[pikachu].In = Input{Skill: true}
 	for i := 0; i < tickRate; i++ {
 		g.Step(dt)
 		g.P[pikachu].In.Skill = false
 	}
-	if g.P[pikachu].X >= x {
-		t.Fatalf("x went %.1f -> %.1f, want a dash to the left", x, g.P[pikachu].X)
+	if g.P[pikachu].X <= x {
+		t.Fatalf("x went %.1f -> %.1f, want a dash to the right, at the foe", x, g.P[pikachu].X)
 	}
 }
 
