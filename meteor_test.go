@@ -49,10 +49,13 @@ func TestMeteorShowerCarriesTheFoeItHitsToTheFarEndOfTheLane(t *testing.T) {
 func TestMeteorShowerMissesBesideTheLaneAndIsLostToAStun(t *testing.T) {
 	cfg := DefaultConfig()
 	g := showerGame(cfg, 250)
-	g.P[1].Y += 400
 	hp := g.P[1].HP
-	gpress(g, Input{Toss: true, DX: 1})
+	gpress(g, Input{Toss: true, DX: -1}) // held away from the foe: it still aims at the foe
 	g.P[0].In = Input{}
+	if g.P[0].MetX != 1 || g.P[0].MetY != 0 {
+		t.Fatalf("aim (%v, %v), want at the foe whatever is held", g.P[0].MetX, g.P[0].MetY)
+	}
+	g.P[1].Y += 400 // then it steps out of the lane during the wind-up
 	steps(g, 5*tickRate)
 	if g.P[1].HP != hp {
 		t.Fatalf("hp %d -> %d beside the lane, want untouched", hp, g.P[1].HP)

@@ -2329,7 +2329,7 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 	g.stepShowerWindup(i, dt)
 	if p.gigantamax() { // Meteor Shower takes the Seismic Toss's button
 		if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 && p.MetT == 0 && p.Z == 0 {
-			g.startShower(i, in)
+			g.startShower(i)
 		}
 	} else if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 {
 		// It may start in the air: the flight ends there and the run goes on at that height; the flight cooldown
