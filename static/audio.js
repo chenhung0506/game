@@ -85,7 +85,7 @@ const GameAudio = (() => {
   const families = {
     punch: 'xslash cvhit kickhit uphit bite lickhit evhit evkick rollhit',
     heavy: 'mega megahit bpfinale glameteor jslam evslam evstar tree gstarboom',
-    boom: 'explode bbboom infboom infpop bpboom gslam rslam slam quake',
+    boom: 'meteor explode bbboom infboom infpop bpboom gslam rslam slam quake',
     elec: 'thunder skybolt paralyze voltburst ult lpbolt volttail',
     water: 'surf surfhit waterhit evsplash geyser evpillar bubblepop whirlrain whirl',
     ice: 'freeze iceburst storm glacast glaslam',
@@ -93,7 +93,7 @@ const GameAudio = (() => {
     leaf: 'leaf airhit gvcast gvplant gvrise gvslam',
     dash: 'xstart',
     slap: 'slap', smack: 'slaphit', stomp: 'stomp jstomp', boing: 'jumpair bounce',
-    swish: 'tail cvpunch lpunch bpunch lick evleap evhop gthrow rollkick',
+    swish: 'metfall tail cvpunch lpunch bpunch lick evleap evhop gthrow rollkick',
     magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand',
     power: 'gmax gmaxend gult evolve',
   };

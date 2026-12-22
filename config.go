@@ -410,15 +410,15 @@ type InfernoCfg struct {
 // charizard.fire_breath and charizard.seismic_toss read exactly like the ones Charizard uses the rest of the time, and `inferno` takes the place of charizard.fly, which it uses the rest of the time. The fire balls and the burning ground it
 // makes keep these numbers after it has changed back.
 type CharizardGmaxCfg struct {
-	RingDuration float64        `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
-	MaxHP        int            `json:"-"`             // derived: the character's full HP × `hp_percent`
-	HPPercent    float64        `json:"hp_percent"`    // this form's HP as a fraction of the character's own full HP (1.5 = half as much again)
-	WalkSpeed    float64        `json:"walk_speed"`
-	Radius       float64        `json:"radius"`
-	Duration     float64        `json:"duration"`
-	Inferno      InfernoCfg     `json:"inferno"` // takes the place of Fly on the main button
-	FireBreath   FireBreathCfg  `json:"fire_breath"`
-	SeismicToss  SeismicTossCfg `json:"seismic_toss"`
+	RingDuration float64         `json:"ring_duration"` // seconds it stands rooted gathering before it changes (0: at once); a stun, a freeze or a catch ends it and the charge is not given back
+	MaxHP        int             `json:"-"`             // derived: the character's full HP × `hp_percent`
+	HPPercent    float64         `json:"hp_percent"`    // this form's HP as a fraction of the character's own full HP (1.5 = half as much again)
+	WalkSpeed    float64         `json:"walk_speed"`
+	Radius       float64         `json:"radius"`
+	Duration     float64         `json:"duration"`
+	Inferno      InfernoCfg      `json:"inferno"` // takes the place of Fly on the main button
+	FireBreath   FireBreathCfg   `json:"fire_breath"`
+	MeteorShower MeteorShowerCfg `json:"meteor_shower"` // in place of the Seismic Toss
 }
 
 // SleepCfg is Snorlax's ultimate (Z, once the charge is full): it first stands rooted gathering for `ring_duration` seconds (rings close in on it; a stun, a freeze or a catch ends the gathering and the charge is not
@@ -1744,11 +1744,11 @@ func DefaultConfig() Config {
 	c.Charizard.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	cg := &c.Charizard.Gigantamax // the ultimate: bigger and tougher than Charizard, with bigger fire balls and a bigger toss
 	cg.MaxHP, cg.WalkSpeed, cg.Radius, cg.Duration = 600, 200, 60, 8
-	cg.FireBreath, cg.SeismicToss = c.Charizard.FireBreath, c.Charizard.SeismicToss
+	cg.FireBreath = c.Charizard.FireBreath
+	cg.MeteorShower = MeteorShowerCfg{Reach: Reach{MaxHeight: 60}, ChargeDuration: 0.8, Distance: 700, Width: 220, Duration: 1.4, FallDuration: 0.45, Count: 18, Radius: 80, Damage: 5, Cooldown: 7, Scale: 1}
 	cg.Inferno = InfernoCfg{Reach: groundReach, SummonDuration: 1, SkyHeight: 300, DiveSpeed: 700, LockDistance: 250, ExplosionRadius: 220, Damage: 50, LaunchHeight: 150, LaunchDuration: 0.8, Cooldown: 14, HP: 60, Radius: 50, BallDamage: 4, BirdScale: 1.5,
 		FireRadius: 380, FireDuration: 8, FireDamage: 6, FireInterval: 0.5, FireMaxHeight: 30}
 	cg.FireBreath.Radius, cg.FireBreath.Damage, cg.FireBreath.HP, cg.FireBreath.Quantity = 28, 6, 12, 30
-	cg.SeismicToss.Radius, cg.SeismicToss.Damage, cg.SeismicToss.FireRadius = 160, 60, 320
 	c.setSelectSlots()
 	c.setHPPercents() // the defaults above are written as HP (of a shared 100), so the percents follow from them
 	return c
@@ -1878,7 +1878,10 @@ func (c Config) validate() error {
 		return fmt.Errorf("charizard.gigantamax: max_hp (%d), walk_speed (%v), radius (%v) and duration (%v) must be above 0", cg.MaxHP, cg.WalkSpeed, cg.Radius, cg.Duration)
 	}
 	tmp = c
-	tmp.Charizard.FireBreath, tmp.Charizard.SeismicToss = cg.FireBreath, cg.SeismicToss
+	if err := cg.MeteorShower.validate(); err != nil {
+		return err
+	}
+	tmp.Charizard.FireBreath = cg.FireBreath
 	if err := tmp.validateSkills(); err != nil {
 		return fmt.Errorf("charizard.gigantamax's skills are checked like Charizard's, and: %w", err)
 	}

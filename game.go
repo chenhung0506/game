@@ -198,6 +198,14 @@ type Player struct {
 	FlyCD float64 `json:"fcd"` // (the Gigantamax Charizard's Inferno uses this cooldown too: it is on the same button)
 	// Inferno (the Gigantamax Charizard's main skill): the seconds left of the calling, in which it stands rooted while its bird grows in the sky.
 	InfT float64 `json:"it"`
+	// Meteor Shower (the Gigantamax Charizard): the wind-up left and the way it was aimed; and, on a body it has caught,
+	// whose shower (slot + 1) and where in the lane it is.
+	MetT     float64 `json:"mtt"`
+	MetX     float64 `json:"mtx"`
+	MetY     float64 `json:"mty"`
+	MetBy    int     `json:"-"`
+	MetOff   float64 `json:"-"`
+	MetAlong float64 `json:"-"`
 	// Fire Breath: seconds of breathing left, and how many of the config's quantity have left the mouth.
 	BreathT    float64 `json:"ht"`
 	BreathN    int     `json:"-"`
@@ -590,7 +598,7 @@ type Ball struct {
 	K         int             `json:"k,omitempty"`  // ballElectro | ballFire | ballLeaf
 	Owner     int             `json:"-"`            // the slot that threw it; the other slot is its target
 	Side      int             `json:"sd,omitempty"` // a fist or a stone: its owner's slot + 1, for the page to tell Ash's from Machamp's
-	Left      float64         `json:"-"`            // fire ball: range left
+	Left      float64         `json:"lt,omitempty"` // fire ball: range left (the page colours the flame by it)
 	X         float64         `json:"x"`
 	Y         float64         `json:"y"`
 	DX        float64         `json:"dx,omitempty"` // unit direction
@@ -699,6 +707,7 @@ type Game struct {
 	Sands    []sandWave     // Sand-Attack's fans, waiting to leave or running out
 	Stars    []starCast     // Swift Stars still calling their stars (the stars on their way down are in Icicles)
 	Quakes   []quake        // the earthquakes Snorlax's landings left, still shaking
+	Showers  []*shower      // the Gigantamax Charizard\'s Meteor Showers still falling
 	Whirls   []whirlpool    // the Rain Whirlpools Gyarados opened, still dragging and biting
 	Bursts   []burstCast    // the Burst Punches that have come out and are still letting off explosions
 	Wells    []pullWell     // where Shadow Balls burst and are still dragging the opponent in
@@ -802,6 +811,7 @@ func (g *Game) Reset() {
 		g.P[i].HP = g.maxHP(i) // after the swap: a Gigantamax form of the round before (GmaxT) must not set the maximum
 	}
 	g.Balls, g.Frost, g.Fires, g.Shards, g.Rocks, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls, g.Stars, g.Sands = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
+	g.Showers = nil
 	g.layTerrain()
 	g.UltUsed = [maxSlots]bool{} // a new round, a new match: everyone has their ultimate again (a team match gives it back only to whoever is new, see nextRound)
 	for i := range g.P {
@@ -968,7 +978,7 @@ func (g *Game) ballMass(b *Ball) float64 {
 	case ballBubble:
 		return g.cfg.Magikarp.BubbleBeam.Mass
 	case ballFirebird:
-		return g.cfg.Charizard.Gigantamax.SeismicToss.Mass // heavy: a beam hardly moves it
+		return g.cfg.Charizard.SeismicToss.Mass // heavy: a beam hardly moves it
 	case ballLeaf:
 		return g.cfg.Chikorita.RazorLeaf.Mass
 	case ballPillar, ballStone, ballRock:
@@ -1327,7 +1337,7 @@ func (g *Game) Step(dt float64) []Event {
 
 		if p.Kind == charizard {
 			events = append(events, g.stepCharizard(i, in, dt)...)
-			casting = p.TossPhase != tossNone || p.InfT > 0 // rooted but for the dash itself, which moves it; and rooted while it calls its bird
+			casting = p.TossPhase != tossNone || p.InfT > 0 || p.MetT > 0 // rooted but for the dash itself, which moves it; and rooted while it calls its bird
 		}
 
 		if p.Kind == chikorita {
@@ -1640,6 +1650,7 @@ func (g *Game) Step(dt float64) []Event {
 	events = append(events, g.stepStars(dt)...)
 	events = append(events, g.stepSands(dt)...)
 	g.stepSurf(dt)
+	events = append(events, g.stepShowers(dt)...)
 	events = append(events, g.stepBalls(dt)...)
 	events = append(events, g.stepTwirl(dt)...)
 	events = append(events, g.stepBursts(dt)...)
@@ -2315,7 +2326,12 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 
 	// ---- Seismic Toss ----
 	ts := cz.SeismicToss
-	if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 {
+	g.stepShowerWindup(i, dt)
+	if p.gigantamax() { // Meteor Shower takes the Seismic Toss's button
+		if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 && p.MetT == 0 && p.Z == 0 {
+			g.startShower(i, in)
+		}
+	} else if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 {
 		// It may start in the air: the flight ends there and the run goes on at that height; the flight cooldown
 		// starts when Charizard is back on the ground.
 		p.TossAir, p.FlyT = p.Z > 0, 0
@@ -2678,9 +2694,6 @@ func (g *Game) tickFires(dt float64) {
 	kept := g.Fires[:0]
 	for _, z := range g.Fires {
 		ts := g.cfg.Charizard.SeismicToss
-		if z.Ult {
-			ts = g.cfg.Charizard.Gigantamax.SeismicToss
-		}
 		if z.Inf { // lit by the bird of fire: its own numbers
 			in := g.cfg.Charizard.Gigantamax.Inferno
 			ts.FireMaxHeight, ts.FireDamage, ts.FireInterval = in.FireMaxHeight, in.FireDamage, in.FireInterval

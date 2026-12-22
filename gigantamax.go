@@ -47,7 +47,7 @@ type CharizardSkills struct {
 func (g *Game) charizardP(p *Player) CharizardSkills {
 	if p.gigantamax() {
 		gm := g.cfg.Charizard.Gigantamax
-		return CharizardSkills{g.cfg.Charizard.Fly, gm.FireBreath, gm.SeismicToss, gm.Inferno} // it does not fly: the main button is the Inferno
+		return CharizardSkills{g.cfg.Charizard.Fly, gm.FireBreath, SeismicTossCfg{}, gm.Inferno} // it does not fly: the main button is the Inferno
 	}
 	cz := g.cfg.Charizard
 	return CharizardSkills{cz.Fly, cz.FireBreath, cz.SeismicToss, InfernoCfg{}}

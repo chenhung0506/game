@@ -61,7 +61,7 @@ func (g *Game) refundRing(i int) {
 
 // carried is whether slot i is held by a Gyarados's Surf wave or a Charizard's Seismic Toss: the two catches that break an ultimate's ring but not the rest of it.
 func (g *Game) carried(i int) bool {
-	if g.P[i].SurfBy > 0 {
+	if g.P[i].SurfBy > 0 || g.P[i].MetBy > 0 {
 		return true
 	}
 	if !g.P[i].Held {

@@ -136,33 +136,6 @@ func TestAGigantamaxFireBallKeepsItsNumbersAndItsDamageIsTheUltimatesAfterChangi
 	}
 }
 
-func TestTheBurningGroundOfAGigantamaxTossIsBiggerAndTheUltimatesToo(t *testing.T) {
-	cfg := DefaultConfig()
-	cfg.Charizard.Gigantamax.SeismicToss.FireRadius = 333
-	cfg.Charizard.Gigantamax.SeismicToss.FireDamage = 7
-	cfg.Charizard.Ultimate = Ultimate{Max: 100, GainDealt: 1, GainUltDealt: 0}
-	g := czGm(cfg, 150)
-	gpress(g, Input{Ult: true})
-	g.P[0].In = Input{Toss: true}
-	g.Step(dt)
-	g.P[0].In = Input{}
-	for n := 0; n < 10*tickRate && len(g.Fires) == 0; n++ {
-		g.Step(dt)
-	}
-	if len(g.Fires) == 0 || !g.Fires[0].Ult || g.Fires[0].R != 333 {
-		t.Fatalf("fires %+v: want one lit by the Gigantamax Charizard, 333 wide", g.Fires)
-	}
-	g.P[0].GmaxT = 0 // changed back: the ground still burns by the Gigantamax numbers
-	g.P[0].Charge = 0
-	hp := g.P[1].HP
-	g.Fires[0].HitCD = 0
-	g.P[1].X, g.P[1].Y, g.P[1].Z = g.Fires[0].X, g.Fires[0].Y, 0
-	g.tickFires(dt)
-	if hp-g.P[1].HP != 7 {
-		t.Fatalf("burnt %d, want the Gigantamax 7", hp-g.P[1].HP)
-	}
-}
-
 func TestTheGigantamaxCharizardNumbersAreChecked(t *testing.T) {
 	for name, edit := range map[string]func(*Config){
 		"max_hp":      func(c *Config) { c.Charizard.Gigantamax.MaxHP = 0 },
@@ -170,7 +143,7 @@ func TestTheGigantamaxCharizardNumbersAreChecked(t *testing.T) {
 		"duration":    func(c *Config) { c.Charizard.Gigantamax.Duration = 0 },
 		"its inferno": func(c *Config) { c.Charizard.Gigantamax.Inferno.DiveSpeed = 0 },
 		"its breath":  func(c *Config) { c.Charizard.Gigantamax.FireBreath.Radius = 0 },
-		"its toss":    func(c *Config) { c.Charizard.Gigantamax.SeismicToss.Length = 0 },
+		"its meteors": func(c *Config) { c.Charizard.Gigantamax.MeteorShower.Distance = 0 },
 		"the charge":  func(c *Config) { c.Charizard.Ultimate.Max = 0 },
 	} {
 		c := DefaultConfig()
@@ -299,7 +272,6 @@ func TestTheInfernoBurningGroundBurnsByItsOwnNumbersAndCountsAsTheUltimates(t *t
 	cfg := DefaultConfig()
 	in := &cfg.Charizard.Gigantamax.Inferno
 	in.FireDamage, in.FireInterval, in.FireMaxHeight = 9, 0.5, 30
-	cfg.Charizard.Gigantamax.SeismicToss.FireDamage = 1
 	cfg.Charizard.Ultimate = Ultimate{Max: 100, GainDealt: 1, GainUltDealt: 0}
 	g := infGame(cfg, 600)
 	g.P[0].Charge = 0
