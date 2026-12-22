@@ -346,8 +346,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 				}
 				g.hit(foe, rl.Damage)
 				if !foe.Held { // pushed along the roll, but not out of what else has hold of it
-					foe.X = math.Min(math.Max(foe.X+ux*rl.Knockback, 0), g.court.Length)
-					foe.Y = math.Min(math.Max(foe.Y+uy*rl.Knockback, 0), g.court.Width)
+					foe.X, foe.Y = g.bounceIn(foe.X+ux*rl.Knockback, foe.Y+uy*rl.Knockback)
 				}
 				events = append(events, Event{T: "rollhit", X: foe.X, Y: foe.Y, DX: ux, DY: uy, S: i})
 			}

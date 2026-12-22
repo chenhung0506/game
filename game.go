@@ -1002,7 +1002,34 @@ func (g *Game) ballMass(b *Ball) float64 {
 // knockBack pushes target d units straight away from (sx, sy), stopping at the walls. Standing exactly
 // on it there is no "away", so it goes along (fx, fy).
 func (g *Game) knockBack(sx, sy float64, target *Player, d, fx, fy float64) {
-	target.X, target.Y = g.pushedAway(target.X, target.Y, sx, sy, d, fx, fy)
+	dx, dy := target.X-sx, target.Y-sy
+	n := math.Hypot(dx, dy)
+	if n < 1e-9 {
+		dx, dy, n = fx, fy, math.Hypot(fx, fy)
+	}
+	if n < 1e-9 {
+		return
+	}
+	target.X, target.Y = g.bounceIn(target.X+dx/n*d, target.Y+dy/n*d)
+}
+
+// bounceIn folds a point that a push carried past the walls back into the court: whatever distance is left
+// after the wall comes back the other way (pushed 100 with the wall 70 away ends 30 back from the wall).
+func (g *Game) bounceIn(x, y float64) (float64, float64) {
+	fold := func(v, max float64) float64 {
+		if max <= 0 {
+			return 0
+		}
+		v = math.Mod(v, 2*max)
+		if v < 0 {
+			v += 2 * max
+		}
+		if v > max {
+			v = 2*max - v
+		}
+		return v
+	}
+	return fold(x, g.court.Length), fold(y, g.court.Width)
 }
 
 // The beam's hit cooldown counts down in whole ticks, so an interval would round up to the next tick

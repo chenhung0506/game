@@ -1364,7 +1364,7 @@ func TestBeamKnockbackZeroLeavesTheTargetWhereItWas(t *testing.T) {
 	}
 }
 
-func TestBeamKnockbackStopsAtTheWall(t *testing.T) {
+func TestBeamKnockbackBouncesOffTheWall(t *testing.T) {
 	g := longBeam(0.5, 0, 500)
 	g.P[pikachu].X = 100
 	stepBeam(g)
@@ -1375,8 +1375,9 @@ func TestBeamKnockbackStopsAtTheWall(t *testing.T) {
 	if g.P[pikachu].HP == maxHP {
 		t.Fatal("setup: Pikachu was never hit")
 	}
-	if x := g.P[pikachu].X; x != 0 {
-		t.Fatalf("Pikachu x = %v in the snapshot of the hit, want it stopped by the wall at 0", x)
+	// 100 to the wall, 500 of push: the 400 left over comes back off the wall.
+	if x := g.P[pikachu].X; x != 400 {
+		t.Fatalf("Pikachu x = %v in the snapshot of the hit, want it bounced back off the wall to 400", x)
 	}
 }
 
