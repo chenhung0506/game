@@ -372,7 +372,7 @@
     "radius": 30,
     "ice_punch": {
       "min_height": 0, "max_height": 60, "charge_duration": 0.3, "recharge_duration": 0.5, "cooldown": 5,
-      "speed": 820, "distance": 300, "radius": 55, "freeze_duration": 1.7, "damage": 10, "mass": 150
+      "speed": 770, "distance": 300, "radius": 55, "freeze_duration": 1.7, "damage": 10, "mass": 150
     },
     "jump": {
       "min_height": 0, "max_height": 12, "height": 100,
