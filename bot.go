@@ -382,19 +382,6 @@ func (c *bctx) findThreat() threat {
 		}
 	}
 
-	for _, s := range g.Showers { // a Meteor Shower's lane: step out of it
-		if ms := cfg.Charizard.Gigantamax.MeteorShower; g.side(s.Owner) != g.side(c.me) && ms.Reach.hits(p) {
-			dx, dy := p.X-s.X, p.Y-s.Y
-			along, across := dx*s.DX+dy*s.DY, dy*s.DX-dx*s.DY
-			if along > -c.pr && along < ms.Distance+c.pr && math.Abs(across) < ms.Width/2+c.pr+15 {
-				side := 1.0
-				if across < 0 {
-					side = -1
-				}
-				consider(threat{thFire, math.Max(0, ms.FallDuration+along/ms.Distance*ms.Duration-s.T), -s.DY * side, s.DX * side})
-			}
-		}
-	}
 	if f.Kind == gyarados && f.surfing() && cfg.Gyarados.Wave.Reach.hits(p) {
 		// a Surf wave being called up or ridden: its lane is on the ground for everyone to see. Off it, sideways, before the front gets there.
 		wv := cfg.Gyarados.Wave
@@ -601,6 +588,9 @@ func (c *bctx) findThreat() threat {
 	}
 	for _, z := range g.Fires { // burning ground: it burns whoever stands in it every half second, so get out of it
 		fmh := cfg.Charizard.SeismicToss.FireMaxHeight
+		if z.Ult { // ground a Gigantamax Charizard lit burns by its own numbers
+			fmh = cfg.Charizard.Gigantamax.SeismicToss.FireMaxHeight
+		}
 		if z.Inf { // ... the bird of fire's by its own
 			fmh = cfg.Charizard.Gigantamax.Inferno.FireMaxHeight
 		}
@@ -1244,6 +1234,15 @@ func (b *Bot) ash(c *bctx) Input {
 		in.Skill = true
 		return in
 	}
+	if p.Kind == machamp && upper && (f.Kind == snorlax || f.Kind == charizard) {
+		if keep := c.closeDanger(); keep > 0 && c.dist <= keep {
+			// Inside Ice Punch / Seismic Toss reach while it is ready: Uppercut out sideways instead of
+			// walking into it — the slide carries Machamp out of the punish line.
+			in := c.move(-c.uy*b.strafe, c.ux*b.strafe)
+			in.Skill = true
+			return in
+		}
+	}
 	if upper && !danger && c.dist > 100 && b.rng.Float64() < 0.5 {
 		return upperIn()
 	}
@@ -1265,11 +1264,7 @@ func (b *Bot) charizard(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	cz := g.charizardP(p) // the Gigantamax Charizard plays by its own numbers
 	ts, fb, fly := cz.SeismicToss, cz.FireBreath, cz.Fly
-	if p.gigantamax() { // the Meteor Shower is on the toss's button: fire it down the lane at a foe it reaches
-		ms := g.cfg.Charizard.Gigantamax.MeteorShower
-		ts = SeismicTossCfg{Reach: ms.Reach, Length: ms.Distance * 0.9, Speed: math.MaxFloat64} // no lead: it is aimed where the foe is
-	}
-	if p.FrozenT > 0 || p.Held || p.TossPhase != tossNone || p.InfT > 0 || p.MetT > 0 {
+	if p.FrozenT > 0 || p.Held || p.TossPhase != tossNone || p.InfT > 0 {
 		return c.stay() // rooted (calling its bird too), or the run (and the lift) moves it
 	}
 	th := c.th
@@ -1332,8 +1327,7 @@ func (c *bctx) closeDanger() float64 {
 	case charizard:
 		ts := g.cfg.Charizard.SeismicToss
 		if f.GmaxT > 0 {
-			ms := g.cfg.Charizard.Gigantamax.MeteorShower
-			ts = SeismicTossCfg{Reach: ms.Reach, Length: ms.Distance, Radius: ms.Width / 2}
+			ts = g.cfg.Charizard.Gigantamax.SeismicToss
 		}
 		if f.TossCD == 0 && ts.Reach.hits(c.p) {
 			return ts.Length + ts.Radius + c.pr
