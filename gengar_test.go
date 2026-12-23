@@ -135,7 +135,7 @@ func TestAnAnythingBelowZeroBandDoesReachAGengarUnderTheGround(t *testing.T) {
 func TestTheShadowSilencesAnOpponentTouchingItAndOnlyThat(t *testing.T) {
 	cfg := DefaultConfig()
 	ss := cfg.Gengar.ShadowSneak
-	g := gen(cfg, pikachu)
+	g := gen(cfg, pichu)
 	g.P[1].X, g.P[1].Y = 300+ss.ShadowRadius, 250 // inside the shadow
 	gpress(g, Input{Skill: true})
 	g.P[1].In = Input{Thunder: true}
@@ -149,7 +149,7 @@ func TestTheShadowSilencesAnOpponentTouchingItAndOnlyThat(t *testing.T) {
 	if g.P[1].X <= x {
 		t.Fatal("an opponent under the shadow could not even walk")
 	}
-	g = gen(cfg, pikachu)
+	g = gen(cfg, pichu)
 	g.P[1].X, g.P[1].Y = 300+ss.ShadowRadius+g.radius(1)+40, 250 // just outside it
 	gpress(g, Input{Skill: true})
 	g.P[1].In = Input{Thunder: true}
@@ -336,13 +336,13 @@ func TestGhostFireIsWornDownByTheOpponentsBallsAndSkills(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gengar.GhostFire.HP = 1
 	cfg.Gengar.GhostFire.Count = 1
-	cfg.Pikachu.ElectroBall.ContactDamage = 5
+	cfg.Pichu.ElectroBall.ContactDamage = 5
 	// an electro ball meeting the flame clashes with it: the flame is gone
-	g := duel(cfg, gengar, pikachu)
+	g := duel(cfg, gengar, pichu)
 	g.P[0].HP, g.P[1].HP = g.maxHP(0), g.maxHP(1)
 	g.Balls = []Ball{
 		{K: ballGhost, Owner: 0, X: 600, Y: 250, DX: 1, Left: 500, HP: 1},
-		{K: ballElectro, Owner: 1, X: 600 + cfg.Pikachu.ElectroBall.Radius, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
+		{K: ballElectro, Owner: 1, X: 600 + cfg.Pichu.ElectroBall.Radius, Y: 250, DX: -1, HP: cfg.Pichu.ElectroBall.HP},
 	}
 	steps(g, 2)
 	if flames(g) != 0 {

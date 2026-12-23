@@ -6,10 +6,10 @@ import "testing"
 
 func TestAnUltimatesDamageGivesItsOwnRateOfChargeAndTheOthersTheirs(t *testing.T) {
 	cfg := DefaultConfig()
-	u := &cfg.Pikachu.Ultimate
+	u := &cfg.Pichu.Ultimate
 	u.GainTaken, u.GainPerSecond, u.GainDealt, u.GainUltDealt = 0, 0, 1, 5
 	for name, ult := range map[string]bool{"a skill's damage": false, "an ultimate's": true} {
-		g := duel(cfg, pikachu, snorlax)
+		g := duel(cfg, pichu, snorlax)
 		hp0 := [maxSlots]int{g.P[0].HP, g.P[1].HP}
 		g.ultNow = ult
 		g.hit(&g.P[1], 10)
@@ -27,7 +27,7 @@ func TestAnUltimatesDamageGivesItsOwnRateOfChargeAndTheOthersTheirs(t *testing.T
 		}
 	}
 	// both in one tick: the 10 are a skill's and the 4 an ultimate's
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	hp0 := [maxSlots]int{g.P[0].HP, g.P[1].HP}
 	g.hit(&g.P[1], 10)
 	g.ultNow = true
@@ -93,7 +93,7 @@ func TestTheUltimateDamageRateIsChecked(t *testing.T) {
 	if c.validate() == nil {
 		t.Fatal("a negative rate was accepted")
 	}
-	if DefaultConfig().Pikachu.Ultimate.GainUltDealt != DefaultConfig().Pikachu.Ultimate.GainDealt {
+	if DefaultConfig().Pichu.Ultimate.GainUltDealt != DefaultConfig().Pichu.Ultimate.GainDealt {
 		t.Fatal("by default an ultimate's damage gives what any other does, so nothing changes until the config says otherwise")
 	}
 }

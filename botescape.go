@@ -4,7 +4,7 @@ package main
 // Bird coming down on the spot, a storm or a tornado that is faster than the bot and already at its heels): the skill each character has that
 // moves the body, pushed the way out. It says whether it took one. Every character that has a bot has one:
 //
-//	Pikachu    Volt Tackle (a dash)         Snorlax   the Jump (and over what only reaches the ground)
+//	Pichu    Volt Tackle (a dash)         Snorlax   the Jump (and over what only reaches the ground)
 //	Chikorita  the Leaf Slash's hop         Ash       the Tree Slam's jump          Machamp   the Uppercut's slide
 //	Charizard  Fly (the Seismic Toss as the Gigantamax one, which cannot fly)
 //	Vulpix     the Frost Field's slide      Gengar    Shadow Sneak (under the ground)     Rowlet   the Tailwind's drift
@@ -27,7 +27,7 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 	}
 	bc := g.brawler(c.me)
 	switch p.Kind {
-	case pikachu:
+	case pichu:
 		if p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.BallT == 0 && p.ThunderLeft == 0 {
 			in.Skill = true
 			return in, true

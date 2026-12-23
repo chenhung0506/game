@@ -285,20 +285,20 @@ func TestFrostSpeedsUpTheOwnerAndSlowsTheOtherPlayerOnlyInsideThePatchAndTheBand
 		steps(g, 4)                       // short enough to stay on a patch
 		return (g.P[1].X - x0) / (4 * dt) // speed
 	}
-	base := walk(pikachu, false, false, 0)
-	if want := cfg.Pikachu.WalkSpeed; math.Abs(base-want) > 1 {
+	base := walk(pichu, false, false, 0)
+	if want := cfg.Pichu.WalkSpeed; math.Abs(base-want) > 1 {
 		t.Fatalf("base speed %v, want %v", base, want)
 	}
-	if got, want := walk(pikachu, true, false, 0), base*(1-fs.Slow); math.Abs(got-want) > 1 {
+	if got, want := walk(pichu, true, false, 0), base*(1-fs.Slow); math.Abs(got-want) > 1 {
 		t.Fatalf("on the opponent's frost: %v, want %v", got, want)
 	}
-	if got, want := walk(pikachu, false, true, 0), base*(1+fs.Boost); math.Abs(got-want) > 1 {
+	if got, want := walk(pichu, false, true, 0), base*(1+fs.Boost); math.Abs(got-want) > 1 {
 		t.Fatalf("on its own frost: %v, want %v", got, want)
 	}
-	if got, want := walk(pikachu, true, true, 0), base*(1+fs.Boost)*(1-fs.Slow); math.Abs(got-want) > 1 {
+	if got, want := walk(pichu, true, true, 0), base*(1+fs.Boost)*(1-fs.Slow); math.Abs(got-want) > 1 {
 		t.Fatalf("on both: %v, want %v", got, want)
 	}
-	if got := walk(pikachu, true, true, 100); math.Abs(got-base) > 1 {
+	if got := walk(pichu, true, true, 100); math.Abs(got-base) > 1 {
 		t.Fatalf("above the band (z=100): %v, want %v", got, base)
 	}
 }
@@ -333,7 +333,7 @@ func TestIceStormStartsOnVulpixChasesAndFreezesOnEveryNthHit(t *testing.T) {
 	is := cfg.Vulpix.IceStorm
 	g := vg(cfg)
 	g.P[1].X, g.P[1].Y = 340, 250 // inside the radius from the start
-	g.P[1].Kind = pikachu
+	g.P[1].Kind = pichu
 	g.P[0].In.Storm = true
 	steps(g, 1)
 	g.P[0].In = Input{}
@@ -425,7 +425,7 @@ func TestIceStormStrikesWearDownTheOpponentsProjectilesInItsArea(t *testing.T) {
 	cfg := vulpixConfig()
 	cfg.Vulpix.IceStorm.FollowSpeed = 0 // the storm stays where it began
 	is := cfg.Vulpix.IceStorm
-	g := duel(cfg, vulpix, pikachu)
+	g := duel(cfg, vulpix, pichu)
 	g.P[1].X, g.P[1].Y = 1800, 900           // far from the storm: no body is hit, the balls still are
 	ring := func(k int) (float64, float64) { // seven spots round the storm's middle, far enough apart not to clash with each other
 		a := float64(k) * 2 * math.Pi / 7
@@ -433,13 +433,13 @@ func TestIceStormStrikesWearDownTheOpponentsProjectilesInItsArea(t *testing.T) {
 	}
 	spot := func(k int, b Ball) Ball { b.X, b.Y = ring(k); return b }
 	g.Balls = []Ball{
-		spot(0, Ball{Owner: 1, HP: cfg.Pikachu.ElectroBall.HP}),                                // electro, inside
-		spot(1, Ball{K: ballFire, Owner: 1, HP: 50, Left: 400}),                                // fire, inside
-		spot(2, Ball{K: ballLeaf, Owner: 1, HP: 50}),                                           // leaf, inside
-		spot(3, Ball{K: ballLeaf, Owner: 1, HP: 50, Wait: true, Delay: 9}),                     // a leaf still waiting, inside
-		{Owner: 1, X: g.P[0].X + is.Radius + 200, Y: g.P[0].Y, HP: cfg.Pikachu.ElectroBall.HP}, // electro, outside
-		spot(5, Ball{K: ballFire, Owner: 0, HP: 50, Left: 400}),                                // the storm owner's own, inside
-		spot(6, Ball{K: ballPillar, Owner: 1, HP: 50, Life: 30}),                               // the other player's pillar, inside
+		spot(0, Ball{Owner: 1, HP: cfg.Pichu.ElectroBall.HP}),                                // electro, inside
+		spot(1, Ball{K: ballFire, Owner: 1, HP: 50, Left: 400}),                              // fire, inside
+		spot(2, Ball{K: ballLeaf, Owner: 1, HP: 50}),                                         // leaf, inside
+		spot(3, Ball{K: ballLeaf, Owner: 1, HP: 50, Wait: true, Delay: 9}),                   // a leaf still waiting, inside
+		{Owner: 1, X: g.P[0].X + is.Radius + 200, Y: g.P[0].Y, HP: cfg.Pichu.ElectroBall.HP}, // electro, outside
+		spot(5, Ball{K: ballFire, Owner: 0, HP: 50, Left: 400}),                              // the storm owner's own, inside
+		spot(6, Ball{K: ballPillar, Owner: 1, HP: 50, Life: 30}),                             // the other player's pillar, inside
 	}
 	g.P[0].In.Storm = true
 	steps(g, 1)
@@ -450,7 +450,7 @@ func TestIceStormStrikesWearDownTheOpponentsProjectilesInItsArea(t *testing.T) {
 	if g.P[0].StormLeft != is.Strikes-1 || len(g.Balls) != 7 {
 		t.Fatalf("StormLeft %d with %d balls: the first strike should just have landed and nothing else changed", g.P[0].StormLeft, len(g.Balls))
 	}
-	want := []int{cfg.Pikachu.ElectroBall.HP - is.Damage, 50 - is.Damage, 50 - is.Damage, 50 - is.Damage, cfg.Pikachu.ElectroBall.HP, 50, 50 - is.Damage}
+	want := []int{cfg.Pichu.ElectroBall.HP - is.Damage, 50 - is.Damage, 50 - is.Damage, 50 - is.Damage, cfg.Pichu.ElectroBall.HP, 50, 50 - is.Damage}
 	for j, w := range want {
 		if got := g.Balls[j].HP; got != w {
 			t.Errorf("ball %d (%+v): HP %d, want %d", j, g.Balls[j], got, w)
@@ -810,11 +810,11 @@ func TestOwnProjectilesAndWaitingLeavesPassThroughItsPillars(t *testing.T) {
 
 func TestAnElectroBallThatTouchesAPillarIsSpentAndExplodesNextStep(t *testing.T) {
 	cfg := vulpixConfig()
-	g := duel(cfg, vulpix, pikachu)
+	g := duel(cfg, vulpix, pichu)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 100, 100, 1100, 100
 	g.Balls = []Ball{
 		{K: ballPillar, Owner: 0, X: 600, Y: 300, HP: 25, Life: 20},
-		{Owner: 1, X: 700, Y: 300, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
+		{Owner: 1, X: 700, Y: 300, DX: -1, HP: cfg.Pichu.ElectroBall.HP},
 	}
 	g.stepBalls(dt) // 400/30 = 13 per tick: not there yet
 	for k := 0; k < 12 && g.Balls[len(g.Balls)-1].HP > 0; k++ {
@@ -1017,7 +1017,7 @@ func TestTheBeamHitsOnlyOpponentsInTheHeightBand(t *testing.T) {
 
 func TestEachCastCountsItsHitsFromZeroAndASquadBeamIsStoppedByTheNearerFoe(t *testing.T) {
 	cfg := beamConfig()
-	g := newTeamTestGame(vulpix, snorlax, pikachu, snorlax)
+	g := newTeamTestGame(vulpix, snorlax, pichu, snorlax)
 	g.cfg = cfg
 	g.P[0].X, g.P[0].Y = 300, 250
 	g.P[1].X, g.P[1].Y = 700, 250 // far, on the line

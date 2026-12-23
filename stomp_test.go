@@ -5,9 +5,9 @@ import (
 	"testing"
 )
 
-// hopTo is a Jigglypuff (slot 0, at 300,250) with a Pikachu foe `gap` in front of it.
+// hopTo is a Jigglypuff (slot 0, at 300,250) with a Pichu foe `gap` in front of it.
 func hopTo(gap float64) *Game {
-	g := duel(DefaultConfig(), jigglypuff, pikachu)
+	g := duel(DefaultConfig(), jigglypuff, pichu)
 	g.P[1].X, g.P[1].Y = g.P[0].X+gap, g.P[0].Y
 	return g
 }
@@ -62,7 +62,7 @@ func TestStompShockMissesAFoeOutOfReach(t *testing.T) {
 func TestStompInTheAirDrivesAFoeInTheAirDownAndItBouncesUp(t *testing.T) {
 	g := hopTo(30)
 	hs := g.cfg.Jigglypuff.Jump
-	g.P[1].Z = 70                     // in the air, held there (a Pikachu does not fall by itself in this test)
+	g.P[1].Z = 70                     // in the air, held there (a Pichu does not fall by itself in this test)
 	g.P[0].Z, g.P[0].JpFly = 30, true // the Stomp is cast in the air
 	hp := g.P[1].HP
 	press(g, 0, Input{Jump: true})

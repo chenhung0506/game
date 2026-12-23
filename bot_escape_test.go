@@ -22,7 +22,7 @@ func runBot(g *Game, b *Bot, secs float64) (pressed bool, lost int) {
 // An icicle that lands on the bot, with too little time to walk out of its reach, is got away from by the skill each character has that moves the body.
 func TestTheBotUsesItsMovementSkillWhenAnIcicleIsAboutToLandAndWalkingCannotGetOut(t *testing.T) {
 	cfg := liveConfig(t)
-	for _, kind := range []int{pikachu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet} {
+	for _, kind := range []int{pichu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet} {
 		g := duel(cfg, kind, snorlax)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 900, 450, 1700, 450
 		g.P[0].HP, g.P[1].HP = 100000, 100000
@@ -46,12 +46,12 @@ func TestTheBotUsesItsMovementSkillWhenAnIcicleIsAboutToLandAndWalkingCannotGetO
 // Where walking is enough, the skill is kept: it has a cooldown and the walk costs nothing.
 func TestTheBotJustWalksOutOfAnIcicleItHasTimeToWalkOutOf(t *testing.T) {
 	cfg := liveConfig(t)
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 1000, 450, 1700, 450
 	g.P[0].HP, g.P[1].HP = 100000, 100000
 	dmgr := cfg.Vulpix.Glaciate.Icicle.DamageRadius
 	g.Icicles = []icicle{{Owner: 1, X: 1000 - (dmgr - 30), Y: 450, T: 1.5}} // just inside its reach, and plenty of time
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	for n := 0; n < botReact+2; n++ { // it sees what was there botReact ticks ago, so give it a past
 		b.Decide(g, 0)
 		g.Step(dt)
@@ -76,29 +76,29 @@ func TestTheBotUsesItsMovementSkillAgainstAChaserFasterThanItAtItsHeels(t *testi
 	storm := func(speed float64) (bool, float64) {
 		c := cfg
 		c.Vulpix.IceStorm.FollowSpeed = speed
-		g := duel(c, pikachu, vulpix)
+		g := duel(c, pichu, vulpix)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 900, 450, 1700, 450
 		g.P[0].HP, g.P[1].HP = 100000, 100000
 		g.P[1].StormLeft, g.P[1].StormIn, g.P[1].StormX, g.P[1].StormY = c.Vulpix.IceStorm.Strikes, c.Vulpix.IceStorm.Interval, 900+c.Vulpix.IceStorm.Radius+g.radius(0)+50, 450
-		pressed, _ := runBot(g, newBot(pikachu, 1), 1)
+		pressed, _ := runBot(g, newBot(pichu, 1), 1)
 		return pressed, math.Hypot(g.P[0].X-g.P[1].StormX, g.P[0].Y-g.P[1].StormY)
 	}
-	if pressed, _ := storm(cfg.Pikachu.WalkSpeed * 2); !pressed {
+	if pressed, _ := storm(cfg.Pichu.WalkSpeed * 2); !pressed {
 		t.Error("a storm twice as fast as the bot walks, at its heels: the bot did not dash")
 	}
-	if pressed, _ := storm(cfg.Pikachu.WalkSpeed * 0.3); pressed {
+	if pressed, _ := storm(cfg.Pichu.WalkSpeed * 0.3); pressed {
 		t.Error("a storm that is slow: the bot dashed when it could have walked")
 	}
 }
 
 func TestTheBotKeepsItsMovementSkillWhenItCannotUseIt(t *testing.T) {
 	cfg := liveConfig(t)
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 900, 450, 1700, 450
 	g.P[0].HP, g.P[1].HP = 100000, 100000
 	g.P[0].FrozenT = 5 // frozen: nothing starts
 	g.Icicles = []icicle{{Owner: 1, X: 900, Y: 450, T: cfg.Vulpix.Glaciate.Icicle.FallDuration}}
-	if pressed, _ := runBot(g, newBot(pikachu, 1), 1); pressed {
+	if pressed, _ := runBot(g, newBot(pichu, 1), 1); pressed {
 		t.Fatal("a frozen bot pressed a skill")
 	}
 }
@@ -119,7 +119,7 @@ func TestTheBotUsesItsMovementSkillAgainstABirdOfFireAndABraveBirdOnTheWay(t *te
 			g.P[1].BirdDive, g.P[1].BirdTX, g.P[1].BirdTY, g.P[1].X, g.P[1].Y, g.P[1].Z = true, 900, 450, 900+bb.DiveSpeed*0.5, 450, 200
 		}},
 	} {
-		kind, foe := pikachu, charizard
+		kind, foe := pichu, charizard
 		if c.name == "brave bird" {
 			foe = rowlet
 		}

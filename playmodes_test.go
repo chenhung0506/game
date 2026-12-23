@@ -151,7 +151,7 @@ func TestTheWarningLineCanBeSwitchedOffInTheConfigTheClientIsSent(t *testing.T) 
 func TestAComputerOpponentIsDrawnAgainWhenCharactersAreChosenAgainUnlessThePersonChoseIt(t *testing.T) {
 	h := newHub(DefaultConfig())
 	r := h.open(modeWeb)
-	r.bot[1], r.pick[1] = newBot(pikachu, 1), pikachu
+	r.bot[1], r.pick[1] = newBot(pichu, 1), pichu
 	seen := map[int]bool{}
 	for n := 0; n < 200; n++ {
 		r.drawBots()
@@ -186,15 +186,15 @@ func TestThePracticeRoomCanKeepEveryUltimateFull(t *testing.T) {
 	if !r.setFull(true) {
 		t.Fatal("the practice room refused it")
 	}
-	r.g.SetKinds(pikachu, dummy)
+	r.g.SetKinds(pichu, dummy)
 	r.g.P[0].Charge = 0
 	r.step(time.Now())
-	if r.g.P[0].Charge != cfg.Pikachu.Ultimate.Max {
-		t.Fatalf("charge %v, want it full at %v at once", r.g.P[0].Charge, cfg.Pikachu.Ultimate.Max)
+	if r.g.P[0].Charge != cfg.Pichu.Ultimate.Max {
+		t.Fatalf("charge %v, want it full at %v at once", r.g.P[0].Charge, cfg.Pichu.Ultimate.Max)
 	}
 	r.g.P[0].Charge = 3 // a cast empties it: it is full again by the next tick
 	r.step(time.Now())
-	if r.g.P[0].Charge != cfg.Pikachu.Ultimate.Max {
+	if r.g.P[0].Charge != cfg.Pichu.Ultimate.Max {
 		t.Fatal("not full again after a cast")
 	}
 	r.setFull(false)

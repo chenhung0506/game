@@ -44,7 +44,7 @@ func startSquad(t *testing.T, srv *httptest.Server, ka, kb int) (host, mate *web
 func TestASquadOfTwoPeopleStartsAMatchWithTwoComputersAgainstThem(t *testing.T) {
 	srv := httptest.NewServer(newMux(DefaultConfig()))
 	defer srv.Close()
-	host, mate := startSquad(t, srv, pikachu, snorlax)
+	host, mate := startSquad(t, srv, pichu, snorlax)
 
 	_ = mate
 	s := next(t, host, "s")
@@ -53,8 +53,8 @@ func TestASquadOfTwoPeopleStartsAMatchWithTwoComputersAgainstThem(t *testing.T) 
 		t.Fatalf("the snapshot has %d fighters, want 4", len(ps))
 	}
 	k := func(i int) float64 { return ps[i].(map[string]any)["k"].(float64) }
-	if k(0) != pikachu || k(2) != snorlax {
-		t.Fatalf("the people play kinds %v and %v, want Pikachu (host, slot 0) and Snorlax (mate, slot 2)", k(0), k(2))
+	if k(0) != pichu || k(2) != snorlax {
+		t.Fatalf("the people play kinds %v and %v, want Pichu (host, slot 0) and Snorlax (mate, slot 2)", k(0), k(2))
 	}
 	for _, i := range []int{1, 3} {
 		if !botCanPlay(int(k(i))) {
@@ -83,7 +83,7 @@ func TestASquadWaitsForTheSecondPersonAndAThirdIsTurnedAway(t *testing.T) {
 	defer srv.Close()
 	host := dialWith(t, srv, "play=squad&mode=web")
 	next(t, host, "hi")
-	pick(t, host, pikachu)
+	pick(t, host, pichu)
 	m := next(t, host, "lobby")
 	if m["squad"] != true || m["here"].([]any)[1] != false {
 		t.Fatalf("lobby %v: the squad should wait for its second person", m)
@@ -98,7 +98,7 @@ func TestASquadWaitsForTheSecondPersonAndAThirdIsTurnedAway(t *testing.T) {
 func TestWhenOnePersonLeavesASquadTheOtherGoesBackToTheLobby(t *testing.T) {
 	srv := httptest.NewServer(newMux(DefaultConfig()))
 	defer srv.Close()
-	host, mate := startSquad(t, srv, pikachu, snorlax)
+	host, mate := startSquad(t, srv, pichu, snorlax)
 	next(t, host, "s")
 	mate.Close()
 	for {
@@ -168,7 +168,7 @@ func TestAPersonAloneAgainstTwoComputersStartsAsSoonAsTheyPickAndSlotTwoIsEmpty(
 	if got := next(t, c, "hi")["you"]; got != float64(0) {
 		t.Fatalf("slot %v, want 0", got)
 	}
-	pick(t, c, pikachu)
+	pick(t, c, pichu)
 	ps := next(t, c, "s")["p"].([]any)
 	if len(ps) != 4 {
 		t.Fatalf("%d fighters, want 4 slots", len(ps))
@@ -196,7 +196,7 @@ func TestASoloSquadIsNeverListedAndNobodyJoinsIt(t *testing.T) {
 func TestASoloSquadMatchIsWonByTheComputersWhenThePersonFallsAndPlaysAgain(t *testing.T) {
 	cfg := DefaultConfig()
 	h := newHub(cfg)
-	s := &squad{id: "q1", g: NewTeamGame(cfg, modeWeb, 4), winner: -1, pick: [2]int{pikachu, -1}, solo: true}
+	s := &squad{id: "q1", g: NewTeamGame(cfg, modeWeb, 4), winner: -1, pick: [2]int{pichu, -1}, solo: true}
 	s.c[0] = &client{send: make(chan []byte, 8)}
 	s.foes = [2]*Bot{newBot(snorlax, 1), newBot(snorlax, 2)}
 	h.squads[s.id] = s
@@ -228,10 +228,10 @@ func TestTheExtraHPOfASoloSquadRaisesOnlyItsPersonsHPAndTheSnapshotSaysTheFullHP
 			break
 		}
 	}
-	pick(t, c, pikachu)
+	pick(t, c, pichu)
 	s := next(t, c, "s")
 	ps, mx := s["p"].([]any), s["mx"].([]any)
-	base := float64(DefaultConfig().maxHPOf(pikachu))
+	base := float64(DefaultConfig().maxHPOf(pichu))
 	if want := base * 1.5; ps[0].(map[string]any)["hp"] != want || mx[0] != want {
 		t.Fatalf("person's HP %v and full HP %v, want both %v", ps[0].(map[string]any)["hp"], mx[0], want)
 	}
@@ -252,7 +252,7 @@ func TestTheExtraHPIsRefusedUnlessItIsASoloSquadBetweenMatchesAndAValidStep(t *t
 	if !solo.setBonus(300) || solo.bonus != 300 {
 		t.Fatal("300% is the most and must be accepted")
 	}
-	solo.c[0], solo.pick[0] = &client{send: make(chan []byte, 1)}, pikachu
+	solo.c[0], solo.pick[0] = &client{send: make(chan []byte, 1)}, pichu
 	if solo.setBonus(0) {
 		t.Error("the bonus changed while a match was on")
 	}
@@ -263,14 +263,14 @@ func TestTheExtraHPIsRefusedUnlessItIsASoloSquadBetweenMatchesAndAValidStep(t *t
 }
 
 func TestAnHPBoostScalesMaxHPAndSurvivesAReset(t *testing.T) {
-	g := newTeamTestGame(pikachu, snorlax, pikachu, snorlax)
+	g := newTeamTestGame(pichu, snorlax, pichu, snorlax)
 	g.Boost[0] = 100
 	g.Reset()
-	if want := 2 * g.cfg.maxHPOf(pikachu); g.P[0].HP != want || g.maxHP(0) != want {
+	if want := 2 * g.cfg.maxHPOf(pichu); g.P[0].HP != want || g.maxHP(0) != want {
 		t.Fatalf("HP %d / max %d, want %d", g.P[0].HP, g.maxHP(0), want)
 	}
 	g.Ease[0] = 50
-	if want := g.cfg.maxHPOf(pikachu) * 150 / 100; g.maxHP(0) != want { // a handicap and a boost simply add up
+	if want := g.cfg.maxHPOf(pichu) * 150 / 100; g.maxHP(0) != want { // a handicap and a boost simply add up
 		t.Fatalf("max HP %d, want %d", g.maxHP(0), want)
 	}
 }

@@ -95,8 +95,8 @@ func TestTwoPlayersMatchAndTheThirdWaitsInARoomOfItsOwn(t *testing.T) {
 	if arena, ok := hi["arena"].(map[string]any); !ok || arena["w"] != float64(2000) || arena["h"] != float64(1000) {
 		t.Fatalf("hi.arena = %v, want 2000x1000", hi["arena"])
 	}
-	if rd, ok := hi["radius"].([]any); !ok || len(rd) != 16 || rd[0] != float64(16) || rd[1] != float64(24) || rd[2] != float64(26) || rd[3] != float64(18) || rd[4] != float64(14) || rd[5] != float64(13) || rd[6] != float64(10) || rd[7] != float64(30) || rd[8] != float64(30) || rd[9] != float64(18) || rd[10] != float64(22) || rd[11] != float64(20) || rd[12] != float64(27) || rd[13] != float64(18) || rd[14] != float64(36) || rd[15] != float64(28) {
-		t.Fatalf("hi.radius = %v, want [16 24 26 18 14 13 10 30 30 18 22 20 27 18 36 28]: the client draws each body at its size, indexed by kind (Magikarp, then the Gyarados it becomes)", hi["radius"])
+	if rd, ok := hi["radius"].([]any); !ok || len(rd) != 17 || rd[0] != float64(16) || rd[1] != float64(24) || rd[2] != float64(26) || rd[3] != float64(18) || rd[4] != float64(14) || rd[5] != float64(13) || rd[6] != float64(10) || rd[7] != float64(30) || rd[8] != float64(30) || rd[9] != float64(18) || rd[10] != float64(22) || rd[11] != float64(20) || rd[12] != float64(27) || rd[13] != float64(18) || rd[14] != float64(16) || rd[15] != float64(36) || rd[16] != float64(28) {
+		t.Fatalf("hi.radius = %v, want [16 24 26 18 14 13 10 30 30 18 22 20 27 18 16 36 28]: the client draws each body at its size, indexed by kind (Magikarp, then the Gyarados it becomes)", hi["radius"])
 	}
 	if pu, ok := hi["punch"].(map[string]any); !ok || pu["charge"] != float64(0.4) || pu["radius"] != float64(40) || pu["freeze"] != float64(1.5) {
 		t.Fatalf("hi.punch = %v, want charge 0.4 / radius 40 / freeze 1.5", hi["punch"])
@@ -110,8 +110,8 @@ func TestTwoPlayersMatchAndTheThirdWaitsInARoomOfItsOwn(t *testing.T) {
 	if cd, ok := hi["cooldown"].(map[string]any); !ok || cd["punch"] != float64(5) {
 		t.Fatalf("hi.cooldown.punch = %v, want 5", hi["cooldown"])
 	}
-	if mh, ok := hi["maxhp"].([]any); !ok || len(mh) != 16 || mh[0] != float64(100) || mh[1] != float64(100) || mh[2] != float64(120) || mh[3] != float64(110) || mh[4] != float64(100) || mh[5] != float64(100) || mh[6] != float64(70) || mh[7] != float64(140) || mh[8] != float64(125) || mh[9] != float64(110) || mh[10] != float64(130) || mh[11] != float64(120) || mh[12] != float64(400) || mh[13] != float64(110) || mh[14] != float64(170) || mh[15] != float64(100000) {
-		t.Fatalf("hi.maxhp = %v, want [100 100 120 110 100 100 70 140 125 110 130 120 400 110 170 100000]: the client scales the HP bars with it", hi["maxhp"])
+	if mh, ok := hi["maxhp"].([]any); !ok || len(mh) != 17 || mh[0] != float64(100) || mh[1] != float64(100) || mh[2] != float64(120) || mh[3] != float64(110) || mh[4] != float64(100) || mh[5] != float64(100) || mh[6] != float64(70) || mh[7] != float64(140) || mh[8] != float64(125) || mh[9] != float64(110) || mh[10] != float64(130) || mh[11] != float64(120) || mh[12] != float64(400) || mh[13] != float64(110) || mh[14] != float64(100) || mh[15] != float64(170) || mh[16] != float64(100000) {
+		t.Fatalf("hi.maxhp = %v, want [100 100 120 110 100 100 70 140 125 110 130 120 400 110 100 170 100000]: the client scales the HP bars with it", hi["maxhp"])
 	}
 	if lf, ok := hi["leaf"].(map[string]any); !ok || lf["radius"] != float64(90) || lf["scale"] != float64(2.5) {
 		t.Fatalf("hi.leaf = %v, want the Leaf Slash radius 90 and leaf scale 2.5", hi["leaf"])
@@ -148,7 +148,7 @@ func TestTwoPlayersMatchAndTheThirdWaitsInARoomOfItsOwn(t *testing.T) {
 		t.Fatalf("lobby = %v, want the opponent here once it joined", l)
 	}
 	pick(t, a, charizard)
-	pick(t, b, pikachu)
+	pick(t, b, pichu)
 	next(t, a, "s") // snapshots flow once both are here and both have picked
 	next(t, b, "s")
 
@@ -174,7 +174,7 @@ func TestPickingCharactersStartsTheMatch(t *testing.T) {
 
 	pick(t, a, snorlax)
 	lobbyWith(t, b, [2]int{snorlax, -1}) // the opponent sees what was picked
-	pick(t, b, 14)                       // no such character (14 is Gyarados, which is only ever a form)
+	pick(t, b, 15)                       // no such character (15 is Gyarados, which is only ever a form)
 	pick(t, b, -1)
 	lobbyWith(t, b, [2]int{snorlax, -1})
 
@@ -188,7 +188,7 @@ func TestPickingCharactersStartsTheMatch(t *testing.T) {
 	}
 
 	// Once the match is on, picks are ignored: nobody changes character mid-fight.
-	pick(t, a, pikachu)
+	pick(t, a, pichu)
 	for i := 0; i < 5; i++ {
 		ps = next(t, b, "s")["p"].([]any)
 		if k := ps[0].(map[string]any)["k"]; k != float64(snorlax) {
@@ -202,10 +202,10 @@ func TestPickingCharactersStartsTheMatch(t *testing.T) {
 func TestLeavingReturnsToTheLobby(t *testing.T) {
 	srv := httptest.NewServer(newMux(DefaultConfig()))
 	defer srv.Close()
-	a, b := startMatch(t, srv, pikachu, snorlax)
+	a, b := startMatch(t, srv, pichu, snorlax)
 
 	b.Close()
-	lobbyWith(t, a, [2]int{pikachu, -1})
+	lobbyWith(t, a, [2]int{pichu, -1})
 
 	c := dial(t, srv)
 	pick(t, c, charizard)
@@ -219,7 +219,7 @@ func TestInputMovesPlayerAndLeaveSendsWait(t *testing.T) {
 	srv := httptest.NewServer(newMux(DefaultConfig()))
 	defer srv.Close()
 
-	a, b := startMatch(t, srv, pikachu, snorlax)
+	a, b := startMatch(t, srv, pichu, snorlax)
 	x0 := next(t, b, "s")["p"].([]any)[0].(map[string]any)["x"].(float64) // the real spawn point
 
 	a.WriteMessage(websocket.TextMessage, []byte(`{"dx":1,"dy":0}`))

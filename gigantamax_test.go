@@ -281,9 +281,9 @@ func TestChangingBackScalesTheHPWithoutHurtingAnyoneForTheOthersCharge(t *testin
 	cfg := DefaultConfig()
 	cfg.Machamp.MaxHP = 170
 	cfg.Machamp.Gigantamax.MaxHP, cfg.Machamp.Gigantamax.Duration = 510, 0.3
-	cfg.Pikachu.Ultimate.GainPerSecond, cfg.Pikachu.Ultimate.GainDealt, cfg.Pikachu.Ultimate.GainUltDealt = 0, 1, 1
+	cfg.Pichu.Ultimate.GainPerSecond, cfg.Pichu.Ultimate.GainDealt, cfg.Pichu.Ultimate.GainUltDealt = 0, 1, 1
 	cfg.Machamp.Ultimate.GainTaken, cfg.Machamp.Ultimate.GainPerSecond = 1, 0
-	g := duel(cfg, machamp, pikachu)
+	g := duel(cfg, machamp, pichu)
 	g.P[0].Charge = cfg.Machamp.Ultimate.Max
 	g.P[1].X, g.P[1].Y = 2000, 900
 	gpress(g, Input{Ult: true})

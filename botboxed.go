@@ -12,7 +12,7 @@ const botBoxRay = 350.0
 // breakKeys are the keys of each character that can hurt what is around it. The server only reads the keys of the character in the slot, so pressing one of another is harmless,
 // but the list is by character so that no decision is spent on a key that does nothing. The ultimates are left out: they are not to be wasted on a stone.
 var breakKeys = map[int][]func(*Input){
-	pikachu:   {func(in *Input) { in.Skill = true }, func(in *Input) { in.Ball = true }, func(in *Input) { in.Thunder = true }},
+	pichu:     {func(in *Input) { in.Skill = true }, func(in *Input) { in.Ball = true }, func(in *Input) { in.Thunder = true }},
 	snorlax:   {func(in *Input) { in.Skill = true }, func(in *Input) { in.Beam = true }, func(in *Input) { in.Punch = true }},
 	charizard: {func(in *Input) { in.Fire = true }, func(in *Input) { in.Toss = true }, func(in *Input) { in.Skill = true }},
 	chikorita: {func(in *Input) { in.Razor = true }, func(in *Input) { in.Vine = true }, func(in *Input) { in.Skill = true }},

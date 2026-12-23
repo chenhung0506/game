@@ -222,11 +222,11 @@ func TestTheCharacterOfAShadowBallTravelsToThePage(t *testing.T) {
 
 func TestAShadowBallAndAnElectroBallThatMeetBothBurstWhateverHPTheyHave(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ElectroBall.ContactDamage = 0 // it does not even wear the other down: meeting is enough
+	cfg.Pichu.ElectroBall.ContactDamage = 0 // it does not even wear the other down: meeting is enough
 	g := chargeDuel(cfg, 900)
 	g.Balls = []Ball{
 		{K: ballShadow, Owner: 0, X: 400, Y: 250, DX: 1, HP: cfg.Gengar.ShadowBall.HP},
-		{K: ballElectro, Owner: 1, X: 460, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
+		{K: ballElectro, Owner: 1, X: 460, Y: 250, DX: -1, HP: cfg.Pichu.ElectroBall.HP},
 	}
 	g.Step(dt)
 	if len(g.Balls) != 2 || g.Balls[0].HP > 0 || g.Balls[1].HP > 0 {

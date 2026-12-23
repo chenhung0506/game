@@ -24,8 +24,8 @@ func firstAct(b *Bot, g *Game, me, n int) (in Input, ok bool) {
 	return in, false
 }
 
-// botDuel is Pikachu in slot 0 at (300, 250) against Snorlax in slot 1 at (900, 250), both with skills ready.
-func botDuel() *Game { return duel(DefaultConfig(), pikachu, snorlax) }
+// botDuel is Pichu in slot 0 at (300, 250) against Snorlax in slot 1 at (900, 250), both with skills ready.
+func botDuel() *Game { return duel(DefaultConfig(), pichu, snorlax) }
 
 func TestDir8PicksTheNearestOfEightDirections(t *testing.T) {
 	for _, c := range []struct {
@@ -42,84 +42,84 @@ func TestDir8PicksTheNearestOfEightDirections(t *testing.T) {
 	}
 }
 
-func TestPikachuDodgesAHyperBeamWithAVoltTackle(t *testing.T) {
+func TestPichuDodgesAHyperBeamWithAVoltTackle(t *testing.T) {
 	g := botDuel()
 	g.P[0].X = 600 // 300 from Snorlax, straight along its beam
 	g.P[1].BeamT, g.P[1].BeamX, g.P[1].BeamY = 0.5, -1, 0
-	in, ok := firstAct(newBot(pikachu, 1), g, 0, 30)
+	in, ok := firstAct(newBot(pichu, 1), g, 0, 30)
 	if !ok || !in.Skill || in.DX != 0 || in.DY == 0 {
 		t.Fatalf("decision = %+v (pressed %v), want a Volt Tackle at right angles to the beam", in, ok)
 	}
 }
 
-func TestPikachuLeavesTheBeamOnFootWhenTheDashIsSpent(t *testing.T) {
+func TestPichuLeavesTheBeamOnFootWhenTheDashIsSpent(t *testing.T) {
 	g := botDuel()
 	g.P[0].X, g.P[0].DashCD = 600, 5
 	g.P[1].BeamT, g.P[1].BeamX, g.P[1].BeamY = 0.5, -1, 0
-	in, ok := firstAct(newBot(pikachu, 1), g, 0, 30)
+	in, ok := firstAct(newBot(pichu, 1), g, 0, 30)
 	if ok || in.DY == 0 {
 		t.Fatalf("decision = %+v (pressed %v), want walking out of the beam without a skill", in, ok)
 	}
 }
 
-func TestPikachuIsNotAfraidOfABeamItIsOutsideOf(t *testing.T) {
+func TestPichuIsNotAfraidOfABeamItIsOutsideOf(t *testing.T) {
 	g := botDuel()
 	g.P[0].X, g.P[0].Y = 600, 700 // far to the side of a beam that points along the court
 	g.P[1].BeamT, g.P[1].BeamX, g.P[1].BeamY = 0.5, -1, 0
 	g.P[0].BallCD = 5
 	g.P[0].ThunderCD = 5
-	if in, ok := firstAct(newBot(pikachu, 1), g, 0, 30); ok && in.Skill {
+	if in, ok := firstAct(newBot(pichu, 1), g, 0, 30); ok && in.Skill {
 		t.Fatalf("it dodged a beam that cannot reach it: %+v", in)
 	}
 }
 
-func TestPikachuRushesWithTheRestOfTheChainAfterADodge(t *testing.T) {
+func TestPichuRushesWithTheRestOfTheChainAfterADodge(t *testing.T) {
 	g := botDuel()
 	g.P[0].X = 780 // 120 from Snorlax, on the same row
 	g.P[0].VoltLeft, g.P[0].VoltT = 2, 1.5
-	in, ok := firstAct(newBot(pikachu, 1), g, 0, 30)
+	in, ok := firstAct(newBot(pichu, 1), g, 0, 30)
 	if !ok || !in.Skill || in.DX != 1 || in.DY != 0 {
 		t.Fatalf("decision = %+v (pressed %v), want a Volt Tackle straight at Snorlax", in, ok)
 	}
 }
 
-func TestPikachuDoesNotDashAtSomethingItCannotReach(t *testing.T) {
+func TestPichuDoesNotDashAtSomethingItCannotReach(t *testing.T) {
 	g := botDuel()
 	g.P[0].VoltLeft, g.P[0].VoltT = 2, 1.5 // 600 away
-	if in, ok := firstAct(newBot(pikachu, 1), g, 0, 30); ok && in.Skill {
+	if in, ok := firstAct(newBot(pichu, 1), g, 0, 30); ok && in.Skill {
 		t.Fatalf("dashed from 600 away: %+v", in)
 	}
 }
 
-func TestPikachuCastsThunderOnAParalyzedOpponent(t *testing.T) {
+func TestPichuCastsThunderOnAParalyzedOpponent(t *testing.T) {
 	g := botDuel()
 	g.P[1].ParalyzeT = 1.4
-	in, ok := firstAct(newBot(pikachu, 1), g, 0, 30)
+	in, ok := firstAct(newBot(pichu, 1), g, 0, 30)
 	if !ok || !in.Thunder {
 		t.Fatalf("decision = %+v (pressed %v), want Thunder", in, ok)
 	}
 }
 
-func TestPikachuCastsThunderOnAnOpponentRecoveringFromItsBeam(t *testing.T) {
+func TestPichuCastsThunderOnAnOpponentRecoveringFromItsBeam(t *testing.T) {
 	g := botDuel()
 	g.P[1].RechargeT = 2
-	if in, ok := firstAct(newBot(pikachu, 1), g, 0, 30); !ok || !in.Thunder {
+	if in, ok := firstAct(newBot(pichu, 1), g, 0, 30); !ok || !in.Thunder {
 		t.Fatalf("decision = %+v (pressed %v), want Thunder", in, ok)
 	}
 }
 
-func TestPikachuHoldsThunderWhileSomethingIsComingAtIt(t *testing.T) {
+func TestPichuHoldsThunderWhileSomethingIsComingAtIt(t *testing.T) {
 	g := botDuel()
 	g.P[0].X = 600
-	g.P[1].SweepT, g.P[1].BeamX, g.P[1].BeamY = 1, -1, 0 // Snorlax is rooted for seconds, but Pikachu is in the fan it is sweeping
-	if in, ok := firstAct(newBot(pikachu, 1), g, 0, 30); ok && in.Thunder {
+	g.P[1].SweepT, g.P[1].BeamX, g.P[1].BeamY = 1, -1, 0 // Snorlax is rooted for seconds, but Pichu is in the fan it is sweeping
+	if in, ok := firstAct(newBot(pichu, 1), g, 0, 30); ok && in.Thunder {
 		t.Fatalf("it cast Thunder inside the beam: %+v", in)
 	}
 }
 
-func TestPikachuThrowsElectroBallsFromAMidRange(t *testing.T) {
+func TestPichuThrowsElectroBallsFromAMidRange(t *testing.T) {
 	g := botDuel() // 600 apart
-	in, ok := firstAct(newBot(pikachu, 1), g, 0, 30)
+	in, ok := firstAct(newBot(pichu, 1), g, 0, 30)
 	if !ok || !in.Ball || in.Skill {
 		t.Fatalf("decision = %+v (pressed %v), want an Electro Ball", in, ok)
 	}
@@ -128,31 +128,31 @@ func TestPikachuThrowsElectroBallsFromAMidRange(t *testing.T) {
 	}
 }
 
-func TestPikachuKeepsOutOfIcePunchRange(t *testing.T) {
+func TestPichuKeepsOutOfIcePunchRange(t *testing.T) {
 	g := botDuel()
 	g.P[0].BallCD, g.P[0].ThunderCD, g.P[0].DashCD = 5, 5, 5
 	g.P[0].X = 600 // 300 from Snorlax: inside a punch (350 + 60)
-	in, _ := firstAct(newBot(pikachu, 1), g, 0, 30)
+	in, _ := firstAct(newBot(pichu, 1), g, 0, 30)
 	if in.DX >= 0 {
-		t.Fatalf("stick (%d,%d): Pikachu should back away from Snorlax, which is to its right", in.DX, in.DY)
+		t.Fatalf("stick (%d,%d): Pichu should back away from Snorlax, which is to its right", in.DX, in.DY)
 	}
 }
 
-func TestPikachuStaysPutWhileItCastsThunder(t *testing.T) {
+func TestPichuStaysPutWhileItCastsThunder(t *testing.T) {
 	g := botDuel()
 	g.P[0].ThunderLeft = 2
-	if in, ok := firstAct(newBot(pikachu, 1), g, 0, 30); ok || in.DX != 0 || in.DY != 0 {
+	if in, ok := firstAct(newBot(pichu, 1), g, 0, 30); ok || in.DX != 0 || in.DY != 0 {
 		t.Fatalf("decision = %+v while rooted", in)
 	}
 }
 
-func TestPikachuAvoidsWallsWhileCircling(t *testing.T) {
+func TestPichuAvoidsWallsWhileCircling(t *testing.T) {
 	g := botDuel()
 	g.P[0].BallCD, g.P[0].ThunderCD, g.P[0].DashCD = 5, 5, 5
 	g.P[0].X, g.P[0].Y = 600, 20 // against the top wall
 	g.P[1].X, g.P[1].Y = 900, 20
 	for _, strafe := range []float64{1, -1} {
-		b := newBot(pikachu, 1)
+		b := newBot(pichu, 1)
 		b.strafe, b.strafeT = strafe, 99
 		in, _ := firstAct(b, g, 0, 8)
 		if in.DY < 0 {
@@ -161,7 +161,7 @@ func TestPikachuAvoidsWallsWhileCircling(t *testing.T) {
 	}
 }
 
-// snorlaxFacing is Snorlax in slot 1 at (900, 250) facing Pikachu at (300, 250).
+// snorlaxFacing is Snorlax in slot 1 at (900, 250) facing Pichu at (300, 250).
 func snorlaxFacing() *Game { return botDuel() }
 
 func TestSnorlaxJumpsOverAnApproachingBall(t *testing.T) {
@@ -221,7 +221,7 @@ func TestSnorlaxSteersItsJumpAtTheOpponent(t *testing.T) {
 	g.P[1].Z, g.P[1].VZ = 50, 100 // in the air
 	in, _ := firstAct(b, g, 1, 8)
 	if in.DX >= 0 || in.DY <= 0 {
-		t.Fatalf("stick (%d,%d): the jump should head toward Pikachu, up and to the left", in.DX, in.DY)
+		t.Fatalf("stick (%d,%d): the jump should head toward Pichu, up and to the left", in.DX, in.DY)
 	}
 }
 
@@ -242,7 +242,7 @@ func TestSnorlaxPunchesRightAfterLanding(t *testing.T) {
 			in = b.Decide(g, 1)
 		}
 		if !in.Punch || in.AimX > -0.99 {
-			t.Fatalf("seed %d: decision = %+v, want an Ice Punch aimed at Pikachu", seed, in)
+			t.Fatalf("seed %d: decision = %+v, want an Ice Punch aimed at Pichu", seed, in)
 		}
 	}
 }
@@ -292,7 +292,7 @@ func TestSnorlaxBeamsAFrozenOpponentWhateverTheDistance(t *testing.T) {
 	}
 }
 
-func TestAPikachuThatIsOnlyStandingThereIsNoThreatToSnorlax(t *testing.T) {
+func TestAPichuThatIsOnlyStandingThereIsNoThreatToSnorlax(t *testing.T) {
 	g := snorlaxFacing()
 	g.P[0].X = 800 // close, with its dash ready
 	b := newBot(snorlax, 1)
@@ -315,7 +315,7 @@ func TestAPikachuThatIsOnlyStandingThereIsNoThreatToSnorlax(t *testing.T) {
 		b.observe(g, 1)
 	}
 	if th := b.look(g, 1).th; th.kind != thNone {
-		t.Fatalf("a frozen Pikachu is a threat: %+v", th)
+		t.Fatalf("a frozen Pichu is a threat: %+v", th)
 	}
 }
 
@@ -332,7 +332,7 @@ func TestSnorlaxLeadsTheIcePunchAtAMovingOpponent(t *testing.T) {
 		seen := b.hist[0].foe // what the aim was made from
 		directX, directY := unit(seen.X-g.P[1].X, seen.Y-g.P[1].Y)
 		if in.AimX >= 0 || in.AimY < directY+0.05 {
-			t.Fatalf("aim (%.2f,%.2f), straight at where Pikachu was seen is (%.2f,%.2f): it does not lead", in.AimX, in.AimY, directX, directY)
+			t.Fatalf("aim (%.2f,%.2f), straight at where Pichu was seen is (%.2f,%.2f): it does not lead", in.AimX, in.AimY, directX, directY)
 		}
 		return
 	}
@@ -343,7 +343,7 @@ func TestSnorlaxWalksUpToAFarOpponent(t *testing.T) {
 	g := snorlaxFacing()
 	in, _ := firstAct(newBot(snorlax, 1), g, 1, 8)
 	if in.DX >= 0 {
-		t.Fatalf("stick (%d,%d), want walking toward Pikachu on the left", in.DX, in.DY)
+		t.Fatalf("stick (%d,%d), want walking toward Pichu on the left", in.DX, in.DY)
 	}
 }
 
@@ -357,7 +357,7 @@ func TestSnorlaxWalksOutOfAThunderShadow(t *testing.T) {
 	}
 }
 
-func TestSnorlaxJumpsWhenPikachuDashes(t *testing.T) {
+func TestSnorlaxJumpsWhenPichuDashes(t *testing.T) {
 	g := snorlaxFacing()
 	g.P[0].X = 800 // 100 away
 	g.P[0].DashT, g.P[0].VoltLeft = 0.1, 2
@@ -372,7 +372,7 @@ func TestSnorlaxJumpsWhenPikachuDashes(t *testing.T) {
 
 func TestSkillKeysArePressedForOneTickAndTheStickIsHeld(t *testing.T) {
 	g := botDuel()
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	pressed, held := 0, 0
 	var stick [2]int
 	for i := 0; i < 8*botEvery; i++ {
@@ -419,7 +419,7 @@ func TestTheBotNoticesAThreatOnlyAfterItsReactionTime(t *testing.T) {
 
 func TestOnlyTheCharactersWithABotCanBePlayedByTheComputer(t *testing.T) {
 	for k := 0; k < kinds; k++ {
-		if got, want := botCanPlay(k), k == pikachu || k == snorlax || k == chikorita || k == ash || k == machamp || k == charizard || k == vulpix || k == gengar || k == rowlet || k == jigglypuff || k == greninja || k == magikarp || k == golem || k == eevee; got != want {
+		if got, want := botCanPlay(k), k == pichu || k == snorlax || k == chikorita || k == ash || k == machamp || k == charizard || k == vulpix || k == gengar || k == rowlet || k == jigglypuff || k == greninja || k == magikarp || k == golem || k == eevee; got != want {
 			t.Errorf("botCanPlay(%d) = %v, want %v", k, got, want)
 		}
 	}
@@ -450,15 +450,15 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pairs := [][2]int{{pikachu, snorlax}, {snorlax, pikachu}, {pikachu, pikachu}, {snorlax, snorlax},
-		{chikorita, snorlax}, {snorlax, chikorita}, {chikorita, pikachu}, {ash, pikachu}, {pikachu, ash}, {ash, snorlax}, {ash, chikorita}, {chikorita, ash}, {ash, ash}, {chikorita, chikorita},
-		{charizard, pikachu}, {pikachu, charizard}, {charizard, snorlax}, {snorlax, charizard}, {charizard, chikorita}, {ash, charizard}, {charizard, charizard},
-		{gengar, pikachu}, {pikachu, gengar}, {gengar, snorlax}, {snorlax, gengar}, {gengar, chikorita}, {gengar, ash}, {gengar, charizard}, {gengar, gengar},
-		{chikorita, rowlet}, {rowlet, pikachu}, {pikachu, rowlet}, {rowlet, snorlax}, {snorlax, rowlet}, {rowlet, chikorita}, {rowlet, ash}, {ash, rowlet}, {rowlet, charizard}, {rowlet, gengar}, {rowlet, rowlet},
-		{jigglypuff, pikachu}, {pikachu, jigglypuff}, {jigglypuff, snorlax}, {snorlax, jigglypuff}, {jigglypuff, gengar}, {rowlet, jigglypuff}, {jigglypuff, jigglypuff},
-		{greninja, pikachu}, {pikachu, greninja}, {greninja, snorlax}, {snorlax, greninja}, {greninja, ash}, {greninja, gengar}, {greninja, greninja},
-		{golem, pikachu}, {pikachu, golem}, {golem, snorlax}, {golem, charizard}, {golem, gengar}, {golem, rowlet}, {golem, golem},
-		{eevee, pikachu}, {pikachu, eevee}, {eevee, snorlax}, {snorlax, eevee}, {eevee, gengar}, {eevee, rowlet}, {eevee, eevee}}
+	pairs := [][2]int{{pichu, snorlax}, {snorlax, pichu}, {pichu, pichu}, {snorlax, snorlax},
+		{chikorita, snorlax}, {snorlax, chikorita}, {chikorita, pichu}, {ash, pichu}, {pichu, ash}, {ash, snorlax}, {ash, chikorita}, {chikorita, ash}, {ash, ash}, {chikorita, chikorita},
+		{charizard, pichu}, {pichu, charizard}, {charizard, snorlax}, {snorlax, charizard}, {charizard, chikorita}, {ash, charizard}, {charizard, charizard},
+		{gengar, pichu}, {pichu, gengar}, {gengar, snorlax}, {snorlax, gengar}, {gengar, chikorita}, {gengar, ash}, {gengar, charizard}, {gengar, gengar},
+		{chikorita, rowlet}, {rowlet, pichu}, {pichu, rowlet}, {rowlet, snorlax}, {snorlax, rowlet}, {rowlet, chikorita}, {rowlet, ash}, {ash, rowlet}, {rowlet, charizard}, {rowlet, gengar}, {rowlet, rowlet},
+		{jigglypuff, pichu}, {pichu, jigglypuff}, {jigglypuff, snorlax}, {snorlax, jigglypuff}, {jigglypuff, gengar}, {rowlet, jigglypuff}, {jigglypuff, jigglypuff},
+		{greninja, pichu}, {pichu, greninja}, {greninja, snorlax}, {snorlax, greninja}, {greninja, ash}, {greninja, gengar}, {greninja, greninja},
+		{golem, pichu}, {pichu, golem}, {golem, snorlax}, {golem, charizard}, {golem, gengar}, {golem, rowlet}, {golem, golem},
+		{eevee, pichu}, {pichu, eevee}, {eevee, snorlax}, {snorlax, eevee}, {eevee, gengar}, {eevee, rowlet}, {eevee, eevee}}
 	for _, pr := range pairs {
 		t.Run(NAMEOF[pr[0]]+"_vs_"+NAMEOF[pr[1]], func(t *testing.T) { // every pairing runs on its own: the games share nothing but the read-only config
 			t.Parallel()
@@ -481,7 +481,7 @@ func TestBotsFightToAFinishWithoutGettingStuck(t *testing.T) {
 	}
 }
 
-var NAMEOF = [...]string{"Pikachu", "Snorlax", "Charizard", "Chikorita", "Vulpix", "Rowlet", "Magikarp", "Ash", "Machamp", "Gengar", "Jigglypuff", "Greninja", "Golem", "Eevee"}
+var NAMEOF = [...]string{"Pichu", "Snorlax", "Charizard", "Chikorita", "Vulpix", "Rowlet", "Magikarp", "Ash", "Machamp", "Gengar", "Jigglypuff", "Greninja", "Golem", "Eevee"}
 
 // ---- in a room ----
 
@@ -501,17 +501,17 @@ func TestAComputerOpponentStartsTheMatchAsSoonAsThePersonPicks(t *testing.T) {
 	if r.pick[1] != snorlax || !r.present(1) || r.playing() {
 		t.Fatalf("picks %v present %v playing %v", r.pick, r.present(1), r.playing())
 	}
-	if !r.choose(0, pikachu) || !r.playing() {
+	if !r.choose(0, pichu) || !r.playing() {
 		t.Fatal("the match did not start when the person picked")
 	}
-	if r.g.P[0].Kind != pikachu || r.g.P[1].Kind != snorlax {
+	if r.g.P[0].Kind != pichu || r.g.P[1].Kind != snorlax {
 		t.Fatalf("kinds %d %d", r.g.P[0].Kind, r.g.P[1].Kind)
 	}
 }
 
 func TestTheComputerPlaysItsSlot(t *testing.T) {
 	r := botRoom(0)
-	r.setBot(0, pikachu)
+	r.setBot(0, pichu)
 	r.choose(0, snorlax)
 	x0 := r.g.P[1].X
 	now := time.Now()
@@ -525,7 +525,7 @@ func TestTheComputerPlaysItsSlot(t *testing.T) {
 
 func TestTheComputerCanTakeEitherSlot(t *testing.T) {
 	r := botRoom(1)
-	if !r.setBot(1, pikachu) || r.bot[0] == nil || r.pick[0] != pikachu {
+	if !r.setBot(1, pichu) || r.bot[0] == nil || r.pick[0] != pichu {
 		t.Fatalf("bot %v pick %v", r.bot, r.pick)
 	}
 }
@@ -536,16 +536,16 @@ func TestTheComputerIsRefusedWhereItCannotPlay(t *testing.T) {
 		t.Fatal("a character it cannot play was accepted")
 	}
 	r.c[1] = &client{send: make(chan []byte, 8)}
-	if r.setBot(0, pikachu) {
+	if r.setBot(0, pichu) {
 		t.Fatal("it took the place of a person")
 	}
 	r.c[1] = nil
 	r.setTeam(true)
-	if r.setBot(0, pikachu) {
+	if r.setBot(0, pichu) {
 		t.Fatal("it joined a team match")
 	}
 	r.setTeam(false)
-	r.setBot(0, pikachu)
+	r.setBot(0, pichu)
 	if r.setTeam(true) || r.team {
 		t.Fatal("a team match was started with a computer in the room")
 	}
@@ -558,7 +558,7 @@ func TestTheComputerIsRefusedWhereItCannotPlay(t *testing.T) {
 func TestTheComputerKeepsItsCharacterWhenEveryoneChoosesAgain(t *testing.T) {
 	r := botRoom(0)
 	r.setBot(0, snorlax)
-	r.choose(0, pikachu)
+	r.choose(0, pichu)
 	r.g.P[1].HP = 0
 	r.step(time.Now()) // a result
 	if !r.repick() {
@@ -594,7 +594,7 @@ func TestAPersonJoiningTakesTheComputersPlace(t *testing.T) {
 	}
 	r.mu.Lock()
 	r.setBot(0, snorlax)
-	r.choose(0, pikachu)
+	r.choose(0, pichu)
 	r.mu.Unlock()
 	c1 := &client{send: make(chan []byte, 8)}
 	r2, idx2, ok := h.join(modeWeb, c1)
@@ -614,7 +614,7 @@ func TestTheRoomIsGoneWhenTheOnlyPersonLeaves(t *testing.T) {
 	r, idx, _ := h.join(modeWeb, &client{send: make(chan []byte, 8)})
 	r.mu.Lock()
 	r.setBot(idx, snorlax)
-	r.choose(idx, pikachu)
+	r.choose(idx, pichu)
 	r.mu.Unlock()
 	h.leave(r, idx)
 	if len(h.rooms) != 0 {
@@ -669,7 +669,7 @@ func survive(g *Game, b *Bot, me int, secs float64) int {
 
 func TestTheBotFindsTheGapInAVolleyOfArrows(t *testing.T) {
 	cfg := liveConfig(t)
-	for _, kind := range []int{pikachu, snorlax} {
+	for _, kind := range []int{pichu, snorlax} {
 		for _, spent := range []bool{false, true} { // with the dash / the jump ready, and with it spent: then it has to walk
 			lost := 0
 			for seed := uint64(1); seed <= 10; seed++ {
@@ -690,12 +690,12 @@ func TestTheBotFindsTheGapInAVolleyOfArrows(t *testing.T) {
 
 func TestSafeDirLeavesTheCourseOfEveryArrowInAVolley(t *testing.T) {
 	cfg := liveConfig(t)
-	cfg.Pikachu.Radius = 12 // pinned: at the live radius the volley's gap is narrower than the body
-	g := duel(cfg, pikachu, rowlet)
+	cfg.Pichu.Radius = 12 // pinned: at the live radius the volley's gap is narrower than the body
+	g := duel(cfg, pichu, rowlet)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 450, 1100, 450
 	g.P[1].ArrowT = dt
-	g.Step(dt) // the volley leaves, fanned around where Pikachu stands
-	b := newBot(pikachu, 1)
+	g.Step(dt) // the volley leaves, fanned around where Pichu stands
+	b := newBot(pichu, 1)
 	for i := 0; i <= botReact; i++ {
 		b.observe(g, 0)
 	}
@@ -703,11 +703,11 @@ func TestSafeDirLeavesTheCourseOfEveryArrowInAVolley(t *testing.T) {
 	ar := cfg.Rowlet.Arrows
 	// touches reports whether walking (ux, uy) for botHorizon seconds meets one of the arrows, flying straight.
 	touches := func(ux, uy float64) bool {
-		speed := cfg.walkSpeedOf(pikachu)
+		speed := cfg.walkSpeedOf(pichu)
 		for tt := 0.0; tt <= botHorizon; tt += 0.005 {
 			x, y := g.P[0].X+ux*speed*tt, g.P[0].Y+uy*speed*tt
 			for _, bl := range g.Balls {
-				if bl.K == ballArrow && math.Hypot(x-(bl.X+bl.DX*ar.Speed*tt), y-(bl.Y+bl.DY*ar.Speed*tt)) <= ar.Radius+cfg.Pikachu.Radius {
+				if bl.K == ballArrow && math.Hypot(x-(bl.X+bl.DX*ar.Speed*tt), y-(bl.Y+bl.DY*ar.Speed*tt)) <= ar.Radius+cfg.Pichu.Radius {
 					return true
 				}
 			}
@@ -715,7 +715,7 @@ func TestSafeDirLeavesTheCourseOfEveryArrowInAVolley(t *testing.T) {
 		return false
 	}
 	if !touches(0, 0) {
-		t.Fatal("the scene does not threaten a Pikachu that stands still")
+		t.Fatal("the scene does not threaten a Pichu that stands still")
 	}
 	if ux, uy := c.safeDir(c.hazards()); touches(ux, uy) {
 		t.Fatalf("safeDir chose (%.2f,%.2f), which runs into an arrow", ux, uy)
@@ -728,7 +728,7 @@ func TestTheBotWalksAwayFromATornado(t *testing.T) {
 	cfg := liveConfig(t)
 	tn := cfg.Rowlet.Tornado
 	const standStillCaughtAt = 1.0 // a body that does not move is taken by the tornado well before this (about 0.7 s)
-	for _, kind := range []int{pikachu, snorlax} {
+	for _, kind := range []int{pichu, snorlax} {
 		faster := cfg.walkSpeedOf(kind) >= tn.Speed
 		for seed := uint64(1); seed <= 10; seed++ {
 			g := duel(cfg, kind, rowlet)
@@ -774,9 +774,9 @@ func TestSnorlaxWalksOutOfAnIceStorm(t *testing.T) {
 
 func TestTheBotDoesNotRootItselfWhileArrowsAreBeingAimed(t *testing.T) {
 	cfg := liveConfig(t)
-	for _, kind := range []int{pikachu, snorlax} {
+	for _, kind := range []int{pichu, snorlax} {
 		g := duel(cfg, kind, rowlet)
-		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 450, 1100, 450 // 300 apart: in range of the punch, and of the ball once Pikachu may throw
+		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 450, 1100, 450 // 300 apart: in range of the punch, and of the ball once Pichu may throw
 		g.P[1].ArrowT = 1
 		b := newBot(kind, 1)
 		b.comboT = 5
@@ -847,7 +847,7 @@ func TestMatchingEndsTheGameAgainstTheComputer(t *testing.T) {
 	r, idx, _ := h.join(modeWeb, person())
 	r.mu.Lock()
 	r.setBot(idx, snorlax)
-	r.choose(idx, pikachu)
+	r.choose(idx, pichu)
 	if !r.playing() || r.bot[1-idx] == nil {
 		t.Fatal("the match against the computer did not start")
 	}
@@ -878,11 +878,11 @@ func TestARoomWithOnlyTheComputerLeftIsGoneSoNobodyIsMatchedWithIt(t *testing.T)
 // ---- the bots meet Gyarados ----
 
 func TestBotsTreatGyaradosBeamLikeSnorlaxsAndAStunnedOpponentAsRooted(t *testing.T) {
-	g := botDuel() // Pikachu (slot 0) against the foe in slot 1
+	g := botDuel() // Pichu (slot 0) against the foe in slot 1
 	g.P[1].Kind = gyarados
 	g.P[0].X = 600
 	g.P[1].BeamT, g.P[1].BeamX, g.P[1].BeamY = 0.5, -1, 0
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	for i := 0; i <= botReact; i++ {
 		b.observe(g, 0)
 	}
@@ -892,7 +892,7 @@ func TestBotsTreatGyaradosBeamLikeSnorlaxsAndAStunnedOpponentAsRooted(t *testing
 
 	g = botDuel()
 	g.P[1].StunT = 1
-	b = newBot(pikachu, 1)
+	b = newBot(pichu, 1)
 	for i := 0; i <= botReact; i++ {
 		b.observe(g, 0)
 	}
@@ -904,11 +904,11 @@ func TestBotsTreatGyaradosBeamLikeSnorlaxsAndAStunnedOpponentAsRooted(t *testing
 func TestBotsJudgeAGyaradosBeamByItsOwnLength(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gyarados.HyperBeam.Length = 100 // Snorlax's is 450
-	g := duel(cfg, pikachu, magikarp)
+	g := duel(cfg, pichu, magikarp)
 	g.P[1].Kind = gyarados
 	g.P[0].X, g.P[1].X = 600, 900 // 300 apart, along the beam
 	g.P[1].BeamT, g.P[1].BeamX, g.P[1].BeamY = 0.5, -1, 0
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	for i := 0; i <= botReact; i++ {
 		b.observe(g, 0)
 	}
@@ -919,11 +919,11 @@ func TestBotsJudgeAGyaradosBeamByItsOwnLength(t *testing.T) {
 
 func TestBotsStepOutOfAWarnedTailWhipFan(t *testing.T) {
 	cfg := DefaultConfig()
-	g := duel(cfg, pikachu, magikarp)
+	g := duel(cfg, pichu, magikarp)
 	g.P[1].Kind = gyarados
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 450, 600, 450 // 100 away, in a fan along (1,0)
 	g.P[1].TailT, g.P[1].TailX, g.P[1].TailY = 0.4, 1, 0
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	for i := 0; i <= botReact; i++ {
 		b.observe(g, 0)
 	}
@@ -931,7 +931,7 @@ func TestBotsStepOutOfAWarnedTailWhipFan(t *testing.T) {
 		t.Fatalf("threat %+v, want the fan of a winding-up whip, with away (+x) the way out", th)
 	}
 	g.P[0].Y = 450 + 250 // far to the side of the fan: nothing to fear
-	b = newBot(pikachu, 1)
+	b = newBot(pichu, 1)
 	for i := 0; i <= botReact; i++ {
 		b.observe(g, 0)
 	}
@@ -955,7 +955,7 @@ func TestTheBotLeavesTheCanopyAsWellAsTheTrunkOfATree(t *testing.T) {
 	cfg := DefaultConfig()
 	ts := cfg.Ash.TreeSlam
 	for name, off := range map[string]float64{"trunk": ts.TrunkLength * 0.4, "canopy": ts.TrunkLength + ts.LeafRadius*0.8} {
-		for _, kind := range []int{pikachu, snorlax, chikorita, ash} {
+		for _, kind := range []int{pichu, snorlax, chikorita, ash} {
 			for seed := uint64(1); seed <= 5; seed++ {
 				g := treeFall(cfg, kind)
 				g.P[0].X, g.P[0].Y = 1300-off, 450
@@ -979,9 +979,9 @@ func TestTheBotLeavesTheCanopyAsWellAsTheTrunkOfATree(t *testing.T) {
 
 func TestTheBotIgnoresATreeThatWillNotTouchIt(t *testing.T) {
 	cfg := DefaultConfig()
-	g := treeFall(cfg, pikachu)
+	g := treeFall(cfg, pichu)
 	g.P[0].X, g.P[0].Y = 1300-cfg.Ash.TreeSlam.TrunkLength*0.4, 450+cfg.Ash.TreeSlam.TrunkWidth+120 // beside the trunk, clear of it
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	for i := 0; i < 8; i++ {
 		b.observe(g, 0)
 	}
@@ -993,7 +993,7 @@ func TestTheBotIgnoresATreeThatWillNotTouchIt(t *testing.T) {
 // ---- Chikorita ----
 
 func chikoritaDuel() *Game {
-	g := duel(DefaultConfig(), chikorita, pikachu)
+	g := duel(DefaultConfig(), chikorita, pichu)
 	g.P[0].X, g.P[1].X = 900, 1100
 	return g
 }
@@ -1030,7 +1030,7 @@ func TestChikoritaDoesNotRootItselfWithTheVinesWhileLeavesComeAtIt(t *testing.T)
 	g := chikoritaDuel()
 	cfg := g.cfg
 	g.P[0].LeafCD, g.P[0].RazorCD = 99, 99
-	g.Balls = []Ball{{K: ballElectro, Owner: 1, X: 1000, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP}}
+	g.Balls = []Ball{{K: ballElectro, Owner: 1, X: 1000, Y: 250, DX: -1, HP: cfg.Pichu.ElectroBall.HP}}
 	g.P[1].BallCD = 99
 	b := newBot(chikorita, 1)
 	for i := 0; i < 8; i++ {
@@ -1135,7 +1135,7 @@ func TestCharizardBreathesFireFromADistanceAndKeepsWalking(t *testing.T) {
 func TestTheBotWalksOutOfBurningGround(t *testing.T) {
 	cfg := DefaultConfig()
 	ts := cfg.Charizard.SeismicToss
-	for _, kind := range []int{pikachu, snorlax, chikorita, charizard} {
+	for _, kind := range []int{pichu, snorlax, chikorita, charizard} {
 		g := duel(cfg, kind, charizard)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 450, 1600, 450
 		g.Fires = []FireZone{{Owner: 1, X: 800, Y: 450, R: ts.FireRadius, Left: 6}}
@@ -1189,10 +1189,10 @@ func TestGengarLetsOutGhostFireOnAnOpponentWithinTheRing(t *testing.T) {
 }
 
 func TestGengarGoesUnderTheGroundFromABallAboutToHitIt(t *testing.T) {
-	g := duel(DefaultConfig(), gengar, pikachu)
+	g := duel(DefaultConfig(), gengar, pichu)
 	g.P[0].X, g.P[1].X = 700, 1300
 	g.P[0].GFireCD, g.P[0].SBallCD = 99, 99
-	g.Balls = []Ball{{K: ballElectro, Owner: 1, X: 850, Y: 250, DX: -1, HP: g.cfg.Pikachu.ElectroBall.HP}}
+	g.Balls = []Ball{{K: ballElectro, Owner: 1, X: 850, Y: 250, DX: -1, HP: g.cfg.Pichu.ElectroBall.HP}}
 	b := newBot(gengar, 1)
 	for i := 0; i < 8; i++ {
 		if in := b.Decide(g, 0); in.Skill {
@@ -1347,7 +1347,7 @@ func TestTheGigantamaxGengarDevoursAFoeInsideThePullButOutsideTheSilence(t *test
 }
 
 func TestSnorlaxSleepsWhenHurtChargedAndNothingIsNear(t *testing.T) {
-	g := duel(DefaultConfig(), snorlax, pikachu)
+	g := duel(DefaultConfig(), snorlax, pichu)
 	g.P[1].X = g.P[0].X + 700
 	g.P[0].HP = g.maxHP(0) / 3
 	g.P[0].Charge = g.cfg.Snorlax.Ultimate.Max
@@ -1409,7 +1409,7 @@ func TestGmaxMachampPinsTheFoeWithTheLightningPunchBeforeTheBurstPunch(t *testin
 }
 
 func TestEeveeBotTurnsGigantamaxWhenChargedAndHugsStarsOrSandsAfter(t *testing.T) {
-	g := duel(DefaultConfig(), eevee, pikachu)
+	g := duel(DefaultConfig(), eevee, pichu)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 500, 1300, 500
 	g.P[0].Charge = g.cfg.Eevee.Ultimate.Max
 	b := newBot(eevee, 1)

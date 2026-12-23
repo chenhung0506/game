@@ -211,7 +211,7 @@ func TestTheBotRunsAwayFromAMegatonPunchThatIsGathering(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Ash.MegatonPunch.JumpDuration = 0
 	mp := cfg.Ash.MegatonPunch
-	for _, kind := range []int{pikachu, snorlax, chikorita, ash, gengar} {
+	for _, kind := range []int{pichu, snorlax, chikorita, ash, gengar} {
 		for seed := uint64(1); seed <= 5; seed++ {
 			g := duel(cfg, kind, ash)
 			g.P[1].X, g.P[1].Y = 1300, 450
@@ -238,7 +238,7 @@ func TestTheBotRunsAwayFromAMegatonPunchThatIsGathering(t *testing.T) {
 
 func TestTheBotKeepsOutOfGhostFireFarBetterThanOneThatWalksStraightAtGengar(t *testing.T) {
 	cfg := DefaultConfig()
-	for _, kind := range []int{pikachu, snorlax, chikorita} { // Ash is out: it used to jump over the flames with its Rock Tomb, and that jump is the Golem's now
+	for _, kind := range []int{pichu, snorlax, chikorita} { // Ash is out: it used to jump over the flames with its Rock Tomb, and that jump is the Golem's now
 		walked, dodged := 0, 0
 		for _, d := range []float64{120, 180, 240, 320} {
 			for seed := uint64(1); seed <= 4; seed++ {
@@ -401,7 +401,7 @@ func TestTheMegatonPunchIsAshsUltimateAndNeedsTheChargeFull(t *testing.T) {
 	if g.P[0].Charge >= 1 || (g.P[0].MegaT == 0 && g.P[0].MegaJT == 0) {
 		t.Fatalf("charge %v, gathering %v, leap %v: the cast did not start and empty the charge", g.P[0].Charge, g.P[0].MegaT, g.P[0].MegaJT)
 	}
-	// the charge fills like Pikachu's: by the damage taken and dealt, and by time
+	// the charge fills like Pichu's: by the damage taken and dealt, and by time
 	cfg.Ash.Ultimate = Ultimate{Max: 100, GainTaken: 2, GainDealt: 3, GainPerSecond: 0}
 	g = megaDuel(cfg, 300)
 	hp0 := [maxSlots]int{g.P[0].HP, g.P[1].HP}

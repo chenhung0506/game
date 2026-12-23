@@ -11,7 +11,7 @@ const (
 	arenaW        = 2000.0 // defaults: config.json court.length / court.width (x is the length)
 	arenaH        = 1000.0
 	speed         = 180.0 // default walk speed
-	pikachuRadius = 16.0  // defaults of pikachu.radius / snorlax.radius: the size the placeholder art was drawn at
+	pichuRadius   = 16.0  // defaults of pichu.radius / snorlax.radius: the size the placeholder art was drawn at
 	snorlaxRadius = 24.0
 	spawnHalfGap  = 200.0 // each player starts this far from the middle of the court
 	groundZ       = 12.0  // a target above this height counts as airborne
@@ -22,9 +22,9 @@ const (
 )
 
 // Characters ("kinds"). A player slot (0 or 1, the order of joining) holds whichever one its player picked;
-// with the default NewGame, slot 0 is Pikachu and slot 1 is Snorlax.
+// with the default NewGame, slot 0 is Pichu and slot 1 is Snorlax.
 const (
-	pikachu    = 0
+	pichu      = 0
 	snorlax    = 1
 	charizard  = 2
 	chikorita  = 3
@@ -38,9 +38,10 @@ const (
 	greninja   = 11
 	golem      = 12
 	eevee      = 13
+	pikachu    = 14 // the new Pikachu: walks about, no skills yet
 	// kinds is how many characters a player can pick. Gyarados is not one of them: it is what Magikarp becomes, so it
 	// is a kind a player can be in (Player.Kind, and everything indexed by kind) but never chooses.
-	kinds    = 14
+	kinds    = 15
 	gyarados = kinds
 	forms    = kinds + 1 // every kind a player can be in
 	dummy    = kinds + 1 // the practice dummy: only ever the computer's, in the room that practises on it
@@ -54,8 +55,8 @@ type Input struct {
 	DY      int  `json:"dy"`
 	Skill   bool `json:"skill"`
 	Beam    bool `json:"beam"`    // Snorlax only: Hyper Beam
-	Thunder bool `json:"thunder"` // Pikachu only: Thunder
-	Ball    bool `json:"ball"`    // Pikachu only: Electro Ball
+	Thunder bool `json:"thunder"` // Pichu only: Thunder
+	Ball    bool `json:"ball"`    // Pichu only: Electro Ball
 	Punch   bool `json:"punch"`   // Snorlax only: Ice Punch
 	Fire    bool `json:"fire"`    // Charizard only: Fire Breath
 	Toss    bool `json:"toss"`    // Charizard only: Seismic Toss
@@ -100,7 +101,7 @@ type Input struct {
 }
 
 type Player struct {
-	Kind int     `json:"k"` // which character this slot plays: pikachu, snorlax, charizard, chikorita, vulpix or rowlet
+	Kind int     `json:"k"` // which character this slot plays: pichu, snorlax, charizard, chikorita, vulpix or rowlet
 	X    float64 `json:"x"`
 	Y    float64 `json:"y"`
 	Z    float64 `json:"z"` // height above ground; the screen position is (X, Y-Z)
@@ -109,7 +110,7 @@ type Player struct {
 	In   Input   `json:"-"`
 	// The ultimate's charge, 0..Ultimate.Max of the character; only a character that has an ultimate gains any.
 	Charge float64 `json:"uc"`
-	Lifted bool    `json:"-"` // Thousand Volt has Pikachu off the ground (so nothing else's Z is touched)
+	Lifted bool    `json:"-"` // Thousand Volt has Pichu off the ground (so nothing else's Z is touched)
 	// The cast bar (the gathering of a skill, filling left to right) and the channel bar (the rooted time after it, running out right to left): what is left and the whole of it, for the page (castbar.go).
 	CastT     float64 `json:"cst,omitempty"`
 	CastD     float64 `json:"csd,omitempty"`
@@ -117,10 +118,10 @@ type Player struct {
 	ChanD     float64 `json:"chd,omitempty"`
 	bars      barTracks
 	thunderT  float64 // Thunder: seconds to its last bolt, worked out for the channel bar
-	VoltRootT float64 `json:"-"`   // Thousand Volt: seconds Pikachu is still rooted after its bolts went out (channeling_duration)
+	VoltRootT float64 `json:"-"`   // Thousand Volt: seconds Pichu is still rooted after its bolts went out (channeling_duration)
 	GvRootT   float64 `json:"-"`   // Giant Vines: seconds Chikorita is still rooted after the head went out (channeling_duration)
 	GlaRootT  float64 `json:"-"`   // Glaciate: seconds Vulpix is still held (no walking, no skills) after its gathering, up to channeling_duration
-	UltT      float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pikachu is rooted meanwhile)
+	UltT      float64 `json:"uct"` // Thousand Volt: seconds of its gathering left (Pichu is rooted meanwhile)
 	// Brave Bird (Rowlet's ultimate): it is diving (rooted, out of the player's hands) at (BirdTX, BirdTY);
 	// Juggle is a body it threw up: Held in the air for JuggleT more seconds (-1 once they are over and it is coming down).
 	BirdDive   bool       `json:"bbd"`
@@ -567,7 +568,7 @@ const (
 )
 
 // The two kinds of projectile. Both live in Game.Balls and are hurt by the same skills; a fire ball is
-// Charizard's and a plain Ball is Pikachu's Electro Ball.
+// Charizard's and a plain Ball is Pichu's Electro Ball.
 const (
 	ballElectro   = 0
 	ballFire      = 1
@@ -581,7 +582,7 @@ const (
 	ballSlash     = 10 // one of Rowlet's air slashes (thrown during the Air Slash drift): it flies straight at the foe it was thrown at, hurts what it touches and is spent
 	ballGiantHead = 12 // the thick vine that runs underground after the foe in Chikorita's Giant Vines (it has no HP and nothing touches it)
 	ballGiantVine = 13 // one of the giant vines of that skill (waiting underground, standing up, coming down, or lying there); HP 0, so no projectile meets it
-	ballVolt      = 11 // one of Pikachu's Thousand Volt bolts: it flies out, chases the foe, pushes it back and explodes when its time is up; it has HP like a fire ball
+	ballVolt      = 11 // one of Pichu's Thousand Volt bolts: it flies out, chases the foe, pushes it back and explodes when its time is up; it has HP like a fire ball
 	ballFirebird  = 14 // the Gigantamax Charizard's bird of fire (Inferno): it grows in the sky above it, then dives at the foe and bursts where it lands; HP 0, so no projectile meets it
 	ballNote      = 15 // one of Jigglypuff's music notes (Sing): it flies out, then chases the nearest foe; touching it only puts a mark over its head; it has HP like a fire ball
 	ballClone     = 16 // one of Greninja's clones: it stands still, has HP and a life time, and is thrown with when Greninja throws
@@ -621,7 +622,7 @@ type Ball struct {
 	Phase     int             `json:"ph,omitempty"` // giant vine: vineWait, vineUp, vineSwing or vineLie; its Life is the time left in it (Delay while it waits)
 	Strikes   *[maxSlots]int  `json:"-"`            // giant vine: how many vines of its cast have hit each foe (shared by the vines of one cast)
 	Idx       int             `json:"ix,omitempty"` // thousand volt: which bolt of the cast it is (the client colours it by this)
-	AnchorX   float64         `json:"ax,omitempty"` // thousand volt: where it finished flying out, which the line to its Pikachu runs through
+	AnchorX   float64         `json:"ax,omitempty"` // thousand volt: where it finished flying out, which the line to its Pichu runs through
 	AnchorY   float64         `json:"ay,omitempty"`
 	Hits      int             `json:"-"`            // thousand volt: how many times it has touched a foe or a pillar, stone or rock of theirs
 	SolidCD   float64         `json:"-"`            // thousand volt: until it may wear down a pillar, stone or rock again (rehit_interval); a solid: until a beam may hurt it again
@@ -786,7 +787,7 @@ func NewGameFor(cfg Config, mode string) *Game { return NewTeamGame(cfg, mode, 2
 func NewTeamGame(cfg Config, mode string, n int) *Game {
 	g := &Game{cfg: cfg, court: cfg.courtFor(mode), rng: rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 1)), P: make([]Player, n)}
 	for i := range g.P {
-		g.P[i].Kind = []int{pikachu, snorlax}[i%2]
+		g.P[i].Kind = []int{pichu, snorlax}[i%2]
 	}
 	g.Reset()
 	return g
@@ -952,7 +953,7 @@ func (g *Game) ballRadius(b *Ball) float64 {
 	case ballNote:
 		return g.cfg.Jigglypuff.Sing.Radius
 	case ballVolt:
-		return g.cfg.Pikachu.ThousandVolt.Radius
+		return g.cfg.Pichu.ThousandVolt.Radius
 	case ballShadow:
 		return g.cfg.Gengar.ShadowBall.Radius
 	case ballClone:
@@ -968,7 +969,7 @@ func (g *Game) ballRadius(b *Ball) float64 {
 	case ballTornado:
 		return g.tornadoRadius(b)
 	}
-	return g.cfg.Pikachu.ElectroBall.Radius
+	return g.cfg.Pichu.ElectroBall.Radius
 }
 
 func (g *Game) ballMass(b *Ball) float64 {
@@ -990,7 +991,7 @@ func (g *Game) ballMass(b *Ball) float64 {
 	case ballNote:
 		return g.cfg.Jigglypuff.Sing.Mass
 	case ballVolt:
-		return g.cfg.Pikachu.ThousandVolt.Mass
+		return g.cfg.Pichu.ThousandVolt.Mass
 	case ballShadow:
 		return g.cfg.Gengar.ShadowBall.Mass
 	case ballClone:
@@ -1006,7 +1007,7 @@ func (g *Game) ballMass(b *Ball) float64 {
 	case ballSlash:
 		return g.cfg.Rowlet.Tailwind.Slash.Mass
 	}
-	return g.cfg.Pikachu.ElectroBall.Mass
+	return g.cfg.Pichu.ElectroBall.Mass
 }
 
 // knockBack pushes target d units straight away from (sx, sy), stopping at the walls. Standing exactly
@@ -1184,7 +1185,7 @@ func (g *Game) Step(dt float64) []Event {
 		}
 		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 || p.FallN > 0 { // gathering the ultimate (or diving): no other skill starts
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Pad: in.Pad}
-		} else if p.Kind == pikachu && g.voltRooted(i) {
+		} else if p.Kind == pichu && g.voltRooted(i) {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
 		} else if p.Kind == chikorita && (g.giantRooted(i) || (in.Ult && p.Charge >= g.cfg.Chikorita.Ultimate.Max)) { // Giant Vines is on, or starts now: nothing else does
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Pad: in.Pad, Ult: in.Ult}
@@ -1216,15 +1217,15 @@ func (g *Game) Step(dt float64) []Event {
 			p.DashCD = math.Max(0, p.DashCD-dt)
 		}
 
-		// Pikachu's skill, Volt Tackle: dash toward the held direction (or where it faces). A chain of max_uses
+		// Pichu's skill, Volt Tackle: dash toward the held direction (or where it faces). A chain of max_uses
 		// starts with the first press; the cooldown starts when the last one is spent or use_window runs out.
-		vt := g.cfg.Pikachu.VoltTackle
+		vt := g.cfg.Pichu.VoltTackle
 		if p.VoltLeft > 0 {
 			if p.VoltT -= dt; p.VoltT < 1e-9 {
 				p.VoltLeft, p.VoltT, p.DashCD = 0, 0, vt.Cooldown
 			}
 		}
-		if p.Kind == pikachu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
+		if p.Kind == pichu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
 			dx, dy := float64(in.DX), float64(in.DY)
 			if dx == 0 && dy == 0 {
 				// No stick: lock onto the nearest foe; standing on it (no direction), the facing.
@@ -1247,7 +1248,7 @@ func (g *Game) Step(dt float64) []Event {
 		// Snorlax's Hyper Beam: charge -> sweep -> recharge. It is rooted through all
 		// three. The aim is locked on the opponent's position when the beam is used.
 		busy := false
-		casting := false                             // Pikachu is rooted while Thunder runs
+		casting := false                             // Pichu is rooted while Thunder runs
 		if p.Kind == snorlax || p.Kind == gyarados { // Gyarados has Snorlax's Hyper Beam, and none of its other skills
 			hb := g.cfg.beamOf(p.Kind)
 			if p.Kind == snorlax && p.JumpCD > 0 {
@@ -1400,11 +1401,11 @@ func (g *Game) Step(dt float64) []Event {
 			events = append(events, ev...)
 		}
 
-		// Pikachu's Thunder. Pikachu cannot move until the last bolt has struck, and a
+		// Pichu's Thunder. Pichu cannot move until the last bolt has struck, and a
 		// new cast waits for the current one to finish. Bolts come from the sky, so
-		// height gives no cover. Each strike is also fired up into the sky from Pikachu.
-		if p.Kind == pikachu {
-			th := g.cfg.Pikachu.Thunder
+		// height gives no cover. Each strike is also fired up into the sky from Pichu.
+		if p.Kind == pichu {
+			th := g.cfg.Pichu.Thunder
 			if p.ThunderCD > 0 {
 				if p.ThunderCD -= dt; p.ThunderCD < 1e-9 {
 					p.ThunderCD = 0
@@ -1416,7 +1417,7 @@ func (g *Game) Step(dt float64) []Event {
 				if p.VoltTailT > 0 {
 					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
 				}
-				p.DashT, p.VoltTailT = 0, 0             // a dash in progress (or begun this tick) stops: casting roots Pikachu at once
+				p.DashT, p.VoltTailT = 0, 0             // a dash in progress (or begun this tick) stops: casting roots Pichu at once
 				p.ShadowX, p.ShadowY = other.X, other.Y // appears right where the opponent stands
 			}
 			casting = p.ThunderLeft > 0 // rooted through the tick of the last bolt, free from the next
@@ -1446,11 +1447,11 @@ func (g *Game) Step(dt float64) []Event {
 			}
 		}
 
-		// Pikachu's Electro Ball: charge rooted, then throw it. Cast with a direction the player chose (see Input.CastX)
+		// Pichu's Electro Ball: charge rooted, then throw it. Cast with a direction the player chose (see Input.CastX)
 		// the ball goes that way; cast without, the aim follows the opponent while charging, so the ball goes where it
 		// stands when the charge ends. Only one charge or Thunder cast at a time.
-		if p.Kind == pikachu {
-			bc := g.cfg.Pikachu.ElectroBall
+		if p.Kind == pichu {
+			bc := g.cfg.Pichu.ElectroBall
 			if p.BallCD > 0 {
 				if p.BallCD -= dt; p.BallCD < 1e-9 {
 					p.BallCD = 0
@@ -1461,7 +1462,7 @@ func (g *Game) Step(dt float64) []Event {
 				if p.VoltTailT > 0 {
 					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
 				}
-				p.DashT, p.VoltTailT = 0, 0 // charging roots Pikachu at once
+				p.DashT, p.VoltTailT = 0, 0 // charging roots Pichu at once
 				p.BallLock = false
 				if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 && !math.IsInf(n, 0) {
 					p.BallDX, p.BallDY, p.BallLock = in.CastX/n, in.CastY/n, true
@@ -1477,7 +1478,7 @@ func (g *Game) Step(dt float64) []Event {
 				}
 				if p.BallT -= dt; p.BallT < 1e-9 {
 					p.BallT = 0
-					off := g.radius(i) + bc.Radius + 1 // start just clear of Pikachu's body
+					off := g.radius(i) + bc.Radius + 1 // start just clear of Pichu's body
 					g.Balls = append(g.Balls, Ball{Owner: i, X: p.X + p.AimX*off, Y: p.Y + p.AimY*off, DX: p.AimX, DY: p.AimY, HP: bc.HP})
 				}
 			}
@@ -1510,7 +1511,7 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 		} else if p.VoltTailT > 0 {
-			// The tail slap after a Volt Tackle dash: Pikachu hops tail_step_distance toward the foe over
+			// The tail slap after a Volt Tackle dash: Pichu hops tail_step_distance toward the foe over
 			// tail_duration (steering locked, like the dash), turning as it goes so the tail swings round;
 			// its height is a parabola peaking at tail_jump_height, landing as the tail comes down.
 			// A foe within radius + its body along the step takes tail_damage once.
@@ -1542,7 +1543,7 @@ func (g *Game) Step(dt float64) []Event {
 			if landed {
 				// The tail slams the ground and swings out a silver crescent slash along the step
 				// direction: it bursts the ground open at the strike point (a tail's reach ahead of
-				// Pikachu) and every foe the slash reaches takes the same tail_damage and knockback
+				// Pichu) and every foe the slash reaches takes the same tail_damage and knockback
 				// as the tail itself — but a foe the tail already struck is not struck twice.
 				reach := vt.Radius + g.radius(i)
 				sx, sy := p.X+p.VoltTailX*reach, p.Y+p.VoltTailY*reach
@@ -1552,7 +1553,7 @@ func (g *Game) Step(dt float64) []Event {
 					if p.VoltTailHits[j] || !vt.Reach.hits(foe) {
 						continue
 					}
-					// In the slash's sweep: within slashR of the strike point and not behind Pikachu.
+					// In the slash's sweep: within slashR of the strike point and not behind Pichu.
 					if math.Hypot(foe.X-sx, foe.Y-sy) <= slashR+g.radius(j) && (foe.X-p.X)*p.VoltTailX+(foe.Y-p.Y)*p.VoltTailY >= 0 {
 						p.VoltTailHits[j] = true
 						g.hit(foe, vt.TailDamage)
@@ -1729,7 +1730,7 @@ func (g *Game) stepIcePunch(i int, in Input, dt float64) []Event {
 // opponent (hurting it), reaches a wall, runs out of range or runs out of HP.
 func (g *Game) stepBalls(dt float64) []Event {
 	var events []Event
-	bc, rl := g.cfg.Pikachu.ElectroBall, g.cfg.Chikorita.RazorLeaf
+	bc, rl := g.cfg.Pichu.ElectroBall, g.cfg.Chikorita.RazorLeaf
 	ar, tn := g.cfg.Rowlet.Arrows, g.cfg.Rowlet.Tornado
 	type blast struct{ x, y float64 }
 	var blasts []blast
@@ -2144,7 +2145,7 @@ func (g *Game) ballDamage(b *Ball) int {
 	case ballNote:
 		return 0 // a note hurts nothing, not even another projectile
 	case ballVolt:
-		return g.cfg.Pikachu.ThousandVolt.ContactDamage
+		return g.cfg.Pichu.ThousandVolt.ContactDamage
 	case ballShadow:
 		return g.cfg.Gengar.ShadowBall.Damage
 	case ballClone:
@@ -2160,7 +2161,7 @@ func (g *Game) ballDamage(b *Ball) int {
 	case ballTornado:
 		return g.cfg.Rowlet.Tornado.SpinDamage
 	}
-	return g.cfg.Pikachu.ElectroBall.ContactDamage
+	return g.cfg.Pichu.ElectroBall.ContactDamage
 }
 
 // solid is whether a ball is a standing obstacle (a pillar, a stone or a rock of the court), which other balls and tornadoes pass through.
@@ -2583,8 +2584,8 @@ func (g *Game) dropToss(i int) {
 func (g *Game) runningMass(j int) (float64, bool) {
 	p := &g.P[j]
 	switch {
-	case p.Kind == pikachu && p.DashT > 0:
-		return g.cfg.Pikachu.VoltTackle.Mass, true
+	case p.Kind == pichu && p.DashT > 0:
+		return g.cfg.Pichu.VoltTackle.Mass, true
 	case p.Kind == snorlax && p.PunchLeft > 0:
 		return g.cfg.Snorlax.IcePunch.Mass, true
 	case p.Kind == charizard && p.TossPhase == tossDash:
@@ -2617,7 +2618,7 @@ func (g *Game) contact(i, j int, mass float64) []Event {
 func (g *Game) cut(i int) {
 	p := &g.P[i]
 	switch p.Kind {
-	case pikachu:
+	case pichu:
 		if p.VoltTailT > 0 {
 			p.Z = 0 // the Iron Tail hop is cut: it drops back to the ground
 		}
@@ -2633,8 +2634,8 @@ func (g *Game) cut(i int) {
 func (g *Game) land(w, v int) []Event {
 	p, victim := &g.P[w], &g.P[v]
 	switch p.Kind {
-	case pikachu:
-		vt := g.cfg.Pikachu.VoltTackle
+	case pichu:
+		vt := g.cfg.Pichu.VoltTackle
 		p.VoltHit = true
 		g.hit(victim, vt.Damage)
 		g.paralyze(victim)

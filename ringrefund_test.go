@@ -45,13 +45,13 @@ func TestOnlyTheRingPartRefundsNotTheBallPartOfThousandVolt(t *testing.T) {
 		left   func(*Game) float64 // UltT to set
 		refund bool
 	}{
-		{"ring", func(g *Game) float64 { return g.cfg.Pikachu.ThousandVolt.BallDuration + 0.3 }, true},
-		{"ball", func(g *Game) float64 { return g.cfg.Pikachu.ThousandVolt.BallDuration / 2 }, false},
+		{"ring", func(g *Game) float64 { return g.cfg.Pichu.ThousandVolt.BallDuration + 0.3 }, true},
+		{"ball", func(g *Game) float64 { return g.cfg.Pichu.ThousandVolt.BallDuration / 2 }, false},
 	} {
 		cfg := DefaultConfig()
 		cfg.RingInterruptLoss = 0.2
-		cfg.Pikachu.ThousandVolt.RingDuration, cfg.Pikachu.ThousandVolt.BallDuration = 0.5, 0.5
-		g := duel(cfg, pikachu, snorlax)
+		cfg.Pichu.ThousandVolt.RingDuration, cfg.Pichu.ThousandVolt.BallDuration = 0.5, 0.5
+		g := duel(cfg, pichu, snorlax)
 		g.P[0].UltT = tc.left(g)
 		g.UltUsed[0] = true
 		g.P[0].Held = true // a catch: unlike a stun it is not shrugged off in the ball part

@@ -9,11 +9,11 @@ import (
 
 func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.ChannelingDuration = 0.6, 0.4, true, 1.5
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
-	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+	g.P[0].Charge = cfg.Pichu.Ultimate.Max
 	g.P[0].In = Input{Ult: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
@@ -34,7 +34,7 @@ func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
 	g.P[0].In = Input{DX: 1}
 	steps(g, secs(1))
 	if p.X != x {
-		t.Fatal("Pikachu walked inside channeling_duration")
+		t.Fatal("Pichu walked inside channeling_duration")
 	}
 	steps(g, secs(0.7)) // 1.7s after the bolts went out: channeling_duration (1.5s) is over, though the bolts live 3s
 	if p.ChanT != 0 || !g.voltBoltsOut(0) {
@@ -44,17 +44,17 @@ func TestThousandVoltCastBarFillsThenTheChannelBarRunsOut(t *testing.T) {
 		steps(g, 3)
 	}
 	if p.X == x {
-		t.Fatal("Pikachu is still rooted after channeling_duration")
+		t.Fatal("Pichu is still rooted after channeling_duration")
 	}
 }
 
 func TestThousandVoltWithoutChannelingDurationIsRootedUntilTheBoltsAreGone(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.RingDuration, tv.BallDuration, tv.RootedWhileBolts, tv.ChannelingDuration = 0.1, 0.1, true, 0
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[1].X, g.P[1].Y = 1900, 900
-	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+	g.P[0].Charge = cfg.Pichu.Ultimate.Max
 	g.P[0].In = Input{Ult: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
@@ -115,7 +115,7 @@ func TestGlaciateShowsItsGatheringAndItsRootTime(t *testing.T) {
 }
 
 func TestCastBarFollowsATimerThatChangesItsWholeAndIsGoneWhenItIsBroken(t *testing.T) {
-	g := duel(DefaultConfig(), pikachu, snorlax)
+	g := duel(DefaultConfig(), pichu, snorlax)
 	g.P[0].BallT = 0.9 // an Electro Ball gathering
 	g.Step(dt)
 	if g.P[0].CastD < 0.85 || g.P[0].CastD > 0.95 {
@@ -129,7 +129,7 @@ func TestCastBarFollowsATimerThatChangesItsWholeAndIsGoneWhenItIsBroken(t *testi
 }
 
 func TestSnapshotCarriesTheBars(t *testing.T) {
-	g := duel(DefaultConfig(), pikachu, snorlax)
+	g := duel(DefaultConfig(), pichu, snorlax)
 	g.P[0].CastT, g.P[0].CastD, g.P[0].ChanT, g.P[0].ChanD = 1, 2, 3, 4
 	b, _ := json.Marshal(g.P)
 	for _, k := range []string{`"cst":`, `"csd":`, `"cht":`, `"chd":`} {
@@ -141,7 +141,7 @@ func TestSnapshotCarriesTheBars(t *testing.T) {
 
 func TestChannelingDurationsAreChecked(t *testing.T) {
 	for name, f := range map[string]func(*Config){
-		"volt":  func(c *Config) { c.Pikachu.ThousandVolt.ChannelingDuration = -1 },
+		"volt":  func(c *Config) { c.Pichu.ThousandVolt.ChannelingDuration = -1 },
 		"vines": func(c *Config) { c.Chikorita.GiantVines.ChannelingDuration = -1 },
 	} {
 		c := DefaultConfig()
@@ -178,8 +178,8 @@ func TestSkillsThatRunForTheirOwnDurationAreChannels(t *testing.T) {
 			t.Errorf("%s: channel %v of %v, cast %v, want a channel of %v", name, p.ChanT, p.ChanD, p.CastT, tc.want)
 		}
 	}
-	g := duel(cfg, pikachu, snorlax)
-	th := cfg.Pikachu.Thunder
+	g := duel(cfg, pichu, snorlax)
+	th := cfg.Pichu.Thunder
 	g.P[0].ThunderLeft, g.P[0].ThunderIn = th.Strikes, th.Delay
 	g.stepBars()
 	if want := th.Delay + float64(th.Strikes-1)*th.Interval; math.Abs(g.P[0].ChanD-want) > 1e-9 {

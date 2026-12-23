@@ -35,9 +35,9 @@ func TestRockfallLandingThrowsTheFoeFreeWithFreeInAirAndItsGatheringGoesOn(t *te
 			t.Fatal(err)
 		}
 		cfg.Golem.RockFall.FreeInAir = free
-		cfg.Pikachu.ThousandVolt.RingDuration, cfg.Pikachu.ThousandVolt.BallDuration = 3, 3
-		g := gol(cfg, pikachu)
-		g.P[0].Charge, g.P[1].Charge = cfg.Golem.Ultimate.Max, cfg.Pikachu.Ultimate.Max
+		cfg.Pichu.ThousandVolt.RingDuration, cfg.Pichu.ThousandVolt.BallDuration = 3, 3
+		g := gol(cfg, pichu)
+		g.P[0].Charge, g.P[1].Charge = cfg.Golem.Ultimate.Max, cfg.Pichu.Ultimate.Max
 		g.P[1].X, g.P[1].Y = g.P[0].X+60, g.P[0].Y
 		g.P[0].In = Input{Ult: true}
 		g.P[1].In = Input{Ult: true}

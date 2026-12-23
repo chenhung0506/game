@@ -7,13 +7,13 @@ func clashConfig() Config {
 	cfg := DefaultConfig()
 	cfg.Chikorita.RazorLeaf.LeafHP, cfg.Chikorita.RazorLeaf.Damage = 1, 2
 	cfg.Charizard.FireBreath.HP, cfg.Charizard.FireBreath.Damage = 5, 3
-	cfg.Pikachu.ElectroBall.HP, cfg.Pikachu.ElectroBall.ContactDamage = 15, 10
+	cfg.Pichu.ElectroBall.HP, cfg.Pichu.ElectroBall.ContactDamage = 15, 10
 	return cfg
 }
 
-// clashGame is a Pikachu / Charizard / Chikorita arena with the players far from where the test projectiles meet.
+// clashGame is a Pichu / Charizard / Chikorita arena with the players far from where the test projectiles meet.
 func clashGame() *Game {
-	g := duel(clashConfig(), pikachu, chikorita)
+	g := duel(clashConfig(), pichu, chikorita)
 	g.P[0].X, g.P[0].Y = 100, 100
 	g.P[1].X, g.P[1].Y = 1100, 100
 	return g
@@ -27,7 +27,7 @@ func fireAt(g *Game, o int, x, y, dx float64) Ball {
 	return Ball{K: ballFire, Owner: o, X: x, Y: y, DX: dx, HP: g.cfg.Charizard.FireBreath.HP, Left: 500}
 }
 func ballAt(g *Game, o int, x, y, dx float64) Ball {
-	return Ball{Owner: o, X: x, Y: y, DX: dx, HP: g.cfg.Pikachu.ElectroBall.HP}
+	return Ball{Owner: o, X: x, Y: y, DX: dx, HP: g.cfg.Pichu.ElectroBall.HP}
 }
 
 func TestFastLeafAndFireBallHurtEachOtherEvenWhenTheyCrossInOneStep(t *testing.T) {
@@ -50,7 +50,7 @@ func TestEnoughLeavesBreakAFireBall(t *testing.T) {
 	need := (cfg.Charizard.FireBreath.HP + cfg.Chikorita.RazorLeaf.Damage - 1) / cfg.Chikorita.RazorLeaf.Damage
 	cfg.Chikorita.RazorLeaf.LeafHP = 1000 // the leaves survive, so only the fire ball's HP matters
 	for _, n := range []int{need - 1, need} {
-		g := duel(cfg, pikachu, chikorita)
+		g := duel(cfg, pichu, chikorita)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 100, 100, 1100, 100
 		g.Balls = []Ball{fireAt(g, 0, 600, 300, 1)}
 		for k := 0; k < n; k++ {
@@ -76,7 +76,7 @@ func TestElectroBallBreaksFireBallAndLeafButSurvivesThem(t *testing.T) {
 	if len(g.Balls) != 1 || g.Balls[0].K != ballElectro {
 		t.Fatalf("balls = %+v, want only the Electro Ball", g.Balls)
 	}
-	want := cfg.Pikachu.ElectroBall.HP - cfg.Charizard.FireBreath.Damage - cfg.Chikorita.RazorLeaf.Damage
+	want := cfg.Pichu.ElectroBall.HP - cfg.Charizard.FireBreath.Damage - cfg.Chikorita.RazorLeaf.Damage
 	if g.Balls[0].HP != want {
 		t.Fatalf("electro HP = %d, want %d", g.Balls[0].HP, want)
 	}
@@ -84,9 +84,9 @@ func TestElectroBallBreaksFireBallAndLeafButSurvivesThem(t *testing.T) {
 
 func TestEnoughLeavesShootDownAnElectroBallWhichThenExplodes(t *testing.T) {
 	cfg := clashConfig()
-	eb := cfg.Pikachu.ElectroBall
+	eb := cfg.Pichu.ElectroBall
 	need := (eb.HP + cfg.Chikorita.RazorLeaf.Damage - 1) / cfg.Chikorita.RazorLeaf.Damage
-	g := duel(cfg, pikachu, chikorita)
+	g := duel(cfg, pichu, chikorita)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 100, 100, 1100, 100
 	g.Balls = []Ball{ballAt(g, 0, 600, 300, 1)}
 	for k := 0; k < need; k++ {

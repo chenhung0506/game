@@ -393,8 +393,8 @@ func TestABirdOfFireShotDownInTheAirBurstsThereHurtingAndBurningButNotThrowingUp
 
 func TestAThousandVoltBoltHuntsABigProjectileBeforeTheFoe(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.HuntHP = 40
-	g := duel(cfg, pikachu, charizard)
+	cfg.Pichu.ThousandVolt.HuntHP = 40
+	g := duel(cfg, pichu, charizard)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 300, 400, 1300, 400
 	bolt := &Ball{K: ballVolt, Owner: 0, X: 300, Y: 400, HP: 30, Life: 5, Burst: &[maxSlots]bool{}}
 	big := Ball{K: ballFirebird, Owner: 1, Phase: birdDiving, X: 300, Y: 900, HP: 60}
@@ -416,8 +416,8 @@ func TestAThousandVoltBoltHuntsABigProjectileBeforeTheFoe(t *testing.T) {
 	if bolt.Y <= y0 || bolt.X > 301 {
 		t.Fatalf("the bolt went to (%v, %v): it should go for the bird straight below it, not the foe far to the right", bolt.X, bolt.Y)
 	}
-	cfg.Pikachu.ThousandVolt.HuntHP = 0
-	g2 := duel(cfg, pikachu, charizard)
+	cfg.Pichu.ThousandVolt.HuntHP = 0
+	g2 := duel(cfg, pichu, charizard)
 	g2.P[0].X, g2.P[0].Y, g2.P[1].X, g2.P[1].Y = 300, 400, 1300, 400
 	g2.Balls = []Ball{big}
 	b2 := &Ball{K: ballVolt, Owner: 0, X: 300, Y: 400, HP: 30, Life: 5, Burst: &[maxSlots]bool{}}
@@ -429,9 +429,9 @@ func TestAThousandVoltBoltHuntsABigProjectileBeforeTheFoe(t *testing.T) {
 
 func TestABoltAndABirdOfFireHurtEachOther(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.ContactDamage = 5
+	cfg.Pichu.ThousandVolt.ContactDamage = 5
 	cfg.Charizard.Gigantamax.Inferno.BallDamage = 2
-	g := duel(cfg, pikachu, charizard)
+	g := duel(cfg, pichu, charizard)
 	g.Balls = []Ball{
 		{K: ballVolt, Owner: 0, X: 500, Y: 500, X0: 500, Y0: 500, HP: 30},
 		{K: ballFirebird, Owner: 1, Phase: birdDiving, X: 500, Y: 500, X0: 500, Y0: 500, HP: 60},
@@ -494,8 +494,8 @@ func TestTheNewNumbersAreChecked(t *testing.T) {
 		"bird radius":       func(c *Config) { c.Charizard.Gigantamax.Inferno.Radius = 0 },
 		"negative charge":   func(c *Config) { c.Charizard.Gigantamax.RingDuration = -1 },
 		"machamp charge":    func(c *Config) { c.Machamp.Gigantamax.RingDuration = -1 },
-		"negative hunt_hp":  func(c *Config) { c.Pikachu.ThousandVolt.HuntHP = -1 },
-		"negative hunt_rng": func(c *Config) { c.Pikachu.ThousandVolt.HuntRange = -1 },
+		"negative hunt_hp":  func(c *Config) { c.Pichu.ThousandVolt.HuntHP = -1 },
+		"negative hunt_rng": func(c *Config) { c.Pichu.ThousandVolt.HuntRange = -1 },
 	} {
 		c := DefaultConfig()
 		edit(&c)

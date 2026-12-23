@@ -7,10 +7,10 @@ import (
 
 // Every character that comes out has one ultimate (a Z skill or a Gigantamax): once it has used it, its charge does not fill again.
 func TestACharacterHasOnlyOneUltimateAndItsChargeStaysEmptyAfterIt(t *testing.T) {
-	for _, kind := range []int{pikachu, ash, chikorita, rowlet, machamp, charizard, vulpix} {
+	for _, kind := range []int{pichu, ash, chikorita, rowlet, machamp, charizard, vulpix} {
 		cfg := DefaultConfig()
 		// a flood of charge, so that anything but the rule would fill it again at once
-		for _, u := range []*Ultimate{&cfg.Pikachu.Ultimate, &cfg.Ash.Ultimate, &cfg.Chikorita.Ultimate, &cfg.Rowlet.Ultimate, &cfg.Machamp.Ultimate, &cfg.Charizard.Ultimate, &cfg.Vulpix.Ultimate} {
+		for _, u := range []*Ultimate{&cfg.Pichu.Ultimate, &cfg.Ash.Ultimate, &cfg.Chikorita.Ultimate, &cfg.Rowlet.Ultimate, &cfg.Machamp.Ultimate, &cfg.Charizard.Ultimate, &cfg.Vulpix.Ultimate} {
 			u.GainPerSecond = 100000
 		}
 		g := duel(cfg, kind, snorlax)
@@ -37,11 +37,11 @@ func TestACharacterHasOnlyOneUltimateAndItsChargeStaysEmptyAfterIt(t *testing.T)
 // The count is each character's own: one that has used its ultimate does not stop the other from charging and using its.
 func TestEachCharacterCountsItsOwnUltimate(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.Ultimate.GainPerSecond = 100000
+	cfg.Pichu.Ultimate.GainPerSecond = 100000
 	cfg.Vulpix.Ultimate.GainPerSecond = 100000
-	g := duel(cfg, pikachu, vulpix)
+	g := duel(cfg, pichu, vulpix)
 	g.P[0].HP, g.P[1].HP = 100000, 100000
-	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+	g.P[0].Charge = cfg.Pichu.Ultimate.Max
 	g.P[0].In = Input{Ult: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
@@ -60,7 +60,7 @@ func TestEachCharacterCountsItsOwnUltimate(t *testing.T) {
 }
 
 func TestANewRoundGivesEveryoneTheirUltimateBack(t *testing.T) {
-	g := duel(DefaultConfig(), pikachu, snorlax)
+	g := duel(DefaultConfig(), pichu, snorlax)
 	g.UltUsed = [maxSlots]bool{true, true}
 	g.Reset()
 	if g.UltUsed != [maxSlots]bool{} {

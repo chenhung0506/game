@@ -24,7 +24,7 @@
     "web": { "min_width": 900, "min_length": 1600, "max_width": 1200, "max_length": 2000, "zoom_in_distance": 700, "zoom_out_distance": 1100, "zoom_speed": 0.5, "sea_margin": 300, "gigantamax_zoom_out": true }
   },
   "dummy": { "max_hp": 100000, "radius": 28 },
-  "pikachu": {
+  "pichu": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 0.87,
     "select_slot": 1,
@@ -115,6 +115,12 @@
       "explosion_damage": 4,
       "explosion_radius": 120
     }
+  },
+  "pikachu": {
+    "hp_percent": 0.87,
+    "walk_speed": 165,
+    "radius": 15,
+    "select_slot": 15
   },
   "eevee": {
     "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1},

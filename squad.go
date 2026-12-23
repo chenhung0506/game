@@ -145,7 +145,7 @@ func (s *squad) startIfReady() {
 	for f := range s.foes {
 		s.foes[f] = newBot(botKinds[rand.IntN(len(botKinds))], uint64(time.Now().UnixNano())+uint64(f))
 	}
-	s.g.P[0].Kind, s.g.P[2].Kind = s.pick[0], pikachu // the empty slot of a solo squad never fights, but it needs a kind that exists
+	s.g.P[0].Kind, s.g.P[2].Kind = s.pick[0], pichu // the empty slot of a solo squad never fights, but it needs a kind that exists
 	if !s.solo {
 		s.g.P[2].Kind = s.pick[1]
 	}

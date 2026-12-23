@@ -40,7 +40,7 @@ func TestOrderMustBeSixOrThreeDifferentCharactersOutOfAllOfThem(t *testing.T) {
 		t.Fatal("an order was taken outside team mode")
 	}
 	r.setTeam(true)
-	for _, bad := range [][]int{{0, 1, 2, 3, 4}, {0, 1, 2, 3, 4, 4}, {0, 1, 2, 3, 4, 14}, {-1, 1, 2, 3, 4, 5}, {0, 1, 2, 3, 4, 5, 6}, nil} {
+	for _, bad := range [][]int{{0, 1, 2, 3, 4}, {0, 1, 2, 3, 4, 4}, {0, 1, 2, 3, 4, 15}, {-1, 1, 2, 3, 4, 5}, {0, 1, 2, 3, 4, 5, 6}, nil} {
 		if r.setOrder(0, bad) {
 			t.Errorf("order %v was taken", bad)
 		}
@@ -76,7 +76,7 @@ func TestKnockedOutCharacterIsReplacedInOrderAndSurvivorKeepsItsHP(t *testing.T)
 	r.setOrder(1, []int{3, 2, 1, 0, 4, 5})
 	now := time.Now()
 	r.step(now)
-	r.g.P[0].HP = 37 // slot 0's Pikachu is hurt, then slot 1's Chikorita goes down
+	r.g.P[0].HP = 37 // slot 0's Pichu is hurt, then slot 1's Chikorita goes down
 	m := snapOf(t, knockOut(r, 1, now))
 	if m.W != 0 || m.TM == nil || m.TM.Cur != [2]int{0, 1} || m.TM.Over {
 		t.Fatalf("after the first bout: winner %d, team %+v, want slot 0 and slot 1 on its second character", m.W, m.TM)
@@ -90,7 +90,7 @@ func TestKnockedOutCharacterIsReplacedInOrderAndSurvivorKeepsItsHP(t *testing.T)
 	}
 	m = snapOf(t, r.step(now.Add(roundReset+time.Millisecond)))
 	if m.W != -1 || m.P[0].Kind != 0 || m.P[1].Kind != 2 {
-		t.Fatalf("winner %d kinds %d,%d, want a new bout of Pikachu (0) against Charizard (2)", m.W, m.P[0].Kind, m.P[1].Kind)
+		t.Fatalf("winner %d kinds %d,%d, want a new bout of Pichu (0) against Charizard (2)", m.W, m.P[0].Kind, m.P[1].Kind)
 	}
 	if m.P[0].HP != 37 || m.P[1].HP != DefaultConfig().maxHPOf(2) {
 		t.Fatalf("HP %d and %d, want the survivor's 37 and a full Charizard", m.P[0].HP, m.P[1].HP)
@@ -224,7 +224,7 @@ func TestTeamSizeIsThreeOrAllAndChangingItMakesEveryoneChooseAgain(t *testing.T)
 	if !r.setSize(3) || r.teamN() != 3 || r.pick != [2]int{-1, -1} {
 		t.Fatalf("size %d, picks %v after choosing 3: want everyone to choose again", r.teamN(), r.pick)
 	}
-	if r.setOrder(0, []int{0, 1, 2, 3, 4, 5}) || r.setOrder(0, []int{0, 1}) || r.setOrder(0, []int{0, 1, 1}) || r.setOrder(0, []int{0, 1, 14}) {
+	if r.setOrder(0, []int{0, 1, 2, 3, 4, 5}) || r.setOrder(0, []int{0, 1}) || r.setOrder(0, []int{0, 1, 1}) || r.setOrder(0, []int{0, 1, 15}) {
 		t.Fatal("a bad order for a team of 3 was taken")
 	}
 	if !r.setOrder(0, []int{5, 0, 3}) || r.pick[0] != 5 {

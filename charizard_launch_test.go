@@ -53,7 +53,7 @@ func TestACharizardThrownUpInTheMiddleOfAFlightKeepsTheHeightItWasThrownTo(t *te
 
 func TestACharizardStillBreathesItsRingWhenItLandsFromAFlight(t *testing.T) {
 	cfg := liveConfig(t)
-	g := duel(cfg, pikachu, charizard)
+	g := duel(cfg, pichu, charizard)
 	g.P[1].FlyT, g.P[1].Z = 0.1, cfg.Charizard.Fly.Height
 	g.P[1].X, g.P[1].Y, g.P[0].X, g.P[0].Y = 1500, 250, 100, 900
 	for n := 0; n < 3*tickRate && len(g.Balls) == 0; n++ {

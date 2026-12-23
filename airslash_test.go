@@ -88,7 +88,7 @@ func TestASlashOnlyHurtsWhatIsWithinItsHeights(t *testing.T) {
 		hurt bool
 	}{{0, true}, {15, true}, {16, false}, {80, false}} {
 		cfg := slashConfig()
-		g := duel(cfg, rowlet, pikachu) // Pikachu has no gravity of its own: it stays at the height it is put at
+		g := duel(cfg, rowlet, pichu) // Pichu has no gravity of its own: it stays at the height it is put at
 		g.P[1].Z = tc.z
 		g.Balls = append(g.Balls, Ball{K: ballSlash, Owner: 0, X: 320, Y: 250, DX: 1, DY: 0, HP: 1})
 		hp := g.P[1].HP

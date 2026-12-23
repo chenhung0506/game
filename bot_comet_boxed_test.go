@@ -30,8 +30,8 @@ func cometDuel(t *testing.T, kind int, gap float64) *Game {
 }
 
 func TestTheBotDoesNotDodgeEachFistOfACometPunchButWalksAwayFromThePuncher(t *testing.T) {
-	g := cometDuel(t, pikachu, 250)
-	_, c := botLook(t, g, pikachu)
+	g := cometDuel(t, pichu, 250)
+	_, c := botLook(t, g, pichu)
 	if len(c.hazards()) != 0 {
 		t.Fatalf("%d hazards: the fists hang where they are, they are not projectiles", len(c.hazards()))
 	}
@@ -41,8 +41,8 @@ func TestTheBotDoesNotDodgeEachFistOfACometPunchButWalksAwayFromThePuncher(t *te
 }
 
 func TestTheBotUsesItsMovementSkillWhenWalkingAwayCannotOutrunACometPunch(t *testing.T) {
-	g := cometDuel(t, pikachu, 120) // it runs faster than the bot walks, and is already close
-	b, c := botLook(t, g, pikachu)
+	g := cometDuel(t, pichu, 120) // it runs faster than the bot walks, and is already close
+	b, c := botLook(t, g, pichu)
 	if !c.cant {
 		t.Fatal("walking away was thought enough")
 	}
@@ -52,9 +52,9 @@ func TestTheBotUsesItsMovementSkillWhenWalkingAwayCannotOutrunACometPunch(t *tes
 }
 
 func TestTheBotIgnoresACometPunchThatCannotReachIt(t *testing.T) {
-	g := cometDuel(t, pikachu, 1500)
+	g := cometDuel(t, pichu, 1500)
 	g.Balls = nil
-	if _, c := botLook(t, g, pikachu); c.th.kind != thNone {
+	if _, c := botLook(t, g, pichu); c.th.kind != thNone {
 		t.Fatalf("threat %+v from a Comet Punch a court away", c.th)
 	}
 }
@@ -107,10 +107,10 @@ func TestABotShutInByPillarsBreaksOutOfThem(t *testing.T) {
 
 func TestABotWithAWayOutDoesNotBreakAnything(t *testing.T) {
 	cfg, _ := LoadConfig("config.json")
-	g := duel(cfg, pikachu, vulpix)
+	g := duel(cfg, pichu, vulpix)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 900, 500, 1400, 500
 	ringOfPillars(g, 1, 900, 500, 70, 3) // three pillars: plenty of room between them
-	if _, c := botLook(t, g, pikachu); c != nil {
+	if _, c := botLook(t, g, pichu); c != nil {
 		if _, ok := c.walledIn(); ok {
 			t.Fatal("it thinks it is shut in with three pillars around it")
 		}

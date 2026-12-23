@@ -6,11 +6,11 @@ import (
 	"testing"
 )
 
-// ---- Pikachu's Volt Tackle: a chain of dashes that paralyzes, and how it clashes with the heavier skills ----
+// ---- Pichu's Volt Tackle: a chain of dashes that paralyzes, and how it clashes with the heavier skills ----
 
-// voltGame has Pikachu at (500,250) and a Snorlax at (560,250), a body-width away along the dash.
+// voltGame has Pichu at (500,250) and a Snorlax at (560,250), a body-width away along the dash.
 func voltGame(cfg Config) *Game {
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[0].X, g.P[0].Y = 500, 250
 	g.P[1].X, g.P[1].Y = 560, 250
 	return g
@@ -32,8 +32,8 @@ func dashStarts(g *Game, n int) []int {
 }
 
 func TestVoltTackleChainsMaxUsesThenCoolsDown(t *testing.T) {
-	cfg := DefaultConfig()                     // 3 uses, a 0.2s dash (6 ticks), a 0.6s cooldown (18 ticks)
-	cfg.Pikachu.VoltTackle.TailDuration = 0.35 // pinned: this test counts ticks of dash + tail slap
+	cfg := DefaultConfig()                   // 3 uses, a 0.2s dash (6 ticks), a 0.6s cooldown (18 ticks)
+	cfg.Pichu.VoltTackle.TailDuration = 0.35 // pinned: this test counts ticks of dash + tail slap
 	g := voltGame(cfg)
 	got := dashStarts(g, 60) // the second chain's first dash is the fourth; each dash is followed by its 0.35s tail slap
 	if len(got) != 4 || got[0] != 1 || got[1] < 17 || got[1] > 19 || got[2] < 34 || got[2] > 37 || got[3] <= got[2]+17 {
@@ -63,7 +63,7 @@ func TestVoltTackleCooldownStartsWhenTheWindowRunsOut(t *testing.T) {
 	g = voltGame(cfg)
 	press()
 	steps(g, 70) // 2.3s in: the window (2s) has run out with two uses unspent
-	if p := g.P[0]; p.VoltLeft != 0 || !(p.DashCD > 0 && p.DashCD < cfg.Pikachu.VoltTackle.Cooldown) {
+	if p := g.P[0]; p.VoltLeft != 0 || !(p.DashCD > 0 && p.DashCD < cfg.Pichu.VoltTackle.Cooldown) {
 		t.Fatalf("after the window: %d uses left, cooldown %v, want the chain over and the cooldown running", p.VoltLeft, p.DashCD)
 	}
 	press()
@@ -72,14 +72,14 @@ func TestVoltTackleCooldownStartsWhenTheWindowRunsOut(t *testing.T) {
 	}
 	steps(g, 30)
 	press()
-	if p := g.P[0]; p.DashT == 0 || p.VoltLeft != cfg.Pikachu.VoltTackle.MaxUses-1 {
+	if p := g.P[0]; p.DashT == 0 || p.VoltLeft != cfg.Pichu.VoltTackle.MaxUses-1 {
 		t.Fatalf("after the cooldown: dash %v, %d left, want a fresh chain", p.DashT, p.VoltLeft)
 	}
 }
 
 func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
-	cfg := DefaultConfig()                 // dashes 220 through a Snorlax 60 ahead, and stays overlapping for several ticks
-	cfg.Pikachu.VoltTackle.Knockback = 220 // the dash shoves the Snorlax ahead of where it ends, so the tail (same way) catches it
+	cfg := DefaultConfig()               // dashes 220 through a Snorlax 60 ahead, and stays overlapping for several ticks
+	cfg.Pichu.VoltTackle.Knockback = 220 // the dash shoves the Snorlax ahead of where it ends, so the tail (same way) catches it
 	g := voltGame(cfg)
 	g.P[0].In = Input{DX: 1, Skill: true}
 	g.Step(dt)
@@ -88,7 +88,7 @@ func TestVoltTackleHitsOncePerDashAndParalyzes(t *testing.T) {
 		t.Fatalf("paralysis %v, want about recovery_time %v", p.ParalyzeT, cfg.Paralyze.RecoveryTime)
 	}
 	steps(g, 30) // the dash, then the tail slap carrying on the same way
-	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.Damage - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+	if want := cfg.Snorlax.MaxHP - cfg.Pichu.VoltTackle.Damage - cfg.Pichu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("Snorlax HP %d, want %d: one dash hit and one tail slap per dash", g.P[1].HP, want)
 	}
 
@@ -130,7 +130,7 @@ func TestVoltTackleReachFollowsItsRadius(t *testing.T) {
 		hit    bool
 	}{{10, false}, {40, true}} {
 		cfg := DefaultConfig()
-		cfg.Pikachu.VoltTackle.Radius = tc.radius
+		cfg.Pichu.VoltTackle.Radius = tc.radius
 		g := voltGame(cfg)
 		g.P[1].Y = 250 + 20 + cfg.Snorlax.Radius // passes 20 + Snorlax's body off the dash line: 10 is short of it, 40 is not
 		g.P[0].In = Input{DX: 1, Skill: true}
@@ -149,7 +149,7 @@ func TestVoltTackleMissesWhoeverIsOutsideItsHeightBand(t *testing.T) {
 	}{{"band stops below the target", 12, false}, {"band reaches the target", 200, true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := DefaultConfig()
-			cfg.Pikachu.VoltTackle.MaxHeight = tc.max
+			cfg.Pichu.VoltTackle.MaxHeight = tc.max
 			g := voltGame(cfg)
 			g.P[1].Z = 100 // mid-jump
 			g.P[0].In = Input{DX: 1, Skill: true}
@@ -161,18 +161,18 @@ func TestVoltTackleMissesWhoeverIsOutsideItsHeightBand(t *testing.T) {
 	}
 }
 
-// clash puts a Pikachu mid-Volt-Tackle (slot pi) face to face with another character running its own dash, in
+// clash puts a Pichu mid-Volt-Tackle (slot pi) face to face with another character running its own dash, in
 // either slot order, since whoever is stepped first must not decide the result.
 func clash(cfg Config, other int, swap bool) (g *Game, pi, oi int) {
 	pi, oi = 0, 1
-	a, b := pikachu, other
+	a, b := pichu, other
 	if swap {
-		pi, oi, a, b = 1, 0, other, pikachu
+		pi, oi, a, b = 1, 0, other, pichu
 	}
 	g = duel(cfg, a, b)
 	g.P[pi].X, g.P[pi].Y = 500, 250
 	g.P[oi].X, g.P[oi].Y = 560, 250
-	vt := cfg.Pikachu.VoltTackle
+	vt := cfg.Pichu.VoltTackle
 	g.P[pi].DashT, g.P[pi].DashX, g.P[pi].VoltLeft, g.P[pi].VoltT = vt.Duration, 1, vt.MaxUses-1, vt.UseWindow
 	switch other {
 	case snorlax:
@@ -189,8 +189,8 @@ func TestIcePunchBeatsAVoltTackle(t *testing.T) {
 		g, pi, oi := clash(cfg, snorlax, swap)
 		steps(g, 3)
 		p, s := g.P[pi], g.P[oi]
-		if p.FrozenT == 0 || p.DashT != 0 || p.HP != cfg.Pikachu.MaxHP-cfg.Snorlax.IcePunch.Damage {
-			t.Errorf("swap=%v: Pikachu frozen %v dash %v hp %d, want it frozen, stopped and punched", swap, p.FrozenT, p.DashT, p.HP)
+		if p.FrozenT == 0 || p.DashT != 0 || p.HP != cfg.Pichu.MaxHP-cfg.Snorlax.IcePunch.Damage {
+			t.Errorf("swap=%v: Pichu frozen %v dash %v hp %d, want it frozen, stopped and punched", swap, p.FrozenT, p.DashT, p.HP)
 		}
 		if s.ParalyzeT != 0 || s.HP != cfg.Snorlax.MaxHP {
 			t.Errorf("swap=%v: Snorlax paralyzed %v hp %d, want it untouched by the lighter tackle", swap, s.ParalyzeT, s.HP)
@@ -205,7 +205,7 @@ func TestSeismicTossBeatsAVoltTackle(t *testing.T) {
 		steps(g, 3)
 		p, c := g.P[pi], g.P[oi]
 		if !p.Held || c.TossPhase != tossRise || p.DashT != 0 {
-			t.Errorf("swap=%v: Pikachu held=%v dash=%v, Charizard phase %d, want it caught and lifted", swap, p.Held, p.DashT, c.TossPhase)
+			t.Errorf("swap=%v: Pichu held=%v dash=%v, Charizard phase %d, want it caught and lifted", swap, p.Held, p.DashT, c.TossPhase)
 		}
 		if c.ParalyzeT != 0 || c.HP != cfg.Charizard.MaxHP || p.ParalyzeT != 0 {
 			t.Errorf("swap=%v: Charizard paralyzed %v hp %d: the heavier toss takes no paralysis", swap, c.ParalyzeT, c.HP)
@@ -260,25 +260,25 @@ func TestEqualMassesCancelEachOther(t *testing.T) {
 
 func TestAHeavierTackleWinsWhenTheConfigSaysSo(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Mass = cfg.Snorlax.IcePunch.Mass + 1
+	cfg.Pichu.VoltTackle.Mass = cfg.Snorlax.IcePunch.Mass + 1
 	g, pi, oi := clash(cfg, snorlax, false)
 	steps(g, 3)
 	if g.P[oi].ParalyzeT == 0 || g.P[pi].FrozenT != 0 || g.P[oi].PunchLeft != 0 {
-		t.Fatalf("Snorlax paralyzed %v, punch left %v, Pikachu frozen %v: the heavier tackle should win", g.P[oi].ParalyzeT, g.P[oi].PunchLeft, g.P[pi].FrozenT)
+		t.Fatalf("Snorlax paralyzed %v, punch left %v, Pichu frozen %v: the heavier tackle should win", g.P[oi].ParalyzeT, g.P[oi].PunchLeft, g.P[pi].FrozenT)
 	}
 }
 
 func TestDefaultMassesOrderThePunchTossTackle(t *testing.T) {
 	c := DefaultConfig()
-	if !(c.Snorlax.IcePunch.Mass > c.Charizard.SeismicToss.Mass && c.Charizard.SeismicToss.Mass > c.Pikachu.VoltTackle.Mass) {
-		t.Fatalf("masses punch %v, toss %v, tackle %v, want punch > toss > tackle", c.Snorlax.IcePunch.Mass, c.Charizard.SeismicToss.Mass, c.Pikachu.VoltTackle.Mass)
+	if !(c.Snorlax.IcePunch.Mass > c.Charizard.SeismicToss.Mass && c.Charizard.SeismicToss.Mass > c.Pichu.VoltTackle.Mass) {
+		t.Fatalf("masses punch %v, toss %v, tackle %v, want punch > toss > tackle", c.Snorlax.IcePunch.Mass, c.Charizard.SeismicToss.Mass, c.Pichu.VoltTackle.Mass)
 	}
 	r, err := LoadConfig("config.json")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !(r.Snorlax.IcePunch.Mass > r.Charizard.SeismicToss.Mass && r.Charizard.SeismicToss.Mass > r.Pikachu.VoltTackle.Mass) {
-		t.Fatalf("config.json masses punch %v, toss %v, tackle %v, want punch > toss > tackle", r.Snorlax.IcePunch.Mass, r.Charizard.SeismicToss.Mass, r.Pikachu.VoltTackle.Mass)
+	if !(r.Snorlax.IcePunch.Mass > r.Charizard.SeismicToss.Mass && r.Charizard.SeismicToss.Mass > r.Pichu.VoltTackle.Mass) {
+		t.Fatalf("config.json masses punch %v, toss %v, tackle %v, want punch > toss > tackle", r.Snorlax.IcePunch.Mass, r.Charizard.SeismicToss.Mass, r.Pichu.VoltTackle.Mass)
 	}
 }
 
@@ -295,14 +295,14 @@ func TestVoltTackleStateIsInTheSnapshot(t *testing.T) {
 	}
 }
 
-// After each dash Pikachu steps tail_step_distance toward the foe over tail_duration and slaps it with
+// After each dash Pichu steps tail_step_distance toward the foe over tail_duration and slaps it with
 // its tail for tail_damage, once; the whole attack lasts duration + tail_duration.
 func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Distance = 100
-	cfg.Pikachu.VoltTackle.Radius = 40
-	cfg.Pikachu.VoltTackle.TailStepDistance = 60 // pinned: the geometry below is worked out for a 60 step
-	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+	cfg.Pichu.VoltTackle.Distance = 100
+	cfg.Pichu.VoltTackle.Radius = 40
+	cfg.Pichu.VoltTackle.TailStepDistance = 60 // pinned: the geometry below is worked out for a 60 step
+	cfg.Pichu.VoltTackle.TailDuration = 0.35
 	g := voltGame(cfg)
 	g.P[1].X = 700 // the dash (500 -> 600) falls short; the 60 step (600 -> 660) brings the tail in reach
 	g.P[0].In = Input{DX: 1, Skill: true}
@@ -313,23 +313,23 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 		t.Fatalf("dash %v tail %v, want the whole attack over", g.P[0].DashT, g.P[0].VoltTailT)
 	}
 	if x := g.P[0].X; x < 655 || x > 665 {
-		t.Fatalf("Pikachu x=%v, want about 660: dash 100 then a 60 step toward the foe", x)
+		t.Fatalf("Pichu x=%v, want about 660: dash 100 then a 60 step toward the foe", x)
 	}
-	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+	if want := cfg.Snorlax.MaxHP - cfg.Pichu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("Snorlax HP %d, want %d: only the tail slap landed, once", g.P[1].HP, want)
 	}
-	if x := g.P[1].X; x < 700+cfg.Pikachu.VoltTackle.TailKnockback-1 {
-		t.Fatalf("Snorlax x=%v, want knocked back to at least %v by the tail slap", x, 700+cfg.Pikachu.VoltTackle.TailKnockback)
+	if x := g.P[1].X; x < 700+cfg.Pichu.VoltTackle.TailKnockback-1 {
+		t.Fatalf("Snorlax x=%v, want knocked back to at least %v by the tail slap", x, 700+cfg.Pichu.VoltTackle.TailKnockback)
 	}
 
-	cfg.Pikachu.VoltTackle.TailKnockback = 0 // no knockback: the foe stays where the tail caught it
+	cfg.Pichu.VoltTackle.TailKnockback = 0 // no knockback: the foe stays where the tail caught it
 	g = voltGame(cfg)
 	g.P[1].X = 700
 	g.P[0].In = Input{DX: 1, Skill: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if g.P[1].X != 700 || g.P[1].HP != cfg.Snorlax.MaxHP-cfg.Pikachu.VoltTackle.TailDamage {
+	if g.P[1].X != 700 || g.P[1].HP != cfg.Snorlax.MaxHP-cfg.Pichu.VoltTackle.TailDamage {
 		t.Fatalf("tail_knockback 0: Snorlax x=%v hp=%d, want unmoved at 700 but still slapped", g.P[1].X, g.P[1].HP)
 	}
 }
@@ -337,9 +337,9 @@ func TestVoltTackleTailSlapStepsInAndHits(t *testing.T) {
 // The tail step always locks onto the nearest foe, whatever the stick or keys are doing.
 func TestVoltTackleTailStepLocksOntoTheFoe(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Distance = 100
-	cfg.Pikachu.VoltTackle.TailStepDistance = 60
-	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+	cfg.Pichu.VoltTackle.Distance = 100
+	cfg.Pichu.VoltTackle.TailStepDistance = 60
+	cfg.Pichu.VoltTackle.TailDuration = 0.35
 
 	for name, held := range map[string]Input{
 		"stick down":   {DY: 1, AimY: 1},
@@ -353,7 +353,7 @@ func TestVoltTackleTailStepLocksOntoTheFoe(t *testing.T) {
 		g.P[0].In = held
 		steps(g, 16) // dash + tail slap, before walking resumes
 		if x := g.P[0].X; x < 655 || x > 665 {
-			t.Fatalf("%s: Pikachu x=%v, want about 660 (step toward the foe regardless)", name, x)
+			t.Fatalf("%s: Pichu x=%v, want about 660 (step toward the foe regardless)", name, x)
 		}
 	}
 }
@@ -362,10 +362,10 @@ func TestVoltTackleTailStepLocksOntoTheFoe(t *testing.T) {
 // a foe only the slash reaches is struck once, and a foe the tail already struck is not struck twice.
 func TestVoltTackleSlashDealsTailDamageOnce(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Distance = 100
-	cfg.Pikachu.VoltTackle.Radius = 40
-	cfg.Pikachu.VoltTackle.TailStepDistance = 60
-	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+	cfg.Pichu.VoltTackle.Distance = 100
+	cfg.Pichu.VoltTackle.Radius = 40
+	cfg.Pichu.VoltTackle.TailStepDistance = 60
+	cfg.Pichu.VoltTackle.TailDuration = 0.35
 
 	g := voltGame(cfg)
 	g.P[1].X = 780 // beyond the tail's reach along the step, but inside the slash swung out on landing
@@ -373,10 +373,10 @@ func TestVoltTackleSlashDealsTailDamageOnce(t *testing.T) {
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+	if want := cfg.Snorlax.MaxHP - cfg.Pichu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("slash only: Snorlax HP %d, want %d (one tail_damage from the slash)", g.P[1].HP, want)
 	}
-	if x := g.P[1].X; x < 780+cfg.Pikachu.VoltTackle.TailKnockback-1 {
+	if x := g.P[1].X; x < 780+cfg.Pichu.VoltTackle.TailKnockback-1 {
 		t.Fatalf("slash only: Snorlax x=%v, want knocked back by tail_knockback", x)
 	}
 
@@ -386,7 +386,7 @@ func TestVoltTackleSlashDealsTailDamageOnce(t *testing.T) {
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage; g.P[1].HP != want {
+	if want := cfg.Snorlax.MaxHP - cfg.Pichu.VoltTackle.TailDamage; g.P[1].HP != want {
 		t.Fatalf("tail + slash: Snorlax HP %d, want %d (struck once, not twice)", g.P[1].HP, want)
 	}
 }
@@ -396,10 +396,10 @@ func TestVoltTackleSlashDealsTailDamageOnce(t *testing.T) {
 // and 0 means the slash reaches nothing.
 func TestVoltTackleSlashRangeIsConfigurable(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Distance = 100
-	cfg.Pikachu.VoltTackle.Radius = 40
-	cfg.Pikachu.VoltTackle.TailStepDistance = 60
-	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+	cfg.Pichu.VoltTackle.Distance = 100
+	cfg.Pichu.VoltTackle.Radius = 40
+	cfg.Pichu.VoltTackle.TailStepDistance = 60
+	cfg.Pichu.VoltTackle.TailDuration = 0.35
 
 	run := func(foeX float64) int {
 		g := voltGame(cfg)
@@ -410,23 +410,23 @@ func TestVoltTackleSlashRangeIsConfigurable(t *testing.T) {
 		steps(g, 30)
 		return g.P[1].HP
 	}
-	want := cfg.Snorlax.MaxHP - cfg.Pikachu.VoltTackle.TailDamage
+	want := cfg.Snorlax.MaxHP - cfg.Pichu.VoltTackle.TailDamage
 	if hp := run(780); hp != want {
-		t.Fatalf("default tail_slash_range %v: Snorlax HP %d, want %d (slash reaches it)", cfg.Pikachu.VoltTackle.TailSlashRange, hp, want)
+		t.Fatalf("default tail_slash_range %v: Snorlax HP %d, want %d (slash reaches it)", cfg.Pichu.VoltTackle.TailSlashRange, hp, want)
 	}
-	cfg.Pikachu.VoltTackle.TailSlashRange = 10 // too short to reach the same foe
+	cfg.Pichu.VoltTackle.TailSlashRange = 10 // too short to reach the same foe
 	if hp := run(780); hp != cfg.Snorlax.MaxHP {
 		t.Fatalf("tail_slash_range 10: Snorlax HP %d, want untouched", hp)
 	}
-	cfg.Pikachu.VoltTackle.TailSlashRange = 0 // the slash reaches nothing
+	cfg.Pichu.VoltTackle.TailSlashRange = 0 // the slash reaches nothing
 	if hp := run(780); hp != cfg.Snorlax.MaxHP {
 		t.Fatalf("tail_slash_range 0: Snorlax HP %d, want untouched", hp)
 	}
-	cfg.Pikachu.VoltTackle.TailSlashRange = 220 // long enough to catch a foe further out
+	cfg.Pichu.VoltTackle.TailSlashRange = 220 // long enough to catch a foe further out
 	if hp := run(900); hp != want {
 		t.Fatalf("tail_slash_range 220: Snorlax HP %d, want %d (slash reaches it)", hp, want)
 	}
-	cfg.Pikachu.VoltTackle.TailSlashRange = -1
+	cfg.Pichu.VoltTackle.TailSlashRange = -1
 	if err := cfg.validate(); err == nil {
 		t.Fatal("tail_slash_range -1: validate passed, want an error")
 	}
@@ -434,9 +434,9 @@ func TestVoltTackleSlashRangeIsConfigurable(t *testing.T) {
 
 func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Distance = 100
-	cfg.Pikachu.VoltTackle.TailStepDistance = 60 // pinned: 900 is far beyond dash + a 60 step + reach
-	cfg.Pikachu.VoltTackle.TailDuration = 0.35
+	cfg.Pichu.VoltTackle.Distance = 100
+	cfg.Pichu.VoltTackle.TailStepDistance = 60 // pinned: 900 is far beyond dash + a 60 step + reach
+	cfg.Pichu.VoltTackle.TailDuration = 0.35
 	g := voltGame(cfg)
 	g.P[1].X = 900 // far beyond dash + step + reach
 	g.P[0].In = Input{DX: 1, Skill: true}
@@ -457,10 +457,10 @@ func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 		t.Fatalf("Snorlax HP %d, want untouched: the tail never reached it", g.P[1].HP)
 	}
 	if x := g.P[0].X; x < 655 || x > 665 {
-		t.Fatalf("Pikachu x=%v, want about 660: it still stepped toward the foe", x)
+		t.Fatalf("Pichu x=%v, want about 660: it still stepped toward the foe", x)
 	}
 
-	cfg.Pikachu.VoltTackle.TailDuration = 0 // no tail slap at all
+	cfg.Pichu.VoltTackle.TailDuration = 0 // no tail slap at all
 	g = voltGame(cfg)
 	g.P[1].X = 700
 	g.P[0].In = Input{DX: 1, Skill: true}
@@ -472,15 +472,15 @@ func TestVoltTackleTailSlapMissesFromTooFarAndCanBeTurnedOff(t *testing.T) {
 	}
 }
 
-// The tail step is a hop: Pikachu's height follows a parabola peaking at tail_jump_height halfway
+// The tail step is a hop: Pichu's height follows a parabola peaking at tail_jump_height halfway
 // through tail_duration and lands (z back to 0, volttail burst) at the end; tail_jump_height 0
 // keeps it on the ground.
 func TestVoltTackleTailStepHopsToJumpHeight(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.VoltTackle.Distance = 100
-	cfg.Pikachu.VoltTackle.TailStepDistance = 60
-	cfg.Pikachu.VoltTackle.TailDuration = 0.5
-	cfg.Pikachu.VoltTackle.TailJumpHeight = 60
+	cfg.Pichu.VoltTackle.Distance = 100
+	cfg.Pichu.VoltTackle.TailStepDistance = 60
+	cfg.Pichu.VoltTackle.TailDuration = 0.5
+	cfg.Pichu.VoltTackle.TailJumpHeight = 60
 	g := voltGame(cfg)
 	g.P[1].X = 900 // far away: the hop still happens and the tail bursts the ground on landing
 	g.P[0].In = Input{DX: 1, Skill: true}
@@ -507,7 +507,7 @@ func TestVoltTackleTailStepHopsToJumpHeight(t *testing.T) {
 		t.Fatalf("volttail events %d, want 1 on landing", bursts)
 	}
 
-	cfg.Pikachu.VoltTackle.TailJumpHeight = 0 // no hop: it slides along the ground
+	cfg.Pichu.VoltTackle.TailJumpHeight = 0 // no hop: it slides along the ground
 	g = voltGame(cfg)
 	g.P[1].X = 900
 	g.P[0].In = Input{DX: 1, Skill: true}
@@ -523,7 +523,7 @@ func TestVoltTackleTailStepHopsToJumpHeight(t *testing.T) {
 
 func TestParalysisSlowsFromFullStopAndRecoversLinearly(t *testing.T) {
 	cfg := DefaultConfig() // paralyze.recovery_time = 2
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.paralyze(&g.P[1])
 	if f := g.paralyzeFactor(&g.P[1]); f != 0 {
 		t.Fatalf("factor at once = %v, want 0 (100%% slow)", f)
@@ -543,14 +543,14 @@ func TestParalysisSlowsFromFullStopAndRecoversLinearly(t *testing.T) {
 		t.Fatalf("refreshed ParalyzeT = %v, want 2", g.P[1].ParalyzeT)
 	}
 	cfg.Paralyze.RecoveryTime = 0
-	g2 := duel(cfg, pikachu, snorlax)
+	g2 := duel(cfg, pichu, snorlax)
 	g2.paralyze(&g2.P[1])
 	if g2.P[1].ParalyzeT != 0 {
 		t.Fatalf("ParalyzeT = %v with recovery_time 0, want 0", g2.P[1].ParalyzeT)
 	}
 }
 
-// The dash shoves the foe the way Pikachu is moving (not away from its body), and the tail step keeps that
+// The dash shoves the foe the way Pichu is moving (not away from its body), and the tail step keeps that
 // direction instead of turning toward the foe.
 func TestVoltTackleKnocksBackAlongDashAndTailKeepsDirection(t *testing.T) {
 	cfg := DefaultConfig()
@@ -560,8 +560,8 @@ func TestVoltTackleKnocksBackAlongDashAndTailKeepsDirection(t *testing.T) {
 	g.P[0].In = Input{DX: 1, Skill: true}
 	g.Step(dt)
 	g.P[0].In = Input{}
-	if p := g.P[1]; p.X != x+cfg.Pikachu.VoltTackle.Knockback || p.Y != y {
-		t.Fatalf("foe at (%v, %v), want pushed straight along the dash to (%v, %v)", p.X, p.Y, x+cfg.Pikachu.VoltTackle.Knockback, y)
+	if p := g.P[1]; p.X != x+cfg.Pichu.VoltTackle.Knockback || p.Y != y {
+		t.Fatalf("foe at (%v, %v), want pushed straight along the dash to (%v, %v)", p.X, p.Y, x+cfg.Pichu.VoltTackle.Knockback, y)
 	}
 	g.P[1].X, g.P[1].Y = 100, 100 // behind: the tail must not turn back for it
 	for i := 0; i < 8; i++ {

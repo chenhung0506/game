@@ -19,13 +19,13 @@ func TestOnlyOneArenaMatchAtATime(t *testing.T) {
 	if !a.add(newWatchClient()) {
 		t.Fatal("the first viewer was refused")
 	}
-	if a.start(pikachu, dummy) || a.start(-1, pikachu) {
+	if a.start(pichu, dummy) || a.start(-1, pichu) {
 		t.Fatal("a character the computer does not play was accepted")
 	}
-	if !a.start(pikachu, snorlax) {
+	if !a.start(pichu, snorlax) {
 		t.Fatal("an idle arena refused a match")
 	}
-	if a.start(chikorita, ash) || a.g.P[0].Kind != pikachu || a.g.P[1].Kind != snorlax {
+	if a.start(chikorita, ash) || a.g.P[0].Kind != pichu || a.g.P[1].Kind != snorlax {
 		t.Fatalf("a second match was started over the first: %d %d", a.g.P[0].Kind, a.g.P[1].Kind)
 	}
 }
@@ -33,7 +33,7 @@ func TestOnlyOneArenaMatchAtATime(t *testing.T) {
 func TestArenaMatchEndsAndFallsIdle(t *testing.T) {
 	a := newTestArena()
 	a.add(newWatchClient())
-	a.start(pikachu, snorlax)
+	a.start(pichu, snorlax)
 	now := time.Now()
 	for i := 0; a.overAt.IsZero(); i++ {
 		if i > 30*60*10 {
@@ -56,7 +56,7 @@ func TestArenaMatchEndsAndFallsIdle(t *testing.T) {
 func TestArenaTimeLimitGoesToTheOneWithMoreHP(t *testing.T) {
 	a := newTestArena()
 	a.add(newWatchClient())
-	a.start(pikachu, pikachu)
+	a.start(pichu, pichu)
 	a.g.P[0].HP = a.g.maxHP(0) / 2
 	a.started = time.Now().Add(-watchMaxFight - time.Second)
 	a.step(time.Now())
@@ -79,7 +79,7 @@ func TestArenaViewerLimitAndLastViewerStopsIt(t *testing.T) {
 		t.Fatal("more than maxWatchers were let in")
 	}
 	a.mu.Lock()
-	a.start(pikachu, snorlax)
+	a.start(pichu, snorlax)
 	a.mu.Unlock()
 	for _, c := range cs {
 		a.remove(c)

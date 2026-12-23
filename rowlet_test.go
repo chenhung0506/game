@@ -77,14 +77,14 @@ func TestRowletStartsInTheAirAndClimbsBackAfterAFall(t *testing.T) {
 
 func TestSkillsBelowRowletsHeightMissItAndSkillsFromTheSkyHitIt(t *testing.T) {
 	cfg := rowletConfig() // the electro ball hits at 0..12 by default, Thunder at any height; Rowlet is at 50
-	g := duel(cfg, pikachu, rowlet)
+	g := duel(cfg, pichu, rowlet)
 	g.P[1].X = 700
 	g.P[0].In.Ball = true
 	steps(g, 3*tickRate)
 	if g.P[1].HP != cfg.Rowlet.MaxHP {
-		t.Fatalf("Rowlet HP %d, want the electro ball (reach 0..%v) to fly under it", g.P[1].HP, cfg.Pikachu.ElectroBall.MaxHeight)
+		t.Fatalf("Rowlet HP %d, want the electro ball (reach 0..%v) to fly under it", g.P[1].HP, cfg.Pichu.ElectroBall.MaxHeight)
 	}
-	g = duel(cfg, pikachu, rowlet)
+	g = duel(cfg, pichu, rowlet)
 	g.P[0].In.Thunder = true
 	steps(g, 3*tickRate)
 	if g.P[1].HP >= cfg.Rowlet.MaxHP {

@@ -32,8 +32,8 @@ func solidHPs(g *Game) (foe, own int) {
 
 func TestAVoltTackleDashWearsSolidsDownOncePerDash(t *testing.T) {
 	cfg := DefaultConfig()
-	vt := cfg.Pikachu.VoltTackle
-	g := solidsGame(cfg, pikachu, snorlax, 540)
+	vt := cfg.Pichu.VoltTackle
+	g := solidsGame(cfg, pichu, snorlax, 540)
 	g.P[0].In = Input{DX: 1, Skill: true}
 	steps(g, 3) // the dash runs through the spot and goes on
 	if foe, own := solidHPs(g); foe != 100-vt.Damage || own != 100 {
@@ -44,7 +44,7 @@ func TestAVoltTackleDashWearsSolidsDownOncePerDash(t *testing.T) {
 func TestATailWhipWearsSolidsDownInItsFan(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gyarados.TailWhip.Damage = 9
-	g := solidsGame(cfg, gyarados, pikachu, 600)
+	g := solidsGame(cfg, gyarados, pichu, 600)
 	g.P[0].TailX, g.P[0].TailY = 1, 0
 	g.whip(0)
 	if foe, own := solidHPs(g); foe != 91 || own != 100 {
@@ -55,7 +55,7 @@ func TestATailWhipWearsSolidsDownInItsFan(t *testing.T) {
 func TestAGiantShurikenBlastAndALightningBoltWearSolidsDown(t *testing.T) {
 	cfg := DefaultConfig()
 	gs := cfg.Greninja.GiantShuriken
-	g := solidsGame(cfg, greninja, pikachu, 600)
+	g := solidsGame(cfg, greninja, pichu, 600)
 	g.giantBlast(&Ball{K: ballGiantStar, Owner: 0, X: 600, Y: 250})
 	if foe, own := solidHPs(g); foe != 100-gs.ExplosionDamage || own != 100 {
 		t.Fatalf("solids %d / %d after the blast, want %d / 100", foe, own, 100-gs.ExplosionDamage)
@@ -65,7 +65,7 @@ func TestAGiantShurikenBlastAndALightningBoltWearSolidsDown(t *testing.T) {
 func TestAFreezeBeamWearsSolidsDownEveryIntervalNotEveryTick(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Vulpix.FreezeBeam.Damage, cfg.Vulpix.FreezeBeam.Interval, cfg.Vulpix.FreezeBeam.Width = 10, 0.5, 40
-	g := solidsGame(cfg, vulpix, pikachu, 600)
+	g := solidsGame(cfg, vulpix, pichu, 600)
 	g.P[0].FBeamX, g.P[0].FBeamY = 800, 250
 	g.beamHits(0)
 	g.beamHits(0)
@@ -82,7 +82,7 @@ func TestAFreezeBeamWearsSolidsDownEveryIntervalNotEveryTick(t *testing.T) {
 }
 
 func TestACourtRockIsWornDownByASkillOfEitherSide(t *testing.T) {
-	g := solidsGame(DefaultConfig(), pikachu, snorlax, 600)
+	g := solidsGame(DefaultConfig(), pichu, snorlax, 600)
 	for slot := 0; slot < 2; slot++ {
 		g.hurtClones(slot, anyReach, 5, circle(600, 250, 10))
 	}

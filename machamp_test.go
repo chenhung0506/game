@@ -288,11 +288,11 @@ func TestCometPunchRootsMachampAndHasItsOwnCooldownAndHeightBand(t *testing.T) {
 
 func TestAFistIsShotDownLikeAFireBallAndShootsBackAtWhatHitsIt(t *testing.T) {
 	cfg := DefaultConfig()
-	g := machM(cfg, pikachu)
+	g := machM(cfg, pichu)
 	g.P[1].X, g.P[1].Y = 1900, 900
 	g.Balls = []Ball{
 		{K: ballFist, Owner: 0, X: 500, Y: 250, DX: 1, HP: cfg.Machamp.CometPunch.HP, Life: 5},
-		{K: ballElectro, Owner: 1, X: 503, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
+		{K: ballElectro, Owner: 1, X: 503, Y: 250, DX: -1, HP: cfg.Pichu.ElectroBall.HP},
 	}
 	for _, b := range g.Balls {
 		_ = b
@@ -300,10 +300,10 @@ func TestAFistIsShotDownLikeAFireBallAndShootsBackAtWhatHitsIt(t *testing.T) {
 	g.Balls[0].X0, g.Balls[0].Y0, g.Balls[1].X0, g.Balls[1].Y0 = 500, 250, 503, 250
 	g.clashBalls()
 	hurtFist := cfg.Machamp.CometPunch.HP - g.Balls[0].HP
-	if hurtFist != cfg.Pikachu.ElectroBall.ContactDamage {
-		t.Fatalf("the fist lost %d, want the ball's contact damage %d", hurtFist, cfg.Pikachu.ElectroBall.ContactDamage)
+	if hurtFist != cfg.Pichu.ElectroBall.ContactDamage {
+		t.Fatalf("the fist lost %d, want the ball's contact damage %d", hurtFist, cfg.Pichu.ElectroBall.ContactDamage)
 	}
-	if g.Balls[1].HP != cfg.Pikachu.ElectroBall.HP-cfg.Machamp.CometPunch.Damage {
+	if g.Balls[1].HP != cfg.Pichu.ElectroBall.HP-cfg.Machamp.CometPunch.Damage {
 		t.Fatalf("the ball's HP %d, want it worn down by the fist's damage", g.Balls[1].HP)
 	}
 }
@@ -324,7 +324,7 @@ func TestOnlyOneMachampSkillRunsAtATime(t *testing.T) {
 // ---- config, snapshot, picking ----
 
 func TestMachampIsPickableAndGyaradosIsStillOnlyAForm(t *testing.T) {
-	if kinds != 14 || eevee != 13 || golem != 12 || greninja != 11 || ash != 7 || machamp != 8 || gengar != 9 || jigglypuff != 10 || gyarados != 14 || forms != 15 {
+	if kinds != 15 || pikachu != 14 || eevee != 13 || golem != 12 || greninja != 11 || ash != 7 || machamp != 8 || gengar != 9 || jigglypuff != 10 || gyarados != 15 || forms != 16 {
 		t.Fatalf("kinds %d ash %d gyarados %d forms %d", kinds, ash, gyarados, forms)
 	}
 	r := teamRoom()
@@ -571,14 +571,14 @@ func shoved(cfg Config, kind int, owner int) float64 {
 
 func TestFistShovesProjectilesByTheMassItHasOverThemAndTheConfiguredDistance(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ElectroBall.Mass, cfg.Charizard.FireBreath.Mass, cfg.Chikorita.RazorLeaf.Mass, cfg.Rowlet.Arrows.Mass = 50, 20, 20, 20 // as in config.json
+	cfg.Pichu.ElectroBall.Mass, cfg.Charizard.FireBreath.Mass, cfg.Chikorita.RazorLeaf.Mass, cfg.Rowlet.Arrows.Mass = 50, 20, 20, 20 // as in config.json
 	cfg.Machamp.CometPunch.Mass, cfg.Machamp.CometPunch.BallKnockback = 100, 120
 	cfg.Machamp.CometPunch.Mass, cfg.Machamp.CometPunch.BallKnockback = 100, 120
 	for name, c := range map[string]struct {
 		kind int
 		mass float64
 	}{
-		"electro ball": {ballElectro, cfg.Pikachu.ElectroBall.Mass},
+		"electro ball": {ballElectro, cfg.Pichu.ElectroBall.Mass},
 		"razor leaf":   {ballLeaf, cfg.Chikorita.RazorLeaf.Mass},
 		"fire ball":    {ballFire, cfg.Charizard.FireBreath.Mass},
 		"arrow":        {ballArrow, cfg.Rowlet.Arrows.Mass},
@@ -590,16 +590,16 @@ func TestFistShovesProjectilesByTheMassItHasOverThemAndTheConfiguredDistance(t *
 	}
 	// the distance is the setting: double it and the shove doubles
 	cfg.Machamp.CometPunch.BallKnockback = 240
-	if want := 240 * (100 - cfg.Pikachu.ElectroBall.Mass) / 100; math.Abs(shoved(cfg, ballElectro, 1)-want) > 1e-6 {
+	if want := 240 * (100 - cfg.Pichu.ElectroBall.Mass) / 100; math.Abs(shoved(cfg, ballElectro, 1)-want) > 1e-6 {
 		t.Fatalf("with 240: shoved %v, want %v", shoved(cfg, ballElectro, 1), want)
 	}
 }
 
 func TestFistDoesNotShoveWhatIsNotLighterOrIsItsOwn(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ElectroBall.Mass, cfg.Charizard.FireBreath.Mass = 50, 20
+	cfg.Pichu.ElectroBall.Mass, cfg.Charizard.FireBreath.Mass = 50, 20
 	cfg.Machamp.CometPunch.BallKnockback = 120
-	cfg.Machamp.CometPunch.Mass = cfg.Pikachu.ElectroBall.Mass // as heavy as the ball
+	cfg.Machamp.CometPunch.Mass = cfg.Pichu.ElectroBall.Mass // as heavy as the ball
 	if got := shoved(cfg, ballElectro, 1); got != 0 {
 		t.Fatalf("an equally heavy fist shoved the ball %v", got)
 	}
@@ -647,7 +647,7 @@ func TestAFistThatLandsPushesTheOpponentBackByTheConfiguredDistance(t *testing.T
 
 func TestACometPunchWhileBoundIsThrownInPlace(t *testing.T) {
 	for name, pin := range map[string]func(p *Player){
-		"bound":     func(p *Player) { p.BoundT = 5 },
+		"bound": func(p *Player) { p.BoundT = 5 },
 	} {
 		g := machM(DefaultConfig(), snorlax)
 		g.P[1].X, g.P[1].Y = 900, 250

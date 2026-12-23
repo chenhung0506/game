@@ -13,7 +13,7 @@ import (
 //   - it decides only every botEvery ticks and holds the stick in between (a skill key is pressed for one tick);
 //   - it takes a chance on some moves instead of always making the best one.
 //
-// Everything about how a character plays is in its own function (pikachu, snorlax, chikorita, ash and machamp, charizard, vulpix, gengar); the rest here is shared: what
+// Everything about how a character plays is in its own function (pichu, snorlax, chikorita, ash and machamp, charizard, vulpix, gengar); the rest here is shared: what
 // threatens the bot, where to stand, and the 8-way stick.
 const (
 	botEvery = 4 // ticks between decisions
@@ -21,7 +21,7 @@ const (
 )
 
 // botKinds are the characters a Bot can play so far.
-var botKinds = []int{pikachu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem, eevee} // a magikarp bot goes on as the Gyarados it evolves into
+var botKinds = []int{pichu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem, eevee} // a magikarp bot goes on as the Gyarados it evolves into
 
 func botCanPlay(kind int) bool {
 	for _, k := range botKinds {
@@ -47,7 +47,7 @@ type Bot struct {
 	strafe  float64 // +1 / -1: which way it circles
 	strafeT float64 // seconds before it may change its mind
 	comboT  float64 // Snorlax: seconds left to follow a landing with the punch
-	voltT   float64 // Pikachu: seconds left to follow a finished Volt Tackle chain with Thunder or an Electro Ball
+	voltT   float64 // Pichu: seconds left to follow a finished Volt Tackle chain with Thunder or an Electro Ball
 	wasAir  bool
 }
 
@@ -88,8 +88,8 @@ func (b *Bot) Decide(g *Game, me int) Input {
 	}
 	var in Input
 	switch b.kind {
-	case pikachu:
-		in = b.pikachu(c)
+	case pichu:
+		in = b.pichu(c)
 	case snorlax:
 		in = b.snorlax(c)
 	case chikorita:
@@ -247,7 +247,7 @@ const (
 	thPunch  // on the line of an Ice Punch
 	thLand   // near where a jumping Snorlax will come down
 	thShadow // under a Thunder shadow
-	thRush   // Pikachu is in the middle of a Volt Tackle chain (only Snorlax minds it)
+	thRush   // Pichu is in the middle of a Volt Tackle chain (only Snorlax minds it)
 	thFire   // standing on ground a Seismic Toss set alight
 	thTree   // inside the shape (trunk and canopy) of a tree that is held up or coming down
 )
@@ -621,14 +621,14 @@ func (c *bctx) findThreat() threat {
 		}
 	}
 
-	if f.Kind == pikachu && f.ThunderLeft > 0 {
-		if math.Hypot(p.X-f.ShadowX, p.Y-f.ShadowY) < cfg.Pikachu.Thunder.Radius+c.pr+50 {
+	if f.Kind == pichu && f.ThunderLeft > 0 {
+		if math.Hypot(p.X-f.ShadowX, p.Y-f.ShadowY) < cfg.Pichu.Thunder.Radius+c.pr+50 {
 			ax, ay := unit(p.X-f.ShadowX, p.Y-f.ShadowY)
 			consider(threat{thShadow, f.ThunderIn, ax, ay})
 		}
 	}
 
-	if f.Kind == pikachu && p.Kind == snorlax && (f.DashT > 0 || f.VoltLeft > 0) && c.rootedFor() == 0 {
+	if f.Kind == pichu && p.Kind == snorlax && (f.DashT > 0 || f.VoltLeft > 0) && c.rootedFor() == 0 {
 		ax, ay := unit(p.X-f.X, p.Y-f.Y) // a chain is on: the next dash is coming
 		consider(threat{thRush, 0.3, ax, ay})
 	}
@@ -748,7 +748,7 @@ func (c *bctx) hazards() []hazard {
 		case ballFist: // a fist hangs where it appeared: it flies nowhere, and the thing to avoid is the one throwing them (see findThreat)
 		case ballFirebird: // its landing is a threat of its own (see the bird of fire's)
 		case ballVolt: // a bolt flies out and then chases, like a tornado
-			chase(bl.X, bl.Y, cfg.Pikachu.ThousandVolt.FollowSpeed, cfg.Pikachu.ThousandVolt.Radius)
+			chase(bl.X, bl.Y, cfg.Pichu.ThousandVolt.FollowSpeed, cfg.Pichu.ThousandVolt.Radius)
 		case ballTornado:
 			if !bl.Caught {
 				chase(bl.X, bl.Y, cfg.Rowlet.Tornado.Speed, cfg.Rowlet.Tornado.Radius)
@@ -833,7 +833,7 @@ func (c Config) ballSpeed(kind int) float64 {
 	case ballShadow:
 		return c.Gengar.ShadowBall.Speed
 	}
-	return c.Pikachu.ElectroBall.Speed
+	return c.Pichu.ElectroBall.Speed
 }
 
 // lead is the unit direction from the bot to where the opponent will be in t seconds if it keeps going as it was.
@@ -853,10 +853,10 @@ func (c *bctx) rootedFor() float64 {
 	if f.Kind == snorlax || f.Kind == gyarados {
 		t = math.Max(t, f.BeamT+f.SweepT+f.RechargeT)
 	}
-	if f.Kind == pikachu { // charging a ball or casting Thunder roots it too
+	if f.Kind == pichu { // charging a ball or casting Thunder roots it too
 		t = math.Max(t, f.BallT)
 		if f.ThunderLeft > 0 {
-			t = math.Max(t, f.ThunderIn+float64(f.ThunderLeft-1)*c.g.cfg.Pikachu.Thunder.Interval)
+			t = math.Max(t, f.ThunderIn+float64(f.ThunderLeft-1)*c.g.cfg.Pichu.Thunder.Interval)
 		}
 	}
 	if f.Held {
@@ -906,18 +906,18 @@ func (c *bctx) move(vx, vy float64) Input {
 
 func (c *bctx) stay() Input { return Input{AimX: c.ux, AimY: c.uy} }
 
-// ---- Pikachu ----
+// ---- Pichu ----
 
-// Pikachu keeps out of the opponent's reach and throws Electro Balls. A Volt Tackle is its way out of danger,
+// Pichu keeps out of the opponent's reach and throws Electro Balls. A Volt Tackle is its way out of danger,
 // and the two uses it has left then go at the opponent; a paralyzed (or otherwise rooted) opponent gets Thunder.
-func (b *Bot) pikachu(c *bctx) Input {
+func (b *Bot) pichu(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
-	vt, bc := g.cfg.Pikachu.VoltTackle, g.cfg.Pikachu.ElectroBall
+	vt, bc := g.cfg.Pichu.VoltTackle, g.cfg.Pichu.ElectroBall
 	if p.ThunderLeft > 0 || p.BallT > 0 || p.UltT > 0 || p.FrozenT > 0 || p.Held {
 		return c.stay() // rooted: nothing to decide
 	}
 	th := c.th
-	if p.Charge >= g.cfg.Pikachu.Ultimate.Max && g.cfg.Pikachu.ThousandVolt.Reach.hits(f) { // the ultimate is charged: the bolts find the opponent wherever it goes
+	if p.Charge >= g.cfg.Pichu.Ultimate.Max && g.cfg.Pichu.ThousandVolt.Reach.hits(f) { // the ultimate is charged: the bolts find the opponent wherever it goes
 		in := c.stay()
 		in.Ult = true
 		return in
@@ -937,7 +937,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 
 	// An opponent that cannot walk away is the time for Thunder, unless something is coming at the bot: the cast
 	// roots it for seconds.
-	if p.VoltLeft == 0 && c.rootedFor() >= 0.6 && th.kind == thNone && !volley && p.ThunderCD == 0 && g.cfg.Pikachu.Thunder.Reach.hits(f) { // never interrupt a running chain for Thunder: finish all three dashes first
+	if p.VoltLeft == 0 && c.rootedFor() >= 0.6 && th.kind == thNone && !volley && p.ThunderCD == 0 && g.cfg.Pichu.Thunder.Reach.hits(f) { // never interrupt a running chain for Thunder: finish all three dashes first
 		in := c.stay()
 		in.Thunder = true
 		return in
@@ -971,7 +971,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 	if b.voltT > 0 {
 		b.voltT -= botEvery * dtBot
 		if p.DashT == 0 && p.VoltTailT == 0 && th.kind == thNone && !volley {
-			if c.rootedFor() >= 0.6 && p.ThunderCD == 0 && g.cfg.Pikachu.Thunder.Reach.hits(f) {
+			if c.rootedFor() >= 0.6 && p.ThunderCD == 0 && g.cfg.Pichu.Thunder.Reach.hits(f) {
 				b.voltT = 0
 				in := c.stay()
 				in.Thunder = true
@@ -994,7 +994,7 @@ func (b *Bot) pikachu(c *bctx) Input {
 	}
 
 	// Stand where the opponent cannot reach and circle: outside its longest attack, if it has a long one. The
-	// ball roots Pikachu while it charges, so it is only thrown from out there (or at someone who cannot move).
+	// ball roots Pichu while it charges, so it is only thrown from out there (or at someone who cannot move).
 	lo := 260.0
 	if f.Kind == snorlax {
 		lo = g.cfg.Snorlax.IcePunch.Distance + g.cfg.Snorlax.IcePunch.Radius + c.fr + 30

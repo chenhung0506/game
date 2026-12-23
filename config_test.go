@@ -26,13 +26,13 @@ func TestMissingFileUsesDefaults(t *testing.T) {
 }
 
 func TestPartialFileOverridesOnlyWhatItSets(t *testing.T) {
-	p := writeConfig(t, `{"pikachu":{"volt_tackle":{"distance":300}},"snorlax":{"jump":{"height":100}}}`)
+	p := writeConfig(t, `{"pichu":{"volt_tackle":{"distance":300}},"snorlax":{"jump":{"height":100}}}`)
 	cfg, err := LoadConfig(p)
 	if err != nil {
 		t.Fatal(err)
 	}
 	want := DefaultConfig()
-	want.Pikachu.VoltTackle.Distance, want.Snorlax.Jump.Height = 300, 100
+	want.Pichu.VoltTackle.Distance, want.Snorlax.Jump.Height = 300, 100
 	if !reflect.DeepEqual(cfg, want) {
 		t.Fatalf("cfg = %+v, want %+v", cfg, want)
 	}
@@ -40,12 +40,12 @@ func TestPartialFileOverridesOnlyWhatItSets(t *testing.T) {
 
 func TestInvalidConfigIsRejected(t *testing.T) {
 	for name, body := range map[string]string{
-		"misspelt key":                                 `{"pikachu":{"volt_tackle":{"distence":300}}}`,
-		"zero distance":                                `{"pikachu":{"volt_tackle":{"distance":0}}}`,
-		"negative duration":                            `{"pikachu":{"volt_tackle":{"duration":-0.1}}}`,
+		"misspelt key":                                 `{"pichu":{"volt_tackle":{"distence":300}}}`,
+		"zero distance":                                `{"pichu":{"volt_tackle":{"distance":0}}}`,
+		"negative duration":                            `{"pichu":{"volt_tackle":{"duration":-0.1}}}`,
 		"zero height":                                  `{"snorlax":{"jump":{"height":0}}}`,
 		"zero jump time":                               `{"snorlax":{"jump":{"duration":0}}}`,
-		"negative cooldown":                            `{"pikachu":{"volt_tackle":{"cooldown":-1}}}`,
+		"negative cooldown":                            `{"pichu":{"volt_tackle":{"cooldown":-1}}}`,
 		"zero charge time":                             `{"snorlax":{"hyper_beam":{"charge_duration":0}}}`,
 		"negative recharge":                            `{"snorlax":{"hyper_beam":{"recharge_duration":-1}}}`,
 		"zero beam damage":                             `{"snorlax":{"hyper_beam":{"damage":0}}}`,
@@ -56,34 +56,34 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		"negative angle":                               `{"snorlax":{"hyper_beam":{"sweep_angle":-1}}}`,
 		"angle over 180":                               `{"snorlax":{"hyper_beam":{"sweep_angle":181}}}`,
 		"angle as text":                                `{"snorlax":{"hyper_beam":{"sweep_angle":"30"}}}`,
-		"zero thunder delay":                           `{"pikachu":{"thunder":{"delay":0}}}`,
-		"zero thunder radius":                          `{"pikachu":{"thunder":{"radius":0}}}`,
-		"zero thunder damage":                          `{"pikachu":{"thunder":{"damage":0}}}`,
-		"zero thunder strikes":                         `{"pikachu":{"thunder":{"strikes":0}}}`,
-		"fractional strikes":                           `{"pikachu":{"thunder":{"strikes":2.5}}}`,
-		"negative interval":                            `{"pikachu":{"thunder":{"interval":-0.1}}}`,
-		"negative follow speed":                        `{"pikachu":{"thunder":{"follow_speed":-1}}}`,
-		"negative thunder cooldown":                    `{"pikachu":{"thunder":{"cooldown":-1}}}`,
-		"zero ball charge":                             `{"pikachu":{"electro_ball":{"charge_time":0}}}`,
-		"zero ball speed":                              `{"pikachu":{"electro_ball":{"speed":0}}}`,
-		"zero ball radius":                             `{"pikachu":{"electro_ball":{"radius":0}}}`,
-		"zero ball hp":                                 `{"pikachu":{"electro_ball":{"hp":0}}}`,
-		"zero blast radius":                            `{"pikachu":{"electro_ball":{"explosion_radius":0}}}`,
-		"zero blast damage":                            `{"pikachu":{"electro_ball":{"explosion_damage":0}}}`,
-		"negative ball knockback":                      `{"pikachu":{"electro_ball":{"knockback":-1}}}`,
-		"negative ball cooldown":                       `{"pikachu":{"electro_ball":{"cooldown":-1}}}`,
-		"misspelt ball key":                            `{"pikachu":{"electro_ball":{"explosion_radious":5}}}`,
+		"zero thunder delay":                           `{"pichu":{"thunder":{"delay":0}}}`,
+		"zero thunder radius":                          `{"pichu":{"thunder":{"radius":0}}}`,
+		"zero thunder damage":                          `{"pichu":{"thunder":{"damage":0}}}`,
+		"zero thunder strikes":                         `{"pichu":{"thunder":{"strikes":0}}}`,
+		"fractional strikes":                           `{"pichu":{"thunder":{"strikes":2.5}}}`,
+		"negative interval":                            `{"pichu":{"thunder":{"interval":-0.1}}}`,
+		"negative follow speed":                        `{"pichu":{"thunder":{"follow_speed":-1}}}`,
+		"negative thunder cooldown":                    `{"pichu":{"thunder":{"cooldown":-1}}}`,
+		"zero ball charge":                             `{"pichu":{"electro_ball":{"charge_time":0}}}`,
+		"zero ball speed":                              `{"pichu":{"electro_ball":{"speed":0}}}`,
+		"zero ball radius":                             `{"pichu":{"electro_ball":{"radius":0}}}`,
+		"zero ball hp":                                 `{"pichu":{"electro_ball":{"hp":0}}}`,
+		"zero blast radius":                            `{"pichu":{"electro_ball":{"explosion_radius":0}}}`,
+		"zero blast damage":                            `{"pichu":{"electro_ball":{"explosion_damage":0}}}`,
+		"negative ball knockback":                      `{"pichu":{"electro_ball":{"knockback":-1}}}`,
+		"negative ball cooldown":                       `{"pichu":{"electro_ball":{"cooldown":-1}}}`,
+		"misspelt ball key":                            `{"pichu":{"electro_ball":{"explosion_radious":5}}}`,
 		"negative beam mass":                           `{"snorlax":{"hyper_beam":{"mass":-1}}}`,
-		"negative ball mass":                           `{"pikachu":{"electro_ball":{"mass":-1}}}`,
-		"zero volt radius":                             `{"pikachu":{"volt_tackle":{"radius":0}}}`,
-		"zero volt uses":                               `{"pikachu":{"volt_tackle":{"max_uses":0}}}`,
-		"zero volt window":                             `{"pikachu":{"volt_tackle":{"use_window":0}}}`,
+		"negative ball mass":                           `{"pichu":{"electro_ball":{"mass":-1}}}`,
+		"zero volt radius":                             `{"pichu":{"volt_tackle":{"radius":0}}}`,
+		"zero volt uses":                               `{"pichu":{"volt_tackle":{"max_uses":0}}}`,
+		"zero volt window":                             `{"pichu":{"volt_tackle":{"use_window":0}}}`,
 		"negative paralysis":                           `{"paralyze":{"recovery_time":-1}}`,
-		"negative volt damage":                         `{"pikachu":{"volt_tackle":{"damage":-1}}}`,
-		"negative volt mass":                           `{"pikachu":{"volt_tackle":{"mass":-1}}}`,
+		"negative volt damage":                         `{"pichu":{"volt_tackle":{"damage":-1}}}`,
+		"negative volt mass":                           `{"pichu":{"volt_tackle":{"mass":-1}}}`,
 		"negative toss mass":                           `{"charizard":{"seismic_toss":{"mass":-1}}}`,
-		"volt band upside down":                        `{"pikachu":{"volt_tackle":{"min_height":50,"max_height":10}}}`,
-		"old dash key":                                 `{"pikachu":{"dash":{"distance":100}}}`,
+		"volt band upside down":                        `{"pichu":{"volt_tackle":{"min_height":50,"max_height":10}}}`,
+		"old dash key":                                 `{"pichu":{"dash":{"distance":100}}}`,
 		"zero punch charge":                            `{"snorlax":{"ice_punch":{"charge_duration":0}}}`,
 		"zero punch speed":                             `{"snorlax":{"ice_punch":{"speed":0}}}`,
 		"zero punch distance":                          `{"snorlax":{"ice_punch":{"distance":0}}}`,
@@ -99,26 +99,26 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		"negative beam cooldown":                       `{"snorlax":{"hyper_beam":{"cooldown":-1}}}`,
 		"zero slam radius":                             `{"snorlax":{"jump":{"slam_radius":0}}}`,
 		"retired quake_radius key":                     `{"snorlax":{"quake_radius":100}}`,
-		"old flat dash key":                            `{"pikachu":{"dash_distance":100}}`,
+		"old flat dash key":                            `{"pichu":{"dash_distance":100}}`,
 		"old flat jump key":                            `{"snorlax":{"jump_height":100}}`,
 		"zero mobile court width":                      `{"court":{"mobile":{"width":0}}}`,
 		"zero web court width":                         `{"court":{"web":{"width":0}}}`,
 		"mobile court too short":                       `{"court":{"mobile":{"length":399}}}`,
 		"web court too short":                          `{"court":{"web":{"length":399}}}`,
 		"old flat court key":                           `{"court":{"width":600}}`,
-		"zero pikachu radius":                          `{"pikachu":{"radius":0}}`,
+		"zero pichu radius":                            `{"pichu":{"radius":0}}`,
 		"negative snorlax radius":                      `{"snorlax":{"radius":-1}}`,
-		"zero pikachu hp":                              `{"pikachu":{"hp_percent":0}}`,
+		"zero pichu hp":                                `{"pichu":{"hp_percent":0}}`,
 		"zero snorlax hp":                              `{"snorlax":{"hp_percent":0}}`,
-		"zero pikachu speed":                           `{"pikachu":{"walk_speed":0}}`,
+		"zero pichu speed":                             `{"pichu":{"walk_speed":0}}`,
 		"negative snorlax speed":                       `{"snorlax":{"walk_speed":-5}}`,
-		"retired max_hp key":                           `{"pikachu":{"max_hp":100}}`,
+		"retired max_hp key":                           `{"pichu":{"max_hp":100}}`,
 		"negative air speed rising":                    `{"snorlax":{"jump":{"air_speed_first_half":-1}}}`,
 		"negative air speed falling":                   `{"snorlax":{"jump":{"air_speed_second_half":-1}}}`,
 		"retired air_speed key":                        `{"snorlax":{"air_speed":100}}`,
 		"negative jump cooldown":                       `{"snorlax":{"jump":{"cooldown":-1}}}`,
 		"misspelt snorlax key":                         `{"snorlax":{"jump":{"air_spead":10}}}`,
-		"misspelt thunder key":                         `{"pikachu":{"thunder":{"dealy":1}}}`,
+		"misspelt thunder key":                         `{"pichu":{"thunder":{"dealy":1}}}`,
 		"charizard hp_percent 0":                       `{"charizard":{"hp_percent":0}}`,
 		"charizard walk_speed 0":                       `{"charizard":{"walk_speed":0}}`,
 		"charizard radius -1":                          `{"charizard":{"radius":-1}}`,
@@ -147,7 +147,7 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 		"misspelt charizard key":                       `{"charizard":{"fire_breath":{"qantity":5}}}`,
 		"misspelt fly key":                             `{"charizard":{"fly":{"durration":5}}}`,
 		"not json":                                     `dash_distance = 3`,
-		"wrong type":                                   `{"pikachu":{"volt_tackle":{"distance":"far"}}}`,
+		"wrong type":                                   `{"pichu":{"volt_tackle":{"distance":"far"}}}`,
 	} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := LoadConfig(writeConfig(t, body)); err == nil {
@@ -159,9 +159,9 @@ func TestInvalidConfigIsRejected(t *testing.T) {
 
 func TestZeroCooldownAndRechargeAreAllowed(t *testing.T) {
 	for _, body := range []string{
-		`{"pikachu":{"volt_tackle":{"cooldown":0}}}`,
+		`{"pichu":{"volt_tackle":{"cooldown":0}}}`,
 		`{"snorlax":{"hyper_beam":{"recharge_duration":0}}}`,
-		`{"pikachu":{"thunder":{"cooldown":0}}}`,
+		`{"pichu":{"thunder":{"cooldown":0}}}`,
 		`{"charizard":{"fire_breath":{"random_offset_angle":0,"cooldown":0,"damage":0,"mass":0}}}`, // dead-straight, free, harmless fire
 		`{"charizard":{"fly":{"cooldown":0},"seismic_toss":{"cooldown":0,"damage":0}}}`,
 		`{"snorlax":{"jump":{"cooldown":0}}}`,
@@ -169,19 +169,19 @@ func TestZeroCooldownAndRechargeAreAllowed(t *testing.T) {
 		`{"snorlax":{"jump":{"air_speed_second_half":0}}}`, // no steering while falling
 		`{"snorlax":{"hyper_beam":{"cooldown":0}}}`,
 		`{"snorlax":{"hyper_beam":{"mass":0}}}`, // weightless: never pushes a ball
-		`{"pikachu":{"electro_ball":{"mass":0}}}`,
-		`{"pikachu":{"electro_ball":{"knockback":0}}}`, // a blast that does not push
-		`{"pikachu":{"electro_ball":{"cooldown":0}}}`,
+		`{"pichu":{"electro_ball":{"mass":0}}}`,
+		`{"pichu":{"electro_ball":{"knockback":0}}}`, // a blast that does not push
+		`{"pichu":{"electro_ball":{"cooldown":0}}}`,
 		`{"snorlax":{"ice_punch":{"recharge_duration":0}}}`, // no recovery
 		`{"snorlax":{"ice_punch":{"cooldown":0}}}`,
 		`{"snorlax":{"ice_punch":{"damage":0}}}`, // a pure freeze
 		`{"snorlax":{"ice_punch":{"mass":0}}}`,
-		`{"paralyze":{"recovery_time":0},"pikachu":{"volt_tackle":{"damage":0,"mass":0}}}`, // a harmless, weightless tackle
+		`{"paralyze":{"recovery_time":0},"pichu":{"volt_tackle":{"damage":0,"mass":0}}}`, // a harmless, weightless tackle
 		`{"charizard":{"seismic_toss":{"mass":0}}}`,
 		`{"snorlax":{"hyper_beam":{"knockback":0}}}`,     // no push
 		`{"snorlax":{"hyper_beam":{"hit_interval":0}}}`,  // one hit per sweep
-		`{"pikachu":{"thunder":{"interval":0}}}`,         // all bolts at once
-		`{"pikachu":{"thunder":{"follow_speed":0}}}`,     // a shadow that stays put
+		`{"pichu":{"thunder":{"interval":0}}}`,           // all bolts at once
+		`{"pichu":{"thunder":{"follow_speed":0}}}`,       // a shadow that stays put
 		`{"snorlax":{"hyper_beam":{"sweep_angle":0}}}`,   // a fixed beam
 		`{"snorlax":{"hyper_beam":{"sweep_angle":180}}}`, // a full circle
 	} {
@@ -235,13 +235,13 @@ func TestTheConfigRefusesACameraWindowBiggerThanTheCourtOrAZoomBackwards(t *test
 	}
 }
 
-// The ball of lightning round Pikachu in a Volt Tackle is drawn by the page at `scale` times the tackle's radius.
+// The ball of lightning round Pichu in a Volt Tackle is drawn by the page at `scale` times the tackle's radius.
 func TestTheVoltTackleScaleReachesThePageAndMustBePositive(t *testing.T) {
 	cfg := DefaultConfig()
-	if cfg.Pikachu.VoltTackle.Scale != 1 {
-		t.Fatalf("default scale = %v, want 1", cfg.Pikachu.VoltTackle.Scale)
+	if cfg.Pichu.VoltTackle.Scale != 1 {
+		t.Fatalf("default scale = %v, want 1", cfg.Pichu.VoltTackle.Scale)
 	}
-	cfg.Pikachu.VoltTackle.Scale = 2.5
+	cfg.Pichu.VoltTackle.Scale = 2.5
 	srv := httptest.NewServer(newMux(cfg))
 	defer srv.Close()
 	hi := next(t, dialIn(t, srv, "mobile"), "hi")
@@ -250,7 +250,7 @@ func TestTheVoltTackleScaleReachesThePageAndMustBePositive(t *testing.T) {
 	}
 	for _, bad := range []float64{0, -1} {
 		cfg := DefaultConfig()
-		cfg.Pikachu.VoltTackle.Scale = bad
+		cfg.Pichu.VoltTackle.Scale = bad
 		if cfg.validate() == nil {
 			t.Errorf("a scale of %v was accepted", bad)
 		}
@@ -260,10 +260,10 @@ func TestTheVoltTackleScaleReachesThePageAndMustBePositive(t *testing.T) {
 // The Electro Ball and its blast are drawn by the page at `scale` times their radius; the reach is not touched.
 func TestTheElectroBallScaleReachesThePageAndMustBePositive(t *testing.T) {
 	cfg := DefaultConfig()
-	if cfg.Pikachu.ElectroBall.Scale != 1 {
-		t.Fatalf("default scale = %v, want 1", cfg.Pikachu.ElectroBall.Scale)
+	if cfg.Pichu.ElectroBall.Scale != 1 {
+		t.Fatalf("default scale = %v, want 1", cfg.Pichu.ElectroBall.Scale)
 	}
-	cfg.Pikachu.ElectroBall.Scale = 2.5
+	cfg.Pichu.ElectroBall.Scale = 2.5
 	srv := httptest.NewServer(newMux(cfg))
 	defer srv.Close()
 	hi := next(t, dialIn(t, srv, "mobile"), "hi")
@@ -272,7 +272,7 @@ func TestTheElectroBallScaleReachesThePageAndMustBePositive(t *testing.T) {
 	}
 	for _, bad := range []float64{0, -1} {
 		cfg := DefaultConfig()
-		cfg.Pikachu.ElectroBall.Scale = bad
+		cfg.Pichu.ElectroBall.Scale = bad
 		if cfg.validate() == nil {
 			t.Errorf("a scale of %v was accepted", bad)
 		}
@@ -350,15 +350,15 @@ func TestAirScaleIsCheckedAndSentToThePage(t *testing.T) {
 // Every character's full HP is the shared `hp` times its `hp_percent`.
 func TestHPIsSharedHPTimesPercent(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.json")
-	if err := os.WriteFile(path, []byte(`{"hp":200,"pikachu":{"hp_percent":0.7},"snorlax":{"hp_percent":1.3},"charizard":{"hp_percent":1,"gigantamax":{"hp_percent":1.5}}}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"hp":200,"pichu":{"hp_percent":0.7},"snorlax":{"hp_percent":1.3},"charizard":{"hp_percent":1,"gigantamax":{"hp_percent":1.5}}}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	c, err := LoadConfig(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if c.Pikachu.MaxHP != 140 || c.Snorlax.MaxHP != 260 {
-		t.Fatalf("pikachu %d snorlax %d, want 140 and 260", c.Pikachu.MaxHP, c.Snorlax.MaxHP)
+	if c.Pichu.MaxHP != 140 || c.Snorlax.MaxHP != 260 {
+		t.Fatalf("pichu %d snorlax %d, want 140 and 260", c.Pichu.MaxHP, c.Snorlax.MaxHP)
 	}
 	if c.Charizard.Gigantamax.MaxHP != 300 {
 		t.Fatalf("gigantamax charizard hp %d, want 300", c.Charizard.Gigantamax.MaxHP)
@@ -370,19 +370,19 @@ func TestHPIsSharedHPTimesPercent(t *testing.T) {
 
 func TestSelectSlotDecidesWhereACharacterSitsOnTheChoiceScreen(t *testing.T) {
 	def := DefaultConfig()
-	if got, want := def.selectSlotList(), []int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14}; !reflect.DeepEqual(got, want) {
+	if got, want := def.selectSlotList(), []int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14, 15}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("default places = %v, want the order the screen has always had: %v", got, want)
 	}
 	if _, err := LoadConfig("config.json"); err != nil { // the shipped file gives every character its own place
 		t.Fatal(err)
 	}
-	// Pikachu (1) and Eevee (14) trade places: an ordinary edit
-	cfg, err := LoadConfig(writeConfig(t, `{"pikachu": {"select_slot": 14}, "eevee": {"select_slot": 1}}`))
+	// Pichu (1) and Eevee (14) trade places: an ordinary edit
+	cfg, err := LoadConfig(writeConfig(t, `{"pichu": {"select_slot": 14}, "eevee": {"select_slot": 1}}`))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if got := cfg.selectSlotList(); got[0] != 14 || got[13] != 1 {
-		t.Fatalf("places = %v, want Pikachu 14 and Eevee 1", got)
+		t.Fatalf("places = %v, want Pichu 14 and Eevee 1", got)
 	}
 	// two characters on one place, or a place off the screen, is refused
 	for _, body := range []string{`{"eevee": {"select_slot": 1}}`, `{"eevee": {"select_slot": 15}}`, `{"eevee": {"select_slot": 0}}`} {

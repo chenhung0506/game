@@ -5,12 +5,12 @@ import (
 	"testing"
 )
 
-// slGame is Snorlax (slot 0, at 300,250) with a full charge and `hp` HP, with round numbers for Sleep, against a Pikachu (slot 1).
+// slGame is Snorlax (slot 0, at 300,250) with a full charge and `hp` HP, with round numbers for Sleep, against a Pichu (slot 1).
 func slGame(hp int, dur float64, heal int) *Game {
 	cfg := DefaultConfig()
 	cfg.Snorlax.MaxHP = 400 // the default is only 100, which would cap the healing
 	cfg.Snorlax.Sleep = SleepCfg{SleepDuration: dur, HealthHP: heal}
-	g := duel(cfg, snorlax, pikachu)
+	g := duel(cfg, snorlax, pichu)
 	g.P[0].HP = hp
 	g.P[0].Charge = cfg.Snorlax.Ultimate.Max
 	return g
@@ -139,7 +139,7 @@ func TestTheHealingOfTheSleepIsNotDamageAndFillsNoUltimate(t *testing.T) {
 	g.P[1].Charge = 0
 	gpress(g, Input{Ult: true})
 	steps(g, 90)
-	if math.Abs(g.P[1].Charge-g.cfg.Pikachu.Ultimate.GainPerSecond*91*dt) > 1e-6 {
+	if math.Abs(g.P[1].Charge-g.cfg.Pichu.Ultimate.GainPerSecond*91*dt) > 1e-6 {
 		t.Fatalf("the foe's charge is %v: only time should have filled it, not Snorlax getting better", g.P[1].Charge)
 	}
 }

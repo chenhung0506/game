@@ -7,7 +7,7 @@ func carryWith(t *testing.T, by string, victim int) *Game {
 	t.Helper()
 	cfg := DefaultConfig()
 	cfg.RingInterruptLoss = 0.2
-	cfg.Pikachu.ThousandVolt.RingDuration, cfg.Pikachu.ThousandVolt.BallDuration = 1, 1
+	cfg.Pichu.ThousandVolt.RingDuration, cfg.Pichu.ThousandVolt.BallDuration = 1, 1
 	var g *Game
 	switch by {
 	case "wave":
@@ -25,7 +25,7 @@ func carryWith(t *testing.T, by string, victim int) *Game {
 
 func TestAWaveOrATossInTheRingRefundsLikeAnyOtherBreak(t *testing.T) {
 	for _, by := range []string{"wave", "toss"} {
-		g := carryWith(t, by, pikachu)
+		g := carryWith(t, by, pichu)
 		g.P[1].UltT = 1.5 // inside the ring (the ball is the last second)
 		g.UltUsed[1] = true
 		g.Step(dt)
@@ -37,7 +37,7 @@ func TestAWaveOrATossInTheRingRefundsLikeAnyOtherBreak(t *testing.T) {
 
 func TestAWaveOrATossAfterTheRingDoesNotStopTheUltimate(t *testing.T) {
 	for _, by := range []string{"wave", "toss"} {
-		g := carryWith(t, by, pikachu)
+		g := carryWith(t, by, pichu)
 		g.P[1].UltT = 0.5 // in the ball
 		g.UltUsed[1] = true
 		g.Step(dt)
@@ -56,7 +56,7 @@ func TestAWaveOrATossAfterTheRingDoesNotStopTheUltimate(t *testing.T) {
 }
 
 func TestAnotherCatchStillBreaksAnUltimateInTheBall(t *testing.T) {
-	g := duel(DefaultConfig(), pikachu, pikachu)
+	g := duel(DefaultConfig(), pichu, pichu)
 	g.P[0].UltT = 0.5
 	g.P[0].Held = true // not a wave, not a toss
 	g.Step(dt)
@@ -69,8 +69,8 @@ func TestAnotherCatchStillBreaksAnUltimateInTheBall(t *testing.T) {
 func TestALaunchInTheRingRefundsLikeAnyOtherBreak(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.RingInterruptLoss = 0.2
-	cfg.Pikachu.ThousandVolt.RingDuration, cfg.Pikachu.ThousandVolt.BallDuration = 1, 1
-	g := duel(cfg, pikachu, pikachu)
+	cfg.Pichu.ThousandVolt.RingDuration, cfg.Pichu.ThousandVolt.BallDuration = 1, 1
+	g := duel(cfg, pichu, pichu)
 	g.P[1].UltT = 1.5
 	g.UltUsed[1] = true
 	g.launch(&g.P[1], 200, 1)

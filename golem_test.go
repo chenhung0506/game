@@ -289,14 +289,14 @@ func TestAStoneCrumblesWhenItsTimeIsUpAndIsWornDownByProjectiles(t *testing.T) {
 		t.Fatal("the stone outlived stone_duration")
 	}
 	// A projectile that runs into it is spent, and the stone loses that projectile's damage.
-	g = gol(cfg, pikachu)
+	g = gol(cfg, pichu)
 	g.Balls = []Ball{
 		{K: ballStone, Owner: 0, X: 600, Y: 250, HP: 100, Life: 5},
-		{K: ballElectro, Owner: 1, X: 603, Y: 250, DX: -1, HP: cfg.Pikachu.ElectroBall.HP},
+		{K: ballElectro, Owner: 1, X: 603, Y: 250, DX: -1, HP: cfg.Pichu.ElectroBall.HP},
 	}
 	g.Balls[0].X0, g.Balls[0].Y0, g.Balls[1].X0, g.Balls[1].Y0 = 600, 250, 603, 250
 	g.clashBalls()
-	if g.Balls[0].HP != 100-cfg.Pikachu.ElectroBall.ContactDamage {
+	if g.Balls[0].HP != 100-cfg.Pichu.ElectroBall.ContactDamage {
 		t.Fatalf("stone HP %d, want it to lose the ball's damage", g.Balls[0].HP)
 	}
 	if g.Balls[1].HP > 0 {

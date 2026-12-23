@@ -5,14 +5,14 @@ import (
 	"testing"
 )
 
-// diveAtBot sets up a Pikachu (slot 0) and a Rowlet (slot 1) that starts a Brave Bird dive on the next tick. The dive is fixed on the place
-// Pikachu stands when it starts (lock_distance is huge), and slow enough to be walked away from. It returns the game and the HP Pikachu has.
+// diveAtBot sets up a Pichu (slot 0) and a Rowlet (slot 1) that starts a Brave Bird dive on the next tick. The dive is fixed on the place
+// Pichu stands when it starts (lock_distance is huge), and slow enough to be walked away from. It returns the game and the HP Pichu has.
 func diveAtBot(cfg Config) *Game {
 	bb := &cfg.Rowlet.BraveBird
 	bb.RingDuration, bb.ChargeDuration, bb.SkyHeight, bb.DiveSpeed, bb.LockDistance = 0.1, 0.1, 300, 450, 1e6
 	bb.ExplosionRadius, bb.Damage, bb.LaunchHeight, bb.LaunchDuration = 160, 30, 150, 1
 	bb.Tornado.Duration, bb.PullDuration = 0, 0
-	g := duel(cfg, pikachu, rowlet)
+	g := duel(cfg, pichu, rowlet)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 700, 450, 1400, 450
 	g.P[1].Charge = cfg.Rowlet.Ultimate.Max
 	g.P[1].In = Input{Ult: true}
@@ -23,7 +23,7 @@ func TestTheBotWalksOutOfTheSpotABraveBirdIsDivingOn(t *testing.T) {
 	cfg := liveConfig(t)
 	for seed := uint64(1); seed <= 10; seed++ {
 		g := diveAtBot(cfg)
-		b := newBot(pikachu, seed)
+		b := newBot(pichu, seed)
 		hp0 := g.P[0].HP
 		for tt := 0.0; tt < 4; tt += dt {
 			g.P[0].In = b.Decide(g, 0)
@@ -50,10 +50,10 @@ func TestTheBotWalksOutOfTheReachOfBraveBirdsPull(t *testing.T) {
 	cfg := liveConfig(t)
 	const gravity, reach = 60.0, 300.0 // slower than the bot walks, so leaving is possible
 	for seed := uint64(1); seed <= 10; seed++ {
-		g := duel(cfg, pikachu, rowlet)
+		g := duel(cfg, pichu, rowlet)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 450, 1500, 450
 		g.Wells = []pullWell{{Owner: 1, X: 700, Y: 450, T: 4, R: reach, Gravity: gravity, Reach: cfg.Rowlet.BraveBird.Reach, Juggled: true}}
-		b := newBot(pikachu, seed)
+		b := newBot(pichu, seed)
 		for tt := 0.0; tt < 3; tt += dt {
 			g.P[0].In = b.Decide(g, 0)
 			g.Step(dt)
@@ -63,10 +63,10 @@ func TestTheBotWalksOutOfTheReachOfBraveBirdsPull(t *testing.T) {
 		}
 	}
 	// A Shadow Ball's well is not dodged (only Brave Bird's is): the bot is left to the old behaviour.
-	g := duel(cfg, pikachu, gengar)
+	g := duel(cfg, pichu, gengar)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 800, 450, 1500, 450
 	g.Wells = []pullWell{{Owner: 1, X: 700, Y: 450, T: 4, R: reach, Gravity: gravity, Reach: cfg.Gengar.ShadowBall.Reach}}
-	b := newBot(pikachu, 1)
+	b := newBot(pichu, 1)
 	for n := 0; n < botReact+2; n++ { // it sees what was there botReact ticks ago, so give it a past
 		b.Decide(g, 0)
 	}

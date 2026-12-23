@@ -5,15 +5,15 @@ import "math"
 // The ultimate (Z): a third skill that starts every round locked and has to be charged (see Ultimate in config.go). Only the
 // characters whose ultimate is written have one; the others' pads and keys stay as they were.
 //
-// Pikachu's is Thousand Volt: a ring of bolts that fly out, then chase the foe, push it back where they touch it and all
+// Pichu's is Thousand Volt: a ring of bolts that fly out, then chase the foe, push it back where they touch it and all
 // explode when terminal_time is up.
 
 // gatheringBall is whether p is in the second half of a big skill's gathering (the black and white ball swelling: Thousand Volt's
 // `ball_duration`, the Megaton Punch's): from there to the end it cannot be stunned or frozen.
 func (g *Game) gatheringBall(p *Player) bool {
 	switch p.Kind {
-	case pikachu:
-		return p.UltT > 0 && p.UltT <= g.cfg.Pikachu.ThousandVolt.BallDuration
+	case pichu:
+		return p.UltT > 0 && p.UltT <= g.cfg.Pichu.ThousandVolt.BallDuration
 	case ash:
 		return p.MegaT > 0 && p.MegaT <= g.cfg.Ash.MegatonPunch.BallDuration
 	case greninja:
@@ -29,8 +29,8 @@ func (g *Game) gatheringBall(p *Player) bool {
 // inRing is whether p is in the `ring_duration` part of its ultimate's gathering: the part a stun, a freeze or a catch can still break.
 func (g *Game) inRing(p *Player) bool {
 	switch p.Kind {
-	case pikachu:
-		return p.UltT > g.cfg.Pikachu.ThousandVolt.BallDuration
+	case pichu:
+		return p.UltT > g.cfg.Pichu.ThousandVolt.BallDuration
 	case ash:
 		return p.MegaT > g.cfg.Ash.MegatonPunch.BallDuration
 	case greninja:
@@ -99,8 +99,8 @@ const maxVoltBolts = 40
 // ultimateOf is the charge rule of a character's ultimate, and whether that character has one.
 func (c Config) ultimateOf(kind int) (Ultimate, bool) {
 	switch kind {
-	case pikachu:
-		return c.Pikachu.Ultimate, true
+	case pichu:
+		return c.Pichu.Ultimate, true
 	case ash:
 		return c.Ash.Ultimate, true
 	case chikorita:
@@ -187,7 +187,7 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	if ok && (p.Kind == machamp || p.Kind == charizard || p.Kind == gengar || p.Kind == eevee) {
 		return g.stepGigantamax(i, in, u, dt)
 	}
-	if !ok || p.Kind != pikachu { // Ash's is the Megaton Punch, started by stepMachamp
+	if !ok || p.Kind != pichu { // Ash's is the Megaton Punch, started by stepMachamp
 		return nil, false
 	}
 	if p.VoltRootT > 0 {
@@ -195,14 +195,14 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 			p.VoltRootT = 0
 		}
 	}
-	held := p.Kind == pikachu && g.voltRooted(i) // the bolts it let go are still out, and channeling_duration is not over
+	held := p.Kind == pichu && g.voltRooted(i) // the bolts it let go are still out, and channeling_duration is not over
 	if p.UltT == 0 && in.Ult && p.Charge >= u.Max {
 		p.Charge = 0
-		p.UltT = g.cfg.Pikachu.ThousandVolt.RingDuration + g.cfg.Pikachu.ThousandVolt.BallDuration
+		p.UltT = g.cfg.Pichu.ThousandVolt.RingDuration + g.cfg.Pichu.ThousandVolt.BallDuration
 		if p.VoltTailT > 0 {
 			p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
 		}
-		p.DashT, p.VoltTailT = 0, 0 // gathering roots Pikachu at once
+		p.DashT, p.VoltTailT = 0, 0 // gathering roots Pichu at once
 		if p.UltT == 0 {
 			return g.thousandVolt(i), false
 		}
@@ -217,11 +217,11 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	return nil, true
 }
 
-// liftUltimate flips Pikachu up to jump_height while it gathers and keeps it there until its bolts are done, then lets it down. The rise and
-// the fall each take ring_duration. A Pikachu a Charizard holds is moved by the toss instead.
+// liftUltimate flips Pichu up to jump_height while it gathers and keeps it there until its bolts are done, then lets it down. The rise and
+// the fall each take ring_duration. A Pichu a Charizard holds is moved by the toss instead.
 func (g *Game) liftUltimate(i int, dt float64) {
-	p, tv := &g.P[i], g.cfg.Pikachu.ThousandVolt
-	if p.Kind != pikachu || p.Held {
+	p, tv := &g.P[i], g.cfg.Pichu.ThousandVolt
+	if p.Kind != pichu || p.Held {
 		return
 	}
 	want := 0.0
@@ -241,9 +241,9 @@ func (g *Game) liftUltimate(i int, dt float64) {
 	p.Z = math.Min(math.Max(want, p.Z-step), p.Z+step)
 }
 
-// thousandVolt lets the ring of bolts out round Pikachu slot i.
+// thousandVolt lets the ring of bolts out round Pichu slot i.
 func (g *Game) thousandVolt(i int) []Event {
-	p, tv := &g.P[i], g.cfg.Pikachu.ThousandVolt
+	p, tv := &g.P[i], g.cfg.Pichu.ThousandVolt
 	off := g.radius(i) + tv.Radius
 	burst := new([maxSlots]bool) // which foes the explosions have hurt: all the bolts of a cast share it, so each foe is hurt once
 	for n := 0; n < tv.Count && n < maxVoltBolts; n++ {
@@ -259,10 +259,10 @@ func (g *Game) thousandVolt(i int) []Event {
 	return []Event{{T: "ult", X: p.X, Y: p.Y, R: tv.RingRadius, K: p.Kind}}
 }
 
-// voltRooted is whether Pikachu slot i is held in place by its Thousand Volt: its bolts are out (rooted_while_bolts) and, if channeling_duration is set, that many seconds have not passed.
+// voltRooted is whether Pichu slot i is held in place by its Thousand Volt: its bolts are out (rooted_while_bolts) and, if channeling_duration is set, that many seconds have not passed.
 func (g *Game) voltRooted(i int) bool {
-	tv := g.cfg.Pikachu.ThousandVolt
-	return g.P[i].Kind == pikachu && tv.RootedWhileBolts && g.voltBoltsOut(i) && (tv.ChannelingDuration <= 0 || g.P[i].VoltRootT > 0)
+	tv := g.cfg.Pichu.ThousandVolt
+	return g.P[i].Kind == pichu && tv.RootedWhileBolts && g.voltBoltsOut(i) && (tv.ChannelingDuration <= 0 || g.P[i].VoltRootT > 0)
 }
 
 // voltBoltsOut is whether slot i still has a Thousand Volt bolt in the air.
@@ -282,7 +282,7 @@ func (g *Game) stepVoltBolt(b *Ball, dt float64) (bool, []Event) {
 	if b.HP <= 0 {
 		return false, nil
 	}
-	tv := g.cfg.Pikachu.ThousandVolt
+	tv := g.cfg.Pichu.ThousandVolt
 	x0, y0 := b.X, b.Y
 	if b.Left > 1e-9 { // still flying out
 		step := math.Min(tv.SpreadSpeed*dt, b.Left)

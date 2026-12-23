@@ -365,7 +365,7 @@ type SeismicTossCfg struct {
 	Cooldown float64 `json:"cooldown"` // counted from the start of the run
 	Length   float64 `json:"length"`
 	High     float64 `json:"high"`
-	Mass     float64 `json:"mass"` // against another skill running at the same time, see pikachu.volt_tackle.mass
+	Mass     float64 `json:"mass"` // against another skill running at the same time, see pichu.volt_tackle.mass
 	// The slam sets the ground on fire where the opponent landed: a disc of `fire_radius` (plus the body of
 	// whoever stands in it) that burns for `fire_duration` seconds. An opponent standing in it, no higher off
 	// the ground than `fire_max_height`, takes `fire_damage` at once and again every `fire_interval` seconds.
@@ -581,7 +581,7 @@ type Config struct {
 	// HP is the shared base HP; each character's full HP is HP × its `hp_percent` / 100 (rounded), e.g. HP 200 and hp_percent 70 = 140. The Gigantamax forms and the dummy keep their own max_hp.
 	HP int `json:"hp"`
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
-	// ring is done; Pikachu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
+	// ring is done; Pichu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
 	RingInterruptLoss float64 `json:"ring_interrupt_loss"`
 	// Terrain is the lava, pools and rocks laid at random on the court each round, always in mirrored pairs (see terrain.go).
 	Terrain TerrainCfg `json:"terrain"`
@@ -591,13 +591,13 @@ type Config struct {
 		Mobile CourtConfig `json:"mobile"`
 		Web    CourtConfig `json:"web"`
 	} `json:"court"`
-	Pikachu struct {
+	Pichu struct {
 		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
 		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
 		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
 		WalkSpeed  float64 `json:"walk_speed"`
 		Radius     float64 `json:"radius"` // body size: drawn at this size, and it widens what skills can hit
-		// Volt Tackle (the main button): Pikachu, wrapped in lightning, dashes `distance` in `duration` along the
+		// Volt Tackle (the main button): Pichu, wrapped in lightning, dashes `distance` in `duration` along the
 		// direction held. It can be used `max_uses` times in a row; if they are not all spent within `use_window`
 		// seconds of the first, the cooldown starts anyway. Touching the opponent hurts and paralyzes it (no
 		// walking, no movement skills) for `paralyze_duration`, once per dash. `mass` decides clashes with another
@@ -612,19 +612,19 @@ type Config struct {
 			Cooldown  float64 `json:"cooldown"` // starts when the last use is spent or the window runs out
 			Damage    int     `json:"damage"`
 			Mass      float64 `json:"mass"`
-			Scale     float64 `json:"scale"` // how big the ball of lightning Pikachu is wrapped in is drawn, as a multiple of `radius`; looks only
-			// After each dash ends Pikachu steps toward the nearest foe and slaps it with its (steel) tail:
+			Scale     float64 `json:"scale"` // how big the ball of lightning Pichu is wrapped in is drawn, as a multiple of `radius`; looks only
+			// After each dash ends Pichu steps toward the nearest foe and slaps it with its (steel) tail:
 			// it moves `tail_step_distance` over `tail_duration` seconds (so one whole attack lasts
 			// `duration` + `tail_duration`), and a foe the tail reaches (within `radius` + its body, in the
 			// same height band) takes `tail_damage` once. `tail_duration` 0 turns the tail slap off.
 			Knockback        float64 `json:"knockback"`          // how far the dash shoves a foe it hits, the way the dash goes; 0 = no knockback
 			HitScale         float64 `json:"hit_scale"`          // size of the burst on the foe the dash hits (drawing only); 0 = none
-			TailStepDistance float64 `json:"tail_step_distance"` // how far the step toward the foe carries Pikachu
+			TailStepDistance float64 `json:"tail_step_distance"` // how far the step toward the foe carries Pichu
 			TailDamage       int     `json:"tail_damage"`        // damage of the tail slap, once per dash
 			TailDuration     float64 `json:"tail_duration"`      // seconds the step-and-slap takes after the dash; the whole attack is duration + tail_duration
 			TailLength       float64 `json:"tail_length"`        // how much longer the steel tail is drawn during the slap (1 = normal length, not thicker)
-			TailJumpHeight   float64 `json:"tail_jump_height"`   // how high Pikachu hops while stepping in for the slap (a parabola peaking at this height, landing as the tail comes down; 0 = it stays on the ground)
-			TailKnockback    float64 `json:"tail_knockback"`     // how far the tail slap knocks a foe it hits, away from Pikachu along the slap; 0 = no knockback
+			TailJumpHeight   float64 `json:"tail_jump_height"`   // how high Pichu hops while stepping in for the slap (a parabola peaking at this height, landing as the tail comes down; 0 = it stays on the ground)
+			TailKnockback    float64 `json:"tail_knockback"`     // how far the tail slap knocks a foe it hits, away from Pichu along the slap; 0 = no knockback
 			TailSlashRange   float64 `json:"tail_slash_range"`   // how far the silver crescent slash swung out on landing reaches from the strike point (foes within it take tail_damage); 0 = the slash reaches nothing
 		} `json:"volt_tackle"`
 		// Thunder: every bolt also takes `damage` off every projectile (fire balls, stones, pillars...) of the other player inside `radius`.
@@ -638,7 +638,7 @@ type Config struct {
 			FollowSpeed float64 `json:"follow_speed"` // how fast the shadow chases the target; 0 = it stays put
 			Cooldown    float64 `json:"cooldown"`     // before the next cast; counted from the start of this one
 		} `json:"thunder"`
-		// Electro Ball: Pikachu charges, then throws a ball straight at the opponent (the aim follows it). It explodes when it touches
+		// Electro Ball: Pichu charges, then throws a ball straight at the opponent (the aim follows it). It explodes when it touches
 		// the opponent, when it reaches a wall, or when its HP runs out (the opponent's skills hit it).
 		ElectroBall struct {
 			Reach                   // the body and the blast hit anyone within these heights; above or below, the ball flies past
@@ -654,12 +654,12 @@ type Config struct {
 			Mass            float64 `json:"mass"`      // see hyper_beam.mass: a heavier beam pushes the ball back by the difference
 			Scale           float64 `json:"scale"`     // how big the ball and its blast are drawn, times radius and explosion_radius; looks only, the reach is unchanged
 		} `json:"electro_ball"`
-		// Thousand Volt (Z, the ultimate; the button is lit once `ultimate` is full, and the cast empties the charge): Pikachu first
+		// Thousand Volt (Z, the ultimate; the button is lit once `ultimate` is full, and the cast empties the charge): Pichu first
 		// gathers, rooted, for `ring_duration` + `ball_duration` seconds (like the Megaton Punch: rings closing in on the hand, then a
 		// black and white ball swelling; being frozen, stunned or held breaks it, and the charge is gone). Only the look is set by
 		// `bolt_start`/`bolt_count`/`bolt_interval`/`bolt_offsets` (the bolts from the sky onto the hand, as the Megaton Punch's) and
 		// `ring_scale`/`ball_scale`. Then `count` bolts of lightning
-		// leave Pikachu all round it, fly out `ring_radius` at `spread_speed`, then each heads for the nearest foe at `follow_speed`
+		// leave Pichu all round it, fly out `ring_radius` at `spread_speed`, then each heads for the nearest foe at `follow_speed`
 		// wherever it goes. A bolt is a projectile (`radius` big, `hp` and `mass`: the foe's skills and projectiles wear it down; at 0 it
 		// is gone). Touching a foe it hurts it for `contact_damage` and pushes it `knockback` straight away from the bolt, and again
 		// every `rehit_interval` seconds it still overlaps (0: once). `terminal_time` seconds after the cast every bolt left blows up (sooner for a bolt that has touched a foe `hits_to_explode` times: it blows up at that touch):
@@ -694,16 +694,16 @@ type Config struct {
 			Knockback          float64   `json:"knockback"`
 			TerminalTime       float64   `json:"terminal_time"`
 			TipBallScale       float64   `json:"tip_ball_scale"`      // how big the ball of electricity a bolt is drawn as is, as a multiple of `radius` (looks only; 0: no ball drawn)
-			LinkWidth          float64   `json:"link_width"`          // how thick the line of lightning joining a bolt to its Pikachu is drawn (looks only)
-			JumpHeight         float64   `json:"jump_height"`         // how high Pikachu flips up while it gathers and stays until its bolts are done (it rises and comes down over ring_duration)
-			RootedWhileBolts   bool      `json:"rooted_while_bolts"`  // Pikachu cannot walk or dash from the cast until none of its bolts is left (gone or exploded)
+			LinkWidth          float64   `json:"link_width"`          // how thick the line of lightning joining a bolt to its Pichu is drawn (looks only)
+			JumpHeight         float64   `json:"jump_height"`         // how high Pichu flips up while it gathers and stays until its bolts are done (it rises and comes down over ring_duration)
+			RootedWhileBolts   bool      `json:"rooted_while_bolts"`  // Pichu cannot walk or dash from the cast until none of its bolts is left (gone or exploded)
 			ChannelingDuration float64   `json:"channeling_duration"` // with rooted_while_bolts: at most this many seconds after the bolts go out it stays rooted (the channel bar counts it down); 0 = until the last bolt is gone (the bar then counts terminal_time)
 			HitsToExplode      int       `json:"hits_to_explode"`     // a bolt blows up at once on its Nth touch of a foe (0: never early)
 			ExplosionDamage    int       `json:"explosion_damage"`
 			ExplosionRadius    float64   `json:"explosion_radius"`
 		} `json:"thousand_volt"`
 		Ultimate Ultimate `json:"ultimate"` // how fast the charge for Thousand Volt fills
-	} `json:"pikachu"`
+	} `json:"pichu"`
 	Snorlax struct {
 		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
 		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
@@ -1198,6 +1198,14 @@ type Config struct {
 	Greninja greninjaCfg `json:"greninja"`
 	// Golem: a rock that rolls (see golemCfg).
 	Golem golemCfg `json:"golem"`
+	// Pikachu: the new one (the old one is now `pichu`); it walks about and has no skills yet.
+	Pikachu struct {
+		MaxHP      int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"`
+		SelectSlot int     `json:"select_slot"`
+	} `json:"pikachu"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
 		MaxHP      int           `json:"-"`           // derived: top-level `hp` × `hp_percent`
@@ -1331,52 +1339,52 @@ func DefaultConfig() Config {
 	c.Terrain = defaultTerrain()
 	c.Court.Mobile = CourtConfig{MinWidth: arenaH, MinLength: arenaW, MaxWidth: arenaH, MaxLength: arenaW, ZoomInDistance: 500, ZoomOutDistance: 800, ZoomSpeed: 0.5} // no zoom: the window is the whole court
 	c.Court.Web = c.Court.Mobile
-	c.Pikachu.MaxHP = maxHP
-	c.Pikachu.WalkSpeed = speed
-	c.Pikachu.Radius = pikachuRadius
-	c.Pikachu.VoltTackle.Reach = groundReach
-	c.Pikachu.VoltTackle.Radius = pikachuRadius
-	c.Pikachu.VoltTackle.Distance = 220
-	c.Pikachu.VoltTackle.Duration = 0.2
-	c.Pikachu.VoltTackle.MaxUses = 3
-	c.Pikachu.VoltTackle.UseWindow = 2
-	c.Pikachu.VoltTackle.Cooldown = 0.6
-	c.Pikachu.VoltTackle.Damage = 5
-	c.Pikachu.VoltTackle.Mass = 60
-	c.Pikachu.VoltTackle.Knockback = 80
-	c.Pikachu.VoltTackle.HitScale = 1
-	c.Pikachu.VoltTackle.Scale = 1
-	c.Pikachu.VoltTackle.TailStepDistance = 60
-	c.Pikachu.VoltTackle.TailDamage = 5
-	c.Pikachu.VoltTackle.TailDuration = 0.35
-	c.Pikachu.VoltTackle.TailLength = 1.8
-	c.Pikachu.VoltTackle.TailJumpHeight = 60
-	c.Pikachu.VoltTackle.TailKnockback = 80
-	c.Pikachu.VoltTackle.TailSlashRange = 104
-	c.Pikachu.Thunder.Reach = anyHeight
-	c.Pikachu.ElectroBall.Reach = groundReach
+	c.Pichu.MaxHP = maxHP
+	c.Pichu.WalkSpeed = speed
+	c.Pichu.Radius = pichuRadius
+	c.Pichu.VoltTackle.Reach = groundReach
+	c.Pichu.VoltTackle.Radius = pichuRadius
+	c.Pichu.VoltTackle.Distance = 220
+	c.Pichu.VoltTackle.Duration = 0.2
+	c.Pichu.VoltTackle.MaxUses = 3
+	c.Pichu.VoltTackle.UseWindow = 2
+	c.Pichu.VoltTackle.Cooldown = 0.6
+	c.Pichu.VoltTackle.Damage = 5
+	c.Pichu.VoltTackle.Mass = 60
+	c.Pichu.VoltTackle.Knockback = 80
+	c.Pichu.VoltTackle.HitScale = 1
+	c.Pichu.VoltTackle.Scale = 1
+	c.Pichu.VoltTackle.TailStepDistance = 60
+	c.Pichu.VoltTackle.TailDamage = 5
+	c.Pichu.VoltTackle.TailDuration = 0.35
+	c.Pichu.VoltTackle.TailLength = 1.8
+	c.Pichu.VoltTackle.TailJumpHeight = 60
+	c.Pichu.VoltTackle.TailKnockback = 80
+	c.Pichu.VoltTackle.TailSlashRange = 104
+	c.Pichu.Thunder.Reach = anyHeight
+	c.Pichu.ElectroBall.Reach = groundReach
 	c.Snorlax.Jump.Reach = groundReach
 	c.Snorlax.IcePunch.Reach = groundReach
 	c.Snorlax.HyperBeam.Reach = groundReach
 	c.Charizard.FireBreath.Reach = anyHeight
 	c.Charizard.SeismicToss.Reach = groundReach
-	c.Pikachu.Thunder.Delay = 1.0
-	c.Pikachu.Thunder.Radius = 60
-	c.Pikachu.Thunder.Damage = 15
-	c.Pikachu.Thunder.Strikes = 3
-	c.Pikachu.Thunder.Interval = 0.5
-	c.Pikachu.Thunder.FollowSpeed = 120
-	c.Pikachu.Thunder.Cooldown = 4
-	c.Pikachu.ElectroBall.ChargeTime = 0.5
-	c.Pikachu.ElectroBall.Speed = 400
-	c.Pikachu.ElectroBall.Radius = 14
-	c.Pikachu.ElectroBall.HP = 30
-	c.Pikachu.ElectroBall.ExplosionRadius = 90
-	c.Pikachu.ElectroBall.ExplosionDamage = 25
-	c.Pikachu.ElectroBall.Knockback = 120
-	c.Pikachu.ElectroBall.Cooldown = 3
-	c.Pikachu.ElectroBall.Scale = 1
-	tv := &c.Pikachu.ThousandVolt
+	c.Pichu.Thunder.Delay = 1.0
+	c.Pichu.Thunder.Radius = 60
+	c.Pichu.Thunder.Damage = 15
+	c.Pichu.Thunder.Strikes = 3
+	c.Pichu.Thunder.Interval = 0.5
+	c.Pichu.Thunder.FollowSpeed = 120
+	c.Pichu.Thunder.Cooldown = 4
+	c.Pichu.ElectroBall.ChargeTime = 0.5
+	c.Pichu.ElectroBall.Speed = 400
+	c.Pichu.ElectroBall.Radius = 14
+	c.Pichu.ElectroBall.HP = 30
+	c.Pichu.ElectroBall.ExplosionRadius = 90
+	c.Pichu.ElectroBall.ExplosionDamage = 25
+	c.Pichu.ElectroBall.Knockback = 120
+	c.Pichu.ElectroBall.Cooldown = 3
+	c.Pichu.ElectroBall.Scale = 1
+	tv := &c.Pichu.ThousandVolt
 	tv.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	tv.RingDuration, tv.BallDuration, tv.BoltStart, tv.BoltCount, tv.BoltInterval = 0.6, 1.8, 1.2, 6, 0.2
 	tv.LinkWidth, tv.TipBallScale, tv.JumpHeight = 9, 0.6, 80
@@ -1385,7 +1393,7 @@ func DefaultConfig() Config {
 	tv.BoltOffsets, tv.RingScale, tv.BallScale = []float64{60, -60, -120, 120, 60, -60}, 2.2, 2
 	tv.RingRadius, tv.SpreadSpeed, tv.FollowSpeed, tv.ContactDamage, tv.Count, tv.Radius = 220, 400, 260, 4, 10, 16
 	tv.RehitInterval, tv.HP, tv.Mass, tv.Knockback, tv.TerminalTime, tv.ExplosionDamage, tv.ExplosionRadius = 0.5, 10, 20, 40, 5, 20, 110
-	c.Pikachu.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	c.Pichu.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	c.Ash.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	c.Snorlax.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
 	c.Snorlax.Sleep = SleepCfg{RingDuration: 0.6, SleepDuration: 5, Delay: 1, HealthHP: 100}
@@ -1611,6 +1619,7 @@ func DefaultConfig() Config {
 	c.Greninja.MaxHP, c.Greninja.WalkSpeed, c.Greninja.Radius = 120, 170, 20
 	c.defaultGolem()
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
+	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
 		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 2}}
@@ -1960,27 +1969,27 @@ func (c Config) validateSkills() error {
 		{"court.web.max_width", c.Court.Web.MaxWidth, 0},
 		{"court.mobile.zoom_speed", c.Court.Mobile.ZoomSpeed, 0},
 		{"court.web.zoom_speed", c.Court.Web.ZoomSpeed, 0},
-		{"pikachu.radius", c.Pikachu.Radius, 0},
+		{"pichu.radius", c.Pichu.Radius, 0},
 		{"snorlax.radius", c.Snorlax.Radius, 0},
-		{"pikachu.max_hp", float64(c.Pikachu.MaxHP), 0},
-		{"pikachu.walk_speed", c.Pikachu.WalkSpeed, 0},
-		{"pikachu.volt_tackle.radius", c.Pikachu.VoltTackle.Radius, 0},
-		{"pikachu.volt_tackle.distance", c.Pikachu.VoltTackle.Distance, 0},
-		{"pikachu.volt_tackle.duration", c.Pikachu.VoltTackle.Duration, 0},
-		{"pikachu.volt_tackle.max_uses", float64(c.Pikachu.VoltTackle.MaxUses), 0},
-		{"pikachu.volt_tackle.use_window", c.Pikachu.VoltTackle.UseWindow, 0},
-		{"pikachu.volt_tackle.scale", c.Pikachu.VoltTackle.Scale, 0},
-		{"pikachu.thunder.delay", c.Pikachu.Thunder.Delay, 0},
-		{"pikachu.thunder.radius", c.Pikachu.Thunder.Radius, 0},
-		{"pikachu.thunder.damage", float64(c.Pikachu.Thunder.Damage), 0},
-		{"pikachu.thunder.strikes", float64(c.Pikachu.Thunder.Strikes), 0},
-		{"pikachu.electro_ball.charge_time", c.Pikachu.ElectroBall.ChargeTime, 0},
-		{"pikachu.electro_ball.speed", c.Pikachu.ElectroBall.Speed, 0},
-		{"pikachu.electro_ball.radius", c.Pikachu.ElectroBall.Radius, 0},
-		{"pikachu.electro_ball.hp", float64(c.Pikachu.ElectroBall.HP), 0},
-		{"pikachu.electro_ball.explosion_radius", c.Pikachu.ElectroBall.ExplosionRadius, 0},
-		{"pikachu.electro_ball.explosion_damage", float64(c.Pikachu.ElectroBall.ExplosionDamage), 0},
-		{"pikachu.electro_ball.scale", c.Pikachu.ElectroBall.Scale, 0},
+		{"pichu.max_hp", float64(c.Pichu.MaxHP), 0},
+		{"pichu.walk_speed", c.Pichu.WalkSpeed, 0},
+		{"pichu.volt_tackle.radius", c.Pichu.VoltTackle.Radius, 0},
+		{"pichu.volt_tackle.distance", c.Pichu.VoltTackle.Distance, 0},
+		{"pichu.volt_tackle.duration", c.Pichu.VoltTackle.Duration, 0},
+		{"pichu.volt_tackle.max_uses", float64(c.Pichu.VoltTackle.MaxUses), 0},
+		{"pichu.volt_tackle.use_window", c.Pichu.VoltTackle.UseWindow, 0},
+		{"pichu.volt_tackle.scale", c.Pichu.VoltTackle.Scale, 0},
+		{"pichu.thunder.delay", c.Pichu.Thunder.Delay, 0},
+		{"pichu.thunder.radius", c.Pichu.Thunder.Radius, 0},
+		{"pichu.thunder.damage", float64(c.Pichu.Thunder.Damage), 0},
+		{"pichu.thunder.strikes", float64(c.Pichu.Thunder.Strikes), 0},
+		{"pichu.electro_ball.charge_time", c.Pichu.ElectroBall.ChargeTime, 0},
+		{"pichu.electro_ball.speed", c.Pichu.ElectroBall.Speed, 0},
+		{"pichu.electro_ball.radius", c.Pichu.ElectroBall.Radius, 0},
+		{"pichu.electro_ball.hp", float64(c.Pichu.ElectroBall.HP), 0},
+		{"pichu.electro_ball.explosion_radius", c.Pichu.ElectroBall.ExplosionRadius, 0},
+		{"pichu.electro_ball.explosion_damage", float64(c.Pichu.ElectroBall.ExplosionDamage), 0},
+		{"pichu.electro_ball.scale", c.Pichu.ElectroBall.Scale, 0},
 		{"snorlax.max_hp", float64(c.Snorlax.MaxHP), 0},
 		{"snorlax.walk_speed", c.Snorlax.WalkSpeed, 0},
 		{"snorlax.jump.height", c.Snorlax.Jump.Height, 0},
@@ -2061,14 +2070,14 @@ func (c Config) validateSkills() error {
 		{"magikarp.bubble_beam.quantity", float64(c.Magikarp.BubbleBeam.Quantity), 0},
 		{"magikarp.bubble_beam.slow_duration", c.Magikarp.BubbleBeam.SlowDuration, 0},
 		{"magikarp.bubble_beam.explosion_radius", c.Magikarp.BubbleBeam.ExplosionRadius, 0},
-		{"pikachu.thousand_volt.ring_radius", c.Pikachu.ThousandVolt.RingRadius, 0},
-		{"pikachu.thousand_volt.spread_speed", c.Pikachu.ThousandVolt.SpreadSpeed, 0},
-		{"pikachu.thousand_volt.count", float64(c.Pikachu.ThousandVolt.Count), 0},
-		{"pikachu.thousand_volt.radius", c.Pikachu.ThousandVolt.Radius, 0},
-		{"pikachu.thousand_volt.hp", float64(c.Pikachu.ThousandVolt.HP), 0},
-		{"pikachu.thousand_volt.mass", c.Pikachu.ThousandVolt.Mass, 0},
-		{"pikachu.thousand_volt.terminal_time", c.Pikachu.ThousandVolt.TerminalTime, 0},
-		{"pikachu.ultimate.max", c.Pikachu.Ultimate.Max, 0},
+		{"pichu.thousand_volt.ring_radius", c.Pichu.ThousandVolt.RingRadius, 0},
+		{"pichu.thousand_volt.spread_speed", c.Pichu.ThousandVolt.SpreadSpeed, 0},
+		{"pichu.thousand_volt.count", float64(c.Pichu.ThousandVolt.Count), 0},
+		{"pichu.thousand_volt.radius", c.Pichu.ThousandVolt.Radius, 0},
+		{"pichu.thousand_volt.hp", float64(c.Pichu.ThousandVolt.HP), 0},
+		{"pichu.thousand_volt.mass", c.Pichu.ThousandVolt.Mass, 0},
+		{"pichu.thousand_volt.terminal_time", c.Pichu.ThousandVolt.TerminalTime, 0},
+		{"pichu.ultimate.max", c.Pichu.Ultimate.Max, 0},
 		{"ash.ultimate.max", c.Ash.Ultimate.Max, 0},
 		{"chikorita.ultimate.max", c.Chikorita.Ultimate.Max, 0},
 		{"rowlet.ultimate.max", c.Rowlet.Ultimate.Max, 0},
@@ -2128,6 +2137,9 @@ func (c Config) validateSkills() error {
 		{"golem.max_hp", float64(c.Golem.MaxHP), 0},
 		{"golem.walk_speed", c.Golem.WalkSpeed, 0},
 		{"golem.radius", c.Golem.Radius, 0},
+		{"pikachu.max_hp", float64(c.Pikachu.MaxHP), 0},
+		{"pikachu.walk_speed", c.Pikachu.WalkSpeed, 0},
+		{"pikachu.radius", c.Pikachu.Radius, 0},
 		{"eevee.max_hp", float64(c.Eevee.MaxHP), 0},
 		{"eevee.walk_speed", c.Eevee.WalkSpeed, 0},
 		{"eevee.radius", c.Eevee.Radius, 0},
@@ -2273,26 +2285,26 @@ func (c Config) validateSkills() error {
 		name string
 		v    float64
 	}{
-		{"pikachu.volt_tackle.cooldown", c.Pikachu.VoltTackle.Cooldown},
-		{"pikachu.volt_tackle.damage", float64(c.Pikachu.VoltTackle.Damage)},
-		{"pikachu.volt_tackle.hit_scale", c.Pikachu.VoltTackle.HitScale},
-		{"pikachu.volt_tackle.knockback", c.Pikachu.VoltTackle.Knockback},
-		{"pikachu.volt_tackle.tail_step_distance", c.Pikachu.VoltTackle.TailStepDistance},
-		{"pikachu.volt_tackle.tail_damage", float64(c.Pikachu.VoltTackle.TailDamage)},
-		{"pikachu.volt_tackle.tail_duration", c.Pikachu.VoltTackle.TailDuration},
-		{"pikachu.volt_tackle.tail_length", c.Pikachu.VoltTackle.TailLength},
-		{"pikachu.volt_tackle.tail_jump_height", c.Pikachu.VoltTackle.TailJumpHeight},
-		{"pikachu.volt_tackle.tail_knockback", c.Pikachu.VoltTackle.TailKnockback},
-		{"pikachu.volt_tackle.tail_slash_range", c.Pikachu.VoltTackle.TailSlashRange},
-		{"pikachu.volt_tackle.mass", c.Pikachu.VoltTackle.Mass},
+		{"pichu.volt_tackle.cooldown", c.Pichu.VoltTackle.Cooldown},
+		{"pichu.volt_tackle.damage", float64(c.Pichu.VoltTackle.Damage)},
+		{"pichu.volt_tackle.hit_scale", c.Pichu.VoltTackle.HitScale},
+		{"pichu.volt_tackle.knockback", c.Pichu.VoltTackle.Knockback},
+		{"pichu.volt_tackle.tail_step_distance", c.Pichu.VoltTackle.TailStepDistance},
+		{"pichu.volt_tackle.tail_damage", float64(c.Pichu.VoltTackle.TailDamage)},
+		{"pichu.volt_tackle.tail_duration", c.Pichu.VoltTackle.TailDuration},
+		{"pichu.volt_tackle.tail_length", c.Pichu.VoltTackle.TailLength},
+		{"pichu.volt_tackle.tail_jump_height", c.Pichu.VoltTackle.TailJumpHeight},
+		{"pichu.volt_tackle.tail_knockback", c.Pichu.VoltTackle.TailKnockback},
+		{"pichu.volt_tackle.tail_slash_range", c.Pichu.VoltTackle.TailSlashRange},
+		{"pichu.volt_tackle.mass", c.Pichu.VoltTackle.Mass},
 		{"charizard.seismic_toss.mass", c.Charizard.SeismicToss.Mass},
-		{"pikachu.thunder.interval", c.Pikachu.Thunder.Interval},
-		{"pikachu.thunder.cooldown", c.Pikachu.Thunder.Cooldown},
-		{"pikachu.thunder.follow_speed", c.Pikachu.Thunder.FollowSpeed},
-		{"pikachu.electro_ball.contact_damage", float64(c.Pikachu.ElectroBall.ContactDamage)},
-		{"pikachu.electro_ball.knockback", c.Pikachu.ElectroBall.Knockback},
-		{"pikachu.electro_ball.cooldown", c.Pikachu.ElectroBall.Cooldown},
-		{"pikachu.electro_ball.mass", c.Pikachu.ElectroBall.Mass},
+		{"pichu.thunder.interval", c.Pichu.Thunder.Interval},
+		{"pichu.thunder.cooldown", c.Pichu.Thunder.Cooldown},
+		{"pichu.thunder.follow_speed", c.Pichu.Thunder.FollowSpeed},
+		{"pichu.electro_ball.contact_damage", float64(c.Pichu.ElectroBall.ContactDamage)},
+		{"pichu.electro_ball.knockback", c.Pichu.ElectroBall.Knockback},
+		{"pichu.electro_ball.cooldown", c.Pichu.ElectroBall.Cooldown},
+		{"pichu.electro_ball.mass", c.Pichu.ElectroBall.Mass},
 		{"snorlax.hyper_beam.mass", c.Snorlax.HyperBeam.Mass},
 		{"gyarados.hyper_beam.mass", c.Gyarados.HyperBeam.Mass},
 		{"snorlax.jump.cooldown", c.Snorlax.Jump.Cooldown},
@@ -2331,8 +2343,8 @@ func (c Config) validateSkills() error {
 		{"charizard.gigantamax.inferno.ball_damage", float64(c.Charizard.Gigantamax.Inferno.BallDamage)},
 		{"charizard.gigantamax.ring_duration", c.Charizard.Gigantamax.RingDuration},
 		{"machamp.gigantamax.ring_duration", c.Machamp.Gigantamax.RingDuration},
-		{"pikachu.thousand_volt.hunt_hp", float64(c.Pikachu.ThousandVolt.HuntHP)},
-		{"pikachu.thousand_volt.hunt_range", c.Pikachu.ThousandVolt.HuntRange},
+		{"pichu.thousand_volt.hunt_hp", float64(c.Pichu.ThousandVolt.HuntHP)},
+		{"pichu.thousand_volt.hunt_range", c.Pichu.ThousandVolt.HuntRange},
 		{"charizard.gigantamax.inferno.fire_radius", c.Charizard.Gigantamax.Inferno.FireRadius},
 		{"charizard.gigantamax.inferno.fire_duration", c.Charizard.Gigantamax.Inferno.FireDuration},
 		{"charizard.gigantamax.inferno.fire_damage", float64(c.Charizard.Gigantamax.Inferno.FireDamage)},
@@ -2470,27 +2482,27 @@ func (c Config) validateSkills() error {
 		{"gengar.shadow_sneak.silence_duration", c.Gengar.ShadowSneak.SilenceDuration},
 		{"gengar.shadow_sneak.shadow_speed_first_half", c.Gengar.ShadowSneak.ShadowSpeedFirstHalf},
 		{"gengar.shadow_sneak.shadow_speed_second_half", c.Gengar.ShadowSneak.ShadowSpeedSecondHalf},
-		{"pikachu.thousand_volt.ring_duration", c.Pikachu.ThousandVolt.RingDuration},
-		{"pikachu.thousand_volt.channeling_duration", c.Pikachu.ThousandVolt.ChannelingDuration},
+		{"pichu.thousand_volt.ring_duration", c.Pichu.ThousandVolt.RingDuration},
+		{"pichu.thousand_volt.channeling_duration", c.Pichu.ThousandVolt.ChannelingDuration},
 		{"chikorita.giant_vines.channeling_duration", c.Chikorita.GiantVines.ChannelingDuration},
-		{"pikachu.thousand_volt.ball_duration", c.Pikachu.ThousandVolt.BallDuration},
-		{"pikachu.thousand_volt.bolt_start", c.Pikachu.ThousandVolt.BoltStart},
-		{"pikachu.thousand_volt.bolt_interval", c.Pikachu.ThousandVolt.BoltInterval},
-		{"pikachu.thousand_volt.link_width", c.Pikachu.ThousandVolt.LinkWidth},
-		{"pikachu.thousand_volt.jump_height", c.Pikachu.ThousandVolt.JumpHeight},
-		{"pikachu.thousand_volt.tip_ball_scale", c.Pikachu.ThousandVolt.TipBallScale},
-		{"pikachu.thousand_volt.ring_scale", c.Pikachu.ThousandVolt.RingScale},
-		{"pikachu.thousand_volt.ball_scale", c.Pikachu.ThousandVolt.BallScale},
-		{"pikachu.thousand_volt.follow_speed", c.Pikachu.ThousandVolt.FollowSpeed},
-		{"pikachu.thousand_volt.contact_damage", float64(c.Pikachu.ThousandVolt.ContactDamage)},
-		{"pikachu.thousand_volt.rehit_interval", c.Pikachu.ThousandVolt.RehitInterval},
-		{"pikachu.thousand_volt.knockback", c.Pikachu.ThousandVolt.Knockback},
-		{"pikachu.thousand_volt.explosion_damage", float64(c.Pikachu.ThousandVolt.ExplosionDamage)},
-		{"pikachu.thousand_volt.explosion_radius", c.Pikachu.ThousandVolt.ExplosionRadius},
-		{"pikachu.thousand_volt.hits_to_explode", float64(c.Pikachu.ThousandVolt.HitsToExplode)},
-		{"pikachu.ultimate.gain_taken", c.Pikachu.Ultimate.GainTaken},
-		{"pikachu.ultimate.gain_dealt", c.Pikachu.Ultimate.GainDealt},
-		{"pikachu.ultimate.gain_per_second", c.Pikachu.Ultimate.GainPerSecond},
+		{"pichu.thousand_volt.ball_duration", c.Pichu.ThousandVolt.BallDuration},
+		{"pichu.thousand_volt.bolt_start", c.Pichu.ThousandVolt.BoltStart},
+		{"pichu.thousand_volt.bolt_interval", c.Pichu.ThousandVolt.BoltInterval},
+		{"pichu.thousand_volt.link_width", c.Pichu.ThousandVolt.LinkWidth},
+		{"pichu.thousand_volt.jump_height", c.Pichu.ThousandVolt.JumpHeight},
+		{"pichu.thousand_volt.tip_ball_scale", c.Pichu.ThousandVolt.TipBallScale},
+		{"pichu.thousand_volt.ring_scale", c.Pichu.ThousandVolt.RingScale},
+		{"pichu.thousand_volt.ball_scale", c.Pichu.ThousandVolt.BallScale},
+		{"pichu.thousand_volt.follow_speed", c.Pichu.ThousandVolt.FollowSpeed},
+		{"pichu.thousand_volt.contact_damage", float64(c.Pichu.ThousandVolt.ContactDamage)},
+		{"pichu.thousand_volt.rehit_interval", c.Pichu.ThousandVolt.RehitInterval},
+		{"pichu.thousand_volt.knockback", c.Pichu.ThousandVolt.Knockback},
+		{"pichu.thousand_volt.explosion_damage", float64(c.Pichu.ThousandVolt.ExplosionDamage)},
+		{"pichu.thousand_volt.explosion_radius", c.Pichu.ThousandVolt.ExplosionRadius},
+		{"pichu.thousand_volt.hits_to_explode", float64(c.Pichu.ThousandVolt.HitsToExplode)},
+		{"pichu.ultimate.gain_taken", c.Pichu.Ultimate.GainTaken},
+		{"pichu.ultimate.gain_dealt", c.Pichu.Ultimate.GainDealt},
+		{"pichu.ultimate.gain_per_second", c.Pichu.Ultimate.GainPerSecond},
 		{"ash.ultimate.gain_taken", c.Ash.Ultimate.GainTaken},
 		{"ash.ultimate.gain_dealt", c.Ash.Ultimate.GainDealt},
 		{"ash.ultimate.gain_per_second", c.Ash.Ultimate.GainPerSecond},
@@ -2561,7 +2573,7 @@ func (c Config) validateSkills() error {
 		{"chikorita.giant_vines.charge_duration", c.Chikorita.GiantVines.ChargeDuration},
 		{"rowlet.ultimate.gain_taken", c.Rowlet.Ultimate.GainTaken},
 		{"rowlet.ultimate.gain_dealt", c.Rowlet.Ultimate.GainDealt},
-		{"pikachu.ultimate.gain_ultimate_dealt", c.Pikachu.Ultimate.GainUltDealt},
+		{"pichu.ultimate.gain_ultimate_dealt", c.Pichu.Ultimate.GainUltDealt},
 		{"ash.ultimate.gain_ultimate_dealt", c.Ash.Ultimate.GainUltDealt},
 		{"chikorita.ultimate.gain_ultimate_dealt", c.Chikorita.Ultimate.GainUltDealt},
 		{"rowlet.ultimate.gain_ultimate_dealt", c.Rowlet.Ultimate.GainUltDealt},
@@ -2623,25 +2635,25 @@ func (c Config) validateSkills() error {
 			return fmt.Errorf("%s must be >= 0, got %v", f.name, f.v)
 		}
 	}
-	if n := c.Pikachu.ThousandVolt.BoltCount; n < 0 || n > 20 {
-		return fmt.Errorf("pikachu.thousand_volt.bolt_count must be 0..20, got %d", n)
+	if n := c.Pichu.ThousandVolt.BoltCount; n < 0 || n > 20 {
+		return fmt.Errorf("pichu.thousand_volt.bolt_count must be 0..20, got %d", n)
 	}
-	if tv := c.Pikachu.ThousandVolt; tv.SkyDark < 0 || tv.SkyDark > 1 || tv.FlashAlpha < 0 || tv.FlashAlpha > 1 || tv.FlashEvery < 0 {
-		return fmt.Errorf("pikachu.thousand_volt: sky_dark and flash_alpha must be 0..1 and flash_every >= 0, got %v, %v, %d", tv.SkyDark, tv.FlashAlpha, tv.FlashEvery)
+	if tv := c.Pichu.ThousandVolt; tv.SkyDark < 0 || tv.SkyDark > 1 || tv.FlashAlpha < 0 || tv.FlashAlpha > 1 || tv.FlashEvery < 0 {
+		return fmt.Errorf("pichu.thousand_volt: sky_dark and flash_alpha must be 0..1 and flash_every >= 0, got %v, %v, %d", tv.SkyDark, tv.FlashAlpha, tv.FlashEvery)
 	}
-	if len(c.Pikachu.ThousandVolt.BoltColors) == 0 {
-		return errors.New("pikachu.thousand_volt.bolt_colors needs at least one colour")
+	if len(c.Pichu.ThousandVolt.BoltColors) == 0 {
+		return errors.New("pichu.thousand_volt.bolt_colors needs at least one colour")
 	}
-	for _, s := range c.Pikachu.ThousandVolt.BoltColors {
+	for _, s := range c.Pichu.ThousandVolt.BoltColors {
 		if _, err := strconv.ParseUint(strings.TrimPrefix(s, "#"), 16, 32); err != nil || len(s) != 7 || s[0] != '#' {
-			return fmt.Errorf("pikachu.thousand_volt.bolt_colors: %q is not #rrggbb", s)
+			return fmt.Errorf("pichu.thousand_volt.bolt_colors: %q is not #rrggbb", s)
 		}
 	}
 	if n := c.Chikorita.GiantVines.Count; n < 1 || n > maxGiantVines {
 		return fmt.Errorf("chikorita.giant_vines.count must be 1..%d, got %d", maxGiantVines, n)
 	}
-	if n := c.Pikachu.ThousandVolt.Count; n > maxVoltBolts {
-		return fmt.Errorf("pikachu.thousand_volt.count must be at most %d, got %d", maxVoltBolts, n)
+	if n := c.Pichu.ThousandVolt.Count; n > maxVoltBolts {
+		return fmt.Errorf("pichu.thousand_volt.count must be at most %d, got %d", maxVoltBolts, n)
 	}
 	if n := c.Ash.MegatonPunch.BoltCount; n < 0 || n > 20 {
 		return fmt.Errorf("ash.megaton_punch.bolt_count must be 0..20, got %d", n)
@@ -2652,10 +2664,10 @@ func (c Config) validateSkills() error {
 	for name, r := range map[string]Reach{
 		"machamp.high_jump_kick":             c.Machamp.HighJumpKick.Reach,
 		"ash.high_jump_kick":                 c.Ash.HighJumpKick.Reach,
-		"pikachu.volt_tackle":                c.Pikachu.VoltTackle.Reach,
-		"pikachu.thunder":                    c.Pikachu.Thunder.Reach,
-		"pikachu.electro_ball":               c.Pikachu.ElectroBall.Reach,
-		"pikachu.thousand_volt":              c.Pikachu.ThousandVolt.Reach,
+		"pichu.volt_tackle":                  c.Pichu.VoltTackle.Reach,
+		"pichu.thunder":                      c.Pichu.Thunder.Reach,
+		"pichu.electro_ball":                 c.Pichu.ElectroBall.Reach,
+		"pichu.thousand_volt":                c.Pichu.ThousandVolt.Reach,
 		"snorlax.jump":                       c.Snorlax.Jump.Reach,
 		"snorlax.ice_punch":                  c.Snorlax.IcePunch.Reach,
 		"snorlax.hyper_beam":                 c.Snorlax.HyperBeam.Reach,
@@ -2840,12 +2852,14 @@ func (c Config) maxHPOf(kind int) int {
 		return c.Golem.MaxHP
 	case eevee:
 		return c.Eevee.MaxHP
+	case pikachu:
+		return c.Pikachu.MaxHP
 	case gyarados:
 		return c.Gyarados.MaxHP
 	case dummy:
 		return c.Dummy.MaxHP
 	}
-	return c.Pikachu.MaxHP
+	return c.Pichu.MaxHP
 }
 
 func (c Config) walkSpeedOf(kind int) float64 {
@@ -2876,12 +2890,14 @@ func (c Config) walkSpeedOf(kind int) float64 {
 		return c.Golem.WalkSpeed
 	case eevee:
 		return c.Eevee.WalkSpeed
+	case pikachu:
+		return c.Pikachu.WalkSpeed
 	case gyarados:
 		return c.Gyarados.WalkSpeed
 	case dummy:
 		return 0.0
 	}
-	return c.Pikachu.WalkSpeed
+	return c.Pichu.WalkSpeed
 }
 
 func (c Config) radiusOf(kind int) float64 {
@@ -2912,12 +2928,14 @@ func (c Config) radiusOf(kind int) float64 {
 		return c.Golem.Radius
 	case eevee:
 		return c.Eevee.Radius
+	case pikachu:
+		return c.Pikachu.Radius
 	case gyarados:
 		return c.Gyarados.Radius
 	case dummy:
 		return c.Dummy.Radius
 	}
-	return c.Pikachu.Radius
+	return c.Pichu.Radius
 }
 
 // A jump that peaks at h and lands after T seconds is a parabola with
@@ -3076,10 +3094,10 @@ func (c *Config) hpFields() []struct {
 		pct       *float64
 	}
 	return []f{
-		{&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
+		{&c.Pichu.MaxHP, &c.HP, &c.Pichu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
 		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
 		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
-		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, &c.HP, &c.Eevee.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, &c.HP, &c.Eevee.HPPercent}, {&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
@@ -3211,13 +3229,13 @@ type RamCfg struct {
 
 // selectSlots lists every pickable character's `select_slot`, indexed by kind.
 func (c *Config) selectSlots() [kinds]*int {
-	return [kinds]*int{&c.Pikachu.SelectSlot, &c.Snorlax.SelectSlot, &c.Charizard.SelectSlot, &c.Chikorita.SelectSlot, &c.Vulpix.SelectSlot, &c.Rowlet.SelectSlot, &c.Magikarp.SelectSlot,
-		&c.Ash.SelectSlot, &c.Machamp.SelectSlot, &c.Gengar.SelectSlot, &c.Jigglypuff.SelectSlot, &c.Greninja.SelectSlot, &c.Golem.SelectSlot, &c.Eevee.SelectSlot}
+	return [kinds]*int{&c.Pichu.SelectSlot, &c.Snorlax.SelectSlot, &c.Charizard.SelectSlot, &c.Chikorita.SelectSlot, &c.Vulpix.SelectSlot, &c.Rowlet.SelectSlot, &c.Magikarp.SelectSlot,
+		&c.Ash.SelectSlot, &c.Machamp.SelectSlot, &c.Gengar.SelectSlot, &c.Jigglypuff.SelectSlot, &c.Greninja.SelectSlot, &c.Golem.SelectSlot, &c.Eevee.SelectSlot, &c.Pikachu.SelectSlot}
 }
 
 // setSelectSlots gives the defaults the order the choice screen has always had (the kind numbers are not that order).
 func (c *Config) setSelectSlots() {
-	for k, v := range [kinds]int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14} {
+	for k, v := range [kinds]int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14, 15} {
 		*c.selectSlots()[k] = v
 	}
 }

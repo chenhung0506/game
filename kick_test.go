@@ -204,7 +204,7 @@ func TestTheConfigRefusesNonsenseKickNumbers(t *testing.T) {
 // The kick is fast, so a slow body cannot get away; but a quick one must dodge it far more often than one that stands still.
 func TestTheBotKeepsOutOfTheLineOfAHighJumpKickFarBetterThanOneThatStandsStill(t *testing.T) {
 	cfg := DefaultConfig()
-	for _, kind := range []int{pikachu, gengar} { // the slow ones (140 px/s) cannot get clear of a 1000 px/s kick in time
+	for _, kind := range []int{pichu, gengar} { // the slow ones (140 px/s) cannot get clear of a 1000 px/s kick in time
 		stood, dodged := 0, 0
 		for _, d := range []float64{380, 450, 520} {
 			for seed := uint64(1); seed <= 5; seed++ {
@@ -392,7 +392,7 @@ func TestHighJumpKickWaitsKickDelayAfterTheSlideAndAimsWhenTheWaitEnds(t *testin
 
 func TestHighJumpKickHeldByAVineStaysOnTheSpotAndTouchesNobody(t *testing.T) {
 	for name, pin := range map[string]func(p *Player){
-		"bound":     func(p *Player) { p.BoundT = 5 },
+		"bound": func(p *Player) { p.BoundT = 5 },
 	} {
 		for _, phase := range []int{kickSlide, kickFly} {
 			g := kickDuel(DefaultConfig(), 300) // the opponent is right in the line of the kick

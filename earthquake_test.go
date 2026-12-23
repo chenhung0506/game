@@ -2,12 +2,12 @@ package main
 
 import "testing"
 
-// quakeGame is a Snorlax (slot 1) about to jump on the spot, with a Pikachu `d` away on the same line.
+// quakeGame is a Snorlax (slot 1) about to jump on the spot, with a Pichu `d` away on the same line.
 func quakeGame(cfg Config, d float64) *Game {
 	g := NewGame(cfg)
 	g.P[snorlax].X, g.P[snorlax].Y = 300, 250
-	g.P[pikachu].X, g.P[pikachu].Y = 300+d, 250
-	g.P[pikachu].HP = 100000
+	g.P[pichu].X, g.P[pichu].Y = 300+d, 250
+	g.P[pichu].HP = 100000
 	g.P[snorlax].In.Skill = true
 	return g
 }
@@ -27,10 +27,10 @@ func TestTheLandingDamageIsTheJumpsDamage(t *testing.T) {
 	}
 	cfg.Snorlax.Jump.Damage = 33
 	g := quakeGame(cfg, 30)
-	for n := 0; n < tickRate*2 && g.P[pikachu].HP == 100000; n++ {
+	for n := 0; n < tickRate*2 && g.P[pichu].HP == 100000; n++ {
 		g.Step(dt)
 	}
-	if got := 100000 - g.P[pikachu].HP; got != 33 {
+	if got := 100000 - g.P[pichu].HP; got != 33 {
 		t.Fatalf("the landing did %d, want 33", got)
 	}
 }
@@ -63,21 +63,21 @@ func TestTheLandingLeavesAnEarthquakeThatHurtsAndSlowsAndEnds(t *testing.T) {
 	if quakeEv == nil || quakeEv.R != jp.EarthquakeRadius || quakeEv.L != jp.EarthquakeDuration || quakeEv.I != jp.EarthquakeInterval || quakeEv.X != 300 {
 		t.Fatalf("event %+v: it should tell the page where, how wide, how long and how often", quakeEv)
 	}
-	if g.P[pikachu].HP != 100000 {
+	if g.P[pichu].HP != 100000 {
 		t.Fatal("the landing shock reached a foe outside its radius")
 	}
 	steps(g, tickRate/2+2) // the first shock
-	if got := 100000 - g.P[pikachu].HP; got != jp.EarthquakeDamage {
+	if got := 100000 - g.P[pichu].HP; got != jp.EarthquakeDamage {
 		t.Fatalf("after one interval it took %d, want %d", got, jp.EarthquakeDamage)
 	}
-	if g.P[pikachu].SlowT <= 0 || g.P[pikachu].SlowK != jp.EarthquakeSlow {
-		t.Fatalf("slow %v for %v: it should be slowed by the earthquake's share", g.P[pikachu].SlowK, g.P[pikachu].SlowT)
+	if g.P[pichu].SlowT <= 0 || g.P[pichu].SlowK != jp.EarthquakeSlow {
+		t.Fatalf("slow %v for %v: it should be slowed by the earthquake's share", g.P[pichu].SlowK, g.P[pichu].SlowT)
 	}
 	steps(g, tickRate*3)
 	if len(g.Quakes) != 0 {
 		t.Fatal("the earthquake never ended")
 	}
-	if got := 100000 - g.P[pikachu].HP; got != 4*jp.EarthquakeDamage {
+	if got := 100000 - g.P[pichu].HP; got != 4*jp.EarthquakeDamage {
 		t.Fatalf("over %v seconds it took %d, want four shocks of %d", jp.EarthquakeDuration, got, jp.EarthquakeDamage)
 	}
 }
@@ -89,15 +89,15 @@ func TestTheEarthquakeLeavesAlonewhatIsOutsideItOrInTheAir(t *testing.T) {
 	g := quakeGame(cfg, jp.EarthquakeRadius+200) // outside it
 	land(g)
 	steps(g, tickRate*2)
-	if g.P[pikachu].HP != 100000 || g.P[pikachu].SlowT > 0 {
+	if g.P[pichu].HP != 100000 || g.P[pichu].SlowT > 0 {
 		t.Fatal("a foe outside the earthquake was hurt or slowed")
 	}
 	g = quakeGame(cfg, jp.SlamRadius+50)
 	land(g)
-	g.P[pikachu].Z = jp.MaxHeight + 100 // up in the air: out of reach of a ground attack
-	hp := g.P[pikachu].HP
+	g.P[pichu].Z = jp.MaxHeight + 100 // up in the air: out of reach of a ground attack
+	hp := g.P[pichu].HP
 	steps(g, tickRate/2)
-	if g.P[pikachu].HP != hp {
+	if g.P[pichu].HP != hp {
 		t.Fatal("the earthquake hurt a foe high in the air")
 	}
 }

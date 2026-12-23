@@ -6,12 +6,12 @@ import "testing"
 
 func TestElectroBallAimedWithTheRightStickIgnoresTheLeftStickWhileItCharges(t *testing.T) {
 	cfg := DefaultConfig()
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[0].X, g.P[0].Y = 600, 500
 	g.P[1].X, g.P[1].Y = 1400, 500
 	g.P[0].In = Input{Ball: true, CastX: 0, CastY: -1, AimX: 1, DX: 1}
 	g.Step(dt)
-	for n := 0; n < int(cfg.Pikachu.ElectroBall.ChargeTime*tickRate)+5 && len(g.Balls) == 0; n++ {
+	for n := 0; n < int(cfg.Pichu.ElectroBall.ChargeTime*tickRate)+5 && len(g.Balls) == 0; n++ {
 		g.P[0].In = Input{AimX: 1, DX: 1} // the left stick is held to the right all the while
 		g.Step(dt)
 	}

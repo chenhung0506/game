@@ -13,7 +13,7 @@ func TestEaseCutsHPAndSurvivesReset(t *testing.T) {
 	g := NewGame(cfg)
 	g.Ease = [2]int{30, 0}
 	g.Reset()
-	if want := cfg.maxHPOf(pikachu) * 70 / 100; g.P[0].HP != want {
+	if want := cfg.maxHPOf(pichu) * 70 / 100; g.P[0].HP != want {
 		t.Fatalf("HP %d, want %d (30%% off)", g.P[0].HP, want)
 	}
 	if g.P[1].HP != cfg.maxHPOf(snorlax) {
@@ -21,11 +21,11 @@ func TestEaseCutsHPAndSurvivesReset(t *testing.T) {
 	}
 	g.P[0].HP = 1
 	g.Reset()
-	if g.P[0].HP != cfg.maxHPOf(pikachu)*70/100 {
+	if g.P[0].HP != cfg.maxHPOf(pichu)*70/100 {
 		t.Fatal("the handicap was lost on Reset")
 	}
 	g.Ease = [2]int{90, 0}
-	g.SetKinds(snorlax, pikachu)
+	g.SetKinds(snorlax, pichu)
 	if want := cfg.maxHPOf(snorlax) * 10 / 100; g.P[0].HP != want {
 		t.Fatalf("90%% off a Snorlax: HP %d, want %d", g.P[0].HP, want)
 	}
@@ -34,7 +34,7 @@ func TestEaseCutsHPAndSurvivesReset(t *testing.T) {
 func TestEaseSlowsWalkingFlyingAndAirSteering(t *testing.T) {
 	cfg := DefaultConfig()
 	walked := func(kind, ease int, setup func(p *Player)) float64 {
-		g := duel(cfg, kind, pikachu)
+		g := duel(cfg, kind, pichu)
 		g.Ease = [2]int{ease, 0}
 		g.P[0].X, g.P[0].Y = 600, 250
 		g.P[1].X, g.P[1].Y = 100, 450
@@ -46,7 +46,7 @@ func TestEaseSlowsWalkingFlyingAndAirSteering(t *testing.T) {
 		steps(g, 10)
 		return g.P[0].X - x
 	}
-	for _, kind := range []int{pikachu, snorlax, charizard, chikorita, vulpix} {
+	for _, kind := range []int{pichu, snorlax, charizard, chikorita, vulpix} {
 		full, half := walked(kind, 0, nil), walked(kind, 50, nil)
 		if full <= 0 || math.Abs(half-full/2) > 0.01 {
 			t.Errorf("kind %d: walked %.2f at 0%% and %.2f at 50%%, want half", kind, full, half)
@@ -78,10 +78,10 @@ func TestRoomTakesEaseOnlyBeforeAMatchAndAppliesItAtTheStart(t *testing.T) {
 	if !r.setEase(0, 40) || !r.setEase(1, 10) {
 		t.Fatal("a good handicap was refused")
 	}
-	r.choose(0, pikachu)
+	r.choose(0, pichu)
 	r.choose(1, snorlax)
 	cfg := DefaultConfig()
-	if r.g.P[0].HP != cfg.maxHPOf(pikachu)*60/100 || r.g.P[1].HP != cfg.maxHPOf(snorlax)*90/100 {
+	if r.g.P[0].HP != cfg.maxHPOf(pichu)*60/100 || r.g.P[1].HP != cfg.maxHPOf(snorlax)*90/100 {
 		t.Fatalf("HP %d and %d, want 40%% and 10%% off", r.g.P[0].HP, r.g.P[1].HP)
 	}
 	if r.setEase(0, 0) {

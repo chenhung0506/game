@@ -8,7 +8,7 @@ import (
 func gnClones(g *Game, owner int) int { return g.clonesOf(owner) }
 
 func gnGame() *Game {
-	g := duel(DefaultConfig(), greninja, pikachu)
+	g := duel(DefaultConfig(), greninja, pichu)
 	g.P[0].FX, g.P[0].FY = 1, 0
 	return g
 }
@@ -24,7 +24,7 @@ func TestXSlashLeavesACloneAndAnotherWhenItCuts(t *testing.T) {
 	if gnClones(g, 0) != 3 {
 		t.Fatalf("%d clones after a slash that cut, want 3 (start, the cut, the end)", gnClones(g, 0))
 	}
-	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-g.cfg.Greninja.XSlash.Damage {
+	if g.P[1].HP != g.cfg.maxHPOf(pichu)-g.cfg.Greninja.XSlash.Damage {
 		t.Fatalf("foe HP %d, want it cut once", g.P[1].HP)
 	}
 
@@ -37,7 +37,7 @@ func TestXSlashBindsWhatItCuts(t *testing.T) {
 	g := gnGame()
 	g.P[1].X = 480
 	g.P[0].In = Input{Skill: true}
-	for n := 0; n < 20 && g.P[1].HP == g.cfg.maxHPOf(pikachu); n++ {
+	for n := 0; n < 20 && g.P[1].HP == g.cfg.maxHPOf(pichu); n++ {
 		g.Step(dt)
 		g.P[0].In = Input{}
 	}
@@ -53,7 +53,7 @@ func TestXSlashThatMissesLeavesOnlyTheFirstClone(t *testing.T) {
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if gnClones(g, 0) != 1 || g.P[1].HP != g.cfg.maxHPOf(pikachu) {
+	if gnClones(g, 0) != 1 || g.P[1].HP != g.cfg.maxHPOf(pichu) {
 		t.Fatalf("%d clones, foe HP %d: want one clone and no damage", gnClones(g, 0), g.P[1].HP)
 	}
 	if got := g.P[0].X - 300; got < g.cfg.Greninja.XSlash.Distance-1 || got > g.cfg.Greninja.XSlash.Distance+1 {
@@ -134,7 +134,7 @@ func TestWaterShurikenIsThrownByBodyAndEveryClone(t *testing.T) {
 		t.Fatalf("%d shurikens, want %d", n, want)
 	}
 	steps(g, 60)
-	if g.P[1].HP >= g.cfg.maxHPOf(pikachu) {
+	if g.P[1].HP >= g.cfg.maxHPOf(pichu) {
 		t.Fatal("no shuriken reached the foe")
 	}
 }
@@ -169,7 +169,7 @@ func TestGiantShurikenNeedsChargeThrowsFromClonesAndEveryOneBlasts(t *testing.T)
 	g.P[0].In = Input{}
 	steps(g, 90)
 	gs := g.cfg.Greninja.GiantShuriken
-	if lost := g.cfg.maxHPOf(pikachu) - g.P[1].HP; lost != gs.ExplosionDamage+gs.CloneExplosionDamage { // the body's and the clone's shuriken each hurt
+	if lost := g.cfg.maxHPOf(pichu) - g.P[1].HP; lost != gs.ExplosionDamage+gs.CloneExplosionDamage { // the body's and the clone's shuriken each hurt
 		t.Fatalf("foe lost %d, want %d: every giant shuriken hurts", lost, gs.ExplosionDamage+gs.CloneExplosionDamage)
 	}
 	if !g.P[1].Juggle && g.P[1].Z <= 0 {
@@ -204,7 +204,7 @@ func TestClonesSlashWithTheBody(t *testing.T) {
 	g.Step(dt)
 	g.P[0].In = Input{}
 	steps(g, 30)
-	if g.P[1].HP != g.cfg.maxHPOf(pikachu)-7 {
+	if g.P[1].HP != g.cfg.maxHPOf(pichu)-7 {
 		t.Fatalf("foe HP %d, want one cut from the clone (7)", g.P[1].HP)
 	}
 	for _, b := range g.Balls {
@@ -262,7 +262,7 @@ func TestCloneShurikenAndGiantDoTheirOwnDamage(t *testing.T) {
 		if c.name == "giant" {
 			want = 17
 		}
-		if got := g.cfg.maxHPOf(pikachu) - g.P[1].HP; got != want {
+		if got := g.cfg.maxHPOf(pichu) - g.P[1].HP; got != want {
 			t.Fatalf("%s: foe lost %d, want %d (the clone's number)", c.name, got, want)
 		}
 	}

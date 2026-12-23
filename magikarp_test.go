@@ -31,7 +31,7 @@ func press(g *Game, slot int, in Input) []Event {
 func TestMagikarpJumpGoesUpHangsAtTheTopAndComesDownInExactlyTheConfiguredTime(t *testing.T) {
 	cfg := DefaultConfig()
 	mj := cfg.Magikarp.Jump
-	g := magi(pikachu)
+	g := magi(pichu)
 	press(g, 0, Input{Skill: true})
 	zs := []float64{g.P[0].Z}
 	for i := 0; i < int((mj.Duration+0.5)*tickRate); i++ {
@@ -66,7 +66,7 @@ func TestMagikarpJumpGoesUpHangsAtTheTopAndComesDownInExactlyTheConfiguredTime(t
 }
 
 func TestMagikarpJumpHurtsNobodyAndIsOutOfReachOfGroundSkills(t *testing.T) {
-	g := magi(pikachu)
+	g := magi(pichu)
 	g.P[0].X, g.P[0].Y = 600, 250
 	g.P[1].X, g.P[1].Y = 700, 250 // right beside it
 	press(g, 0, Input{Skill: true})
@@ -89,7 +89,7 @@ func TestMagikarpJumpHurtsNobodyAndIsOutOfReachOfGroundSkills(t *testing.T) {
 
 func TestMagikarpJumpCoolsDownFromTheTakeOff(t *testing.T) {
 	cfg := DefaultConfig()
-	g := magi(pikachu)
+	g := magi(pichu)
 	var takeoffs []int
 	for tick := 1; tick <= int(7*tickRate); tick++ {
 		before := g.P[0].HopLeft
@@ -112,7 +112,7 @@ func TestMagikarpJumpCoolsDownFromTheTakeOff(t *testing.T) {
 func TestMagikarpIsSteeredAtOneSpeedForTheFirstHalfOfTheJumpAndAnotherForTheSecond(t *testing.T) {
 	cfg := DefaultConfig()
 	mj := cfg.Magikarp.Jump
-	g := magi(pikachu)
+	g := magi(pichu)
 	g.P[0].X = 100
 	speed := func() float64 { x0 := g.P[0].X; press(g, 0, Input{DX: 1}); return (g.P[0].X - x0) / dt }
 	if got := speed(); math.Abs(got-cfg.Magikarp.WalkSpeed) > 1e-6 {
@@ -130,7 +130,7 @@ func TestMagikarpIsSteeredAtOneSpeedForTheFirstHalfOfTheJumpAndAnotherForTheSeco
 
 func TestMagikarpEvolvesOnTheFifthLandingAndKeepsItsShareOfHP(t *testing.T) {
 	cfg := DefaultConfig()
-	g := magi(pikachu)
+	g := magi(pichu)
 	g.P[0].HP = g.maxHP(0) / 2
 	var evolved []Event
 	landings := 0
@@ -163,7 +163,7 @@ func TestMagikarpEvolvesOnTheFifthLandingAndKeepsItsShareOfHP(t *testing.T) {
 }
 
 func TestAJumpThatIsCutShortDoesNotCountAndTheHolderDecidesTheHeight(t *testing.T) {
-	g := magi(pikachu)
+	g := magi(pichu)
 	press(g, 0, Input{Skill: true})
 	steps(g, 10)
 	g.P[0].Held = true // a tornado has it
@@ -175,7 +175,7 @@ func TestAJumpThatIsCutShortDoesNotCountAndTheHolderDecidesTheHeight(t *testing.
 }
 
 func TestEveryRoundStartsAsMagikarpAgain(t *testing.T) {
-	g := magi(pikachu)
+	g := magi(pichu)
 	g.P[0].Hops = 3
 	g.evolve(0)
 	g.Reset()
@@ -503,7 +503,7 @@ func TestAStunnedPlayerCanNeitherMoveNorActUntilItWearsOff(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Gyarados.TailWhip.ChargeDuration = 0 // these are about the whip itself: no wind-up
 	tw := cfg.Gyarados.TailWhip
-	g := gya(cfg, pikachu)
+	g := gya(cfg, pichu)
 	g.P[1].X, g.P[1].Y = 450, 250
 	press(g, 0, Input{Tail: true})
 	if g.P[1].StunT == 0 {
@@ -526,7 +526,7 @@ func TestAStunnedPlayerCanNeitherMoveNorActUntilItWearsOff(t *testing.T) {
 func TestGyaradosFiresItsOwnHyperBeamAndHasNoPunchOrJump(t *testing.T) {
 	cfg := DefaultConfig()
 	hb := cfg.Gyarados.HyperBeam
-	g := gya(cfg, pikachu)
+	g := gya(cfg, pichu)
 	g.P[1].X, g.P[1].Y = 450, 250
 	hp := g.P[1].HP
 	press(g, 0, Input{Beam: true, Punch: true}) // the page sends both with K / J: only the beam is Gyarados's
@@ -542,7 +542,7 @@ func TestGyaradosFiresItsOwnHyperBeamAndHasNoPunchOrJump(t *testing.T) {
 	if g.P[1].HP >= hp {
 		t.Fatalf("the beam did not hurt the opponent in front of it (HP %d)", g.P[1].HP)
 	}
-	g = gya(cfg, pikachu)
+	g = gya(cfg, pichu)
 	press(g, 0, Input{Tail: true, Punch: true})
 	if g.P[0].PunchT != 0 || g.P[0].PunchCD != 0 || g.P[0].JumpCD != 0 {
 		t.Fatal("Gyarados used a Snorlax skill")
@@ -642,11 +642,11 @@ func TestGyaradosAndSnorlaxEachHaveTheirOwnHyperBeamSettings(t *testing.T) {
 	cfg.Gyarados.HyperBeam.Damage = 3
 	cfg.Gyarados.HyperBeam.Length = 300
 	cfg.Gyarados.HyperBeam.Cooldown = 9
-	if cfg.beamOf(gyarados).Damage != 3 || cfg.beamOf(snorlax).Damage == 3 || cfg.beamOf(pikachu).Length == 300 {
+	if cfg.beamOf(gyarados).Damage != 3 || cfg.beamOf(snorlax).Damage == 3 || cfg.beamOf(pichu).Length == 300 {
 		t.Fatal("beamOf mixes the two up")
 	}
-	hurt := func(kind int) int { // what a point-blank beam takes off Pikachu in front of it, over a whole sweep
-		g := duel(cfg, magikarp, pikachu)
+	hurt := func(kind int) int { // what a point-blank beam takes off Pichu in front of it, over a whole sweep
+		g := duel(cfg, magikarp, pichu)
 		g.P[0].Kind = kind
 		g.P[0].HP, g.P[1].X, g.P[1].Y = g.maxHP(0), 450, 250
 		hp := g.P[1].HP
@@ -655,9 +655,9 @@ func TestGyaradosAndSnorlaxEachHaveTheirOwnHyperBeamSettings(t *testing.T) {
 		return hp - g.P[1].HP
 	}
 	if g, s := hurt(gyarados), hurt(snorlax); g == s || g == 0 || s == 0 {
-		t.Fatalf("Gyarados took %d off Pikachu and Snorlax %d: each should follow its own damage", g, s)
+		t.Fatalf("Gyarados took %d off Pichu and Snorlax %d: each should follow its own damage", g, s)
 	}
-	g := duel(cfg, magikarp, pikachu)
+	g := duel(cfg, magikarp, pichu)
 	g.P[0].Kind = gyarados
 	press(g, 0, Input{Beam: true})
 	if g.P[0].BeamCD <= 8 || g.P[0].BeamCD > 9 {

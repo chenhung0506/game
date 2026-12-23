@@ -13,7 +13,7 @@ func newTeamTestGame(kinds ...int) *Game {
 }
 
 func TestATeamGameStartsFourFightersTwoPerSideFacingEachOther(t *testing.T) {
-	g := newTeamTestGame(pikachu, snorlax, pikachu, snorlax)
+	g := newTeamTestGame(pichu, snorlax, pichu, snorlax)
 	if len(g.P) != 4 {
 		t.Fatalf("%d fighters, want 4", len(g.P))
 	}
@@ -36,13 +36,13 @@ func TestATeamGameStartsFourFightersTwoPerSideFacingEachOther(t *testing.T) {
 func TestADuelStillHasTheOneOpponentWhoeverIsStanding(t *testing.T) {
 	g := newTestGame()
 	g.P[snorlax].HP = 0
-	if got := g.foes(pikachu); len(got) != 1 || got[0] != snorlax {
+	if got := g.foes(pichu); len(got) != 1 || got[0] != snorlax {
 		t.Fatalf("foes in a duel = %v, want the fallen opponent still named", got)
 	}
 }
 
 func TestASideLosesWhenBothItsFightersHaveFallen(t *testing.T) {
-	g := newTeamTestGame(pikachu, snorlax, pikachu, snorlax)
+	g := newTeamTestGame(pichu, snorlax, pichu, snorlax)
 	if g.Winner() != -1 {
 		t.Fatal("a fresh 2v2 has a winner")
 	}
@@ -61,7 +61,7 @@ func TestASideLosesWhenBothItsFightersHaveFallen(t *testing.T) {
 }
 
 func TestTheNearestFoeIsTheOneAimedAtAndAFallenOneIsSkipped(t *testing.T) {
-	g := newTeamTestGame(pikachu, snorlax, pikachu, snorlax)
+	g := newTeamTestGame(pichu, snorlax, pichu, snorlax)
 	g.P[0].X, g.P[0].Y = 500, 400
 	g.P[1].X, g.P[1].Y = 900, 400 // 400 away
 	g.P[3].X, g.P[3].Y = 650, 400 // 150 away
@@ -80,7 +80,7 @@ func TestTheNearestFoeIsTheOneAimedAtAndAFallenOneIsSkipped(t *testing.T) {
 
 // An aimed skill goes at the nearest foe, not at the first one.
 func TestAnElectroBallGoesAtTheNearestFoe(t *testing.T) {
-	g := newTeamTestGame(pikachu, snorlax, snorlax, snorlax)
+	g := newTeamTestGame(pichu, snorlax, snorlax, snorlax)
 	g.P[0].X, g.P[0].Y = 400, 400
 	g.P[1].X, g.P[1].Y = 1200, 400 // far, straight ahead
 	g.P[3].X, g.P[3].Y = 400, 700  // near, to the side
@@ -99,12 +99,12 @@ func TestAnElectroBallGoesAtTheNearestFoe(t *testing.T) {
 
 // A teammate in the way is passed through, a foe behind it is hit.
 func TestABallFliesThroughATeammateAndHurtsTheFoeBehindIt(t *testing.T) {
-	g := newTeamTestGame(pikachu, snorlax, snorlax, snorlax)
+	g := newTeamTestGame(pichu, snorlax, snorlax, snorlax)
 	g.P[0].X, g.P[0].Y = 400, 400
 	g.P[2].X, g.P[2].Y = 520, 400 // the teammate, in the way
 	g.P[1].X, g.P[1].Y = 800, 400
 	g.P[3].X, g.P[3].Y = 1500, 1000
-	g.Balls = append(g.Balls, Ball{Owner: 0, X: 430, Y: 400, DX: 1, DY: 0, HP: g.cfg.Pikachu.ElectroBall.HP})
+	g.Balls = append(g.Balls, Ball{Owner: 0, X: 430, Y: 400, DX: 1, DY: 0, HP: g.cfg.Pichu.ElectroBall.HP})
 	mateHP, foeHP := g.P[2].HP, g.P[1].HP
 	for i := 0; i < tickRate*2 && g.P[1].HP == foeHP; i++ {
 		g.Step(dt)
@@ -119,7 +119,7 @@ func TestABallFliesThroughATeammateAndHurtsTheFoeBehindIt(t *testing.T) {
 
 // A landing shock hurts every foe in reach and no teammate.
 func TestASlamHurtsBothFoesAndSparesTheTeammate(t *testing.T) {
-	g := newTeamTestGame(snorlax, pikachu, pikachu, pikachu)
+	g := newTeamTestGame(snorlax, pichu, pichu, pichu)
 	g.P[0].X, g.P[0].Y = 600, 500
 	g.P[1].X, g.P[1].Y = 650, 500 // inside the slam
 	g.P[3].X, g.P[3].Y = 600, 550 // inside the slam too
@@ -140,7 +140,7 @@ func TestASlamHurtsBothFoesAndSparesTheTeammate(t *testing.T) {
 
 // A fallen fighter of a 2v2 neither acts nor is a target.
 func TestAFallenFighterOfATeamGameIsInert(t *testing.T) {
-	g := newTeamTestGame(snorlax, pikachu, pikachu, pikachu)
+	g := newTeamTestGame(snorlax, pichu, pichu, pichu)
 	g.P[3].HP = 0
 	g.P[3].In.Skill = true
 	g.P[0].X, g.P[0].Y = 600, 500
@@ -195,9 +195,9 @@ func TestFourBotsFightA2v2ToAFinishAndOnlyTheLosingSideFalls(t *testing.T) {
 		t.Fatal(err)
 	}
 	teams := [][4]int{
-		{pikachu, snorlax, ash, charizard},
-		{snorlax, pikachu, vulpix, gengar},
-		{chikorita, machamp, pikachu, snorlax},
+		{pichu, snorlax, ash, charizard},
+		{snorlax, pichu, vulpix, gengar},
+		{chikorita, machamp, pichu, snorlax},
 	}
 	finished := 0
 	for n, kinds := range teams {

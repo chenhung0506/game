@@ -10,7 +10,7 @@ func TestResetWhileGigantamaxStartsAtTheOrdinaryMaxHP(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, kind := range []int{machamp, charizard, gengar} {
-		g := duel(cfg, kind, pikachu)
+		g := duel(cfg, kind, pichu)
 		g.P[0].GmaxT = 10
 		g.Reset()
 		if want := g.cfg.maxHPOf(kind); g.P[0].HP != want || g.maxHP(0) != want {
@@ -22,7 +22,7 @@ func TestResetWhileGigantamaxStartsAtTheOrdinaryMaxHP(t *testing.T) {
 // Machamp has neither the Tree Slam nor the Rock Tomb (that is the Golem's now).
 func TestMachampHasNoRockTombOrTreeSlam(t *testing.T) {
 	cfg := DefaultConfig()
-	g := duel(cfg, machamp, pikachu)
+	g := duel(cfg, machamp, pichu)
 	g.P[0].In = Input{Rock: true, Skill: false}
 	steps(g, 3)
 	if g.P[0].RockT != 0 || g.P[0].RockCD != 0 {

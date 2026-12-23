@@ -63,11 +63,11 @@ func TestTheMagikarpBotHopsOverASurfWaveAboutToReachIt(t *testing.T) {
 
 func TestABotWalksSidewaysOutOfASurfLane(t *testing.T) {
 	cfg := DefaultConfig()
-	g := duel(cfg, pikachu, magikarp)
+	g := duel(cfg, pichu, magikarp)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 600, 500, 300, 500 // in the middle of the lane: the side is the near way out, not its far end
 	g.evolve(1)
 	g.P[1].SurfT, g.P[1].SurfLeft, g.P[1].SurfX, g.P[1].SurfY = cfg.Gyarados.Wave.SummonDuration, cfg.Gyarados.Wave.Distance, 1, 0
-	c := newBot(pikachu, 5)
+	c := newBot(pichu, 5)
 	c.observe(g, 0)
 	th := c.look(g, 0).th
 	if th.kind == thNone || math.Abs(th.ay) < 0.9 {

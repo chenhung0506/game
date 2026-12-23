@@ -47,7 +47,7 @@ func TestTheJigglypuffBotSingsAsSoonAsTheSongIsCharged(t *testing.T) {
 func TestTheJigglypuffBotJumpsOnAFoeInTheAirFromTheAir(t *testing.T) {
 	jumped := 0
 	for seed := uint64(1); seed <= 30; seed++ {
-		g := duel(DefaultConfig(), jigglypuff, pikachu)
+		g := duel(DefaultConfig(), jigglypuff, pichu)
 		g.P[1].X, g.P[1].Y = g.P[0].X+90, g.P[0].Y
 		g.P[0].Z, g.P[0].JpFly = 120, true
 		g.P[1].Z = 100

@@ -579,7 +579,7 @@ func TestVineBindBlocksEachMovementSkill(t *testing.T) {
 		in    Input
 		moved func(g *Game) bool
 	}{
-		{"pikachu dash", pikachu, Input{Skill: true, DX: 1}, func(g *Game) bool { return g.P[1].DashT > 0 || g.P[1].DashCD > 0 }},
+		{"pichu dash", pichu, Input{Skill: true, DX: 1}, func(g *Game) bool { return g.P[1].DashT > 0 || g.P[1].DashCD > 0 }},
 		{"snorlax jump", snorlax, Input{Skill: true}, func(g *Game) bool { return g.P[1].Z > 0 || g.P[1].JumpCD > 0 }},
 		{"snorlax ice punch", snorlax, Input{Punch: true}, func(g *Game) bool { return g.P[1].PunchT > 0 || g.P[1].PunchCD > 0 }},
 		{"charizard fly", charizard, Input{Skill: true}, func(g *Game) bool { return g.P[1].FlyT > 0 }},

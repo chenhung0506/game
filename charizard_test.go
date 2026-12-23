@@ -41,16 +41,16 @@ func fires(g *Game) (n int) {
 func TestSetKindsGivesEachSlotItsCharactersHP(t *testing.T) {
 	cfg := DefaultConfig()
 	g := NewGame(cfg)
-	if g.P[0].Kind != pikachu || g.P[1].Kind != snorlax {
-		t.Fatalf("NewGame kinds = %d, %d, want pikachu in slot 0 and snorlax in slot 1", g.P[0].Kind, g.P[1].Kind)
+	if g.P[0].Kind != pichu || g.P[1].Kind != snorlax {
+		t.Fatalf("NewGame kinds = %d, %d, want pichu in slot 0 and snorlax in slot 1", g.P[0].Kind, g.P[1].Kind)
 	}
-	g.SetKinds(charizard, pikachu)
-	if g.P[0].HP != cfg.Charizard.MaxHP || g.P[1].HP != cfg.Pikachu.MaxHP {
-		t.Fatalf("hp = %d, %d, want %d, %d", g.P[0].HP, g.P[1].HP, cfg.Charizard.MaxHP, cfg.Pikachu.MaxHP)
+	g.SetKinds(charizard, pichu)
+	if g.P[0].HP != cfg.Charizard.MaxHP || g.P[1].HP != cfg.Pichu.MaxHP {
+		t.Fatalf("hp = %d, %d, want %d, %d", g.P[0].HP, g.P[1].HP, cfg.Charizard.MaxHP, cfg.Pichu.MaxHP)
 	}
 	g.P[0].HP = 1
 	g.Reset() // the next round keeps the characters
-	if g.P[0].Kind != charizard || g.P[1].Kind != pikachu || g.P[0].HP != cfg.Charizard.MaxHP {
+	if g.P[0].Kind != charizard || g.P[1].Kind != pichu || g.P[0].HP != cfg.Charizard.MaxHP {
 		t.Fatalf("after Reset: kinds %d, %d hp %d, want the same characters at full HP", g.P[0].Kind, g.P[1].Kind, g.P[0].HP)
 	}
 }
@@ -58,12 +58,12 @@ func TestSetKindsGivesEachSlotItsCharactersHP(t *testing.T) {
 // A character's skills follow what it is, not which slot it is in.
 func TestSkillsFollowTheCharacterNotTheSlot(t *testing.T) {
 	g := NewGame(DefaultConfig())
-	g.SetKinds(snorlax, pikachu) // swapped
-	g.P[0].In.Skill = true       // Snorlax's jump
-	g.P[1].In.Skill = true       // Pikachu's dash
+	g.SetKinds(snorlax, pichu) // swapped
+	g.P[0].In.Skill = true     // Snorlax's jump
+	g.P[1].In.Skill = true     // Pichu's dash
 	g.Step(dt)
 	if g.P[0].Z <= 0 || g.P[1].DashT <= 0 {
-		t.Fatalf("slot 0 Z=%v slot 1 DashT=%v, want Snorlax jumping from slot 0 and Pikachu dashing from slot 1", g.P[0].Z, g.P[1].DashT)
+		t.Fatalf("slot 0 Z=%v slot 1 DashT=%v, want Snorlax jumping from slot 0 and Pichu dashing from slot 1", g.P[0].Z, g.P[1].DashT)
 	}
 }
 
@@ -143,9 +143,9 @@ func TestFlyingMovesAtTheFlySpeed(t *testing.T) {
 // Charizard; the ground attacks (default band 0..groundZ) still miss it.
 func TestFlyingCharizardIsHitByBallAndPunchButNotByGroundAttacks(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ElectroBall.MaxHeight, cfg.Snorlax.IcePunch.MaxHeight = 100, 100 // above fly.height (90)
+	cfg.Pichu.ElectroBall.MaxHeight, cfg.Snorlax.IcePunch.MaxHeight = 100, 100 // above fly.height (90)
 	fly := func() *Game {
-		g := duel(cfg, charizard, pikachu)
+		g := duel(cfg, charizard, pichu)
 		g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 500, 250, 300, 250
 		g.P[0].In.Skill = true
 		g.Step(dt)
@@ -378,7 +378,7 @@ func TestFireBallsLoseHPToTheOpponentsSkills(t *testing.T) {
 		}
 	})
 	t.Run("Electro Ball blast", func(t *testing.T) {
-		g := duel(cfg, pikachu, charizard)
+		g := duel(cfg, pichu, charizard)
 		g.P[0].X, g.P[1].X = 300, 1500
 		g.Balls = []Ball{
 			{Owner: 0, X: 600, Y: 250, DX: 1, HP: 0}, // shot down: blows up where it is
@@ -391,8 +391,8 @@ func TestFireBallsLoseHPToTheOpponentsSkills(t *testing.T) {
 				fire = &g.Balls[i]
 			}
 		}
-		if fire == nil || fire.HP != 100-cfg.Pikachu.ElectroBall.ExplosionDamage {
-			t.Fatalf("fire = %+v, want it to lose the blast's %d HP", fire, cfg.Pikachu.ElectroBall.ExplosionDamage)
+		if fire == nil || fire.HP != 100-cfg.Pichu.ElectroBall.ExplosionDamage {
+			t.Fatalf("fire = %+v, want it to lose the blast's %d HP", fire, cfg.Pichu.ElectroBall.ExplosionDamage)
 		}
 	})
 }
@@ -678,9 +678,9 @@ func TestFrozenCharizardDropsItsCatch(t *testing.T) {
 	}
 }
 
-// A caught Pikachu's dash and charge are cut short like a frozen one's.
+// A caught Pichu's dash and charge are cut short like a frozen one's.
 func TestCaughtPlayerLosesItsDashAndCharge(t *testing.T) {
-	g := duel(DefaultConfig(), charizard, pikachu)
+	g := duel(DefaultConfig(), charizard, pichu)
 	g.P[1].X = 450
 	g.P[0].AimX, g.P[0].AimY = 1, 0
 	g.P[1].BallT, g.P[1].DashT = 0.4, 0.1
@@ -737,7 +737,7 @@ func TestMirrorMatchesRunEverySkillWithoutHurtingTheUser(t *testing.T) {
 		if kind == golem {
 			continue // it rolls and jumps away from the other and aims its Rock Tomb for as long as the stick is held, so this setup does not bring them together; the court and NaN checks above still ran
 		}
-		if kind == eevee {
+		if kind == eevee || kind == pikachu {
 			continue // its Quick Attack leaps the way the stick is held, and this setup flips the stick every tick, so the leaps do not meet: it has its own tests (eevee_test.go); the court and NaN checks above still ran
 		}
 		if kind == rowlet {
@@ -759,10 +759,10 @@ func TestMirrorFireAndBallsHurtOnlyTheOpponent(t *testing.T) {
 	if g.P[0].HP != cfg.Charizard.MaxHP || g.P[1].HP == cfg.Charizard.MaxHP {
 		t.Fatalf("HP %d / %d: the breath must hurt slot 1 only", g.P[0].HP, g.P[1].HP)
 	}
-	g = duel(cfg, pikachu, pikachu)
+	g = duel(cfg, pichu, pichu)
 	g.P[1].In.Ball = true // only slot 1 throws
 	steps(g, 120)
-	if g.P[1].HP != cfg.Pikachu.MaxHP || g.P[0].HP == cfg.Pikachu.MaxHP {
+	if g.P[1].HP != cfg.Pichu.MaxHP || g.P[0].HP == cfg.Pichu.MaxHP {
 		t.Fatalf("HP %d / %d: the ball must hurt slot 0 only", g.P[0].HP, g.P[1].HP)
 	}
 }

@@ -160,7 +160,7 @@ func TestLavaAndPoolsAreEllipses(t *testing.T) {
 
 func terrainDuel(cfg Config) *Game {
 	cfg.Terrain.Lava.Count, cfg.Terrain.Water.Count, cfg.Terrain.Rock.Count = 0, 0, 0
-	g := duel(cfg, pikachu, snorlax)
+	g := duel(cfg, pichu, snorlax)
 	g.P[0].X, g.P[0].Y = 500, 500
 	g.P[1].X, g.P[1].Y = 1500, 500
 	return g
@@ -209,8 +209,8 @@ func TestWaterSlowsWalkingOnlyInsideThePool(t *testing.T) {
 		return (g.P[0].X - x0) / (4 * dt)
 	}
 	dry, wet := walk(false), walk(true)
-	if math.Abs(dry-cfg.Pikachu.WalkSpeed) > 1 || math.Abs(wet-dry*0.6) > 1 {
-		t.Fatalf("dry %v wet %v, want %v and %v", dry, wet, cfg.Pikachu.WalkSpeed, cfg.Pikachu.WalkSpeed*0.6)
+	if math.Abs(dry-cfg.Pichu.WalkSpeed) > 1 || math.Abs(wet-dry*0.6) > 1 {
+		t.Fatalf("dry %v wet %v, want %v and %v", dry, wet, cfg.Pichu.WalkSpeed, cfg.Pichu.WalkSpeed*0.6)
 	}
 }
 

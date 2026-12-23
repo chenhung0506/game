@@ -7,10 +7,10 @@ import (
 
 // ---- Gyarados's Rain Whirlpool (Z) ----
 
-// whirlGame is a Gyarados with a full charge at 300,250 facing +x, and a pikachu foe on the spot where the whirlpool will open's edge.
+// whirlGame is a Gyarados with a full charge at 300,250 facing +x, and a pichu foe on the spot where the whirlpool will open's edge.
 func whirlGame(foeX, foeY float64) (*Game, WhirlpoolCfg) {
 	cfg := DefaultConfig()
-	g := gya(cfg, pikachu)
+	g := gya(cfg, pichu)
 	g.P[0].FX, g.P[0].FY = 1, 0
 	g.P[0].Charge = cfg.Gyarados.Ultimate.Max
 	g.P[1].X, g.P[1].Y = foeX, foeY

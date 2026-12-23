@@ -5,12 +5,12 @@ import (
 	"testing"
 )
 
-// pika is Pikachu (slot 0, at 300,250) against foe (slot 1, at 900,250), the charge of its ultimate full when full is set.
+// pika is Pichu (slot 0, at 300,250) against foe (slot 1, at 900,250), the charge of its ultimate full when full is set.
 func pika(cfg Config, foe int, full bool) *Game {
-	g := duel(cfg, pikachu, foe)
+	g := duel(cfg, pichu, foe)
 	g.P[0].HP, g.P[1].HP = g.maxHP(0), g.maxHP(1)
 	if full {
-		g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+		g.P[0].Charge = cfg.Pichu.Ultimate.Max
 	}
 	return g
 }
@@ -36,10 +36,10 @@ func volts(g *Game) []Ball {
 func TestUltimateStaysLockedUntilTheChargeIsFull(t *testing.T) {
 	cfg := DefaultConfig()
 	g := pika(cfg, snorlax, false)
-	g.P[0].Charge = cfg.Pikachu.Ultimate.Max - 1
+	g.P[0].Charge = cfg.Pichu.Ultimate.Max - 1
 	ultimate(g)
-	if len(volts(g)) != 0 || g.P[0].Charge < cfg.Pikachu.Ultimate.Max-1 {
-		t.Fatalf("it went off at %v of %v: %d bolts", g.P[0].Charge, cfg.Pikachu.Ultimate.Max, len(volts(g)))
+	if len(volts(g)) != 0 || g.P[0].Charge < cfg.Pichu.Ultimate.Max-1 {
+		t.Fatalf("it went off at %v of %v: %d bolts", g.P[0].Charge, cfg.Pichu.Ultimate.Max, len(volts(g)))
 	}
 }
 
@@ -48,7 +48,7 @@ func TestUltimateChargeFillsFromTimeFromDamageTakenAndFromDamageDealtEachOnItsOw
 		name          string
 		taken, dealt  float64
 		perSecond     float64
-		hurtMe, hurtF int // HP the pikachu loses, HP its foe loses, in one tick
+		hurtMe, hurtF int // HP the pichu loses, HP its foe loses, in one tick
 		want          float64
 	}{
 		{"time only", 0, 0, 3, 0, 0, 3 * dt},
@@ -58,7 +58,7 @@ func TestUltimateChargeFillsFromTimeFromDamageTakenAndFromDamageDealtEachOnItsOw
 		{"all zero", 0, 0, 0, 10, 4, 0},
 	} {
 		cfg := DefaultConfig()
-		cfg.Pikachu.Ultimate = Ultimate{Max: 1000, GainTaken: tc.taken, GainDealt: tc.dealt, GainPerSecond: tc.perSecond}
+		cfg.Pichu.Ultimate = Ultimate{Max: 1000, GainTaken: tc.taken, GainDealt: tc.dealt, GainPerSecond: tc.perSecond}
 		g := pika(cfg, snorlax, false)
 		hp0 := [maxSlots]int{g.P[0].HP, g.P[1].HP}
 		g.P[0].HP -= tc.hurtMe // within the tick
@@ -72,7 +72,7 @@ func TestUltimateChargeFillsFromTimeFromDamageTakenAndFromDamageDealtEachOnItsOw
 
 func TestUltimateChargeCountsDamageFromAnySkillAndStopsAtMax(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.Ultimate = Ultimate{Max: 30, GainTaken: 1, GainDealt: 1}
+	cfg.Pichu.Ultimate = Ultimate{Max: 30, GainTaken: 1, GainDealt: 1}
 	g := pika(cfg, snorlax, false)
 	g.P[1].HP -= 0
 	hp0 := [maxSlots]int{g.P[0].HP, g.P[1].HP}
@@ -92,7 +92,7 @@ func TestUltimateChargeCountsDamageFromAnySkillAndStopsAtMax(t *testing.T) {
 
 func TestUltimateChargeIgnoresACharacterWithoutOneAndEmptiesWithTheRound(t *testing.T) {
 	cfg := DefaultConfig()
-	g := duel(cfg, magikarp, pikachu)
+	g := duel(cfg, magikarp, pichu)
 	g.hit(&g.P[0], 10)
 	g.Step(dt)
 	if g.P[0].Charge != 0 {
@@ -107,15 +107,15 @@ func TestUltimateChargeIgnoresACharacterWithoutOneAndEmptiesWithTheRound(t *test
 
 func TestThousandVoltSendsTheRingOutThenEmptiesTheCharge(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.FollowSpeed = 0 // they stay where the ring ends
-	tv := cfg.Pikachu.ThousandVolt
+	cfg.Pichu.ThousandVolt.FollowSpeed = 0 // they stay where the ring ends
+	tv := cfg.Pichu.ThousandVolt
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 2000, 900 // far: the bolts have nothing to touch yet
 	ultimate(g)
 	if got := len(volts(g)); got != tv.Count {
 		t.Fatalf("%d bolts, want %d", got, tv.Count)
 	}
-	if gathered := tv.RingDuration + tv.BallDuration + dt; g.P[0].Charge > cfg.Pikachu.Ultimate.GainPerSecond*gathered+1e-9 {
+	if gathered := tv.RingDuration + tv.BallDuration + dt; g.P[0].Charge > cfg.Pichu.Ultimate.GainPerSecond*gathered+1e-9 {
 		t.Fatalf("charge %v after the cast, want it emptied (and only the time of the gathering back)", g.P[0].Charge)
 	}
 	for _, b := range volts(g) {
@@ -130,14 +130,14 @@ func TestThousandVoltSendsTheRingOutThenEmptiesTheCharge(t *testing.T) {
 	steps(g, int(math.Ceil((tv.RingRadius/tv.SpreadSpeed)*tickRate))+1)
 	for _, b := range volts(g) {
 		if d := math.Hypot(b.X-g.P[0].X, b.Y-g.P[0].Y); math.Abs(d-tv.RingRadius) > 1e-6 {
-			t.Fatalf("a bolt is %v from Pikachu, want about the ring radius %v", d, tv.RingRadius)
+			t.Fatalf("a bolt is %v from Pichu, want about the ring radius %v", d, tv.RingRadius)
 		}
 	}
 }
 
 func TestThousandVoltBoltsChaseTheFoeWhereverItGoes(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.TerminalTime = 60
 	tv.Knockback, tv.ContactDamage = 0, 0
 	g := pika(cfg, snorlax, true)
@@ -166,7 +166,7 @@ func TestThousandVoltBoltsChaseTheFoeWhereverItGoes(t *testing.T) {
 
 func TestThousandVoltHurtsAndPushesTheFoeItTouchesAndAgainAfterTheRehitInterval(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.Count, tv.ContactDamage, tv.Knockback, tv.RehitInterval, tv.TerminalTime = 1, 7, 50, 1, 60
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 300+tv.RingRadius+80, 250
@@ -196,7 +196,7 @@ func TestThousandVoltHurtsAndPushesTheFoeItTouchesAndAgainAfterTheRehitInterval(
 
 func TestThousandVoltRehitIntervalZeroHurtsOnce(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.Count, tv.ContactDamage, tv.Knockback, tv.RehitInterval, tv.TerminalTime = 1, 7, 0, 0, 60
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 300+tv.RingRadius+40, 250
@@ -209,7 +209,7 @@ func TestThousandVoltRehitIntervalZeroHurtsOnce(t *testing.T) {
 
 func TestThousandVoltAllExplodeAtTerminalTimeAndAFoeInRangeIsHurtOnceForTheWholeCast(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.ContactDamage, tv.Knockback, tv.TerminalTime = 0, 0, 1
 	tv.ExplosionDamage, tv.ExplosionRadius = 9, 400
 	g := pika(cfg, snorlax, true)
@@ -237,7 +237,7 @@ func TestThousandVoltAllExplodeAtTerminalTimeAndAFoeInRangeIsHurtOnceForTheWhole
 
 func TestThousandVoltExplosionMissesAFoeOutOfRange(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.ContactDamage, tv.Knockback, tv.TerminalTime, tv.FollowSpeed = 0, 0, 0.5, 0
 	tv.ExplosionDamage, tv.ExplosionRadius = 9, 50
 	g := pika(cfg, snorlax, true)
@@ -251,7 +251,7 @@ func TestThousandVoltExplosionMissesAFoeOutOfRange(t *testing.T) {
 
 func TestThousandVoltBoltsAreShotDownByTheFoesSkillsAndDoNotExplode(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.TerminalTime, tv.ExplosionDamage, tv.ExplosionRadius = 1, 40, 2000
 	tv.ContactDamage, tv.Knockback = 0, 0
 	g := pika(cfg, snorlax, true)
@@ -267,7 +267,7 @@ func TestThousandVoltBoltsAreShotDownByTheFoesSkillsAndDoNotExplode(t *testing.T
 
 func TestThousandVoltBoltsClashWithTheFoesProjectilesLikeAnyOther(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.Count, tv.HP, tv.TerminalTime, tv.ContactDamage, tv.Knockback = 1, cfg.Charizard.FireBreath.Damage, 60, 0, 0
 	g := pika(cfg, charizard, true)
 	ultimate(g)
@@ -281,7 +281,7 @@ func TestThousandVoltBoltsClashWithTheFoesProjectilesLikeAnyOther(t *testing.T) 
 
 func TestThousandVoltBoltsDoNotReachAFoeAboveTheirBand(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.Count, tv.TerminalTime, tv.Knockback, tv.ExplosionDamage = 1, 60, 0, 0
 	tv.MaxHeight = cfg.Rowlet.FlyHigh - 10
 	g := pika(cfg, rowlet, true) // a Rowlet is always in the air, above the bolts' band
@@ -295,14 +295,14 @@ func TestThousandVoltBoltsDoNotReachAFoeAboveTheirBand(t *testing.T) {
 
 func TestThousandVoltBoltsChaseOnlyAFoeStillStandingInA2v2(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.TerminalTime, tv.ContactDamage, tv.Knockback = 60, 0, 0
 	g := NewTeamGame(cfg, modeWeb, 4)
-	g.SetKinds(pikachu, snorlax)
+	g.SetKinds(pichu, snorlax)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 300, 250, 900, 250
 	g.P[3].X, g.P[3].Y = 1000, 700
 	g.P[1].HP = 0 // the nearer foe has fallen
-	g.P[0].Charge = cfg.Pikachu.Ultimate.Max
+	g.P[0].Charge = cfg.Pichu.Ultimate.Max
 	ultimate(g)
 	steps(g, 6*tickRate)
 	for _, b := range volts(g) {
@@ -314,31 +314,31 @@ func TestThousandVoltBoltsChaseOnlyAFoeStillStandingInA2v2(t *testing.T) {
 
 func TestUltimateConfigIsValidated(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.Count = maxVoltBolts + 1
+	cfg.Pichu.ThousandVolt.Count = maxVoltBolts + 1
 	if cfg.validate() == nil {
 		t.Fatal("a ring of too many bolts was accepted")
 	}
 	cfg = DefaultConfig()
-	cfg.Pikachu.ThousandVolt.BoltCount = 21
+	cfg.Pichu.ThousandVolt.BoltCount = 21
 	if cfg.validate() == nil {
 		t.Fatal("21 bolts from the sky were accepted")
 	}
 	cfg = DefaultConfig()
-	cfg.Pikachu.Ultimate.Max = 0
+	cfg.Pichu.Ultimate.Max = 0
 	if cfg.validate() == nil {
 		t.Fatal("an ultimate that needs no charge was accepted")
 	}
 	cfg = DefaultConfig()
-	cfg.Pikachu.Ultimate.GainDealt = -1
+	cfg.Pichu.Ultimate.GainDealt = -1
 	if cfg.validate() == nil {
 		t.Fatal("a negative charge rate was accepted")
 	}
 	for _, bad := range []func(*Config){
 		func(c *Config) { c.Ash.Ultimate.Max = 0 },
 		func(c *Config) { c.Ash.Ultimate.GainDealt = -1 },
-		func(c *Config) { c.Pikachu.ThousandVolt.SkyDark = 1.5 },
-		func(c *Config) { c.Pikachu.ThousandVolt.FlashAlpha = -0.1 },
-		func(c *Config) { c.Pikachu.ThousandVolt.FlashEvery = -1 },
+		func(c *Config) { c.Pichu.ThousandVolt.SkyDark = 1.5 },
+		func(c *Config) { c.Pichu.ThousandVolt.FlashAlpha = -0.1 },
+		func(c *Config) { c.Pichu.ThousandVolt.FlashEvery = -1 },
 	} {
 		cfg = DefaultConfig()
 		bad(&cfg)
@@ -348,18 +348,18 @@ func TestUltimateConfigIsValidated(t *testing.T) {
 	}
 	for _, colors := range [][]string{nil, {"purple"}, {"#a855f7", "#12"}, {"a855f7x"}} {
 		cfg = DefaultConfig()
-		cfg.Pikachu.ThousandVolt.BoltColors = colors
+		cfg.Pichu.ThousandVolt.BoltColors = colors
 		if cfg.validate() == nil {
 			t.Fatalf("bolt_colors %q was accepted", colors)
 		}
 	}
 }
 
-func TestThePikachuBotCastsTheUltimateOnlyOnceItIsCharged(t *testing.T) {
+func TestThePichuBotCastsTheUltimateOnlyOnceItIsCharged(t *testing.T) {
 	cfg := liveConfig(t)
 	for _, full := range []bool{false, true} {
 		g := pika(cfg, snorlax, full)
-		bot := newBot(pikachu, 1)
+		bot := newBot(pichu, 1)
 		cast := false
 		for n := 0; n < 3*tickRate && !cast; n++ {
 			in := bot.Decide(g, 0)
@@ -375,7 +375,7 @@ func TestThePikachuBotCastsTheUltimateOnlyOnceItIsCharged(t *testing.T) {
 
 func TestThousandVoltGathersRootedAndOnlyThenReleasesTheBolts(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := cfg.Pikachu.ThousandVolt
+	tv := cfg.Pichu.ThousandVolt
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 2000, 900
 	x0 := g.P[0].X
@@ -422,11 +422,11 @@ func TestThousandVoltGatheringIsBrokenByAFreezeAndThenNothingGoesOff(t *testing.
 
 func TestThousandVoltWithNoGatheringGoesOffAtOnce(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.RingDuration, cfg.Pikachu.ThousandVolt.BallDuration = 0, 0
+	cfg.Pichu.ThousandVolt.RingDuration, cfg.Pichu.ThousandVolt.BallDuration = 0, 0
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 2000, 900
 	gpress(g, Input{Ult: true})
-	if len(volts(g)) != cfg.Pikachu.ThousandVolt.Count {
+	if len(volts(g)) != cfg.Pichu.ThousandVolt.Count {
 		t.Fatalf("%d bolts on the press", len(volts(g)))
 	}
 }
@@ -434,7 +434,7 @@ func TestThousandVoltWithNoGatheringGoesOffAtOnce(t *testing.T) {
 func TestThousandVoltBoltBlowsUpAtItsNthTouchOfTheFoe(t *testing.T) {
 	for _, hits := range []int{1, 3} {
 		cfg := DefaultConfig()
-		tv := &cfg.Pikachu.ThousandVolt
+		tv := &cfg.Pichu.ThousandVolt
 		tv.Count, tv.ContactDamage, tv.Knockback, tv.RehitInterval, tv.TerminalTime = 1, 2, 0, 0.2, 60
 		tv.ExplosionDamage, tv.ExplosionRadius, tv.HitsToExplode = 9, 100, hits
 		g := pika(cfg, snorlax, true)
@@ -457,10 +457,10 @@ func TestThousandVoltBoltBlowsUpAtItsNthTouchOfTheFoe(t *testing.T) {
 	}
 }
 
-func TestThousandVoltCanKeepPikachuRootedUntilNoneOfItsBoltsIsLeft(t *testing.T) {
+func TestThousandVoltCanKeepPichuRootedUntilNoneOfItsBoltsIsLeft(t *testing.T) {
 	for _, rooted := range []bool{true, false} {
 		cfg := DefaultConfig()
-		tv := &cfg.Pikachu.ThousandVolt
+		tv := &cfg.Pichu.ThousandVolt
 		tv.RootedWhileBolts, tv.TerminalTime, tv.HitsToExplode = rooted, 1, 0
 		tv.ContactDamage, tv.Knockback, tv.ExplosionDamage = 0, 0, 0
 		g := pika(cfg, snorlax, true)
@@ -489,7 +489,7 @@ func TestThousandVoltCanKeepPikachuRootedUntilNoneOfItsBoltsIsLeft(t *testing.T)
 
 func TestThousandVoltRootEndsWhenTheBoltsAreShotDownToo(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.RootedWhileBolts, cfg.Pikachu.ThousandVolt.TerminalTime = true, 60
+	cfg.Pichu.ThousandVolt.RootedWhileBolts, cfg.Pichu.ThousandVolt.TerminalTime = true, 60
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 2000, 900
 	ultimate(g)
@@ -505,10 +505,10 @@ func TestThousandVoltRootEndsWhenTheBoltsAreShotDownToo(t *testing.T) {
 	}
 }
 
-func TestThousandVoltBoltRemembersWhereItsFlightOutEndedForTheLineBackToPikachu(t *testing.T) {
+func TestThousandVoltBoltRemembersWhereItsFlightOutEndedForTheLineBackToPichu(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.FollowSpeed = 0 // it stays where the flight out ended
-	tv := cfg.Pikachu.ThousandVolt
+	cfg.Pichu.ThousandVolt.FollowSpeed = 0 // it stays where the flight out ended
+	tv := cfg.Pichu.ThousandVolt
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 2000, 900
 	ultimate(g)
@@ -518,14 +518,14 @@ func TestThousandVoltBoltRemembersWhereItsFlightOutEndedForTheLineBackToPikachu(
 			t.Fatalf("bolt ended at (%v,%v) but its anchor is (%v,%v)", b.X, b.Y, b.AnchorX, b.AnchorY)
 		}
 		if d := math.Hypot(b.AnchorX-g.P[0].X, b.AnchorY-g.P[0].Y); math.Abs(d-tv.RingRadius) > 1e-6 {
-			t.Fatalf("anchor is %v from Pikachu, want the ring radius %v", d, tv.RingRadius)
+			t.Fatalf("anchor is %v from Pichu, want the ring radius %v", d, tv.RingRadius)
 		}
 	}
 }
 
 func TestOnceTheBallOfAGatheringSwellsItsCasterCannotBeStunnedOrFrozen(t *testing.T) {
 	cfg := DefaultConfig()
-	tv, mp := cfg.Pikachu.ThousandVolt, cfg.Ash.MegatonPunch
+	tv, mp := cfg.Pichu.ThousandVolt, cfg.Ash.MegatonPunch
 	for _, tc := range []struct {
 		name     string
 		kind     int
@@ -533,7 +533,7 @@ func TestOnceTheBallOfAGatheringSwellsItsCasterCannotBeStunnedOrFrozen(t *testin
 		ringLeft float64 // seconds of gathering left while the rings are still closing
 		ballLeft float64 // ...and while the ball swells
 	}{
-		{"pikachu", pikachu, func(p *Player, left float64) { p.UltT = left }, tv.RingDuration + tv.BallDuration - 0.1, tv.BallDuration},
+		{"pichu", pichu, func(p *Player, left float64) { p.UltT = left }, tv.RingDuration + tv.BallDuration - 0.1, tv.BallDuration},
 		{"ash", ash, func(p *Player, left float64) { p.MegaT = left }, mp.RingDuration + mp.BallDuration - 0.1, mp.BallDuration},
 	} {
 		g := duel(cfg, tc.kind, snorlax)
@@ -554,12 +554,12 @@ func TestOnceTheBallOfAGatheringSwellsItsCasterCannotBeStunnedOrFrozen(t *testin
 	}
 }
 
-func TestAnIcePunchDoesNotFreezeAPikachuGatheringItsBallButFreezesOneStillInTheRings(t *testing.T) {
+func TestAnIcePunchDoesNotFreezeAPichuGatheringItsBallButFreezesOneStillInTheRings(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.JumpHeight = 0 // this is about the freeze, not the height the punch reaches
-	tv := cfg.Pikachu.ThousandVolt
+	cfg.Pichu.ThousandVolt.JumpHeight = 0 // this is about the freeze, not the height the punch reaches
+	tv := cfg.Pichu.ThousandVolt
 	for _, ball := range []bool{true, false} {
-		g := duel(cfg, pikachu, snorlax)
+		g := duel(cfg, pichu, snorlax)
 		g.P[1].X, g.P[1].Y = 420, 250
 		left := tv.RingDuration + tv.BallDuration - 0.05
 		if ball {
@@ -582,9 +582,9 @@ func TestAnIcePunchDoesNotFreezeAPikachuGatheringItsBallButFreezesOneStillInTheR
 	}
 }
 
-func TestThousandVoltLiftsPikachuToJumpHeightAndKeepsItThereUntilTheBoltsAreDone(t *testing.T) {
+func TestThousandVoltLiftsPichuToJumpHeightAndKeepsItThereUntilTheBoltsAreDone(t *testing.T) {
 	cfg := DefaultConfig()
-	tv := &cfg.Pikachu.ThousandVolt
+	tv := &cfg.Pichu.ThousandVolt
 	tv.JumpHeight, tv.TerminalTime, tv.HitsToExplode, tv.ExplosionDamage, tv.RootedWhileBolts = 123, 1, 0, 0, true
 	g := pika(cfg, snorlax, true)
 	g.P[1].X, g.P[1].Y = 2000, 900
@@ -608,10 +608,10 @@ func TestThousandVoltLiftsPikachuToJumpHeightAndKeepsItThereUntilTheBoltsAreDone
 
 func TestAThousandVoltBoltWearsDownASolidAndCountsTowardExploding(t *testing.T) {
 	cfg := DefaultConfig()
-	cfg.Pikachu.ThousandVolt.HitsToExplode = 2
-	cfg.Pikachu.ThousandVolt.RehitInterval = 0.5
-	cfg.Pikachu.ThousandVolt.ContactDamage = 7
-	g := duel(cfg, pikachu, snorlax)
+	cfg.Pichu.ThousandVolt.HitsToExplode = 2
+	cfg.Pichu.ThousandVolt.RehitInterval = 0.5
+	cfg.Pichu.ThousandVolt.ContactDamage = 7
+	g := duel(cfg, pichu, snorlax)
 	g.Balls = append(g.Balls,
 		Ball{K: ballVolt, Owner: 0, X: 300, Y: 400, X0: 300, Y0: 400, HP: 30, Life: 5, Burst: &[maxSlots]bool{}},
 		Ball{K: ballPillar, Owner: 1, X: 300, Y: 400, HP: 100, Life: 20})
