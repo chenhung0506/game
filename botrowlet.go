@@ -93,7 +93,7 @@ func (b *Bot) rowlet(c *bctx) Input {
 	// 3. The opponent is in the tornado (or still coming down out of it).
 	if f.Twirl != twirlNone {
 		if left, ok := c.spinLeft(); ok && p.ArrowT == 0 && p.ArrowCD == 0 {
-			fall := twirlFallTime*(1-math.Min(1, ar.MaxHeight/math.Max(tn.LiftHeight, 1e-9))) + 0.02 // until it is low enough for the arrows
+			fall := g.cfg.fallTime()*(1-math.Min(1, ar.MaxHeight/math.Max(tn.LiftHeight, 1e-9))) + 0.02 // until it is low enough for the arrows
 			if left+fall <= ar.ChargeDuration {
 				in := toFace()
 				in.Arrow = true

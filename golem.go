@@ -197,23 +197,24 @@ func (c Config) validateGolem() error {
 // rockShard is one shard a Rock Slide boulder sends out where it lands: it flies out and is gone, and has no HP. Each shard hurts a foe once (Hurt is its own),
 // so several shards of one boulder can all hit the same foe.
 type rockShard struct {
-	Owner int               `json:"o"`
-	X     float64           `json:"x"`
-	Y     float64           `json:"y"`
-	DX    float64           `json:"-"`
-	DY    float64           `json:"-"`
-	Dist  float64           `json:"-"` // how far it has flown out
-	Max   float64           `json:"-"` // how far out it goes
-	Speed float64           `json:"-"`
-	R     float64           `json:"r"` // for the page: how big to draw it
-	HP    int               `json:"-"` // shot down when it is 0 or less
-	Ult   bool              `json:"-"` // Rockfall's: its damage is an ultimate's
-	Dmg   int               `json:"-"`
-	Reach Reach             `json:"-"`
-	Hurt  [maxSlots]float64 `json:"-"` // seconds until this shard may hurt each foe again (+Inf: never again)
-	Age   float64           `json:"-"` // seconds since it landed
-	Arm   float64           `json:"-"` // it hurts nobody before this age
-	Rehit float64           `json:"-"` // 0: it hurts a foe once
+	SpinCD float64           `json:"-"` // until Pikachu's spin may strike it again
+	Owner  int               `json:"o"`
+	X      float64           `json:"x"`
+	Y      float64           `json:"y"`
+	DX     float64           `json:"-"`
+	DY     float64           `json:"-"`
+	Dist   float64           `json:"-"` // how far it has flown out
+	Max    float64           `json:"-"` // how far out it goes
+	Speed  float64           `json:"-"`
+	R      float64           `json:"r"` // for the page: how big to draw it
+	HP     int               `json:"-"` // shot down when it is 0 or less
+	Ult    bool              `json:"-"` // Rockfall's: its damage is an ultimate's
+	Dmg    int               `json:"-"`
+	Reach  Reach             `json:"-"`
+	Hurt   [maxSlots]float64 `json:"-"` // seconds until this shard may hurt each foe again (+Inf: never again)
+	Age    float64           `json:"-"` // seconds since it landed
+	Arm    float64           `json:"-"` // it hurts nobody before this age
+	Rehit  float64           `json:"-"` // 0: it hurts a foe once
 }
 
 // rockBall is a Rock Slide boulder in the air.
@@ -628,8 +629,9 @@ func (g *Game) rockFallLanding(i, k int) []Event {
 		if d > 1e-9 {
 			ux, uy = (foe.X-p.X)/d, (foe.Y-p.Y)/d
 		}
-		v := math.Sqrt(rf.LaunchDistance[k] * rockFallGravity / 2) // 45 degrees: the sideways speed is the upward speed
-		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, !rf.FreeInAir, v, 0, rockFallGravity, false
+		gr := rockFallGravity * g.cfg.GravityScale
+		v := math.Sqrt(rf.LaunchDistance[k] * gr / 2) // 45 degrees: the sideways speed is the upward speed
+		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, !rf.FreeInAir, v, 0, gr, false
 		foe.ArcFree, foe.Juggle, foe.JuggleFree = rf.FreeInAir, false, false // a throw it was in gives way to this flight
 		foe.ArcVX, foe.ArcVY = ux*v, uy*v
 	}

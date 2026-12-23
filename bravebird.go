@@ -130,7 +130,7 @@ func (g *Game) stepJuggle(dt float64) []Event {
 			}
 			continue
 		}
-		if p.Z -= rate * dt; p.Z <= 0 {
+		if p.Z -= p.JuggleH / g.cfg.fallTime() * dt; p.Z <= 0 {
 			p.Z, p.Juggle, p.JuggleT = 0, false, 0
 			if p.JuggleFree {
 				p.JuggleFree = false // it was never Held by this: whatever else holds it still does

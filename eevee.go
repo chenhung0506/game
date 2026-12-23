@@ -198,7 +198,7 @@ func (g *Game) zapMove(i int, dt float64) []Event {
 func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 	var events []Event
 	p := &g.P[i]
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	events = append(events, g.stepPillars(i, dt)...)
 	if p.PoChargeT > 0 { // gathering water, rooted; when it is gathered the pillars rise (and Eevee jumps whether or not they hit anyone)
 		if p.PoChargeT -= dt; p.PoChargeT > 1e-9 {
@@ -281,7 +281,7 @@ func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 // throws up will be when the jump is half over, just short of it.
 func (g *Game) pounceStart(i int) []Event {
 	p := &g.P[i]
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	if p.EvChain || p.EvPhase != 0 { // pouncing from between the blows of a chain ends it, with no cooldown
 		p.endZap(0)
 	}
@@ -324,7 +324,7 @@ func (g *Game) aimPounce(i int) {
 // pillarSpot is where pillar n (1..3) rises: along Eevee's way, pillar_distance from where it stood and pillar_spacing between one and the next.
 func (g *Game) pillarSpot(i, n int) (float64, float64) {
 	p := &g.P[i]
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	d := po.PillarDistance + float64(n-1)*po.PillarSpacing
 	return math.Min(math.Max(p.PoX0+p.EvDX*d, 0), g.court.Length), math.Min(math.Max(p.PoY0+p.EvDY*d, 0), g.court.Width)
 }
@@ -345,7 +345,7 @@ func (g *Game) stepPillars(i int, dt float64) []Event {
 	if p.PoPillarN >= eeveePillars || p.PoLeft == 0 {
 		return events
 	}
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	for p.PoPillarIn -= dt; p.PoPillarN < eeveePillars && p.PoPillarIn < 1e-9; p.PoPillarIn += po.PillarInterval {
 		p.PoPillarN++
 		events = append(events, g.pillar(i, p.PoPillarN)...)
@@ -359,7 +359,7 @@ func (g *Game) stepPillars(i int, dt float64) []Event {
 // pillar raises pillar n: each foe it catches takes pillar_damage; the first two push it on to the next pillar, the third throws it up (as high as Pounce always has).
 func (g *Game) pillar(i, n int) []Event {
 	p := &g.P[i]
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	cx, cy := g.pillarSpot(i, n)
 	events := []Event{{T: "evpillar", S: i, X: cx, Y: cy, R: po.PillarRadius, K: n, L: po.PillarDuration}}
 	for _, j := range g.foes(i) {
@@ -396,7 +396,7 @@ func (g *Game) waterSlam(f *Player) []Event {
 	if o < 0 || o >= len(g.P) {
 		return nil
 	}
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	for _, j := range g.foes(o) {
 		if v := &g.P[j]; po.Reach.hits(v) && math.Hypot(v.X-f.X, v.Y-f.Y) <= po.SlamRadius+g.radius(j) {
 			g.hit(v, po.SlamDamage)
@@ -605,7 +605,7 @@ func (po pounceCfg) jumpTimes() (rise, dive float64) {
 func (g *Game) pounceSlap(i int) []Event {
 	var events []Event
 	p := &g.P[i]
-	po := g.cfg.Eevee.Pounce
+	po := g.pounceNow()
 	p.PoSmashed, p.PoZ0, p.PoPause = true, p.Z, po.SlamPause
 	if f := &g.P[p.PoTarget-1]; f.ArcOn && f.ArcBy == i+1 && math.Hypot(f.X-p.X, f.Y-p.Y) <= po.SlamRadius+g.radius(i)+g.radius(p.PoTarget-1) {
 		f.VZ, f.ArcBounce, f.ArcWater, f.ArcHang = -po.SlamSpeed, 0, true, 0

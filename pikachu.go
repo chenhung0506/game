@@ -63,7 +63,11 @@ type pikaJumpCfg struct {
 	AirSpeedSecondHalf float64 `json:"air_speed_second_half"`
 }
 
-func (j pikaJumpCfg) gravity() float64 { return 8 * j.Height / (j.Duration * j.Duration) }
+// pikaGravity is what pulls Pikachu in its jump (and the foes its last cut drives down), by gravity_scale.
+func (c Config) pikaGravity() float64 {
+	j := c.Pikachu.Jump
+	return 8 * j.Height / (j.Duration * j.Duration) * c.GravityScale
+}
 
 // pikaHoldT is how long a caught foe stays up after the chain stops refreshing it.
 const pikaHoldT = 0.1
@@ -73,12 +77,28 @@ func (g *Game) stepPikachu(i int, in Input, dt float64) ([]Event, bool) {
 	var events []Event
 	p := &g.P[i]
 	pk := g.cfg.Pikachu
-	for _, t := range []*float64{&p.TcCD, &p.PkJumpCD} {
+	for _, t := range []*float64{&p.TcCD, &p.PkJumpCD, &p.SpinCD} {
 		if *t > 0 {
 			if *t -= dt; *t < 1e-9 {
 				*t = 0
 			}
 		}
+	}
+	spinPress := in.Spin && !p.SpinHeld
+	p.SpinHeld = in.Spin
+	if spinPress && p.SpinCD == 0 && !p.spinning() && p.TcT == 0 && !p.Held {
+		events = append(events, g.startSpin(i)...)
+	}
+	if p.spinning() { // nothing else starts while it spins
+		in.Skill, in.Jump = false, false
+		p.TcQ = false
+		if p.SpinAir {
+			events = append(events, g.stepSpinFall(i, dt)...)
+			return events, false // it can be steered
+		}
+		p.TcHeld, p.PkJumpHeld = false, false
+		events = append(events, g.stepSpinGround(i, dt)...)
+		return events, false // it can be steered
 	}
 	press := in.Skill && !p.TcHeld
 	p.TcHeld = in.Skill
@@ -92,7 +112,7 @@ func (g *Game) stepPikachu(i int, in Input, dt float64) ([]Event, bool) {
 			p.endTail(0)
 		}
 		p.TcQ, p.PkAir, p.PkJumpCD = false, true, pk.Jump.Cooldown
-		p.VZ = 4 * pk.Jump.Height / pk.Jump.Duration
+		p.VZ = 4 * pk.Jump.Height / pk.Jump.Duration * math.Sqrt(g.cfg.GravityScale)
 		events = append(events, Event{T: "pjump", X: p.X, Y: p.Y, S: i})
 	}
 
@@ -153,7 +173,7 @@ func (g *Game) stepPikaHeight(i int, dt float64) {
 		p.VZ = 0
 		return
 	}
-	gr := g.cfg.Pikachu.Jump.gravity()
+	gr := g.cfg.pikaGravity()
 	p.Z += p.VZ*dt - 0.5*gr*dt*dt
 	p.VZ -= gr * dt
 	if p.Z <= 1e-9 {
@@ -223,7 +243,7 @@ func (g *Game) tailCut(i int) []Event {
 			if f.Z > 0 {
 				f.Juggle, f.JuggleFree, f.JuggleT = false, false, 0
 				f.ArcOn, f.ArcFree, f.Held, f.VZ = true, false, true, -combo.SlamSpeed
-				f.ArcVX, f.ArcVY, f.ArcBounce, f.ArcG = 0, 0, 0, g.cfg.Pikachu.Jump.gravity()
+				f.ArcVX, f.ArcVY, f.ArcBounce, f.ArcG = 0, 0, 0, g.cfg.pikaGravity()
 			}
 		case p.TcAir:
 			p.TcHold[j] = true
@@ -270,11 +290,17 @@ func (g *Game) dropPikachu(i int) {
 		p.endTail(g.cfg.Pikachu.Combo.Cooldown)
 	}
 	p.TcQ, p.StepLeft = false, 0
+	p.SpinT, p.SpinAir = 0, false // a spin stops where it is; its cooldown was started when it was cast
 }
 
 // validatePikachu checks the lists and numbers of Pikachu's skills.
 func (c Config) validatePikachu() error {
-	combo, jump := c.Pikachu.Combo, c.Pikachu.Jump
+	combo, jump, spin := c.Pikachu.Combo, c.Pikachu.Jump, c.Pikachu.Spin
+	for name, r := range map[string]Reach{"ground": spin.Ground.Reach, "air": spin.Air.Reach} {
+		if r.MinHeight < 0 || r.MaxHeight < r.MinHeight {
+			return fmt.Errorf("pikachu.spin.%s: 0 <= min_height <= max_height", name)
+		}
+	}
 	for _, chain := range []struct {
 		name string
 		cuts int
@@ -298,7 +324,8 @@ func (c Config) validatePikachu() error {
 		}
 	}
 	for name, v := range map[string]float64{"combo.use_window": combo.UseWindow, "combo.window_per_press": combo.WindowPerPress, "combo.slam_speed": combo.SlamSpeed, "combo.air.pull_speed": combo.Air.PullSpeed,
-		"jump.height": jump.Height, "jump.duration": jump.Duration} {
+		"jump.height": jump.Height, "jump.duration": jump.Duration, "spin.ground.duration": spin.Ground.Duration, "spin.ground.radius": spin.Ground.Radius,
+		"spin.ground.rehit_interval": spin.Ground.RehitInterval, "spin.air.roll_duration": spin.Air.RollDuration, "spin.air.radius": spin.Air.Radius} {
 		if v <= 0 {
 			return fmt.Errorf("pikachu.%s must be above 0", name)
 		}
@@ -306,6 +333,8 @@ func (c Config) validatePikachu() error {
 	for name, v := range map[string]float64{"combo.cooldown": combo.Cooldown, "combo.ground.float_height": combo.Ground.FloatHeight,
 		"combo.ground.float_duration": combo.Ground.FloatDuration,
 		"combo.air.launch_height":     combo.Air.LaunchHeight, "jump.cooldown": jump.Cooldown,
+		"spin.cooldown": spin.Cooldown, "spin.ground.speed": spin.Ground.Speed, "spin.air.speed": spin.Air.Speed, "spin.ground.knockback": spin.Ground.Knockback,
+		"spin.ground.damage": float64(spin.Ground.Damage), "spin.air.damage": float64(spin.Air.Damage), "spin.air.stun_duration": spin.Air.StunDuration,
 		"jump.air_speed_first_half": jump.AirSpeedFirstHalf, "jump.air_speed_second_half": jump.AirSpeedSecondHalf} {
 		if v < 0 {
 			return fmt.Errorf("pikachu.%s must not be negative", name)

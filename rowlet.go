@@ -200,7 +200,7 @@ func (g *Game) stepTwirl(dt float64) []Event {
 			p.Twirl = twirlFall
 		}
 		if p.Twirl == twirlFall {
-			if p.Z -= math.Max(sp.LiftHeight, p.TwZ0) / twirlFallTime * dt; p.Z <= 1e-9 {
+			if p.Z -= math.Max(sp.LiftHeight, p.TwZ0) / g.cfg.fallTime() * dt; p.Z <= 1e-9 {
 				p.Z, p.Twirl, p.Held, p.Tw, p.TwZ0 = 0, twirlNone, false, spinParams{}, 0
 				g.ultNow = p.TwUlt
 				g.hit(p, sp.LandingDamage)

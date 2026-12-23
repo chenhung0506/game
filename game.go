@@ -79,6 +79,7 @@ type Input struct {
 	Ram     bool `json:"ram"`     // Eevee only: Ram
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
 	Jump    bool `json:"jump"`    // Jigglypuff (cast in the air it stomps a foe there down) and Pikachu (from the ground): Jump; Jigglypuff's Sing is its ultimate, on Ult
+	Spin    bool `json:"spin"`    // Pikachu only: Spin
 	GFire   bool `json:"gfire"`   // Gengar only: Ghost Fire
 	Ult     bool `json:"ult"`     // the third skill (Z, the ultimate): it works once the character's charge is full
 	SBall   bool `json:"sball"`   // Gengar only: Shadow Ball (aimed like the Vine Whip, see CastX)
@@ -388,33 +389,39 @@ type Player struct {
 	// warning fan is drawn), the swing's index in the chain, whether a chain is running and whether it is the air one, the seconds of its window left, a press waiting for the swing to land, and the key as of last tick.
 	// Pikachu's tail chain (see pikachu.go): seconds of the cut in progress (rooted), which cut it is, the cooldown, the aim of the cut, the seconds left
 	// to press the next; the foes the air chain holds level with it (TcLift higher); and its jump.
-	TcT        float64        `json:"tct,omitempty"`
-	TcN        int            `json:"tcn,omitempty"`
-	TcCD       float64        `json:"tccd"`
-	TcX        float64        `json:"tcx,omitempty"`
-	TcY        float64        `json:"tcy,omitempty"`
-	TcWin      float64        `json:"tcw,omitempty"`
-	TcChain    bool           `json:"tcc,omitempty"`
-	TcAir      bool           `json:"tca,omitempty"`
-	TcQ        bool           `json:"-"`
-	TcHeld     bool           `json:"-"`
-	TcHold     [maxSlots]bool `json:"-"`
-	TcLift     float64        `json:"-"`
-	PkJumpCD   float64        `json:"pkjcd"`
-	PkJumpHeld bool           `json:"-"`
-	PkAir      bool           `json:"-"`
-	SlapT      float64        `json:"slt"`
-	SlapRecT   float64        `json:"slr"`
-	SlapCD     float64        `json:"slcd"`
-	SlapX      float64        `json:"slx"`
-	SlapY      float64        `json:"sly"`
-	SlapN      int            `json:"jpn"`
-	JpPose     int            `json:"jpp"` // for the page, while SlapRecT runs: what it just did (0 a blow of the right hand, 1 a stomp, 2 a kick, 3 a blow of the left hand)
-	SlapChain  bool           `json:"jpc"` // for the page: a chain is running (the pips under it)
-	SlapAir    bool           `json:"jpa"`
-	SlapWin    float64        `json:"jpw"` // seconds of its window left
-	SlapQ      bool           `json:"-"`
-	SlapHeld   bool           `json:"-"`
+	SpinT      float64           `json:"spt,omitempty"` // Spin (pikachu_spin.go): the seconds of it (or of the rolls in the air) left
+	SpinAir    bool              `json:"spa,omitempty"`
+	SpinZ0     float64           `json:"-"` // the height the air form started down from
+	SpinCD     float64           `json:"spcd"`
+	SpinHeld   bool              `json:"-"`
+	SpinHit    [maxSlots]float64 `json:"-"` // until the spin may strike each foe again
+	TcT        float64           `json:"tct,omitempty"`
+	TcN        int               `json:"tcn,omitempty"`
+	TcCD       float64           `json:"tccd"`
+	TcX        float64           `json:"tcx,omitempty"`
+	TcY        float64           `json:"tcy,omitempty"`
+	TcWin      float64           `json:"tcw,omitempty"`
+	TcChain    bool              `json:"tcc,omitempty"`
+	TcAir      bool              `json:"tca,omitempty"`
+	TcQ        bool              `json:"-"`
+	TcHeld     bool              `json:"-"`
+	TcHold     [maxSlots]bool    `json:"-"`
+	TcLift     float64           `json:"-"`
+	PkJumpCD   float64           `json:"pkjcd"`
+	PkJumpHeld bool              `json:"-"`
+	PkAir      bool              `json:"-"`
+	SlapT      float64           `json:"slt"`
+	SlapRecT   float64           `json:"slr"`
+	SlapCD     float64           `json:"slcd"`
+	SlapX      float64           `json:"slx"`
+	SlapY      float64           `json:"sly"`
+	SlapN      int               `json:"jpn"`
+	JpPose     int               `json:"jpp"` // for the page, while SlapRecT runs: what it just did (0 a blow of the right hand, 1 a stomp, 2 a kick, 3 a blow of the left hand)
+	SlapChain  bool              `json:"jpc"` // for the page: a chain is running (the pips under it)
+	SlapAir    bool              `json:"jpa"`
+	SlapWin    float64           `json:"jpw"` // seconds of its window left
+	SlapQ      bool              `json:"-"`
+	SlapHeld   bool              `json:"-"`
 	// Its roll kick (second skill): seconds of the roll left, the cooldown, the unit direction, the key as of last tick; and its own flight in the air (JpFly, with its drift) after a kick or a stomp.
 	RollT    float64 `json:"rlt"`
 	RollCD   float64 `json:"rlcd"`
@@ -642,6 +649,7 @@ type Ball struct {
 	AnchorX   float64         `json:"ax,omitempty"` // thousand volt: where it finished flying out, which the line to its Pichu runs through
 	AnchorY   float64         `json:"ay,omitempty"`
 	Hits      int             `json:"-"`            // thousand volt: how many times it has touched a foe or a pillar, stone or rock of theirs
+	SpinCD    float64         `json:"-"`            // until Pikachu's spin may strike it again
 	SolidCD   float64         `json:"-"`            // thousand volt: until it may wear down a pillar, stone or rock again (rehit_interval); a solid: until a beam may hurt it again
 	LastAtk   int             `json:"-"`            // a solid: the last one-shot attack (Game.newAttack) that hurt it
 	SolidHit  bool            `json:"-"`            // thousand volt: it has touched one already (with rehit_interval 0 that is the only time)
@@ -1604,6 +1612,12 @@ func (g *Game) Step(dt float64) []Event {
 					v = g.cfg.Pikachu.Jump.AirSpeedFirstHalf
 				}
 			}
+			if p.Kind == pikachu && p.SpinT > 0 {
+				v = g.cfg.Pikachu.Spin.Ground.Speed
+				if p.SpinAir {
+					v = g.cfg.Pikachu.Spin.Air.Speed
+				}
+			}
 			if p.Kind == jigglypuff && p.JpJump {
 				v = g.cfg.Jigglypuff.Jump.AirSpeedSecondHalf
 				if p.VZ > 0 {
@@ -1772,7 +1786,7 @@ func (g *Game) stepBalls(dt float64) []Event {
 				b.GrindCD = math.Max(0, b.GrindCD-dt)
 				b.SolidCD = math.Max(0, b.SolidCD-dt)
 				if !b.Carried && b.Z > 0 { // let go: it comes back down
-					b.Z = math.Max(0, b.Z-g.cfg.Rowlet.Tornado.LiftHeight/twirlFallTime*dt)
+					b.Z = math.Max(0, b.Z-g.cfg.Rowlet.Tornado.LiftHeight/g.cfg.fallTime()*dt)
 				}
 				if b.Life -= dt; b.Life > 1e-9 {
 					kept = append(kept, b)

@@ -195,6 +195,67 @@ func TestPikachuAirCutsNeverReachUnderTheGround(t *testing.T) {
 	}
 }
 
+func TestPikachuSpinOnTheGroundKnocksFoesAndSkillsAwayAndCanBeSteered(t *testing.T) {
+	g := pikaDuel(t)
+	sg := g.cfg.Pikachu.Spin.Ground
+	p, f := &g.P[0], &g.P[1]
+	g.Balls = append(g.Balls, Ball{K: ballPillar, Owner: 1, X: p.X - 50, Y: p.Y, HP: 100, Life: 9})
+	x, fx, hp, y := p.X, f.X, f.HP, p.Y
+	p.In = Input{Spin: true}
+	g.Step(dt)
+	if f.HP != hp-sg.Damage || f.X <= fx {
+		t.Fatalf("foe HP %d→%d, x %v→%v", hp, f.HP, fx, f.X)
+	}
+	if b := g.Balls[0]; b.HP != 100-sg.Damage || b.X >= x-50 {
+		t.Fatalf("the pillar: HP %d, x %v", b.HP, b.X)
+	}
+	p.In = Input{DY: 1}
+	steps(g, 10)
+	if p.Y <= y || p.SpinT == 0 {
+		t.Fatalf("it should be spinning and walking: y %v→%v, left %v", y, p.Y, p.SpinT)
+	}
+	p.In = Input{}
+	steps(g, 60)
+	if p.SpinT != 0 || p.SpinCD == 0 {
+		t.Fatalf("spin %v, cooldown %v", p.SpinT, p.SpinCD)
+	}
+}
+
+func TestPikachuSpinInTheAirFallsAsItRollsCanBeSteeredAndStuns(t *testing.T) {
+	g := pikaDuel(t)
+	air := g.cfg.Pikachu.Spin.Air
+	p, f := &g.P[0], &g.P[1]
+	jumpUp(g, 14)
+	z, hp := p.Z, f.HP
+	p.In = Input{Spin: true}
+	g.Step(dt)
+	p.In = Input{}
+	p.In = Input{DY: 1}
+	y := p.Y
+	steps(g, 6)
+	p.In = Input{}
+	if p.Z >= z || p.Z <= 0 || p.Y <= y || f.HP != hp {
+		t.Fatalf("it falls and moves as it rolls: z %v→%v, y %v→%v, foe HP %d", z, p.Z, y, p.Y, f.HP)
+	}
+	for n := 0; n < 30 && p.spinning(); n++ {
+		g.Step(dt)
+	}
+	if p.Z != 0 || f.HP != hp-air.Damage || f.StunT <= 0 {
+		t.Fatalf("after the slam: z %v, foe HP %d→%d, stun %v", p.Z, hp, f.HP, f.StunT)
+	}
+}
+
+func TestPikachuSpinStopsWhenStunned(t *testing.T) {
+	g := pikaDuel(t)
+	g.P[0].In = Input{Spin: true}
+	g.Step(dt)
+	g.stun(&g.P[0], 0.5)
+	g.Step(dt)
+	if g.P[0].spinning() {
+		t.Fatal("still spinning")
+	}
+}
+
 func TestPikachuListsMustHaveTheRightLength(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.Combo.Air.Knockback = []float64{1, 2}

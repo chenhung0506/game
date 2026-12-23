@@ -578,6 +578,8 @@ type Config struct {
 	} `json:"paralyze"`
 	// AirScale makes a character look bigger the higher it is above the ground: its picture is drawn (1 + air_scale x height / 100) times as big. 0 = no change. Only the picture; the body (radius) is not changed.
 	AirScale float64 `json:"air_scale"`
+	// GravityScale makes gravity stronger or weaker for jumps, falls and thrown bodies, Jigglypuff's excepted (see gravity.go). 1 = as designed.
+	GravityScale float64 `json:"gravity_scale"`
 	// HP is the shared base HP; each character's full HP is HP × its `hp_percent` / 100 (rounded), e.g. HP 200 and hp_percent 70 = 140. The Gigantamax forms and the dummy keep their own max_hp.
 	HP int `json:"hp"`
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
@@ -1208,6 +1210,7 @@ type Config struct {
 		// The tail chain (Skill) and the jump (K... J on the page): see pikachu.go.
 		Combo pikaComboCfg `json:"combo"`
 		Jump  pikaJumpCfg  `json:"jump"`
+		Spin  pikaSpinCfg  `json:"spin"`
 	} `json:"pikachu"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
@@ -1336,6 +1339,7 @@ type BrawlerCfg struct {
 
 func DefaultConfig() Config {
 	var c Config
+	c.GravityScale = 1
 	c.HP = 100
 	c.Paralyze.RecoveryTime = 2
 	c.RingInterruptLoss = 1
@@ -1631,6 +1635,12 @@ func DefaultConfig() Config {
 	pc.Air.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: -300, MaxHeight: 300}, Duration: []float64{0.45, 0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 4, 6, 10},
 		Knockback: []float64{0, 30, 30, 10, 280}, StepDistance: []float64{20, 30, 30, 10, 40}, StunDuration: []float64{0, 0, 0, 0, 1}, Angle: 160, Length: 100}
 	pc.Air.PullSpeed, pc.Air.LaunchHeight = 900, 60
+	ps := &c.Pikachu.Spin
+	ps.Cooldown = 6
+	ps.Ground.Reach, ps.Ground.Duration, ps.Ground.Radius, ps.Ground.Speed = Reach{MinHeight: 0, MaxHeight: 60}, 1.5, 70, 200
+	ps.Ground.Damage, ps.Ground.Knockback, ps.Ground.RehitInterval = 4, 90, 0.4
+	ps.Air.Reach, ps.Air.RollDuration, ps.Air.Speed, ps.Air.Radius = Reach{MinHeight: 0, MaxHeight: 60}, 0.7, 250, 110
+	ps.Air.Damage, ps.Air.StunDuration = 12, 1.5
 	c.Pikachu.Jump = pikaJumpCfg{Height: 140, Duration: 0.9, Cooldown: 3, AirSpeedFirstHalf: 220, AirSpeedSecondHalf: 220}
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
@@ -1861,6 +1871,9 @@ func (c Config) validate() error {
 	}
 	if !(c.RingInterruptLoss >= 0 && c.RingInterruptLoss <= 1) {
 		return fmt.Errorf("ring_interrupt_loss must be between 0 and 1, got %v", c.RingInterruptLoss)
+	}
+	if !(c.GravityScale >= 0.1 && c.GravityScale <= 4) {
+		return fmt.Errorf("gravity_scale must be between 0.1 and 4, got %v", c.GravityScale)
 	}
 	if !(c.AirScale >= 0 && c.AirScale <= 5) {
 		return fmt.Errorf("air_scale must be between 0 and 5, got %v", c.AirScale)
@@ -2955,9 +2968,11 @@ func (c Config) radiusOf(kind int) float64 {
 
 // A jump that peaks at h and lands after T seconds is a parabola with
 // v0 = 4h/T and g = 8h/T^2.
-func (c Config) jumpV() float64 { return 4 * c.Snorlax.Jump.Height / c.Snorlax.Jump.Duration }
+func (c Config) jumpV() float64 {
+	return 4 * c.Snorlax.Jump.Height / c.Snorlax.Jump.Duration * math.Sqrt(c.GravityScale)
+}
 func (c Config) gravity() float64 {
-	return 8 * c.Snorlax.Jump.Height / (c.Snorlax.Jump.Duration * c.Snorlax.Jump.Duration)
+	return 8 * c.Snorlax.Jump.Height / (c.Snorlax.Jump.Duration * c.Snorlax.Jump.Duration) * c.GravityScale
 }
 
 // courtFor is the court of a room opened from the given view ("mobile" or "web").
