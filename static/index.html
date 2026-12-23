@@ -1765,6 +1765,43 @@ function artPikachuRunBack(c, x, y, t, pose) {
   pika2Bolt(c, 140, 241 + bob, -1.15 + Math.sin(t * 14) * 0.15, 0.95);
   c.restore();
 }
+// Pikachu curled into a ball: only the tail is left sticking out for the Iron Tail skill (not wired yet).
+function pika2Ball(c, marks) { // the yellow ball itself, deeper yellow along the bottom edge; marks are drawn under its outline
+  const ball = pika2Ellipse(139, 250, 104, 104);
+  c.beginPath(); ball(c); c.fillStyle = '#f7cf3a'; c.fill();
+  c.save(); c.beginPath(); ball(c); c.clip(); c.fillStyle = 'rgba(200, 130, 10, 0.16)';
+  for (const d of [42, 31, 22, 14, 8]) {
+    c.save(); c.beginPath(); c.rect(-999, -999, 2999, 2999); pika2Ellipse(139, 250 - d, 104, 104)(c); c.clip('evenodd'); c.fillRect(0, 100, 300, 300); c.restore();
+  }
+  c.restore();
+  if (marks) { c.save(); c.beginPath(); ball(c); c.clip(); marks(); c.restore(); }
+  pika2Outline(c, ball, []);
+}
+function pika2BallTail(c, x, y, rot) { // pika2Bolt with the brown root drawn up to the yellow, since here it shows
+  c.save(); c.translate(x, y); c.rotate(rot); c.scale(1.2, 1.2); c.translate(-200, -339); c.lineWidth = 4.5 / 1.2; // tail 1.2 times as big
+  pika2Shape(c, [[222, 316], [241, 282], [263, 298], [263, 252], [296, 272], [311, 221], [401, 251], [345, 284], [363, 307], [286, 304], [299, 319], [222, 330]], '#f7cf3a');
+  pika2Shape(c, [[194, 322], [222, 314], [224, 331], [247, 336], [195, 356]], '#7a4a1e');
+  c.restore();
+}
+function artPikachuBallFront(c, x, y, t) {
+  c.save(); pika2Space(c, x, y);
+  pika2BallTail(c, 141, 160, -0.75 - 15 * Math.PI / 180 + Math.sin(t * 14) * 0.15);
+  pika2Ball(c);
+  for (const [sy, w, h] of [[189, 60, 23], [237, 72, 26]]) { // back stripes, bowed upwards like the running back view
+    c.beginPath(); c.moveTo(139 - w, sy + 4); c.quadraticCurveTo(139, sy - 18 - h, 139 + w, sy + 4); c.quadraticCurveTo(139, sy - 18 + h * 1.6, 139 - w, sy + 4); c.fillStyle = '#7a4a1e'; c.fill();
+  }
+  c.restore();
+}
+function artPikachuBallSide(c, x, y, t) { // facing left, the tail out the back
+  c.save(); pika2Space(c, x, y);
+  pika2BallTail(c, 214, 198, -0.25 + Math.sin(t * 14) * 0.15);
+  pika2Ball(c, () => { // back stripes, running down from the top
+    c.fillStyle = '#7a4a1e';
+    c.beginPath(); c.moveTo(108, 120); c.lineTo(160, 120); c.quadraticCurveTo(183, 164, 159, 246); c.quadraticCurveTo(128, 196, 108, 120); c.fill(); // the middle one: wide at the top, cut off by the ball's edge
+    c.beginPath(); c.moveTo(175, 140); c.quadraticCurveTo(229, 164, 205, 246); c.quadraticCurveTo(177, 190, 175, 140); c.fill();
+  });
+  c.restore();
+}
 function pika2SideSpace(c) { c.translate(132, 354); c.scale(8.2, 8.2); } // artPikachuSide units on the running body
 function pika2SideHead(c) { // the face profile of artPikachuSide, closed behind into a head
   c.save(); pika2SideSpace(c);
