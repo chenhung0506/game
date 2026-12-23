@@ -21,7 +21,7 @@ const (
 )
 
 // botKinds are the characters a Bot can play so far.
-var botKinds = []int{pichu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem, eevee} // a magikarp bot goes on as the Gyarados it evolves into
+var botKinds = []int{pichu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem, eevee, pikachu} // a magikarp bot goes on as the Gyarados it evolves into
 
 func botCanPlay(kind int) bool {
 	for _, k := range botKinds {
@@ -112,6 +112,8 @@ func (b *Bot) Decide(g *Game, me int) Input {
 		in = b.golem(c)
 	case eevee:
 		in = b.eevee(c)
+	case pikachu:
+		in = b.pikachu(c)
 	case magikarp:
 		in = b.magikarp(c) // and the Gyarados it turns into
 	}
@@ -611,7 +613,7 @@ func (c *bctx) findThreat() threat {
 		}
 	}
 
-	if f.Kind == snorlax && f.Z > 0 {
+	if f.Kind == snorlax && f.Z > 0 && !f.Held { // a Snorlax floated or thrown (Held) is not coming down on a jump of its own
 		jp := cfg.Snorlax.Jump
 		if d := math.Hypot(p.X-f.X, p.Y-f.Y); d < jp.SlamRadius+c.pr+60 { // it steers in the air, so leave a margin
 			gr := cfg.gravity()

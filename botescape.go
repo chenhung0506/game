@@ -8,6 +8,7 @@ package main
 //	Chikorita  the Leaf Slash's hop         Ash       the Tree Slam's jump          Machamp   the Uppercut's slide
 //	Charizard  Fly (the Seismic Toss as the Gigantamax one, which cannot fly)
 //	Vulpix     the Frost Field's slide      Gengar    Shadow Sneak (under the ground)     Rowlet   the Tailwind's drift
+//	Pikachu    the Jump (only walking against a chaser)
 //	Jigglypuff the Roll Kick's roll         Magikarp  the jump (over it)    Gyarados  Surf (once the wave is up)
 func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 	th, p, g := c.th, c.p, c.g
@@ -88,6 +89,11 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 	case jigglypuff:
 		if p.RollCD == 0 && p.Z == 0 && !p.JpFly && p.SlapT == 0 && p.RollT == 0 {
 			in.Roll = true // along the aim (the way out), the exact angle
+			return in, true
+		}
+	case pikachu:
+		if th.kind != thChase && p.PkJumpCD == 0 && p.Z == 0 && p.TcT == 0 && !p.spinning() { // the jump takes it up and along; a chaser reaches the air
+			in.Jump = true
 			return in, true
 		}
 	case magikarp:

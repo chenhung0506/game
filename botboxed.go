@@ -25,6 +25,7 @@ var breakKeys = map[int][]func(*Input){
 	golem:     {func(in *Input) { in.Rock = true }},                                                                           // the Rock Tomb jumps over them, to the foe
 	magikarp:  {func(in *Input) { in.Skill = true }},                                                                          // nothing that hurts: the jump, along the stick, goes over the band the solids block
 	eevee:     {func(in *Input) { in.Ram = true }, func(in *Input) { in.Pounce = true }, func(in *Input) { in.Skill = true }}, // the flames and the pillars wear a solid down
+	pikachu:   {func(in *Input) { in.Skill = true }, func(in *Input) { in.Spin = true }},                                      // the cuts and the top both wear a solid down
 	gyarados:  {func(in *Input) { in.Beam = true }},                                                                           // the beam hits what it sweeps (the wave and the tail hurt only bodies)
 }
 
