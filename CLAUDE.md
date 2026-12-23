@@ -232,7 +232,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 原本的皮卡丘改名**皮丘**（kind 0；Go 常數、設定區塊、美術函式一律 `pichu` / `Pichu` / `artPichu`），技能與數值不變。**皮卡丘**是新角色（kind 14，`pikachu`），因為它，`kinds`＝15、暴鯉龍（`gyarados`）是 15、`forms`＝16、木樁 16；本文件其他段落寫的舊編號以此為準。電腦不玩它（不在 `botKinds`），沒有絕招。
 
 **技能（`pikachu.go`，測試 `pikachu_test.go`）：尾巴當劍。**
-- 空白鍵＝尾劍連斬（`pikachu.combo`，邊緣觸發、按鍵排隊、按下一下的時間只在兩下之間倒數：第一下給 `use_window`，之後每按一下加 `window_per_press`、最多到 `use_window`；打完／逾時／被打斷／空中打空就進 `cooldown`）。每一下定身 `duration[n]`，這段時間往前走 `step_distance[n]`（碰到敵人身體就停；浮在 `ground.max_height` 以內的敵人也擋得住），**結束那一刻**判定前方扇形（`angle`／`length`）：`damage`、`knockback`、`stun_duration`，五個 list 地面 4 格、空中 5 格。
+- 空白鍵＝尾劍連斬（`pikachu.combo`，邊緣觸發、按鍵排隊、按下一下的時間只在兩下之間倒數：第一下給 `use_window`，之後每按一下加 `window_per_press`、最多到 `use_window`；打完／逾時／被打斷就進 `cooldown`，打空不會結束連段）。每一下定身 `duration[n]`，這段時間往前走 `step_distance[n]`（碰到敵人身體就停；浮在 `ground.max_height` 以內的敵人也擋得住），**結束那一刻**判定前方扇形（`angle`／`length`）：`damage`、`knockback`、`stun_duration`，五個 list 地面 4 格、空中 5 格。
   - 地面四下：右上→左下、左上→右下（前滾翻）、後空翻由下往上（敵人浮到 `float_height`、停 `float_duration`）、前空翻兩圈由上往下（劈飛；浮空的敵人以 `slam_speed` 砸到地上）。
   - 空中五下（第一下按的當下 `Z>0`）：後空翻兩圈把打到的人以 `pull_speed` 拉到皮卡丘高度、兩下斜斬、後空翻把人打到皮卡丘上方 `launch_height`、前空翻兩圈劈下去。連段中皮卡丘只會升到跳躍頂點、不會下墜，抓到的人用 `Juggle` 吊著（每 tick 重新給 0.1 秒，所以連段一斷自己就掉下來）。空中的 `min_height`／`max_height` 是**相對皮卡丘當下高度**（-300～300 在高度 600 打得到 300～900），所以跳太高打不到地面的人；下緣最低到 0，打不到地下潛行的梗鬼。
   - 已過集氣圈的絕招（`gatheringBall`）只受傷與擊退，不浮空、不吊起。

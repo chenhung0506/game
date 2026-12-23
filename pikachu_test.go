@@ -111,9 +111,24 @@ func TestPikachuAirChainPullsTheFoeUpNobodyFallsAndTheLastCutSlams(t *testing.T)
 	}
 }
 
-func TestPikachuAirChainEndsOnAMissAnInterruptOrTheWindow(t *testing.T) {
+func TestPikachuAirChainGoesOnThroughAllFiveCutsWithNobodyThere(t *testing.T) {
+	g := pikaDuel(t)
+	g.P[1].X = 1500
+	p := &g.P[0]
+	jumpUp(g, 14)
+	z := p.Z
+	for n := range 5 {
+		if pressCut(g); n < 4 && (!p.TcChain || p.TcN != n+1 || p.Z < z-1e-9) {
+			t.Fatalf("cut %d missed: chain %v, n %d, z %v→%v", n+1, p.TcChain, p.TcN, z, p.Z)
+		}
+	}
+	if p.TcChain || p.TcCD == 0 {
+		t.Fatal("five cuts should finish the chain")
+	}
+}
+
+func TestPikachuAirChainEndsOnAnInterruptOrTheWindow(t *testing.T) {
 	for name, end := range map[string]func(g *Game){
-		"miss":   func(g *Game) { g.P[1].X = 1500; g.P[1].Z = 0; g.P[1].Held, g.P[1].Juggle = false, false; pressCut(g) },
 		"stun":   func(g *Game) { g.stun(&g.P[0], 0.5); g.Step(dt) },
 		"window": func(g *Game) { steps(g, int(g.cfg.Pikachu.Combo.UseWindow/dt)+2) },
 	} {

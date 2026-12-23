@@ -10,7 +10,7 @@ import (
 // The main button (Skill) is a chain of tail cuts, one per press, four on the ground and five in the air. Each takes `duration[n]` seconds (rooted),
 // carries Pikachu `step_distance[n]` forward and lands at the end. The time to press the next cut (counted only between the cuts) starts at
 // `use_window`; every later press adds `window_per_press` to what is left, never past `use_window`. The chain shares one
-// `cooldown`, started when it is finished, runs out, is interrupted or (in the air) a cut hits nobody.
+// `cooldown`, started when it is finished, runs out or is interrupted; a cut that hits nobody does not end it.
 //
 // In the air Pikachu stops falling for as long as the chain is on, and whoever its tail has caught is held level with it.
 //
@@ -259,7 +259,7 @@ func (g *Game) tailCut(i int) []Event {
 	}
 	g.hurtClones(i, reach, c.Damage[n], fan(p.X, p.Y, ux, uy, c.Length, c.Angle))
 	events = append(events, Event{T: "ptail", X: p.X, Y: p.Y, Z: p.Z, S: i, R: c.Length, DX: ux, DY: uy, K: p.cutStyle(n)})
-	if p.TcN++; p.TcN >= len(c.Duration) || (p.TcAir && !hit) {
+	if p.TcN++; p.TcN >= len(c.Duration) { // a cut that hits nobody does not end the chain, on the ground or in the air
 		p.endTail(combo.Cooldown)
 	}
 	return events
