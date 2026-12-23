@@ -1576,7 +1576,7 @@ function artPichu(c, x, y, t, pose) {
     pichuHead(c, 0, -6, 1, [[-1, -twitch], [1, twitch]], !back);
     c.save(); // the face
     if (!back) {
-      eye(c, -5, -8, 2.2, 2.8); eye(c, 5, -8, 2.2, 2.8);
+      eye(c, -5.7, -8, 2.64, 3.36); eye(c, 5.7, -8, 2.64, 3.36);
       ov(c, 0, -4.8, 1, 0.7, '#222', 0, null);
       c.strokeStyle = '#222'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, -4, 2.4, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke();
       ov(c, -9.5, -2, 3, 2.7, RED, 0, null); ov(c, 9.5, -2, 3, 2.7, RED, 0, null);
@@ -1590,7 +1590,7 @@ function artPichu(c, x, y, t, pose) {
     pichuCollar(c, -0.5, 4, 5.4);
     pichuHead(c, 0, -6, 0.92, [[1, -0.65 + twitch], [-1, twitch]]); // far ear upright, near ear swept back
     c.save(); c.translate(0.8, 0); // the face moves with the head
-    eye(c, 5.5, -8, 2, 2.6);
+    eye(c, 5.5, -8, 2.4, 3.12);
     ov(c, 11.6, -5.5, 0.9, 0.8, '#222', 0, null);
     c.save(); c.translate(10, -3.2); c.rotate(50 * Math.PI / 180); c.strokeStyle = '#222'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, 0, 2, 0.1 * Math.PI, 0.7 * Math.PI); c.stroke(); c.restore(); // mouth turned 50 degrees clockwise, hugging the face edge
     ov(c, 3.5, -1.5, 3, 2.7, RED, 0, null);
@@ -1893,7 +1893,7 @@ function pikaCrawl(c, dir, sw, wag, twitch) {
     pichuCollar(c, 4, 10.5, 4.6);
     pichuHead(c, 8.5, 5, 0.75, [[-1, 0.45 + twitch], [-1, -0.05 + twitch]]); // two ears swept back
     c.save(); c.translate(-1.9, 3); // the face moves with the head
-    eye(c, 15, 0, 1.9, 2.4); ov(c, 20.4, 2.6, 0.9, 0.8, '#222', 0, null);
+    eye(c, 15, 0, 2.28, 2.88); ov(c, 20.4, 2.6, 0.9, 0.8, '#222', 0, null);
     c.strokeStyle = '#222'; c.lineWidth = 0.9; c.beginPath(); c.arc(17.5, 4.5, 2, 0.1 * Math.PI, 0.7 * Math.PI); c.stroke();
     ov(c, 12.5, 5.5, 2.7, 2.4, RED, 0, null);
     c.restore();
@@ -1911,7 +1911,7 @@ function pikaCrawl(c, dir, sw, wag, twitch) {
     pichuCollar(c, 0, 10, 6);
     pichuHead(c, 0, 1.5, 0.93, [[-1, -twitch], [1, twitch]]);
     c.save(); c.translate(0, 2.5); // the face moves with the head
-    eye(c, -5, -3, 2.2, 2.8); eye(c, 5, -3, 2.2, 2.8);
+    eye(c, -5.7, -3, 2.64, 3.36); eye(c, 5.7, -3, 2.64, 3.36);
     ov(c, 0, 0.5, 1, 0.7, '#222', 0, null);
     c.strokeStyle = '#222'; c.lineWidth = 0.9; c.beginPath(); c.arc(0, 1.2, 2.4, 0.2 * Math.PI, 0.8 * Math.PI); c.stroke();
     ov(c, -9.5, 3.2, 3, 2.7, RED, 0, null); ov(c, 9.5, 3.2, 3, 2.7, RED, 0, null);
