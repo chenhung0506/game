@@ -1723,20 +1723,20 @@ function pika2Leg(c, x0, y0, ang, len, w, under, fat = 1) { // fat widens the up
 function artPikachuRunFront(c, x, y, t, pose) {
   const sw = Math.sin(pose.ph), up = (v) => Math.max(0, v) * 22, bob = -Math.abs(sw) * 8;
   c.save(); pika2Space(c, x, y);
-  pika2Bolt(c, 176, 236 + bob, -0.75 + Math.sin(t * 14) * 0.15);
-  pika2Paw(c, 54, 304 - up(sw), 30, 19, -0.3); pika2Paw(c, 224, 304 - up(-sw), 30, 19, 0.3); // hind feet
+  pika2Bolt(c, 145, 154 + bob, -0.75 - 15 * Math.PI / 180 + Math.sin(t * 14) * 0.15); // the tail shows in the middle, over the hump
+  pika2Paw(c, 54, 274 - up(sw), 30, 19, -0.3); pika2Paw(c, 224, 274 - up(-sw), 30, 19, 0.3); // hind feet
   c.translate(0, bob);
   const hump = pika2Ellipse(139, 184, 88, 81); // the back, seen over the head
   pika2Part(c, hump);
   ov(c, 139, 127, 42, 7.8, '#7a4a1e', 0, null);
-  const ears = [pika2EarAt(c, 82, 198, -1.0), pika2EarAt(c, 196, 198, 1.0)];
-  const head = pika2Ellipse(139, 247, 94, 99);
+  const ears = [pika2EarAt(c, 82, 206, -1.0), pika2EarAt(c, 196, 206, 1.0)];
+  const head = pika2Ellipse(139, 247, 94, 89); // pressed a little flat
   c.beginPath(); head(c); c.fillStyle = '#f7cf3a'; c.fill();
   for (const e of ears) pika2Outline(c, e, [head]);
   pika2Outline(c, head, ears);
-  pika2Face(c, 0, 12);
+  c.save(); c.translate(0, 247); c.scale(1, 0.9); c.translate(0, -247); pika2Face(c, 0, 12); c.restore();
   c.translate(0, -bob);
-  pika2Paw(c, 68, 346 - up(-sw), 27 + up(-sw) * 0.2, 19, -0.15); pika2Paw(c, 210, 346 - up(sw), 27 + up(sw) * 0.2, 19, 0.15); // hands
+  pika2Paw(c, 68, 332 - up(-sw), 27 + up(-sw) * 0.2, 19, -0.15); pika2Paw(c, 210, 332 - up(sw), 27 + up(sw) * 0.2, 19, 0.15); // hands
   c.restore();
 }
 function artPikachuRunBack(c, x, y, t, pose) {
