@@ -153,15 +153,18 @@ func (g *Game) stepJigglypuff(i int, in Input, dt float64) ([]Event, bool) {
 	return events, p.SlapT > 0 || p.RollT > 0 // rooted through the tick it ends in, free from the next
 }
 
-// stepForward is the step a blow takes forward (Jigglypuff's slap, Ash's punch): a short slide along the aim that stops at a foe's body.
+// stepForward is the step a blow takes forward (Jigglypuff's slap, Ash's punch, Pikachu's tail): a short slide along the aim that stops at a foe's body.
 func (g *Game) stepForward(i int, dt float64) {
 	p := &g.P[i]
 	if p.StepLeft > 0 {
 		step := math.Min(p.StepLeft, p.StepV*dt)
 		nx, ny := math.Min(math.Max(p.X+p.StepDX*step, 0), g.court.Length), math.Min(math.Max(p.Y+p.StepDY*step, 0), g.court.Width)
-		blocked := false
+		blocked, over := false, 10.0 // a body this far above does not stop the step
+		if p.Kind == pikachu {
+			over = g.cfg.Pikachu.Combo.Ground.MaxHeight // nor does it slip under a foe its own tail has floated
+		}
 		for _, j := range g.foes(i) {
-			if f := &g.P[j]; math.Hypot(f.X-nx, f.Y-ny) < g.radius(i)+g.radius(j) && f.Z <= p.Z+10 {
+			if f := &g.P[j]; math.Hypot(f.X-nx, f.Y-ny) < g.radius(i)+g.radius(j) && f.Z <= p.Z+over {
 				blocked = true
 			}
 		}

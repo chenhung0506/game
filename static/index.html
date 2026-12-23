@@ -104,7 +104,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '技能開發中'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '尾劍連斬・跳躍'];
 const HELP = [
   '你是皮丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺減速（逐漸恢復，技能照用）；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -120,7 +120,7 @@ const HELP = [
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
-  '你是皮卡丘　移動 WASD　（技能還沒做好）',
+  '你是皮卡丘　移動 WASD　空白鍵＝尾劍連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，空中打空就結束）　J＝跳躍（跳起來之後按空白鍵就是空中連段）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -178,6 +178,7 @@ let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
 const bpOf = (k) => (k === 7 && abpCfg) || bpCfg;
 let cpvCfg = { dur: 0.2, punches: [2, 3, 4, 5, 6], scale: 1, length: 90 }; // Ash's volley of punches, from 'hi'
+let pikaCfg = { gdur: [0.3, 0.3, 0.4, 0.55], adur: [0.45, 0.3, 0.3, 0.4, 0.55], window: 1.5 }; // Pikachu's tail chain, from 'hi'
 let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], hits: [1, 1, 2, 2, 1], aradius: 110, rdur: 0.5, window: 2 }; // Jigglypuff's Slap, from 'hi'
 let frostCfg = { radius: 40, scale: 1, duration: 6, ride: 2 }, stormCfg = { radius: 80, interval: 0.7, strikes: 6 }, fbeamCfg = { len: 450, control: 3, pillar: 24, hp: 25, life: 8, width: 0 }; // Vulpix's, from 'hi'
 let slashCfg = { radius: 8, scale: 0.5, hp: 1 }; // Rowlet's air slash, from 'hi'
@@ -237,7 +238,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; pikaCfg = m.pika || pikaCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
@@ -301,6 +302,7 @@ ws.onmessage = (e) => {
       if (ev.t === 'kickhit') shake = 24;
       if (ev.t === 'uphit') shake = 20;
       if (ev.t === 'cvhit') shake = Math.max(shake, 8);
+      if (ev.t === 'ptailhit') shake = Math.max(shake, ev.k === 3 ? 24 : 8);
       if (ev.t === 'slaphit') shake = Math.max(shake, ev.k === 4 ? 26 : 6 + 2 * (ev.k || 0));
       if (ev.t === 'gmax') shake = 30;
       if (ev.t === 'bite') shake = 20;
@@ -836,7 +838,7 @@ function sendInput() {
     razor: k('j') || touch.razor, vine: touch.vine,
     storm: k('j') || touch.storm, freeze: k('k') || touch.freeze,
     arrow: k('j') || touch.arrow, twister: k('k') || touch.twister,
-    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, pounce: k('j') || touch.pounce, ram: k('k') || touch.ram, jump: k('k') || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
+    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, pounce: k('j') || touch.pounce, ram: k('k') || touch.ram, jump: (padKind === 14 ? k('j') : k('k')) || touch.jump, sball: touch.sball, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
     pad: touch.rock, // the Rock Tomb's own button is held (a phone): it alone steers the ring and letting it go casts
     tail: touch.tail, tx: Math.round(cast.x * 100) / 100 || 0, ty: Math.round(cast.y * 100) / 100 || 0, // the tail and the vines are cast when the button is let go (see endAim), not while it is held
   });
@@ -900,7 +902,7 @@ const PAD = [
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
-  { main: ['（無技能）', 'skill'], small: [] }, // Pikachu: no skills yet
+  { main: ['尾劍', 'skill'], small: [['跳躍', 'jump']] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -927,7 +929,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, {}, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, { skill: ['tccd', 'pcut'], jump: ['pkjcd', 'pjump'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -1883,8 +1885,57 @@ function artPikachuSide(c, x, y, t, pose) {
 }
 
 
+// ---- Pikachu's tail sword ----
+// Each cut by style (the server's cut* constants): the sweep of the blade in screen degrees (0 = right, 90 = down) for a Pikachu facing right, the turns
+// its curled body makes (+ a front roll or flip, - a back one) and how high the picture hops. The two diagonal slashes (0, 1) start and end on the same
+// side of the screen whichever way it faces; the others are mirrored.
+const PIKA_CUTS = [
+  { from: -45, to: 135, turns: 1, hop: 16 }, // upper right to lower left, front roll
+  { from: -135, to: 45, turns: 1, hop: 16 }, // upper left to lower right, front roll
+  { from: 100, to: -110, turns: -1, hop: 22 }, // bottom to top, backflip
+  { from: -140, to: 90, turns: 2, hop: 30 }, // top to bottom, double front flip
+  { from: 90, to: -270, turns: -2, hop: 12 }, // the double backflip that opens the air chain
+];
+// pikaSlash draws the crescent the blade has cut so far (s: 0..1 of the sweep) and, with `blade`, the tail itself at its leading end.
+function pikaSlash(c, style, face, s, alpha, blade) {
+  if (s <= 0) return;
+  const cut = PIKA_CUTS[style], diag = style < 2;
+  let from = cut.from, to = cut.to;
+  if (face < 0 && diag) to = 2 * from - to; // the same two ends, bulging the other way
+  else if (face < 0) { from = 180 - from; to = 180 - to; }
+  const rad = Math.PI / 180, a0 = from * rad, a1 = a0 + (to - from) * rad * s, back = a1 > a0, R = style === 3 ? 92 : 80;
+  c.save(); c.globalAlpha *= alpha;
+  const tail = Math.max(Math.min(a0, a1), Math.min(Math.max(a0, a1), a1 - (back ? 1 : -1) * 2.4)); // the trail is at most 2.4 radians long
+  const crescent = (r0, r1, fill) => {
+    c.beginPath(); c.arc(0, 0, r1, tail, a1, !back);
+    for (let n = 0; n <= 12; n++) { const u = n / 12, a = a1 + (tail - a1) * u, r = r1 - (r1 - r0) * Math.sin(Math.PI * (0.15 + 0.85 * (1 - u)) ); c.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    c.closePath(); c.fillStyle = fill; c.fill();
+  };
+  crescent(R * 0.55, R + 3, 'rgba(150,80,0,.55)'); // a dark edge, so it shows on the sand
+  crescent(R * 0.62, R, '#ffd21e');
+  crescent(R * 0.8, R - 2, '#fffbe0');
+  if (blade) { // the tail, root at the body and its tip out on the arc
+    c.save(); c.translate(Math.cos(a1) * 14, Math.sin(a1) * 14); c.rotate(a1); c.scale(0.26, 0.26);
+    pika2BallTail(c, 0, 0, 0.41);
+    c.restore();
+  }
+  c.restore();
+}
+function artPikachuCut(c, t, cut) { // in the middle of a cut: curled into a ball, spinning, the tail swung like a sword
+  const { style, face, k, air } = cut, d = PIKA_CUTS[style], cy = -3.4 - (air ? 0 : Math.sin(Math.PI * k) * d.hop);
+  const e = k * k * (3 - 2 * k);
+  c.save(); c.translate(0, cy);
+  c.save(); c.rotate(face * d.turns * Math.PI * 2 * e); if (face > 0) c.scale(-1, 1); // the side ball faces left
+  c.scale(1.35, 1.35);
+  artPikachuBallSide(c, 0, 3.4, t);
+  c.restore();
+  pikaSlash(c, style, face, (k - 0.3) / 0.7, 1, true); // the blade comes through in the latter part, landing with the hit
+  c.restore();
+}
+
 function artPikachu(c, x, y, t, pose) { // standing views when still, down on all fours when running
   const { dir, mv } = pose, run = mv > 0.2;
+  if (pose.cut) { c.save(); c.translate(x, y); artPikachuCut(c, t, pose.cut); c.restore(); return; }
   c.save(); c.translate(x, y);
   if (dir === 3) c.scale(-1, 1); // the side views face left
   const view = dir === 0 ? (run ? artPikachuRunFront : artPikachuFront) : dir === 1 ? (run ? artPikachuRunBack : artPikachuBack) : (run ? artPikachuRunSide : artPikachuSide);
@@ -4751,11 +4802,11 @@ function drawVolleyFist(f) {
 
 // Jigglypuff's combo: while a chain runs, a row of pips under it shows the blows landed (the one swinging now pulses), and a bar the time left to start the next.
 function drawSlapPips() {
-  for (const k of [10]) for (const i of slotsOf(k)) {
-    const p = snap.p[i], d = disp[i];
-    if (!p || !d || d.x === null || !p.jpc || fallen(i)) continue;
-    const bs = radius[k] / REF[k], N = (p.jpa ? slapCfg.adur : slapCfg.dur).length, gap = 13, x0 = -(N - 1) * gap / 2, y = 24 * bs;
-    const cn = p.jpn, ct = p.slt, cw = p.jpw, win = slapCfg.window, col = '#ff8fc0';
+  for (const k of [10, 14]) for (const i of slotsOf(k)) {
+    const p = snap.p[i], d = disp[i], pika = k === 14;
+    if (!p || !d || d.x === null || !(pika ? p.tcc : p.jpc) || fallen(i)) continue;
+    const bs = radius[k] / REF[k], N = (pika ? (p.tca ? pikaCfg.adur : pikaCfg.gdur) : (p.jpa ? slapCfg.adur : slapCfg.dur)).length, gap = 13, x0 = -(N - 1) * gap / 2, y = 24 * bs;
+    const cn = (pika ? p.tcn : p.jpn) || 0, ct = (pika ? p.tct : p.slt) || 0, cw = (pika ? p.tcw : p.jpw) || 0, win = pika ? pikaCfg.window : slapCfg.window, col = pika ? '#ffd21e' : '#ff8fc0';
     upright(d.x, d.y, () => {
       for (let s = 0; s < N; s++) {
         const now = s === cn && ct > 0, done = s < cn;
@@ -6670,6 +6721,13 @@ function drawGmaxBurst(f) {
   ctx.restore();
 }
 // A slap landing on a foe: a white flash, a yellow star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
+function drawPikaCut(f) { // the crescent staying a moment after a cut has landed
+  const k = f.age / 0.25, [sx] = rv(f.dx || 0, f.dy || 0);
+  if (k >= 1) return;
+  ctx.save(); ctx.translate(f.x, f.y - (f.z || 0)); ctx.rotate(-ROT); // screen directions, like the figure
+  pikaSlash(ctx, f.k || 0, sx < 0 ? -1 : 1, 1, 1 - k, false);
+  ctx.restore();
+}
 function drawSlapHit(f) {
   const ash = false, bw = f.t === 'cvhit', k = f.age / 0.4, a = 1 - k, n = f.k || 0, s = bw ? 1.4 : n === (ash ? 3 : 4) ? 2.1 : 1 + 0.18 * n, ux = f.dx || 0, uy = f.dy || 0, cx = f.x, cy = f.y - (f.z || 0) * 0.5;
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -8457,6 +8515,7 @@ function drawPlayer(i, p) {
   if (running && Math.hypot(lk.vx, lk.vy) > 0.3) lk.dir = faceOf(lk.vx, lk.vy);
   lk.mv += ((running ? 1 : 0) - lk.mv) * 0.25; lk.ph += 0.2 * lk.mv;
   if (p.k === 10 && p.rlt > 0) lk.dir = faceOf(...rv(p.rlx, p.rly)); // rolling: it faces the way it rolls
+  else if (p.k === 14 && p.tct > 0) lk.dir = faceOf(...rv(p.tcx || 0, p.tcy || 0)); // cutting: it faces the way the tail goes
   else if (p.k === 10 && (p.slt > 0 || p.slr > 0)) lk.dir = faceOf(...rv(p.slx, p.sly)); // swinging: it faces the way the blow goes // slapping: it faces the way the slap goes
   if (p.k === 0 && p.vtt > 0 && voltCfg.taildur > 0) lk.dir = ironTailPose(p).dir; // Iron Tail: the body itself turns 180 degrees through three facings
   // the ground chain: blow 1 right hand, 2 left, 3 and 4 a quick right then left (two raises and two blows in one swing), 5 the big right hand; the art is drawn for the left hand seen from the front (the right seen from the back), so it is mirrored for the other
@@ -8475,6 +8534,10 @@ function drawPlayer(i, p) {
   const pose = { raise: p.k === 11 && p.uct > 0, dir: lk.dir, punch: p.k === 7 ? (p.cpt > 0 ? 1 : p.mgt > 0 ? 2 : (p.cvt > 0 || p.cvr > 0) ? 3 : 0) : 0, cb: p.k === 7 && (p.cvt > 0 || p.cvr > 0) ? cbPose(p) : null, slap: gs.slap, mir: gs.mir,
     roll: p.k === 10 && p.rlt > 0 ? Math.PI * 2 * (1 - p.rlt / Math.max(slapCfg.rdur, 1e-6)) : -1, stomp: p.k === 10 && !(p.rlt > 0) ? (p.jpa && p.slt > 0 && p.jpn < 2 ? 2 : p.slr > 0 && p.jpp === 1 ? 3 : p.jpa && p.z > 0 && !(p.slr > 0) && (!(p.slt > 0) || (p.jpn === 2 && airK < 0.5)) ? 1 : 0) : 0, // 1 wind-up (in the air between two presses), 2 the strike, 3 squashed on the foe
      kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lie: p.k === 1 && p.slp > 0, lieUp: 6, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
+  if (p.k === 14 && p.tct > 0) { // a cut of the tail chain in progress
+    const n = p.tcn || 0, style = p.tca ? [4, 0, 1, 2, 3][n] : n, dur = (p.tca ? pikaCfg.adur : pikaCfg.gdur)[n];
+    pose.cut = { style, air: !!p.tca, face: rv(p.tcx || 0, p.tcy || 0)[0] < 0 ? -1 : 1, k: Math.min(1, Math.max(0, 1 - p.tct / Math.max(dur || 0.3, 1e-6))) };
+  }
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
     const sgn = p.ln % 2 === 0 ? 1 : -1, e = p.lk * p.lk * (3 - 2 * p.lk); // eased: the swing gathers speed and slows at the end
     lk.ls += ((p.lp > 0 ? leafCfg.scale : 1) - lk.ls) * 0.3;
@@ -9063,6 +9126,9 @@ function frameBody() {
       else if (f.t === 'uphit') drawUpperHit(f);
       else if (f.t === 'slaphit' || f.t === 'cvhit') drawSlapHit(f);
       else if (f.t === 'cvpunch') drawVolleyFist(f);
+      else if (f.t === 'ptail') drawPikaCut(f);
+      else if (f.t === 'ptailhit') drawSlapHit({ ...f, k: f.k === 3 ? 4 : 1 }); // the last cut's star is the big one
+      else if (f.t === 'pjump') drawJumpAir(f);
       else if (f.t === 'gmax' || f.t === 'gmaxend') drawGmaxBurst(f);
       else if (f.t === 'quake') drawEarthquake(f);
       else if (f.t === 'bpunch') drawBurstFist(f);

@@ -38,7 +38,7 @@ const (
 	greninja   = 11
 	golem      = 12
 	eevee      = 13
-	pikachu    = 14 // the new Pikachu: walks about, no skills yet
+	pikachu    = 14 // the new Pikachu: its tail is a sword (pikachu.go)
 	// kinds is how many characters a player can pick. Gyarados is not one of them: it is what Magikarp becomes, so it
 	// is a kind a player can be in (Player.Kind, and everything indexed by kind) but never chooses.
 	kinds    = 15
@@ -78,7 +78,7 @@ type Input struct {
 	Pounce  bool `json:"pounce"`  // Eevee only: Pounce
 	Ram     bool `json:"ram"`     // Eevee only: Ram
 	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
-	Jump    bool `json:"jump"`    // Jigglypuff only: Jump (cast in the air it stomps a foe there down); its Sing is its ultimate, on Ult
+	Jump    bool `json:"jump"`    // Jigglypuff (cast in the air it stomps a foe there down) and Pikachu (from the ground): Jump; Jigglypuff's Sing is its ultimate, on Ult
 	GFire   bool `json:"gfire"`   // Gengar only: Ghost Fire
 	Ult     bool `json:"ult"`     // the third skill (Z, the ultimate): it works once the character's charge is full
 	SBall   bool `json:"sball"`   // Gengar only: Shadow Ball (aimed like the Vine Whip, see CastX)
@@ -386,18 +386,35 @@ type Player struct {
 	TailY float64 `json:"tly"`
 	// Jigglypuff's combo (main skill): seconds until the swing in progress lands (rooted), how long the hand stays down for the page, the cooldown, the aim fixed when the swing started (unit vector, where the
 	// warning fan is drawn), the swing's index in the chain, whether a chain is running and whether it is the air one, the seconds of its window left, a press waiting for the swing to land, and the key as of last tick.
-	SlapT     float64 `json:"slt"`
-	SlapRecT  float64 `json:"slr"`
-	SlapCD    float64 `json:"slcd"`
-	SlapX     float64 `json:"slx"`
-	SlapY     float64 `json:"sly"`
-	SlapN     int     `json:"jpn"`
-	JpPose    int     `json:"jpp"` // for the page, while SlapRecT runs: what it just did (0 a blow of the right hand, 1 a stomp, 2 a kick, 3 a blow of the left hand)
-	SlapChain bool    `json:"jpc"` // for the page: a chain is running (the pips under it)
-	SlapAir   bool    `json:"jpa"`
-	SlapWin   float64 `json:"jpw"` // seconds of its window left
-	SlapQ     bool    `json:"-"`
-	SlapHeld  bool    `json:"-"`
+	// Pikachu's tail chain (see pikachu.go): seconds of the cut in progress (rooted), which cut it is, the cooldown, the aim of the cut, the seconds left
+	// to press the next; the foes the air chain holds level with it (TcLift higher); and its jump.
+	TcT        float64        `json:"tct,omitempty"`
+	TcN        int            `json:"tcn,omitempty"`
+	TcCD       float64        `json:"tccd"`
+	TcX        float64        `json:"tcx,omitempty"`
+	TcY        float64        `json:"tcy,omitempty"`
+	TcWin      float64        `json:"tcw,omitempty"`
+	TcChain    bool           `json:"tcc,omitempty"`
+	TcAir      bool           `json:"tca,omitempty"`
+	TcQ        bool           `json:"-"`
+	TcHeld     bool           `json:"-"`
+	TcHold     [maxSlots]bool `json:"-"`
+	TcLift     float64        `json:"-"`
+	PkJumpCD   float64        `json:"pkjcd"`
+	PkJumpHeld bool           `json:"-"`
+	PkAir      bool           `json:"-"`
+	SlapT      float64        `json:"slt"`
+	SlapRecT   float64        `json:"slr"`
+	SlapCD     float64        `json:"slcd"`
+	SlapX      float64        `json:"slx"`
+	SlapY      float64        `json:"sly"`
+	SlapN      int            `json:"jpn"`
+	JpPose     int            `json:"jpp"` // for the page, while SlapRecT runs: what it just did (0 a blow of the right hand, 1 a stomp, 2 a kick, 3 a blow of the left hand)
+	SlapChain  bool           `json:"jpc"` // for the page: a chain is running (the pips under it)
+	SlapAir    bool           `json:"jpa"`
+	SlapWin    float64        `json:"jpw"` // seconds of its window left
+	SlapQ      bool           `json:"-"`
+	SlapHeld   bool           `json:"-"`
 	// Its roll kick (second skill): seconds of the roll left, the cooldown, the unit direction, the key as of last tick; and its own flight in the air (JpFly, with its drift) after a kick or a stomp.
 	RollT    float64 `json:"rlt"`
 	RollCD   float64 `json:"rlcd"`
@@ -1167,6 +1184,7 @@ func (g *Game) Step(dt float64) []Event {
 				p.TailT, p.BubbleT = 0, 0                              // Gyarados's wind-up stops, and so does a Magikarp's beam of bubbles
 				g.dropSurf(i)                                          // and it falls off its wave, which lets go of what it swept up
 				g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
+				g.dropPikachu(i)                                       // and Pikachu's tail chain
 				g.dropEevee(i)                                         // so are Eevee's leaps, its jump and its ram
 				p.GrDash = 0                                           // Greninja's X Slash run stops
 			}
@@ -1377,6 +1395,11 @@ func (g *Game) Step(dt float64) []Event {
 			ev, casting = g.stepEevee(i, in, dt) // the leaps and the jump move it itself; the wave and its summoning root it
 			events = append(events, ev...)
 		}
+		if p.Kind == pikachu {
+			var ev []Event
+			ev, casting = g.stepPikachu(i, in, dt) // a cut carries it forward itself
+			events = append(events, ev...)
+		}
 		if p.Kind == jigglypuff {
 			var ev []Event
 			ev, casting = g.stepJigglypuff(i, in, dt) // the wind-up and the follow-through root it
@@ -1574,6 +1597,12 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			if p.Kind == gengar && p.SneakT > 0 {
 				v = g.sneakSpeed(p)
+			}
+			if p.Kind == pikachu && p.Z > 0 {
+				v = g.cfg.Pikachu.Jump.AirSpeedSecondHalf
+				if p.VZ > 0 {
+					v = g.cfg.Pikachu.Jump.AirSpeedFirstHalf
+				}
 			}
 			if p.Kind == jigglypuff && p.JpJump {
 				v = g.cfg.Jigglypuff.Jump.AirSpeedSecondHalf

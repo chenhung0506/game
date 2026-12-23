@@ -1198,13 +1198,16 @@ type Config struct {
 	Greninja greninjaCfg `json:"greninja"`
 	// Golem: a rock that rolls (see golemCfg).
 	Golem golemCfg `json:"golem"`
-	// Pikachu: the new one (the old one is now `pichu`); it walks about and has no skills yet.
+	// Pikachu: the new one (the old one is now `pichu`); its tail is its sword (see pikachu.go).
 	Pikachu struct {
 		MaxHP      int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
 		HPPercent  float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
 		WalkSpeed  float64 `json:"walk_speed"`
 		Radius     float64 `json:"radius"`
 		SelectSlot int     `json:"select_slot"`
+		// The tail chain (Skill) and the jump (K... J on the page): see pikachu.go.
+		Combo pikaComboCfg `json:"combo"`
+		Jump  pikaJumpCfg  `json:"jump"`
 	} `json:"pikachu"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
@@ -1620,6 +1623,15 @@ func DefaultConfig() Config {
 	c.defaultGolem()
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
+	pc := &c.Pikachu.Combo
+	pc.UseWindow, pc.Cooldown, pc.SlamSpeed = 1.5, 4, 700
+	pc.Ground.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Duration: []float64{0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 6, 8},
+		Knockback: []float64{30, 30, 20, 260}, StepDistance: []float64{60, 60, 30, 90}, StunDuration: []float64{0, 0, 0, 1}, Angle: 130, Length: 90}
+	pc.Ground.FloatHeight, pc.Ground.FloatDuration = 40, 0.7
+	pc.Air.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 1000}, Duration: []float64{0.45, 0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 4, 6, 10},
+		Knockback: []float64{0, 30, 30, 10, 280}, StepDistance: []float64{20, 30, 30, 10, 40}, StunDuration: []float64{0, 0, 0, 0, 1}, Angle: 160, Length: 100}
+	pc.Air.HeightTolerance, pc.Air.PullSpeed, pc.Air.LaunchHeight = 30, 900, 60
+	c.Pikachu.Jump = pikaJumpCfg{Height: 140, Duration: 0.9, Cooldown: 3, AirSpeedFirstHalf: 220, AirSpeedSecondHalf: 220}
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
 		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 2}}
@@ -2783,6 +2795,9 @@ func (c Config) validateSkills() error {
 		}
 	}
 	if err := c.validateEevee(); err != nil {
+		return err
+	}
+	if err := c.validatePikachu(); err != nil {
 		return err
 	}
 	if err := c.validateJigglypuff(); err != nil {

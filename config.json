@@ -120,7 +120,46 @@
     "hp_percent": 0.87,
     "walk_speed": 165,
     "radius": 15,
-    "select_slot": 15
+    "select_slot": 15,
+    "combo": {
+      "use_window": 1.5,
+      "cooldown": 4,
+      "slam_speed": 700,
+      "ground": {
+        "min_height": 0,
+        "max_height": 100,
+        "duration": [0.3, 0.3, 0.4, 0.55],
+        "damage": [4, 4, 6, 8],
+        "knockback": [30, 30, 20, 260],
+        "step_distance": [60, 60, 30, 90],
+        "stun_duration": [0, 0, 0, 1],
+        "angle": 130,
+        "length": 90,
+        "float_height": 40,
+        "float_duration": 0.7
+      },
+      "air": {
+        "min_height": 0,
+        "max_height": 1000,
+        "duration": [0.45, 0.3, 0.3, 0.4, 0.55],
+        "damage": [4, 4, 4, 6, 10],
+        "knockback": [0, 30, 30, 10, 280],
+        "step_distance": [20, 30, 30, 10, 40],
+        "stun_duration": [0, 0, 0, 0, 1],
+        "angle": 160,
+        "length": 100,
+        "height_tolerance": 30,
+        "pull_speed": 900,
+        "launch_height": 60
+      }
+    },
+    "jump": {
+      "height": 140,
+      "duration": 0.9,
+      "cooldown": 3,
+      "air_speed_first_half": 220,
+      "air_speed_second_half": 220
+    }
   },
   "eevee": {
     "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1},
