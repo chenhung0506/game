@@ -1553,54 +1553,54 @@ function artPikachu(c, x, y, t, pose) {
 // New-version Pikachu front/back, from the user's figurine front reference
 // and the clothing back silhouette.
 function pika2Ear(c, side) {
-  c.save(); c.scale(side, 1); c.rotate(0.55);
-  ov(c, 0, -15, 3.4, 10, '#f7cf3a', 0);
-  poly(c, [[-3.2,-19],[3.2,-19],[1.8,-25],[-1.8,-25]], '#222', null);
+  c.save(); c.scale(side, 1); c.rotate(0.5);
+  poly(c, [[-2.2,0],[2.2,0],[1.2,-13],[0,-17],[-1.2,-13]], '#f7cf3a');
+  poly(c, [[-1.1,-12.5],[1.1,-12.5],[0,-17]], '#222', null);
   c.restore();
 }
 function pika2Body(c) {
   c.beginPath();
-  c.moveTo(-11, -4); c.bezierCurveTo(-12, -15, -6, -19, 0, -19);
-  c.bezierCurveTo(6, -19, 12, -15, 11, -4);
-  c.bezierCurveTo(10, 2, 7, 4, 6.5, 8); c.lineTo(6.5, 13); c.lineTo(-6.5, 13);
-  c.lineTo(-6.5, 8); c.bezierCurveTo(-7, 4, -10, 2, -11, -4); c.closePath();
+  c.moveTo(-9, -3); c.bezierCurveTo(-9.5, -12, -5, -15.5, 0, -15.5);
+  c.bezierCurveTo(5, -15.5, 9.5, -12, 9, -3);
+  c.bezierCurveTo(8.5, 1, 6, 3, 5.5, 7); c.lineTo(5.5, 12); c.lineTo(-5.5, 12);
+  c.lineTo(-5.5, 7); c.bezierCurveTo(-6, 3, -8.5, 1, -9, -3); c.closePath();
   c.fillStyle = '#f7cf3a'; c.fill(); c.strokeStyle = OUTLINE; c.lineWidth = 0.7; c.stroke();
 }
 function pika2Tail(c) {
-  poly(c, [[6,12],[10,9],[8,6],[13,5],[10,0],[16,-2],[14,4],[19,5],[13,9],[17,12],[9,14]], '#f7cf3a');
-  poly(c, [[6,12],[10,9],[9,13]], '#7a4a1e', null);
+  poly(c, [[5,11],[9,8],[7,5],[13,4],[10,0],[18,1],[14,5],[20,7],[12,9],[16,12],[8,13]], '#f7cf3a');
+  poly(c, [[5,11],[9,8],[8,12.5]], '#7a4a1e', null);
 }
 function artPikachu2Front(c, x, y, t, pose) {
   c.save(); c.translate(x, y);
   pika2Tail(c);
-  c.save(); c.translate(-8, -9); pika2Ear(c, -1); c.restore();
-  c.save(); c.translate(8, -9); pika2Ear(c, 1); c.restore();
+  c.save(); c.translate(-6.5, -12); pika2Ear(c, -1); c.restore();
+  c.save(); c.translate(6.5, -12); pika2Ear(c, 1); c.restore();
   pika2Body(c);
-  ov(c, -5.5, -8, 2.1, 2.9, '#1d1d1d', 0, null);
-  ov(c, 5.5, -8, 2.1, 2.9, '#1d1d1d', 0, null);
-  ov(c, -4.8, -9.4, 0.8, 0.8, '#fff', 0, null);
-  ov(c, 6.2, -9.4, 0.8, 0.8, '#fff', 0, null);
-  ov(c, -10, -3, 2.2, 3.1, '#e8362f', 0, null);
-  ov(c, 10, -3, 2.2, 3.1, '#e8362f', 0, null);
-  ov(c, 0, -5.5, 0.45, 0.35, '#222', 0, null);
+  ov(c, -4.5, -7, 1.9, 2.6, '#1d1d1d', 0, null);
+  ov(c, 4.5, -7, 1.9, 2.6, '#1d1d1d', 0, null);
+  ov(c, -3.9, -8.3, 0.7, 0.7, '#fff', 0, null);
+  ov(c, 5.1, -8.3, 0.7, 0.7, '#fff', 0, null);
+  ov(c, -8.2, -2.5, 2, 2.8, '#e8362f', 0, null);
+  ov(c, 8.2, -2.5, 2, 2.8, '#e8362f', 0, null);
+  ov(c, 0, -4.8, 0.45, 0.35, '#222', 0, null);
   c.strokeStyle = OUTLINE; c.lineWidth = 0.6; c.beginPath();
-  c.arc(-1.1, -3.8, 1.1, 0.15 * Math.PI, 0.85 * Math.PI);
-  c.arc(1.1, -3.8, 1.1, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
+  c.arc(-1.1, -3.2, 1.1, 0.15 * Math.PI, 0.85 * Math.PI);
+  c.arc(1.1, -3.2, 1.1, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
   c.beginPath();
   c.ellipse(-4.5, 7, 1.6, 3.4, 0, 0.1 * Math.PI, 0.95 * Math.PI);
   c.ellipse(4.5, 7, 1.6, 3.4, 0, 0.05 * Math.PI, 0.9 * Math.PI); c.stroke();
-  ov(c, -4.5, 14, 3, 1.3, '#f7cf3a'); ov(c, 4.5, 14, 3, 1.3, '#f7cf3a');
+  ov(c, -3.8, 13, 2.6, 1.2, '#f7cf3a'); ov(c, 3.8, 13, 2.6, 1.2, '#f7cf3a');
   c.restore();
 }
 function artPikachu2Back(c, x, y, t, pose) {
   c.save(); c.translate(x, y);
   pika2Tail(c);
-  c.save(); c.translate(-8, -9); pika2Ear(c, -1); c.restore();
-  c.save(); c.translate(8, -9); pika2Ear(c, 1); c.restore();
+  c.save(); c.translate(-6.5, -12); pika2Ear(c, -1); c.restore();
+  c.save(); c.translate(6.5, -12); pika2Ear(c, 1); c.restore();
   pika2Body(c);
   ov(c, 0, 6, 4.2, 0.9, '#7a4a1e', 0, null);
   ov(c, 0, 9.5, 4.2, 0.9, '#7a4a1e', 0, null);
-  ov(c, -4.5, 14, 3, 1.3, '#f7cf3a'); ov(c, 4.5, 14, 3, 1.3, '#f7cf3a');
+  ov(c, -3.8, 13, 2.6, 1.2, '#f7cf3a'); ov(c, 3.8, 13, 2.6, 1.2, '#f7cf3a');
   c.restore();
 }
 
