@@ -144,6 +144,57 @@ func TestPikachuCanJumpOutOfTheGroundChainIntoTheAirChain(t *testing.T) {
 	}
 }
 
+func TestPikachuEachPressAddsToTheWindowUpToTheCap(t *testing.T) {
+	g := pikaDuel(t)
+	c := g.cfg.Pikachu.Combo
+	p := &g.P[0]
+	jumpUp(g, 14)
+	pressCut(g)
+	steps(g, 3) // 0.1 s gone
+	left := p.TcWin
+	g.P[0].In.Skill = true
+	g.Step(dt)
+	g.P[0].In.Skill = false
+	if want := math.Min(c.UseWindow, left+c.WindowPerPress); math.Abs(p.TcWin-want) > 1e-9 {
+		t.Fatalf("window %v after the second press, want %v", p.TcWin, want)
+	}
+	for p.TcT > 0 {
+		g.Step(dt)
+	}
+	steps(g, int(c.UseWindow/dt)+1)
+	z := p.Z
+	steps(g, 5)
+	if p.TcChain || p.Z >= z || g.P[1].Z >= z {
+		t.Fatalf("after %v s without a press both must be falling: chain %v, p %v→%v, foe %v", c.UseWindow, p.TcChain, z, p.Z, g.P[1].Z)
+	}
+}
+
+func TestPikachuAirReachMovesWithItsHeight(t *testing.T) {
+	for _, tc := range []struct {
+		height float64
+		hit    bool
+	}{{299, true}, {600, false}} {
+		g := pikaDuel(t)
+		g.P[0].Z = tc.height
+		hp := g.P[1].HP
+		pressCut(g)
+		if got := g.P[1].HP < hp; got != tc.hit {
+			t.Fatalf("from %v: hit the foe on the ground = %v, want %v", tc.height, got, tc.hit)
+		}
+	}
+}
+
+func TestPikachuAirCutsNeverReachUnderTheGround(t *testing.T) {
+	g := pikaDuel(t)
+	g.P[0].Z = 100 // the band would be -200..400
+	g.P[1].Z = g.cfg.Gengar.ShadowSneak.Height
+	hp := g.P[1].HP
+	pressCut(g)
+	if g.P[1].HP != hp {
+		t.Fatal("an air cut reached under the ground")
+	}
+}
+
 func TestPikachuListsMustHaveTheRightLength(t *testing.T) {
 	cfg := DefaultConfig()
 	cfg.Pikachu.Combo.Air.Knockback = []float64{1, 2}

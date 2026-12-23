@@ -1624,13 +1624,13 @@ func DefaultConfig() Config {
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
 	pc := &c.Pikachu.Combo
-	pc.UseWindow, pc.Cooldown, pc.SlamSpeed = 1.5, 4, 700
+	pc.UseWindow, pc.WindowPerPress, pc.Cooldown, pc.SlamSpeed = 0.5, 0.3, 4, 700
 	pc.Ground.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Duration: []float64{0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 6, 8},
 		Knockback: []float64{30, 30, 20, 260}, StepDistance: []float64{60, 60, 30, 90}, StunDuration: []float64{0, 0, 0, 1}, Angle: 130, Length: 90}
 	pc.Ground.FloatHeight, pc.Ground.FloatDuration = 40, 0.7
-	pc.Air.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 1000}, Duration: []float64{0.45, 0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 4, 6, 10},
+	pc.Air.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: -300, MaxHeight: 300}, Duration: []float64{0.45, 0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 4, 6, 10},
 		Knockback: []float64{0, 30, 30, 10, 280}, StepDistance: []float64{20, 30, 30, 10, 40}, StunDuration: []float64{0, 0, 0, 0, 1}, Angle: 160, Length: 100}
-	pc.Air.HeightTolerance, pc.Air.PullSpeed, pc.Air.LaunchHeight = 30, 900, 60
+	pc.Air.PullSpeed, pc.Air.LaunchHeight = 900, 60
 	c.Pikachu.Jump = pikaJumpCfg{Height: 140, Duration: 0.9, Cooldown: 3, AirSpeedFirstHalf: 220, AirSpeedSecondHalf: 220}
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},

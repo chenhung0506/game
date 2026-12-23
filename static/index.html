@@ -178,7 +178,7 @@ let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
 const bpOf = (k) => (k === 7 && abpCfg) || bpCfg;
 let cpvCfg = { dur: 0.2, punches: [2, 3, 4, 5, 6], scale: 1, length: 90 }; // Ash's volley of punches, from 'hi'
-let pikaCfg = { gdur: [0.3, 0.3, 0.4, 0.55], adur: [0.45, 0.3, 0.3, 0.4, 0.55], window: 1.5 }; // Pikachu's tail chain, from 'hi'
+let pikaCfg = { gdur: [0.3, 0.3, 0.4, 0.55], adur: [0.45, 0.3, 0.3, 0.4, 0.55], window: 0.5 }; // Pikachu's tail chain, from 'hi'
 let slapCfg = { adur: [0.2, 0.2, 0.25], pscale: 1, angle: 110, length: 110, dur: [0.25], hits: [1, 1, 2, 2, 1], aradius: 110, rdur: 0.5, window: 2 }; // Jigglypuff's Slap, from 'hi'
 let frostCfg = { radius: 40, scale: 1, duration: 6, ride: 2 }, stormCfg = { radius: 80, interval: 0.7, strikes: 6 }, fbeamCfg = { len: 450, control: 3, pillar: 24, hp: 25, life: 8, width: 0 }; // Vulpix's, from 'hi'
 let slashCfg = { radius: 8, scale: 0.5, hp: 1 }; // Rowlet's air slash, from 'hi'
@@ -1921,10 +1921,38 @@ function pikaSlash(c, style, face, s, alpha, blade) {
   }
   c.restore();
 }
+// pikaUpright is the blade of a flip seen from the front or the back: straight up the middle of the figure (`down` false), or straight down it.
+function pikaUpright(c, down, big, s, alpha, blade) {
+  if (s <= 0) return;
+  const R = big ? 96 : 84, from = down ? -R : R * 0.7, to = down ? R * 0.7 : -R, tip = from + (to - from) * Math.min(1, s), sg = down ? 1 : -1;
+  c.save(); c.globalAlpha *= alpha; c.translate(24, 0); // beside the body, so the ball still shows
+  const streak = (w, fill) => { // widest just behind the tip, thinning to nothing back where the sweep began
+    c.beginPath(); c.moveTo(0, from);
+    c.quadraticCurveTo(-w * 1.3, tip - sg * 14, 0, tip + sg * 10);
+    c.quadraticCurveTo(w * 1.3, tip - sg * 14, 0, from);
+    c.fillStyle = fill; c.fill();
+  };
+  streak(27, 'rgba(150,80,0,.55)'); streak(22, '#ffd21e'); streak(10, '#fffbe0');
+  if (blade) { // the tail, pointing the way it is swung
+    c.save(); c.translate(0, tip - sg * 56); c.rotate(sg * Math.PI / 2); c.scale(0.26, 0.26);
+    pika2BallTail(c, 0, 0, 0.41);
+    c.restore();
+  }
+  c.restore();
+}
 function artPikachuCut(c, t, cut) { // in the middle of a cut: curled into a ball, spinning, the tail swung like a sword
   const { style, face, k, air } = cut, d = PIKA_CUTS[style], cy = -3.4 - (air ? 0 : Math.sin(Math.PI * k) * d.hop);
   const e = k * k * (3 - 2 * k);
   c.save(); c.translate(0, cy);
+  if (cut.front && style >= 2) { // seen head on a flip turns over towards us, not round in the plane of the screen
+    const turn = Math.cos(d.turns * Math.PI * 2 * e);
+    c.save(); c.scale(1.35, 1.35 * (turn < 0 ? -1 : 1) * Math.max(0.3, Math.abs(turn)));
+    artPikachuBallFront(c, 0, 3.4, t);
+    c.restore();
+    pikaUpright(c, style === 3, style === 3, (k - 0.3) / 0.7, 1, true);
+    c.restore();
+    return;
+  }
   c.save(); c.rotate(face * d.turns * Math.PI * 2 * e); if (face > 0) c.scale(-1, 1); // the side ball faces left
   c.scale(1.35, 1.35);
   artPikachuBallSide(c, 0, 3.4, t);
@@ -6722,10 +6750,11 @@ function drawGmaxBurst(f) {
 }
 // A slap landing on a foe: a white flash, a yellow star and lines flung out along the blow; each blow of the chain is bigger than the last, and the fifth is huge.
 function drawPikaCut(f) { // the crescent staying a moment after a cut has landed
-  const k = f.age / 0.25, [sx] = rv(f.dx || 0, f.dy || 0);
+  const k = f.age / 0.25, [sx, sy] = rv(f.dx || 0, f.dy || 0), style = f.k || 0;
   if (k >= 1) return;
   ctx.save(); ctx.translate(f.x, f.y - (f.z || 0)); ctx.rotate(-ROT); // screen directions, like the figure
-  pikaSlash(ctx, f.k || 0, sx < 0 ? -1 : 1, 1, 1 - k, false);
+  if (style >= 2 && Math.abs(sy) > Math.abs(sx)) pikaUpright(ctx, style === 3, style === 3, 1, 1 - k, false);
+  else pikaSlash(ctx, style, sx < 0 ? -1 : 1, 1, 1 - k, false);
   ctx.restore();
 }
 function drawSlapHit(f) {
@@ -8536,7 +8565,8 @@ function drawPlayer(i, p) {
      kick: p.k === 10 && ((p.jpa && p.slt > 0 && p.jpn === 2 && airK >= 0.5) || (p.slr > 0 && p.jpp === 2)), mv: lk.mv, ph: lk.ph, gmax: isGmax(p), sneak: p.k === 9 && p.gnt > 0, sleep: p.k === 1 && p.slp > 0, lie: p.k === 1 && p.slp > 0, lieUp: 6, lick: p.k === 9 && p.lkp >= 2 && p.lkp <= 4, whip: p.k === 11 && (p.tlt > 0 || (p.tlcd <= cdCfg.tail - tailCfg.charge && p.tlcd > cdCfg.tail - tailCfg.charge - TAIL_SWING)) }; // whip: its tail is out (cocked, or lashing), so the body is drawn without it
   if (p.k === 14 && p.tct > 0) { // a cut of the tail chain in progress
     const n = p.tcn || 0, style = p.tca ? [4, 0, 1, 2, 3][n] : n, dur = (p.tca ? pikaCfg.adur : pikaCfg.gdur)[n];
-    pose.cut = { style, air: !!p.tca, face: rv(p.tcx || 0, p.tcy || 0)[0] < 0 ? -1 : 1, k: Math.min(1, Math.max(0, 1 - p.tct / Math.max(dur || 0.3, 1e-6))) };
+    const [sx, sy] = rv(p.tcx || 0, p.tcy || 0);
+    pose.cut = { style, air: !!p.tca, face: sx < 0 ? -1 : 1, front: Math.abs(sy) > Math.abs(sx), k: Math.min(1, Math.max(0, 1 - p.tct / Math.max(dur || 0.3, 1e-6))) };
   }
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
     const sgn = p.ln % 2 === 0 ? 1 : -1, e = p.lk * p.lk * (3 - 2 * p.lk); // eased: the swing gathers speed and slows at the end

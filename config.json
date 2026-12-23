@@ -122,7 +122,8 @@
     "radius": 15,
     "select_slot": 15,
     "combo": {
-      "use_window": 1.5,
+      "use_window": 0.5,
+      "window_per_press": 0.3,
       "cooldown": 4,
       "slam_speed": 700,
       "ground": {
@@ -139,8 +140,8 @@
         "float_duration": 0.7
       },
       "air": {
-        "min_height": 0,
-        "max_height": 1000,
+        "min_height": -100,
+        "max_height": 200,
         "duration": [0.45, 0.3, 0.3, 0.4, 0.55],
         "damage": [4, 4, 4, 6, 10],
         "knockback": [0, 30, 30, 10, 280],
@@ -148,7 +149,6 @@
         "stun_duration": [0, 0, 0, 0, 1],
         "angle": 160,
         "length": 100,
-        "height_tolerance": 30,
         "pull_speed": 900,
         "launch_height": 60
       }

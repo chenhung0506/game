@@ -77,6 +77,9 @@ func TestNoSkillThatReachesOnlyFromTheGroundUpCanTouchAGengarUnderIt(t *testing.
 	var walk func(v reflect.Value, path string)
 	n := 0
 	walk = func(v reflect.Value, path string) {
+		if path == "cfg.Pikachu.Combo.Air.PikaCutCfg.Reach" {
+			return // measured from Pikachu's height and floored at the ground (see TestPikachuAirCutsNeverReachUnderTheGround)
+		}
 		if v.Type() == reflect.TypeOf(Reach{}) {
 			n++
 			p := &Player{Z: cfg.Gengar.ShadowSneak.Height}

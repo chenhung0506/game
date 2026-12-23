@@ -8,7 +8,8 @@ import (
 // Pikachu (the new one; the old one is Pichu): its tail is a sword (see Config.Pikachu).
 //
 // The main button (Skill) is a chain of tail cuts, one per press, four on the ground and five in the air. Each takes `duration[n]` seconds (rooted),
-// carries Pikachu `step_distance[n]` forward and lands at the end. The chain has `use_window` seconds (counted between the cuts) and shares one
+// carries Pikachu `step_distance[n]` forward and lands at the end. The time to press the next cut (counted only between the cuts) starts at
+// `use_window`; every later press adds `window_per_press` to what is left, never past `use_window`. The chain shares one
 // `cooldown`, started when it is finished, runs out, is interrupted or (in the air) a cut hits nobody.
 //
 // In the air Pikachu stops falling for as long as the chain is on, and whoever its tail has caught is held level with it.
@@ -37,19 +38,20 @@ type PikaCutCfg struct {
 }
 
 type pikaComboCfg struct {
-	UseWindow float64 `json:"use_window"`
-	Cooldown  float64 `json:"cooldown"`
-	SlamSpeed float64 `json:"slam_speed"` // how fast the last cut drives a foe in the air down to the floor
-	Ground    struct {
+	UseWindow      float64 `json:"use_window"`       // the most seconds there can be to press the next cut
+	WindowPerPress float64 `json:"window_per_press"` // what each press adds to them
+	Cooldown       float64 `json:"cooldown"`
+	SlamSpeed      float64 `json:"slam_speed"` // how fast the last cut drives a foe in the air down to the floor
+	Ground         struct {
 		PikaCutCfg
 		FloatHeight   float64 `json:"float_height"`   // the third cut lifts the foe this high
 		FloatDuration float64 `json:"float_duration"` // and it hangs there this long
 	} `json:"ground"`
+	// In the air min_height and max_height are measured from Pikachu's own height: -300..300 at a height of 600 reaches 300..900.
 	Air struct {
 		PikaCutCfg
-		HeightTolerance float64 `json:"height_tolerance"` // a foe not yet caught can be this far above Pikachu (anything below is in reach)
-		PullSpeed       float64 `json:"pull_speed"`       // how fast a caught foe is drawn to Pikachu's height
-		LaunchHeight    float64 `json:"launch_height"`    // the fourth cut knocks the caught foes this far above Pikachu
+		PullSpeed    float64 `json:"pull_speed"`    // how fast a caught foe is drawn to Pikachu's height
+		LaunchHeight float64 `json:"launch_height"` // the fourth cut knocks the caught foes this far above Pikachu
 	} `json:"air"`
 }
 
@@ -106,6 +108,8 @@ func (g *Game) stepPikachu(i int, in Input, dt float64) ([]Event, bool) {
 			p.TcChain, p.TcAir, p.TcN, p.TcWin = true, p.Z > 0, 0, pk.Combo.UseWindow
 			p.TcHold, p.TcLift = [maxSlots]bool{}, 0
 			p.PkAir = p.PkAir || p.TcAir
+		} else {
+			p.TcWin = math.Min(pk.Combo.UseWindow, p.TcWin+pk.Combo.WindowPerPress)
 		}
 		c := p.cut(pk.Combo)
 		p.TcQ = false
@@ -187,16 +191,17 @@ func (g *Game) tailCut(i int) []Event {
 	combo := g.cfg.Pikachu.Combo
 	c := p.cut(combo)
 	n, ux, uy := p.TcN, p.TcX, p.TcY
+	reach := c.Reach
+	if p.TcAir { // the band moves with Pikachu: too high a jump misses a foe on the ground
+		reach = Reach{MinHeight: math.Max(0, p.Z+c.MinHeight), MaxHeight: p.Z + c.MaxHeight} // never below the ground: a Gengar under it is safe
+	}
 	var events []Event
 	var hit bool
 	for _, j := range g.foes(i) {
 		f := &g.P[j]
 		dx, dy := f.X-p.X, f.Y-p.Y
 		d := math.Hypot(dx, dy)
-		if !c.Reach.hits(f) || d > c.Length+g.radius(j) || (d > 1e-9 && (dx*ux+dy*uy)/d < math.Cos(c.Angle/2*math.Pi/180)) {
-			continue
-		}
-		if p.TcAir && !p.TcHold[j] && f.Z > p.Z+combo.Air.HeightTolerance {
+		if !reach.hits(f) || d > c.Length+g.radius(j) || (d > 1e-9 && (dx*ux+dy*uy)/d < math.Cos(c.Angle/2*math.Pi/180)) {
 			continue
 		}
 		if f.Held && !f.Juggle && !f.ArcOn {
@@ -232,7 +237,7 @@ func (g *Game) tailCut(i int) []Event {
 	if p.TcAir && n == 3 && hit {
 		p.TcLift = combo.Air.LaunchHeight
 	}
-	g.hurtClones(i, c.Reach, c.Damage[n], fan(p.X, p.Y, ux, uy, c.Length, c.Angle))
+	g.hurtClones(i, reach, c.Damage[n], fan(p.X, p.Y, ux, uy, c.Length, c.Angle))
 	events = append(events, Event{T: "ptail", X: p.X, Y: p.Y, Z: p.Z, S: i, R: c.Length, DX: ux, DY: uy, K: p.cutStyle(n)})
 	if p.TcN++; p.TcN >= len(c.Duration) || (p.TcAir && !hit) {
 		p.endTail(combo.Cooldown)
@@ -274,7 +279,8 @@ func (c Config) validatePikachu() error {
 		name string
 		cuts int
 		c    PikaCutCfg
-	}{{"ground", 4, combo.Ground.PikaCutCfg}, {"air", 5, combo.Air.PikaCutCfg}} {
+		low  float64 // the lowest min_height allowed: the air band is measured from Pikachu, so it goes below 0
+	}{{"ground", 4, combo.Ground.PikaCutCfg, 0}, {"air", 5, combo.Air.PikaCutCfg, -minHeightFloor}} {
 		name := "pikachu.combo." + chain.name
 		s := chain.c
 		for list, v := range map[string]int{"duration": len(s.Duration), "damage": len(s.Damage), "knockback": len(s.Knockback), "step_distance": len(s.StepDistance), "stun_duration": len(s.StunDuration)} {
@@ -287,19 +293,19 @@ func (c Config) validatePikachu() error {
 				return fmt.Errorf("%s: cut %d needs a duration above 0 and nothing negative", name, n+1)
 			}
 		}
-		if s.Angle <= 0 || s.Angle > 360 || s.Length <= 0 || s.MinHeight < 0 || s.MaxHeight < s.MinHeight {
-			return fmt.Errorf("%s: angle (0..360], length > 0 and 0 <= min_height <= max_height", name)
+		if s.Angle <= 0 || s.Angle > 360 || s.Length <= 0 || s.MinHeight < chain.low || s.MaxHeight < s.MinHeight {
+			return fmt.Errorf("%s: angle (0..360], length > 0 and %v <= min_height <= max_height", name, chain.low)
 		}
 	}
-	for name, v := range map[string]float64{"combo.use_window": combo.UseWindow, "combo.slam_speed": combo.SlamSpeed, "combo.air.pull_speed": combo.Air.PullSpeed,
+	for name, v := range map[string]float64{"combo.use_window": combo.UseWindow, "combo.window_per_press": combo.WindowPerPress, "combo.slam_speed": combo.SlamSpeed, "combo.air.pull_speed": combo.Air.PullSpeed,
 		"jump.height": jump.Height, "jump.duration": jump.Duration} {
 		if v <= 0 {
 			return fmt.Errorf("pikachu.%s must be above 0", name)
 		}
 	}
 	for name, v := range map[string]float64{"combo.cooldown": combo.Cooldown, "combo.ground.float_height": combo.Ground.FloatHeight,
-		"combo.ground.float_duration": combo.Ground.FloatDuration, "combo.air.height_tolerance": combo.Air.HeightTolerance,
-		"combo.air.launch_height": combo.Air.LaunchHeight, "jump.cooldown": jump.Cooldown,
+		"combo.ground.float_duration": combo.Ground.FloatDuration,
+		"combo.air.launch_height":     combo.Air.LaunchHeight, "jump.cooldown": jump.Cooldown,
 		"jump.air_speed_first_half": jump.AirSpeedFirstHalf, "jump.air_speed_second_half": jump.AirSpeedSecondHalf} {
 		if v < 0 {
 			return fmt.Errorf("pikachu.%s must not be negative", name)
