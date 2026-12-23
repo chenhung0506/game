@@ -601,9 +601,6 @@ func (c *bctx) findThreat() threat {
 	}
 	for _, z := range g.Fires { // burning ground: it burns whoever stands in it every half second, so get out of it
 		fmh := cfg.Charizard.SeismicToss.FireMaxHeight
-		if z.Ult { // ground a Gigantamax Charizard lit burns by its own numbers
-			fmh = cfg.Charizard.Gigantamax.SeismicToss.FireMaxHeight
-		}
 		if z.Inf { // ... the bird of fire's by its own
 			fmh = cfg.Charizard.Gigantamax.Inferno.FireMaxHeight
 		}
