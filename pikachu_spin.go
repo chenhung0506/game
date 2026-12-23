@@ -4,7 +4,7 @@ import "math"
 
 // Pikachu's second small skill, Spin (see Config.Pikachu.Spin). Cast on the ground it spins like a top with its tail going round it: it can be
 // steered while it spins, and what the tail reaches (a foe, or anything of a foe's skill that has HP) is hurt and knocked away. Cast in the air it
-// front-rolls as it falls (and can be steered), then slams its tail into the ground, stunning the foes round the spot.
+// hops higher still, then front-rolls as it falls (and can be steered), then slams its tail into the ground, stunning the foes round the spot.
 
 type pikaSpinCfg struct {
 	Cooldown float64 `json:"cooldown"` // one cooldown for both, counted from the cast
@@ -19,7 +19,9 @@ type pikaSpinCfg struct {
 	} `json:"ground"`
 	Air struct {
 		Reach                // heights of the slam, measured from the ground
-		RollDuration float64 `json:"roll_duration"` // the three front rolls, which carry it from where it is down to the ground
+		HopHeight    float64 `json:"hop_height"`    // it first jumps this much higher than where it was
+		HopDuration  float64 `json:"hop_duration"`  // taking this long (0 with no hop)
+		RollDuration float64 `json:"roll_duration"` // then the five front rolls, which carry it from the top of the hop down to the ground
 		Speed        float64 `json:"speed"`         // how fast it is steered on the way down
 		Radius       float64 `json:"radius"`
 		Damage       int     `json:"damage"`
@@ -43,20 +45,26 @@ func (g *Game) startSpin(i int) []Event {
 	}
 	p.TcQ, p.StepLeft, p.SpinCD, p.SpinHit = false, 0, sp.Cooldown, [maxSlots]float64{}
 	if air {
-		p.SpinAir, p.SpinT, p.SpinZ0, p.PkAir, p.VZ = true, sp.Air.RollDuration, p.Z, true, 0
+		p.SpinAir, p.SpinT, p.SpinZ0, p.PkAir, p.VZ = true, sp.Air.HopDuration+sp.Air.RollDuration, p.Z, true, 0
 	} else {
 		p.SpinAir, p.SpinT = false, sp.Ground.Duration
 	}
 	return []Event{{T: "pspin", X: p.X, Y: p.Y, Z: p.Z, S: i}}
 }
 
-// stepSpinFall is the air form: it rolls down from the height it was cast at, faster and faster, and slams where it lands.
+// stepSpinFall is the air form: it hops up, slowing as it rises, then rolls down from the top, faster and faster, and slams where it lands.
 func (g *Game) stepSpinFall(i int, dt float64) []Event {
 	p := &g.P[i]
 	air := g.cfg.Pikachu.Spin.Air
 	if p.SpinT -= dt; p.SpinT > 1e-9 {
-		u := 1 - p.SpinT/air.RollDuration
-		p.Z = p.SpinZ0 * (1 - u*u)
+		top := p.SpinZ0 + air.HopHeight
+		if rising := p.SpinT - air.RollDuration; rising > 0 { // still on the hop
+			u := rising / air.HopDuration // 1 at the start of the hop, 0 at its top
+			p.Z = top - air.HopHeight*u*u
+		} else {
+			u := 1 - p.SpinT/air.RollDuration
+			p.Z = top * (1 - u*u)
+		}
 		return nil
 	}
 	p.SpinT, p.Z, p.VZ, p.PkAir, p.SpinAir = 0, 0, 0, false, false

@@ -239,7 +239,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - J＝跳躍（`pikachu.jump`，`Input.Jump`，只能從地面起跳；沒有傷害；冷卻從起跳算）。地面連段中間可以跳出去（連段不進冷卻），接空中連段。
 - K＝旋轉（`pikachu_spin.go`，`pikachu.spin`，`Input.Spin`，地面與空中共用一個冷卻、從施放算；可以從連段兩下之間放，連段結束並進冷卻；轉的期間不能出連段或跳躍，被暈／凍／抓會停）。
   - 地面（按的當下 `Z==0`）：轉 `duration` 秒，可用方向鍵以 `speed` 移動；`radius`（加對方身體）內的敵人受 `damage`、擊退 `knockback`，對方招式裡**有血量的東西**（`Game.Balls`，場地岩石與正抓著人的龍捲風除外）也扣 `damage` 並擊退，飛行中的投射物改朝外飛；Golem 的碎石只扣血。同一目標每 `rehit_interval` 秒可再打一次。
-  - 空中（`Z>0`）：`roll_duration` 秒內一邊前滾翻三圈一邊從出手高度加速落到地面（不受 `gravity_scale` 影響），期間可用方向鍵以 `speed` 移動；落地 `radius` 內（高度 `min_height`～`max_height`）的敵人受 `damage`、暈 `stun_duration`。
+  - 空中（`Z>0`）：先花 `hop_duration` 秒再往上跳 `hop_height`，接著 `roll_duration` 秒內一邊前滾翻五圈一邊從最高點加速落到地面（不受 `gravity_scale` 影響），期間可用方向鍵以 `speed` 移動；落地 `radius` 內（高度 `min_height`～`max_height`）的敵人受 `damage`、暈 `stun_duration`。
 - 畫面：出招時是球形圖旋轉（`artPikachuCut`）加尾巴劍與月牙斬擊（`PIKA_CUTS`、`pikaSlash`），事件 `ptail`（`K`＝招式樣子）／`ptailhit`／`pjump`，`hi.pika`。平時用站立／趴跑圖（`artPikachu`）。
 
 ## 衝撞技的 mass（對撞規則）

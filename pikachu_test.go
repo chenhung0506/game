@@ -247,11 +247,17 @@ func TestPikachuSpinInTheAirFallsAsItRollsCanBeSteeredAndStuns(t *testing.T) {
 	p.In = Input{}
 	p.In = Input{DY: 1}
 	y := p.Y
-	steps(g, 6)
-	p.In = Input{}
-	if p.Z >= z || p.Z <= 0 || p.Y <= y || f.HP != hp {
-		t.Fatalf("it falls and moves as it rolls: z %v→%v, y %v→%v, foe HP %d", z, p.Z, y, p.Y, f.HP)
+	steps(g, int(air.HopDuration/dt))
+	top := p.Z
+	if top < z+air.HopHeight*0.9 || top > z+air.HopHeight+1e-9 {
+		t.Fatalf("it hops %v higher first: z %v→%v", air.HopHeight, z, top)
 	}
+	steps(g, 12)
+	p.In = Input{}
+	if p.Z >= top || p.Z <= 0 || p.Y <= y || f.HP != hp {
+		t.Fatalf("it falls and moves as it rolls: z %v→%v, y %v→%v, foe HP %d", top, p.Z, y, p.Y, f.HP)
+	}
+	f.X, f.Y = p.X+60, p.Y // where it was steered to
 	for n := 0; n < 30 && p.spinning(); n++ {
 		g.Step(dt)
 	}
