@@ -1287,7 +1287,7 @@ function artEevee(c, x, y, t, pose, gmax = false) {
     c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, 7); c.fill();
     if (line) { c.strokeStyle = line; c.lineWidth = 0.5; c.stroke(); }
   };
-  const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * 1.6 * mv;
+  const { dir, mv, ph } = pose, sw = Math.sin(ph) * mv, bob = -Math.abs(Math.sin(ph)) * (gmax ? 2.6 : 1.6) * mv; // Gigantamax: tiptoe hop
   const F = '#c8975a', FD = '#a77540', CR = '#f7eed3', EIN = '#6b3a22', EDK = '#1f1310', PINK = '#f08a96';
   const sway = Math.sin(t * 2.4) * 0.09 + Math.sin(t * 9) * 0.09 * mv, twitch = Math.max(0, Math.sin(t * 0.9 + 1)) > 0.985 ? 0.25 : 0;
   const blink = ((t / 3.6) % 1) > 0.955 ? 0.12 : 1; // a quick blink every few seconds
@@ -8572,9 +8572,11 @@ function drawPlayer(i, p) {
   const faceOf = (vx, vy) => (Math.abs(vx) > Math.abs(vy) ? (vx < 0 ? 2 : 3) : (vy < 0 ? 1 : 0));
   if (lk.dir === null) { const o = disp[foeOf(i)]; lk.dir = o.x === null ? 0 : faceOf(...rv(o.x - d.x, o.y - d.y)); } // starts facing the opponent
   lk.vx += (sx - lk.vx) * 0.3; lk.vy += (sy - lk.vy) * 0.3;
-  const running = sp > 0.35;
+  const hugRide = p.k === 13 && p.emb && p.sfl > 0 && !(p.sft > 0); // Gigantamax Embrace ride: feet keep walking even against a wall
+  const running = sp > 0.35 || hugRide;
   if (running && Math.hypot(lk.vx, lk.vy) > 0.3) lk.dir = faceOf(lk.vx, lk.vy);
   lk.mv += ((running ? 1 : 0) - lk.mv) * 0.25; lk.ph += 0.2 * lk.mv;
+  if (hugRide) { lk.mv = 1; lk.ph += 0.12; } // hug: full stride with a little tiptoe hop in the bob
   if (p.k === 10 && p.rlt > 0) lk.dir = faceOf(...rv(p.rlx, p.rly)); // rolling: it faces the way it rolls
   else if (p.k === 14 && p.tct > 0) lk.dir = faceOf(...rv(p.tcx || 0, p.tcy || 0)); // cutting: it faces the way the tail goes
   else if (p.k === 10 && (p.slt > 0 || p.slr > 0)) lk.dir = faceOf(...rv(p.slx, p.sly)); // swinging: it faces the way the blow goes // slapping: it faces the way the slap goes
