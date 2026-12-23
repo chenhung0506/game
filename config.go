@@ -1639,6 +1639,7 @@ func DefaultConfig() Config {
 	ps.Cooldown = 6
 	ps.Ground.Reach, ps.Ground.Duration, ps.Ground.Radius, ps.Ground.Speed = Reach{MinHeight: 0, MaxHeight: 60}, 1.5, 70, 200
 	ps.Ground.Damage, ps.Ground.Knockback, ps.Ground.RehitInterval = 4, 90, 0.4
+	ps.Ground.EndSpeed = 400
 	ps.Air.Reach, ps.Air.RollDuration, ps.Air.Speed, ps.Air.Radius = Reach{MinHeight: 0, MaxHeight: 60}, 0.7, 250, 110
 	ps.Air.Damage, ps.Air.StunDuration = 12, 1.5
 	ps.Air.HopHeight, ps.Air.HopDuration = 100, 0.25

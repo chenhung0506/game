@@ -1613,7 +1613,8 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 			if p.Kind == pikachu && p.SpinT > 0 {
-				v = g.cfg.Pikachu.Spin.Ground.Speed
+				sg := g.cfg.Pikachu.Spin.Ground // the top picks up speed as it goes
+				v = sg.Speed + (sg.EndSpeed-sg.Speed)*math.Max(0, math.Min(1, 1-p.SpinT/sg.Duration))
 				if p.SpinAir {
 					v = g.cfg.Pikachu.Spin.Air.Speed
 				}

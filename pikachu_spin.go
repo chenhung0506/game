@@ -11,9 +11,10 @@ type pikaSpinCfg struct {
 	Ground   struct {
 		Reach
 		Duration      float64 `json:"duration"`
-		Radius        float64 `json:"radius"` // how far round it the tail reaches (plus the body it hits)
-		Speed         float64 `json:"speed"`  // how fast it is steered while spinning
-		Damage        int     `json:"damage"` // to a foe, and to the HP of a skill
+		Radius        float64 `json:"radius"`    // how far round it the tail reaches (plus the body it hits)
+		Speed         float64 `json:"speed"`     // how fast it is steered as the spin starts
+		EndSpeed      float64 `json:"end_speed"` // and at its end: it gets there evenly over the spin
+		Damage        int     `json:"damage"`    // to a foe, and to the HP of a skill
 		Knockback     float64 `json:"knockback"`
 		RehitInterval float64 `json:"rehit_interval"` // the same target can be struck again after this long
 	} `json:"ground"`

@@ -284,3 +284,22 @@ func TestPikachuListsMustHaveTheRightLength(t *testing.T) {
 		t.Fatal("a short list must be refused")
 	}
 }
+
+func TestPikachuGroundSpinPicksUpSpeed(t *testing.T) {
+	g := pikaDuel(t)
+	g.P[1].X = g.P[0].X + 600 // out of the way
+	g.P[0].In = Input{Spin: true, DX: 1}
+	g.Step(dtBot)
+	g.P[0].In = Input{DX: 1}
+	var steps []float64
+	for g.P[0].SpinT > 2*dtBot {
+		x := g.P[0].X
+		g.Step(dtBot)
+		steps = append(steps, g.P[0].X-x)
+	}
+	sg := g.cfg.Pikachu.Spin.Ground
+	first, last := steps[0], steps[len(steps)-1]
+	if first > (sg.Speed+20)*dtBot || last < (sg.EndSpeed-20)*dtBot || last <= first {
+		t.Fatalf("a tick moved %.2f at the start and %.2f at the end, want about %.2f and %.2f", first, last, sg.Speed*dtBot, sg.EndSpeed*dtBot)
+	}
+}
