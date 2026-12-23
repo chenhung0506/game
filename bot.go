@@ -1208,7 +1208,7 @@ func (b *Bot) ash(c *bctx) Input {
 	if mega {
 		return Input{Mega: true}
 	}
-	punch := p.Kind != ash && p.CometCD == 0 && cp.Reach.hits(f) && c.dist <= cp.Distance+cp.ScatterMaxDistance+c.fr // Machamp's Comet Punch; Ash's main button is the volley
+	punch := p.Kind != ash && p.CometCD == 0 && cp.Reach.hits(f) && c.dist <= cp.Distance*0.45+c.fr // only up close, else the fists fall short // Machamp's Comet Punch; Ash's main button is the volley
 	vp := g.cfg.Ash.CometPunchV2
 	volley := p.Kind == ash && p.CvCD == 0 && p.Z == 0 && vp.Reach.hits(f) && c.dist <= vp.Length+vp.StepDistance+c.fr // each volley that hits is a level, and the last is followed by the Burst Punch
 	volleyIn := func() Input {
@@ -1234,11 +1234,6 @@ func (b *Bot) ash(c *bctx) Input {
 	if volley && !danger && b.rng.Float64() < 0.6 {
 		return volleyIn()
 	}
-	if punch && !danger && c.dist <= cp.Distance && b.rng.Float64() < 0.35 {
-		in := c.stay()
-		in.Comet = true
-		return in
-	}
 	if smash && !danger && c.dist <= ts.JumpDistance+ts.TrunkLength*0.5 && b.rng.Float64() < 0.25 {
 		in := c.move(c.ux, c.uy)
 		in.Skill = true
@@ -1253,10 +1248,16 @@ func (b *Bot) ash(c *bctx) Input {
 			return in
 		}
 	}
-	if upper && !danger && c.dist > 100 && b.rng.Float64() < 0.5 {
+	// Machamp combo: Uppercut > Comet Punch (up close) > High Jump Kick.
+	if upper && !danger && c.dist > 100 {
 		return upperIn()
 	}
-	if kick && !danger && c.dist > 150 && b.rng.Float64() < 0.3 {
+	if punch && !danger {
+		in := c.stay()
+		in.Comet = true
+		return in
+	}
+	if kick && !danger && c.dist > 150 {
 		return kickIn()
 	}
 	if c.dist > 110 {
