@@ -1,7 +1,9 @@
 package main
 
-// The Pikachu bot: it closes in and cuts in a chain, jumps out of the ground chain after the third cut (the foe is floating) to carry on with the air chain, spins when the foe is
-// close and the chain is cooling down, and in the air comes down with the spin's slam. It jumps out of the way of what is about to hit it.
+// The Pikachu bot: it closes in and cuts in a chain, jumps out of the ground chain after the third cut (the foe is floating) to carry on with the air chain, and follows the
+// five air cuts with the air spin's slam. The air chain hangs Pikachu at the height it was started from (or at the top of the jump, if it was still rising), so it waits to have
+// come down to where the tail reaches the foe. The spin is kept for that combo; on the ground it is only used to knock a projectile away. It jumps out of the way of what is
+// about to hit it.
 func (b *Bot) pikachu(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	pk := g.cfg.Pikachu
@@ -26,7 +28,10 @@ func (b *Bot) pikachu(c *bctx) Input {
 	}
 	if th := c.th; th.kind != thNone && th.eta <= botHorizon {
 		in := c.move(th.ax, th.ay)
-		if th.eta <= 0.35 && th.kind != thChase && canJump {
+		switch {
+		case th.eta <= 0.35 && th.kind == thBall && p.Z == 0 && p.SpinCD == 0: // the top knocks it away
+			in.Spin = true
+		case th.eta <= 0.35 && th.kind != thChase && canJump:
 			in.Jump = true
 		}
 		return in
@@ -34,9 +39,9 @@ func (b *Bot) pikachu(c *bctx) Input {
 	if p.Z > 0 { // in the air: a chain if the foe is in its band, the slam if the foe is under it
 		in := c.move(c.ux, c.uy)
 		switch {
-		case p.TcCD == 0 && c.dist <= ar.Length*0.8+c.fr && f.Z >= p.Z+ar.MinHeight && f.Z <= p.Z+ar.MaxHeight:
+		case p.TcCD == 0 && c.dist <= ar.Length*0.8+c.fr && tailReaches(g, p, f):
 			in.Skill = true
-		case p.SpinCD == 0 && c.dist <= sp.Air.Radius+c.fr+sp.Air.Speed*(sp.Air.HopDuration+sp.Air.RollDuration)*0.5:
+		case p.TcCD > 0 && p.SpinCD == 0 && c.dist <= sp.Air.Radius+c.fr+sp.Air.Speed*(sp.Air.HopDuration+sp.Air.RollDuration)*0.5:
 			in.Spin = true
 		}
 		return in
@@ -53,14 +58,6 @@ func (b *Bot) pikachu(c *bctx) Input {
 		in := c.stay()
 		in.Skill = true
 		return in
-	case p.SpinCD == 0 && f.Z <= sp.Ground.MaxHeight && c.dist <= sp.Ground.Radius+c.fr+40:
-		in := c.move(c.ux, c.uy)
-		in.Spin = true
-		return in
-	case canJump && p.SpinCD == 0 && c.dist > meleeR && c.dist <= sp.Air.Radius+c.fr+150 && b.rng.Float64() < 0.15: // jump in for the slam
-		in := c.move(c.ux, c.uy)
-		in.Jump = true
-		return in
 	}
 	tx, ty := -c.uy*b.strafe, c.ux*b.strafe
 	switch {
@@ -70,4 +67,19 @@ func (b *Bot) pikachu(c *bctx) Input {
 		return c.move(c.ux+tx*0.15, c.uy+ty*0.15)
 	}
 	return c.move(tx, ty)
+}
+
+// tailReaches says whether an air chain started now would reach f: the chain hangs Pikachu where it is (at the top of the jump if it is still rising). A foe no higher than the
+// ground cuts reach is taken to be on the floor by the time the cut lands (the float of the third cut does not last).
+func tailReaches(g *Game, p, f *Player) bool {
+	combo := g.cfg.Pikachu.Combo
+	hang := p.Z
+	if p.VZ > 0 {
+		hang += p.VZ * p.VZ / (2 * g.cfg.pikaGravity())
+	}
+	at := 0.0
+	if f.Z > combo.Ground.MaxHeight {
+		at = f.Z
+	}
+	return hang+combo.Air.MinHeight <= at-5 && at <= hang+combo.Air.MaxHeight
 }
