@@ -104,7 +104,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '尾劍連斬・跳躍・旋轉'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉'];
 const HELP = [
   '你是皮丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺減速（逐漸恢復，技能照用）；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -120,7 +120,7 @@ const HELP = [
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
-  '你是皮卡丘　移動 WASD　空白鍵＝尾劍連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）',
+  '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -903,7 +903,7 @@ const PAD = [
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
-  { main: ['尾劍', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
+  { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -8755,7 +8755,7 @@ function drawCooldowns() {
     const gg = snap.p[you].k === 9 && snap.p[you].gmt > 0; // the Gigantamax Gengar's Lick and Devour have cooldowns of their own
     const ge = snap.p[you].k === 13 && snap.p[you].gmt > 0; // the Gigantamax Eevee's Hug (shares the ram's wave cooldown) and Swift Stars have cooldowns of their own
     const tot = ge && c.total === 'ezap' ? 'ehug' : ge && c.total === 'epounce' ? 'estars' : ge && c.total === 'eram' ? 'esand' : c.total, fld = ge && c.total === 'ezap' ? 'wvcd' : ge && c.total === 'epounce' ? 'stcd' : ge && c.total === 'eram' ? 'sdcd' : c.field;
-    const total = cgm ? cgmaxCfg.cd[tot] : cdCfg[gm && tot === 'mkick' ? 'glp' : gm && tot === 'upper' ? 'gbp' : gg && tot === 'gsneak' ? 'glick' : gg && tot === 'sball' ? 'gdevour' : gg && tot === 'gfire' ? 'ggfire' : tot], left = snap.p[you][gm && fld === 'kkcd' ? 'lpcd' : gm && fld === 'ucd' ? 'bpcd' : gg && fld === 'gncd' ? 'lkcd' : gg && fld === 'sbcd' ? 'dvcd' : fld];
+    const total = tot === 'pspin' && snap.p[you].spmax ? snap.p[you].spmax : cgm ? cgmaxCfg.cd[tot] : cdCfg[gm && tot === 'mkick' ? 'glp' : gm && tot === 'upper' ? 'gbp' : gg && tot === 'gsneak' ? 'glick' : gg && tot === 'sball' ? 'gdevour' : gg && tot === 'gfire' ? 'ggfire' : tot], left = snap.p[you][gm && fld === 'kkcd' ? 'lpcd' : gm && fld === 'ucd' ? 'bpcd' : gg && fld === 'gncd' ? 'lkcd' : gg && fld === 'sbcd' ? 'dvcd' : fld];
     c.span.style.setProperty('--cd', (total > 0 ? Math.min(Math.max(left / total, 0), 1) * 360 : 0) + 'deg');
   }
   if (ultBtn) {

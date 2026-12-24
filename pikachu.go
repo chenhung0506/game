@@ -333,7 +333,7 @@ func (c Config) validatePikachu() error {
 	for name, v := range map[string]float64{"combo.cooldown": combo.Cooldown, "combo.ground.float_height": combo.Ground.FloatHeight,
 		"combo.ground.float_duration": combo.Ground.FloatDuration,
 		"combo.air.launch_height":     combo.Air.LaunchHeight, "jump.cooldown": jump.Cooldown,
-		"spin.cooldown": spin.Cooldown, "spin.ground.speed": spin.Ground.Speed, "spin.ground.end_speed": spin.Ground.EndSpeed, "spin.air.speed": spin.Air.Speed, "spin.ground.knockback": spin.Ground.Knockback,
+		"spin.ground.cooldown": spin.Ground.Cooldown, "spin.air.cooldown": spin.Air.Cooldown, "spin.ground.speed": spin.Ground.Speed, "spin.ground.end_speed": spin.Ground.EndSpeed, "spin.air.speed": spin.Air.Speed, "spin.ground.knockback": spin.Ground.Knockback,
 		"spin.ground.damage": float64(spin.Ground.Damage), "spin.air.damage": float64(spin.Air.Damage), "spin.air.hop_height": spin.Air.HopHeight, "spin.air.hop_duration": spin.Air.HopDuration, "spin.air.stun_duration": spin.Air.StunDuration,
 		"jump.air_speed_first_half": jump.AirSpeedFirstHalf, "jump.air_speed_second_half": jump.AirSpeedSecondHalf} {
 		if v < 0 {

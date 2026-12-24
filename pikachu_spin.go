@@ -7,9 +7,9 @@ import "math"
 // hops higher still, then front-rolls as it falls (and can be steered), then slams its tail into the ground, stunning the foes round the spot.
 
 type pikaSpinCfg struct {
-	Cooldown float64 `json:"cooldown"` // one cooldown for both, counted from the cast
-	Ground   struct {
+	Ground struct {
 		Reach
+		Cooldown      float64 `json:"cooldown"` // counted from the cast; the two forms share one timer, set to the one that was used
 		Duration      float64 `json:"duration"`
 		Radius        float64 `json:"radius"`    // how far round it the tail reaches (plus the body it hits)
 		Speed         float64 `json:"speed"`     // how fast it is steered as the spin starts
@@ -20,6 +20,7 @@ type pikaSpinCfg struct {
 	} `json:"ground"`
 	Air struct {
 		Reach                // heights of the slam, measured from the ground
+		Cooldown     float64 `json:"cooldown"`      // as on the ground, for a spin cast in the air
 		HopHeight    float64 `json:"hop_height"`    // it first jumps this much higher than where it was
 		HopDuration  float64 `json:"hop_duration"`  // taking this long (0 with no hop)
 		RollDuration float64 `json:"roll_duration"` // then the five front rolls, which carry it from the top of the hop down to the ground
@@ -44,7 +45,12 @@ func (g *Game) startSpin(i int) []Event {
 	if p.TcChain { // spinning out of a chain ends it (the held foes drop into the slam)
 		p.endTail(g.cfg.Pikachu.Combo.Cooldown)
 	}
-	p.TcQ, p.StepLeft, p.SpinCD, p.SpinHit = false, 0, sp.Cooldown, [maxSlots]float64{}
+	p.TcQ, p.StepLeft, p.SpinHit = false, 0, [maxSlots]float64{}
+	p.SpinCD = sp.Ground.Cooldown
+	if air {
+		p.SpinCD = sp.Air.Cooldown
+	}
+	p.SpinCDMax = p.SpinCD // the button's ring runs over whichever it was
 	if air {
 		p.SpinAir, p.SpinT, p.SpinZ0, p.PkAir, p.VZ = true, sp.Air.HopDuration+sp.Air.RollDuration, p.Z, true, 0
 	} else {

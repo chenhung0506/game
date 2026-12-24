@@ -125,7 +125,7 @@
     "combo": {
       "use_window": 0.5,
       "window_per_press": 0.3,
-      "cooldown": 2,
+      "cooldown": 1,
       "slam_speed": 700,
       "ground": {
         "min_height": 0,
@@ -141,10 +141,10 @@
         "float_duration": 0.7
       },
       "air": {
-        "min_height": -120,
+        "min_height": -80,
         "max_height": 200,
         "duration": [0.45, 0.3, 0.3, 0.4, 0.55],
-        "damage": [4, 4, 4, 6, 10],
+        "damage": [4, 4, 4, 8, 10],
         "knockback": [0, 30, 30, 10, 120],
         "step_distance": [20, 30, 30, 10, 40],
         "stun_duration": [0, 0, 0, 0, 1],
@@ -162,8 +162,8 @@
       "air_speed_second_half": 220
     },
     "spin": {
-      "cooldown": 4,
       "ground": {
+        "cooldown": 8,
         "min_height": 0,
         "max_height": 60,
         "duration": 4.5,
@@ -175,6 +175,7 @@
         "rehit_interval": 0.1
       },
       "air": {
+        "cooldown": 2,
         "min_height": 0,
         "max_height": 60,
         "hop_height": 100,

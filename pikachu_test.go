@@ -303,3 +303,20 @@ func TestPikachuGroundSpinPicksUpSpeed(t *testing.T) {
 		t.Fatalf("a tick moved %.2f at the start and %.2f at the end, want about %.2f and %.2f", first, last, sg.Speed*dtBot, sg.EndSpeed*dtBot)
 	}
 }
+
+func TestPikachuSpinCooldownDependsOnWhereItWasCast(t *testing.T) {
+	for _, air := range []bool{false, true} {
+		g := pikaDuel(t)
+		sp := g.cfg.Pikachu.Spin
+		want := sp.Ground.Cooldown
+		if air {
+			want = sp.Air.Cooldown
+			g.P[0].Z, g.P[0].PkAir = 100, true
+		}
+		g.P[0].In = Input{Spin: true}
+		g.Step(dtBot)
+		if got := g.P[0].SpinCD; got < want-2*dtBot || got > want || g.P[0].SpinCDMax != want {
+			t.Errorf("air %v: cooldown %.2f of %.2f, want %.2f", air, got, g.P[0].SpinCDMax, want)
+		}
+	}
+}

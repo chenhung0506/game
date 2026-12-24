@@ -1636,7 +1636,7 @@ func DefaultConfig() Config {
 		Knockback: []float64{0, 30, 30, 10, 120}, StepDistance: []float64{20, 30, 30, 10, 40}, StunDuration: []float64{0, 0, 0, 0, 1}, Angle: 160, Length: 100}
 	pc.Air.PullSpeed, pc.Air.LaunchHeight = 900, 60
 	ps := &c.Pikachu.Spin
-	ps.Cooldown = 6
+	ps.Ground.Cooldown, ps.Air.Cooldown = 6, 3
 	ps.Ground.Reach, ps.Ground.Duration, ps.Ground.Radius, ps.Ground.Speed = Reach{MinHeight: 0, MaxHeight: 60}, 1.5, 70, 200
 	ps.Ground.Damage, ps.Ground.Knockback, ps.Ground.RehitInterval = 4, 90, 0.4
 	ps.Ground.EndSpeed = 400

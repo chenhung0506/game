@@ -393,6 +393,7 @@ type Player struct {
 	SpinAir    bool              `json:"spa,omitempty"`
 	SpinZ0     float64           `json:"-"` // the height the air form started down from
 	SpinCD     float64           `json:"spcd"`
+	SpinCDMax  float64           `json:"spmax,omitempty"` // the cooldown the last spin started with (ground or air)
 	SpinHeld   bool              `json:"-"`
 	SpinHit    [maxSlots]float64 `json:"-"` // until the spin may strike each foe again
 	TcT        float64           `json:"tct,omitempty"`
