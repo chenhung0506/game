@@ -92,7 +92,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -467,11 +467,8 @@ function showPick() {
   document.getElementById('tools').style.display = squadMode && !soloMode ? 'none' : ''; // a 2v2 has no computer to pick and no handicap; a 1v2 has the extra-HP slider
   document.getElementById('modes').style.display = PLAY === 'player' && !squadMode ? '' : 'none';
   showSeats(); // single or team match is for people; the computer and the dummy are single bouts // no team match against a dummy
-  document.getElementById('mSingle').classList.toggle('on', !teamMode);
-  document.getElementById('mTeam').classList.toggle('on', teamMode);
   document.getElementById('teambar').style.display = teamMode ? 'flex' : 'none';
-  document.getElementById('szAll').textContent = `${TEAM_BIG} 隻`;
-  for (const n of [3, TEAM_BIG]) { const b = document.getElementById(n === 3 ? 'sz3' : 'szAll'); b.style.display = teamMode ? '' : 'none'; b.classList.toggle('on', teamSize === n); }
+  for (const n of [1, 3, TEAM_BIG]) document.getElementById('n' + n).classList.toggle('on', n === (teamMode ? teamSize : 1));
   const vsComputer = bots[1 - me] >= 0, personHere = here[1 - me] && !vsComputer; // a computer can stand in for the opponent when no person is there
   const canBot = !(teamMode || personHere) && PLAY === 'computer'; // only against the computer: a person's room has no computer list, the dummy stays // the computer can only stand in where no person is, and not in a team match; the dummy stays
   if (!canBot) botOpen = false;
@@ -557,10 +554,13 @@ easeEl.oninput = () => { document.getElementById('easeval').textContent = easeEl
 easeEl.onchange = () => send(soloMode ? { bonus: +easeEl.value } : { ease: +easeEl.value });
 for (const b of document.querySelectorAll('#playgroups button')) b.onclick = () => { if (b.dataset.group === GROUP) return; const q = new URLSearchParams(location.search); q.set('play', b.dataset.group === 'solo' ? 'computer' : 'player'); location.search = q.toString(); }; // a group opens on its first way to play
 for (const b of document.querySelectorAll('#playmodes button')) b.onclick = () => { if (b.dataset.play === PLAY) return; const q = new URLSearchParams(location.search); q.set('play', b.dataset.play); location.search = q.toString(); }; // a way to play is a different kind of room: connect again
-document.getElementById('mSingle').onclick = () => send({ team: false });
-document.getElementById('mTeam').onclick = () => send({ team: true });
-document.getElementById('sz3').onclick = () => send({ size: 3 });
-document.getElementById('szAll').onclick = () => send({ size: TEAM_BIG });
+// How many characters each side fields: 1 is a single match; 3 or 6 are fielded one after another in the order chosen.
+for (const n of [1, 3, TEAM_BIG]) document.getElementById('n' + n).onclick = () => {
+  if (n === (teamMode ? teamSize : 1)) return; // already so: asking again would throw the choices away
+  if (n === 1) { send({ team: false }); return; }
+  if (!teamMode) send({ team: true });
+  send({ size: n });
+};
 const BOT_KINDS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];  // the characters the computer can play (the server's botKinds)
 for (const k of BOT_KINDS) {
   const b = document.createElement('button'); b.dataset.k = k; b.textContent = NAMES[k];
