@@ -162,7 +162,7 @@
       "air_speed_second_half": 220
     },
     "spin": {
-      "cooldown": 6,
+      "cooldown": 4,
       "ground": {
         "min_height": 0,
         "max_height": 60,
