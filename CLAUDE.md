@@ -227,6 +227,12 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - 設定檔的 `finish_launch_height`「每顆火焰擊飛高度 5」我解讀成每顆比前一顆再高 5（累計）；`combo.use_window`／`cooldown`、`pounce.kick_radius`／`slam_speed`、`ram.flame_radius`／`finish_flame_interval` 是我加的欄位。
 - 前端 kind 編號：暴鯉龍是 14（`slotsOf(14)`），伊步 13。
 
+## 夢幻（kind 15，`mew`）與選角卡片的屬性章
+
+夢幻可選、只能走路，**技能尚未實作**（沒有絕招，電腦不玩它）。因為它，`kinds`＝16、暴鯉龍（`gyarados`）是 16、`forms`＝17、木樁 17；本文件其他段落寫的舊編號以此為準。設定 `mew.{hp_percent,walk_speed,radius,select_slot}`，美術 `artMew`。加技能時照「新增技能清單」，並拿掉 `TestMirrorMatchesRunEverySkillWithoutHurtingTheUser` 裡跳過它的 `continue`。
+
+選角卡片名字右邊是屬性章（每個屬性自己的圖形，中間一個字）：`static/index.html` 的 `TYPES`（依角色編號）、`TYPE_COLOR`、`TYPE_SHAPE`；新增角色要補一個字，新屬性要補顏色與圖形。
+
 ## 皮卡丘（kind 14，新版）與皮丘（kind 0，原本的皮卡丘）
 
 原本的皮卡丘改名**皮丘**（kind 0；Go 常數、設定區塊、美術函式一律 `pichu` / `Pichu` / `artPichu`），技能與數值不變。**皮卡丘**是新角色（kind 14，`pikachu`），因為它，`kinds`＝15、暴鯉龍（`gyarados`）是 15、`forms`＝16、木樁 16；本文件其他段落寫的舊編號以此為準。電腦會玩它（`botpikachu.go`，見「單機」），沒有絕招。

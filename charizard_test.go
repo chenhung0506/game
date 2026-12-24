@@ -711,6 +711,9 @@ func TestSeismicTossStopsTheBreath(t *testing.T) {
 // nothing hurts the one who used it.
 func TestMirrorMatchesRunEverySkillWithoutHurtingTheUser(t *testing.T) {
 	for kind := 0; kind < kinds; kind++ {
+		if kind == mew {
+			continue // no skill yet
+		}
 		g := duel(DefaultConfig(), kind, kind)
 		g.P[1].X = 500                                                                                                                                                                                                                                                                                                  // close enough for every skill to reach
 		all := Input{Skill: true, Beam: true, Thunder: true, Ball: true, Punch: true, Fire: true, Toss: kind != charizard, Storm: true, Freeze: true, Arrow: true, Twister: true, Comet: true, Kick: true, Clone: true, Star: true, Volley: true, Rock: true, GFire: true, SBall: true, Slide: true, Roll: true, DX: 1} // a toss pre-empts Charizard's breath and flight, so it has its own tests

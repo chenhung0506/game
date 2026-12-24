@@ -39,9 +39,10 @@ const (
 	golem      = 12
 	eevee      = 13
 	pikachu    = 14 // the new Pikachu: its tail is a sword (pikachu.go)
+	mew        = 15 // walks only: no skill yet
 	// kinds is how many characters a player can pick. Gyarados is not one of them: it is what Magikarp becomes, so it
 	// is a kind a player can be in (Player.Kind, and everything indexed by kind) but never chooses.
-	kinds    = 15
+	kinds    = 16
 	gyarados = kinds
 	forms    = kinds + 1 // every kind a player can be in
 	dummy    = kinds + 1 // the practice dummy: only ever the computer's, in the room that practises on it

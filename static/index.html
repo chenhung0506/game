@@ -60,6 +60,9 @@
   .card canvas { margin: 0; border: 0; width: 120px; height: 100px; border-radius: 8px; background: #2b3a2f; }
   .card b { display: block; margin-top: 6px; font-size: 16px; }
   .card small { display: block; margin-top: 4px; opacity: .75; line-height: 1.5; text-align: left; font-size: 12px; }
+  .card .type { display: inline-block; margin-left: 4px; width: 28px; height: 28px; vertical-align: -8px; }
+  .card .type svg { width: 100%; height: 100%; }
+  .card .type text { font-size: 13px; font-weight: bold; fill: #fff; stroke: #000a; stroke-width: 2.5px; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
   .card.mine { border-color: #6fd36f; background: #243026; }
   #fullbox { margin: 0 0 12px; text-align: center; display: none; }
   #fullbox label { cursor: pointer; }
@@ -108,9 +111,32 @@ let ROT = 0;               // how far the arena is turned on screen (radians); 0
 let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Each player picks a character in the lobby; a snapshot's p[i].k says who is who (0 Pichu, 1 Snorlax, 2 Charizard, 3 Chikorita, 4 Vulpix, 5 Rowlet).
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
-const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘'];
+const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘', '夢幻'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉', '（技能尚未實作）'];
+// The badge beside each name on the choice screen: the character's type, by kind; a shape and a colour for each type.
+const TYPES = ['電', '普', '火', '草', '冰', '飛', '水', '格', '格', '鬼', '妖', '忍', '岩', '普', '劍', '超'];
+const TYPE_COLOR = { 電: '#c99a00', 普: '#8a8a72', 火: '#e0602a', 草: '#4e9a3c', 冰: '#3fa9bd', 飛: '#7b86d6', 水: '#3d7fd6', 格: '#b5362c', 鬼: '#63498f', 妖: '#d6649a', 忍: '#3b3f8f', 岩: '#9c8037', 劍: '#5f7488', 超: '#e0457a' };
+// Each type's own shape, in a 32x32 box, with the word over its middle; [path, where the word sits].
+const TYPE_SHAPE = {
+  電: ['M19 1L26 3L23 10L30 11L25 18L29 21L13 31L14 25L4 26L8 19L2 16L8 11L6 5L14 6Z', 16], // a jagged bolt
+  普: ['M8.5 6.4A8.28 8.28 0 0 1 23.5 6.4A8.28 8.28 0 0 1 28.2 20.8A8.28 8.28 0 0 1 16.0 29.6A8.28 8.28 0 0 1 3.8 20.8A8.28 8.28 0 0 1 8.5 6.4Z', 17], // five soft waves round a circle
+  火: ['M17 1C18 7 29 11 29 20C29 27 23 31 16 31C9 31 3 27 3 20C3 15 6 12 8 9C9 13 10 14 12 15C11 9 13 4 17 1Z', 20], // a flame
+  草: ['M30 2C30 20 25 30 14 30C11 30 9 29 7 28L3 31L2 29L5 25C3 22 2 20 2 17C2 6 14 4 30 2Z', 17], // a leaf
+  冰: ['M16 0L20 6L27 4L27 12L32 16L27 20L27 28L20 26L16 32L12 26L5 28L5 20L0 16L5 12L5 4L12 6Z', 16], // a snow crystal
+  飛: ['M16 6C21 6 24 9 25 11L32 7L29 13L32 15L27 18L29 21L24 21C22 25 19 26 16 26C13 26 10 25 8 21L3 21L5 18L0 15L3 13L0 7L7 11C8 9 11 6 16 6Z', 16], // two wings
+  水: ['M16 1C19 8 28 14 28 21C28 27 23 31 16 31C9 31 4 27 4 21C4 14 13 8 16 1Z', 20], // a drop
+  格: ['M10 2H22L30 10V22L22 30H10L2 22V10Z', 16], // an eight-sided ring
+  鬼: ['M3 1L11 5C12.5 4.4 14 4 16 4C17.5 4 19 4.3 21 5L29 1L27 10C28.4 12 29 14 29 17C29 23 25 26 21 28C24 29 27 28 30 25C29 30 23 33 15 31.5C7 30 3 24 3 17C3 14 3.6 12 5 10Z', 17], // a horned spirit with a curling tail
+  妖: ['M16 31C7 24 1 18 1 11C1 6 5 2 9 2C12 2 15 4 16 7C17 4 20 2 23 2C27 2 31 6 31 11C31 18 25 24 16 31Z', 14], // a heart
+  忍: ['M16 0L21 10L32 16L22 21L16 32L11 22L0 16L10 11Z', 16], // a throwing star
+  岩: ['M9 3L21 1L29 9L31 21L23 30L10 31L2 23L1 11Z', 16], // a boulder
+  劍: ['M16 0L20 4V7C25 8 28 12 28 16C28 21 25 24 20 25V26H24V29H18V32H14V29H8V26H12V25C7 24 4 21 4 16C4 12 7 8 12 7V4Z', 16], // a blade through a shield
+  超: ['M16 5C22 5 27 10 27 16C27 22 22 27 16 27C10 27 5 22 5 16C5 10 10 5 16 5ZM30 3C33 6 30 12 27 15C28 10 27 7 24 6C26 3 28 2 30 3ZM2 29C-1 26 2 20 5 17C4 22 5 25 8 26C6 29 4 30 2 29Z', 16], // an orb with a ring of thought
+};
+// The plain type's badge has more to it than a flat colour: a warm two-tone face.
+const TYPE_FACE = { 普: '<linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3d3b0"/><stop offset="1" stop-color="#8d7656"/></linearGradient>' };
+const typeBadge = (t) => `<svg viewBox="-1 -1 34 34">${TYPE_FACE[t] || ''}<path d="${TYPE_SHAPE[t][0]}" fill="${TYPE_FACE[t] ? 'url(#face)' : TYPE_COLOR[t]}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><text x="16" y="${TYPE_SHAPE[t][1]}">${t}</text></svg>`;
 const HELP = [
   '你是皮丘　移動 WASD　空白鍵＝伏特攻擊（全身纏繞閃電朝按住的方向衝刺，可連續使用數次，撞到敵人會使其麻痺減速（逐漸恢復，技能照用）；比地球上投和急凍拳輕，對撞時會輸）　J＝打雷（朝天空放電並在敵人頭上落雷，施放期間無法移動，陰影會追著敵人）　K＝電球（續能後自動朝敵人所在方向丟出，碰到敵人、牆或被打爆時爆炸）　L＝千萬伏特（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能放；朝四周放出一圈閃電，之後追著敵人跑、碰到會擊退，時間到全部爆炸）',
   '你是卡比獸　移動 WASD　空白鍵＝跳躍（落地壓人，附地震特效）　J＝破壞死光（朝敵人所在方向扇形掃射，蓄力與掃射時定身，之後硬直）　K＝急凍拳（蓄力時按 WASD 決定方向，朝該方向衝拳，打到的敵人被冰凍）　L＝睡覺（絕招：開場鎖住，被打、打中敵人、時間經過都會續能，滿了才能用；睡著的這段時間不能動也不能出招，但會持續回血；被暈眩、擊退、打上空中、冰凍、定身都不會中斷睡眠）',
@@ -127,6 +153,7 @@ const HELP = [
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
   '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）',
+  '你是夢幻　移動 WASD　（技能尚未實作）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -148,12 +175,12 @@ let lpCfg = { charge: 1.2, dist: 700, radius: 120, warn: 1, fscale: 1, lscale: 1
 let gFistCfg = { radius: 26, hp: 20, life: 0.2 }; // the Gigantamax Machamp's fists, from 'hi'
 let treeCfgs = [{ len: 300, w: 70, scale: 1, leaf: 180, leafscale: 1, angle: 180, charge: 0.6, swing: 0.25, dist: 250, jump: 0.5 }], fistCfgs = [{ radius: 22, hp: 20, life: 0.2 }], stoneCfg = { radius: 40, hp: 20, life: 6 }; // the Golem's Rock Tomb stones (from 'hi')
 let beamCfg = { len: 450, w: 50, charge: 0.6, angle: 30 }, gbeamCfg = beamCfg; // Snorlax's and Gyarados's Hyper Beam, replaced by the server's values in 'hi'
-const beamCfgOf = (k) => (k === 15 ? gbeamCfg : beamCfg);
+const beamCfgOf = (k) => (k === 16 ? gbeamCfg : beamCfg);
 let thunderCfg = { radius: 60, delay: 1, interval: 0.5, strikes: 3 }; // likewise
 // Body sizes from 'hi' (world units). The art below was drawn at REF, so it is scaled by radius / REF;
 // that is also the size the server hits with, and it does not depend on the court's size.
 let radius = [16, 24, 26, 18, 14, 13]; // indexed by character
-const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 18, 16, 36, 28];
+const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 18, 16, 30, 36, 28];
 let gmaxCfg = { hp: 190, radius: 40, dur: 15, charge: 1.5 }; // the Gigantamax Machamp's HP, body size and time, from 'hi'
 let cgmaxCfg = { hp: 600, radius: 60, dur: 8, fire: 28, firehp: 12, toss: 160, scale: 1, sky: 300, boom: 220, bhp: 60, charge: 1.5, cd: { fly: 14, fire: 8, toss: 7 } }; // the Gigantamax Charizard's: HP, body size, time, fire ball size and HP, the toss's glow, and the cooldowns of its three skills, from 'hi'
 let sleepCfg = { dur: 5, hp: 100, ring: 0.6, delay: 1 }; // Snorlax's Sleep, from 'hi'
@@ -164,7 +191,7 @@ const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9 || p.k === 13) && p.g
 const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : k === 13 ? egmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
-const DUMMY = 16; // the practice dummy (only the computer's)
+const DUMMY = 17; // the practice dummy (only the computer's)
 const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'squad3' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
 const GROUP = PLAY === 'player' || PLAY === 'squad' || PLAY === 'squad3' ? 'online' : 'solo'; // the pick screen has two groups: alone (against computers or the dummy) and online (against people)
 const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
@@ -240,7 +267,7 @@ function foeOf(i) {
   }
   return best >= 0 ? best : 1 - sideOf(i);
 }
-const hasBeam = (k) => k === 1 || k === 15; // Snorlax and Gyarados fire the Hyper Beam
+const hasBeam = (k) => k === 1 || k === 16; // Snorlax and Gyarados fire the Hyper Beam
 const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[i].k)) : []);
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
@@ -426,7 +453,8 @@ function buildCards() {
     const cvs = document.createElement('canvas'); cvs.width = 240; cvs.height = 200; // drawn at 2x
     const b = document.createElement('b'); b.textContent = name;
     const sm = document.createElement('small'); sm.textContent = BLURB[k];
-    el.append(cvs, b, sm); box.append(el);
+    const badge = document.createElement('span'); badge.className = 'type'; badge.innerHTML = typeBadge(TYPES[k]);
+    b.append(badge); el.append(cvs, b, sm); box.append(el);
     const ord = document.createElement('i'); ord.className = 'ord'; el.append(ord);
     el.addEventListener('click', () => {
       if (WATCH) { // pick two (the same one twice is fine); the second one starts the match if none is on
@@ -827,7 +855,7 @@ let last = '';
 // direction sent with the cast, which lasts a moment (a few ticks) so the server cannot miss it.
 let aiming = null, cast = { x: 0, y: 0 };
 let steerAim = { x: 0, y: 0 }; // the Freeze Beam and the Rock Tomb on a phone: the way their own button is dragged while it is held (a unit vector on screen, 0,0 = none)
-const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 15: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
+const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 16: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
 const CAST_PULSE = 120; // ms
 const aimKey = (k) => k === 12 ? 'j' : 'k'; // the Golem's aimed skill (Rock Slide) is J; every other character's is K
 const toWorld = (x, y) => { const c = Math.cos(ROT), s = Math.sin(ROT); return { x: x * c + y * s, y: -x * s + y * c }; }; // a direction on screen, in the world
@@ -933,6 +961,7 @@ const PAD = [
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
+  { main: ['（無技能）', 'skill'], small: [] }, // Mew: no skill yet
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -959,7 +988,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, { skill: ['tccd', 'pcut'], jump: ['pkjcd', 'pjump'], spin: ['spcd', 'pspin'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, { skill: ['tccd', 'pcut'], jump: ['pkjcd', 'pjump'], spin: ['spcd', 'pspin'] }, { skill: ['', ''] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -1496,11 +1525,12 @@ function art(c, kind, x, y, t, flap, pose = IDLE) {
   else if (kind === 12) { if (pose.gr) artGolemRoll(c, x, y, pose.gr.ang, pose.gr.sp, pose.gr.fwd); else artGolem(c, x, y, t, pose); }
   else if (kind === 13) artEevee(c, x, y, t, pose, !!pose.gmax);
   else if (kind === 14) artPikachu(c, x, y, t, pose);
+  else if (kind === 15) artMew(c, x, y, t, pose);
   else if (kind === DUMMY) artDummy(c, x, y);
   else artGyarados(c, x, y, t, pose);
 }
 
-// ---- Mew (夢幻): a pink star spirit with feather antennae and a star-tipped tail. Art only, no kind yet ----
+// ---- Mew (夢幻): a pink star spirit with feather antennae and a star-tipped tail. No skill yet ----
 // pose.dir: 0 front, 1 back, 2 left, else right. pose.sit: front view with the feet raised.
 function artMew(c, x, y, t, pose = IDLE) {
   const C = { body: '#fde3e8', shade: '#f0a8ba', belly: '#fff5f7', line: '#8a5a64', gold: '#f28bab' };
@@ -4165,8 +4195,8 @@ const teleCtx = tele.getContext('2d');
 function drawTelegraph() {
   drawCracks(); // the ground cracked by a Megaton Punch, under everything else on it
   for (const si of beamSlots()) drawFan(snap.p[si], disp[si]);
-  for (const si of slotsOf(15)) drawTailWarning(snap.p[si], disp[si]);
-  for (const si of slotsOf(15)) drawSurf(snap.p[si], disp[si]);
+  for (const si of slotsOf(16)) drawTailWarning(snap.p[si], disp[si]);
+  for (const si of slotsOf(16)) drawSurf(snap.p[si], disp[si]);
   for (const si of slotsOf(13)) { drawRam(snap.p[si], disp[si]); drawRamWarning(snap.p[si], disp[si]); drawPounceWarning(si, snap.p[si], disp[si]); }
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
@@ -4180,7 +4210,7 @@ function drawTelegraph() {
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
   for (const si of slotsOf(3)) drawGiantCharge(si);
   for (const si of slotsOf(1)) drawSleepCharge(si);
-  for (const si of slotsOf(15)) drawWhirlCharge(si);
+  for (const si of slotsOf(16)) drawWhirlCharge(si);
   for (const si of slotsOf(10)) drawSingCharge(si);
   if (aiming && AIMED[snap.p[you].k] === aiming.name && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
 }
@@ -5455,7 +5485,7 @@ const TAIL_SWING = 0.3; // seconds the tail takes to lash across
 // The tail itself, a thick red limb that narrows to a fan fin: from the pivot (x, y) out to `L`, pointing at angle `tip`, its
 // middle bent towards angle `mid` the way a whip trails behind its tip. Returns where the fin is (and which way it points).
 function drawTailLimb(x, y, L, tip, mid, alpha) {
-  const thick = Math.max(8, radius[15] * 0.5);
+  const thick = Math.max(8, radius[16] * 0.5);
   const pt = (t) => { // a point along the tail, t 0..1: a curve from the pivot
     const c1 = [x + Math.cos(mid) * L * 0.55, y + Math.sin(mid) * L * 0.55], p2 = [x + Math.cos(tip) * L * 0.97, y + Math.sin(tip) * L * 0.97];
     return [(1 - t) * (1 - t) * x + 2 * (1 - t) * t * c1[0] + t * t * p2[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c1[1] + t * t * p2[1]];

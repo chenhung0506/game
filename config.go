@@ -1212,6 +1212,14 @@ type Config struct {
 		Jump  pikaJumpCfg  `json:"jump"`
 		Spin  pikaSpinCfg  `json:"spin"`
 	} `json:"pikachu"`
+	// Mew: it can be picked and walks about; it has no skill yet.
+	Mew struct {
+		MaxHP      int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
+		HPPercent  float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
+		WalkSpeed  float64 `json:"walk_speed"`
+		Radius     float64 `json:"radius"`
+		SelectSlot int     `json:"select_slot"`
+	} `json:"mew"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
 		MaxHP      int           `json:"-"`           // derived: top-level `hp` × `hp_percent`
@@ -1627,6 +1635,7 @@ func DefaultConfig() Config {
 	c.defaultGolem()
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
+	c.Mew.MaxHP, c.Mew.WalkSpeed, c.Mew.Radius = 100, 165, 16
 	pc := &c.Pikachu.Combo
 	pc.UseWindow, pc.WindowPerPress, pc.Cooldown, pc.SlamSpeed = 0.5, 0.3, 4, 700
 	pc.Ground.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Duration: []float64{0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 6, 8},
@@ -2167,6 +2176,9 @@ func (c Config) validateSkills() error {
 		{"pikachu.max_hp", float64(c.Pikachu.MaxHP), 0},
 		{"pikachu.walk_speed", c.Pikachu.WalkSpeed, 0},
 		{"pikachu.radius", c.Pikachu.Radius, 0},
+		{"mew.max_hp", float64(c.Mew.MaxHP), 0},
+		{"mew.walk_speed", c.Mew.WalkSpeed, 0},
+		{"mew.radius", c.Mew.Radius, 0},
 		{"eevee.max_hp", float64(c.Eevee.MaxHP), 0},
 		{"eevee.walk_speed", c.Eevee.WalkSpeed, 0},
 		{"eevee.radius", c.Eevee.Radius, 0},
@@ -2884,6 +2896,8 @@ func (c Config) maxHPOf(kind int) int {
 		return c.Eevee.MaxHP
 	case pikachu:
 		return c.Pikachu.MaxHP
+	case mew:
+		return c.Mew.MaxHP
 	case gyarados:
 		return c.Gyarados.MaxHP
 	case dummy:
@@ -2922,6 +2936,8 @@ func (c Config) walkSpeedOf(kind int) float64 {
 		return c.Eevee.WalkSpeed
 	case pikachu:
 		return c.Pikachu.WalkSpeed
+	case mew:
+		return c.Mew.WalkSpeed
 	case gyarados:
 		return c.Gyarados.WalkSpeed
 	case dummy:
@@ -2960,6 +2976,8 @@ func (c Config) radiusOf(kind int) float64 {
 		return c.Eevee.Radius
 	case pikachu:
 		return c.Pikachu.Radius
+	case mew:
+		return c.Mew.Radius
 	case gyarados:
 		return c.Gyarados.Radius
 	case dummy:
@@ -3129,7 +3147,7 @@ func (c *Config) hpFields() []struct {
 		{&c.Pichu.MaxHP, &c.HP, &c.Pichu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
 		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
 		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
-		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, &c.HP, &c.Eevee.HPPercent}, {&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, &c.HP, &c.Eevee.HPPercent}, {&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Mew.MaxHP, &c.HP, &c.Mew.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
@@ -3262,12 +3280,12 @@ type RamCfg struct {
 // selectSlots lists every pickable character's `select_slot`, indexed by kind.
 func (c *Config) selectSlots() [kinds]*int {
 	return [kinds]*int{&c.Pichu.SelectSlot, &c.Snorlax.SelectSlot, &c.Charizard.SelectSlot, &c.Chikorita.SelectSlot, &c.Vulpix.SelectSlot, &c.Rowlet.SelectSlot, &c.Magikarp.SelectSlot,
-		&c.Ash.SelectSlot, &c.Machamp.SelectSlot, &c.Gengar.SelectSlot, &c.Jigglypuff.SelectSlot, &c.Greninja.SelectSlot, &c.Golem.SelectSlot, &c.Eevee.SelectSlot, &c.Pikachu.SelectSlot}
+		&c.Ash.SelectSlot, &c.Machamp.SelectSlot, &c.Gengar.SelectSlot, &c.Jigglypuff.SelectSlot, &c.Greninja.SelectSlot, &c.Golem.SelectSlot, &c.Eevee.SelectSlot, &c.Pikachu.SelectSlot, &c.Mew.SelectSlot}
 }
 
 // setSelectSlots gives the defaults the order the choice screen has always had (the kind numbers are not that order).
 func (c *Config) setSelectSlots() {
-	for k, v := range [kinds]int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14, 15} {
+	for k, v := range [kinds]int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14, 15, 16} {
 		*c.selectSlots()[k] = v
 	}
 }

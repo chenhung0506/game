@@ -28,7 +28,7 @@
   "pichu": {
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 0.87,
-    "select_slot": 1,
+    "select_slot": 4,
     "walk_speed": 165,
     "radius": 15,
     "volt_tackle": {
@@ -117,11 +117,17 @@
       "explosion_radius": 120
     }
   },
+  "mew": {
+    "hp_percent": 1,
+    "walk_speed": 165,
+    "radius": 16,
+    "select_slot": 3
+  },
   "pikachu": {
     "hp_percent": 0.87,
     "walk_speed": 165,
     "radius": 15,
-    "select_slot": 15,
+    "select_slot": 1,
     "combo": {
       "use_window": 0.5,
       "window_per_press": 0.3,
@@ -265,7 +271,7 @@
     }
   },
   "vulpix": {
-    "select_slot": 4,
+    "select_slot": 6,
     "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 1, "gain_per_second": 1},
     "hp_percent": 0.875,
     "walk_speed": 130,
@@ -351,7 +357,7 @@
     }
   },
   "golem": {
-    "select_slot": 11,
+    "select_slot": 13,
     "hp_percent": 1.35,
     "walk_speed": 90,
     "radius": 30,
@@ -436,7 +442,7 @@
     }
   },
   "snorlax": {
-    "select_slot": 9,
+    "select_slot": 11,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "sleep": { "ring_duration": 0.5, "sleep_duration": 10, "delay": 1, "health_hp": 200 },
     "hp_percent": 1.2,
@@ -475,7 +481,7 @@
     }
   },
   "charizard": {
-    "select_slot": 10,
+    "select_slot": 12,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.3, "gain_per_second": 1 },
     "hp_percent": 1.05,
     "walk_speed": 130,
@@ -553,7 +559,7 @@
     }
   },
   "chikorita": {
-    "select_slot": 5,
+    "select_slot": 7,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.1,
     "walk_speed": 140,
@@ -632,7 +638,7 @@
     }
   },
   "rowlet": {
-    "select_slot": 7,
+    "select_slot": 9,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 0.85,
     "walk_speed": 165,
@@ -711,7 +717,7 @@
     }
   },
   "jigglypuff": {
-    "select_slot": 6,
+    "select_slot": 8,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.0,
     "walk_speed": 165,
@@ -801,7 +807,7 @@
     }
   },
   "greninja": {
-    "select_slot": 3,
+    "select_slot": 5,
     "hp_percent": 1,
     "walk_speed": 170,
     "radius": 20,
@@ -813,7 +819,7 @@
     "giant_shuriken": { "min_height": 0, "max_height": 80, "ring_duration": 0.5, "charge_duration": 0.8, "speed": 480, "radius": 60, "hp": 20, "mass": 80, "contact_damage": 10, "clone_contact_damage": 5, "explosion_radius": 150, "explosion_damage": 25, "clone_explosion_damage": 5, "launch_height": 70, "launch_duration": 0.8, "bind_duration": 1.2, "scale": 2 }
   },
   "gengar": {
-    "select_slot": 12,
+    "select_slot": 14,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 0.95,
     "walk_speed": 155,
@@ -905,7 +911,7 @@
     }
   },
   "magikarp": {
-    "select_slot": 8,
+    "select_slot": 10,
     "hp_percent": 1.250,
     "walk_speed": 95,
     "radius": 10,
@@ -1003,7 +1009,7 @@
     }
   },
   "ash": {
-    "select_slot": 13,
+    "select_slot": 15,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.35,
     "walk_speed": 150,
@@ -1120,7 +1126,7 @@
     }
   },
   "machamp": {
-    "select_slot": 14,
+    "select_slot": 16,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.15,
     "walk_speed": 140,

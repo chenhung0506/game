@@ -370,7 +370,7 @@ func TestHPIsSharedHPTimesPercent(t *testing.T) {
 
 func TestSelectSlotDecidesWhereACharacterSitsOnTheChoiceScreen(t *testing.T) {
 	def := DefaultConfig()
-	if got, want := def.selectSlotList(), []int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14, 15}; !reflect.DeepEqual(got, want) {
+	if got, want := def.selectSlotList(), []int{1, 4, 3, 2, 6, 7, 12, 11, 13, 10, 8, 5, 9, 14, 15, 16}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("default places = %v, want the order the screen has always had: %v", got, want)
 	}
 	if _, err := LoadConfig("config.json"); err != nil { // the shipped file gives every character its own place
