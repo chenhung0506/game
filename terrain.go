@@ -284,8 +284,11 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 	if g.side(i) == 1 {
 		x, fx = c.Length/2+spawnHalfGap, -1
 	}
-	if len(g.P) > 2 {
-		y += []float64{-1, 1}[i/2%2] * c.Width / 6
+	switch len(g.P) {
+	case 4:
+		y += float64(2*(i/2)-1) * c.Width / 6
+	case 6:
+		y += float64(i/2-1) * c.Width / 4
 	}
 	return x, y, fx
 }

@@ -38,6 +38,11 @@ func startSquad(t *testing.T, srv *httptest.Server, ka, kb int) (host, mate *web
 	next(t, mate, "hi")
 	pick(t, host, ka)
 	pick(t, mate, kb)
+	untilLobby(t, host, func(m map[string]any) bool {
+		p := m["picks"].([]any)
+		return p[0] != float64(-1) && p[2] != float64(-1)
+	})
+	say(t, host, `{"start":true}`)
 	return host, mate
 }
 
@@ -78,14 +83,14 @@ func TestEachPersonOfASquadIsToldTheirOwnSlot(t *testing.T) {
 	}
 }
 
-func TestASquadWaitsForTheSecondPersonAndAThirdIsTurnedAway(t *testing.T) {
+func TestASquadWaitsForStartAndADuelPlayerIsNotPutInIt(t *testing.T) {
 	srv := httptest.NewServer(newMux(DefaultConfig()))
 	defer srv.Close()
 	host := dialWith(t, srv, "play=squad&mode=web")
 	next(t, host, "hi")
 	pick(t, host, pichu)
 	m := next(t, host, "lobby")
-	if m["squad"] != true || m["here"].([]any)[1] != false {
+	if m["squad"] != true || m["here"].([]any)[2] != false {
 		t.Fatalf("lobby %v: the squad should wait for its second person", m)
 	}
 	// a person looking for a duel is never put in the squad
@@ -103,7 +108,7 @@ func TestWhenOnePersonLeavesASquadTheOtherGoesBackToTheLobby(t *testing.T) {
 	mate.Close()
 	for {
 		m := next(t, host, "lobby")
-		if m["here"].([]any)[1] == false {
+		if m["here"].([]any)[2] == false {
 			if p := m["picks"].([]any); p[0] != float64(-1) {
 				t.Fatalf("picks %v: both should choose again", p)
 			}
@@ -196,9 +201,9 @@ func TestASoloSquadIsNeverListedAndNobodyJoinsIt(t *testing.T) {
 func TestASoloSquadMatchIsWonByTheComputersWhenThePersonFallsAndPlaysAgain(t *testing.T) {
 	cfg := DefaultConfig()
 	h := newHub(cfg)
-	s := &squad{id: "q1", g: NewTeamGame(cfg, modeWeb, 4), winner: -1, pick: [2]int{pichu, -1}, solo: true}
+	s := &squad{id: "q1", size: 2, g: NewTeamGame(cfg, modeWeb, 4), winner: -1, pick: [maxSlots]int{pichu, -1, -1, -1, -1, -1}, solo: true}
 	s.c[0] = &client{send: make(chan []byte, 8)}
-	s.foes = [2]*Bot{newBot(snorlax, 1), newBot(snorlax, 2)}
+	s.bots[1], s.bots[3] = newBot(snorlax, 1), newBot(snorlax, 2)
 	h.squads[s.id] = s
 	if !s.playing() {
 		t.Fatal("one person who has picked should be playing")
@@ -243,7 +248,7 @@ func TestTheExtraHPOfASoloSquadRaisesOnlyItsPersonsHPAndTheSnapshotSaysTheFullHP
 
 func TestTheExtraHPIsRefusedUnlessItIsASoloSquadBetweenMatchesAndAValidStep(t *testing.T) {
 	cfg := DefaultConfig()
-	solo := &squad{g: NewTeamGame(cfg, modeWeb, 4), solo: true, pick: [2]int{-1, -1}}
+	solo := &squad{g: NewTeamGame(cfg, modeWeb, 4), solo: true, size: 2, pick: noPicks}
 	for _, bad := range []int{-10, 310, 15, 301} {
 		if solo.setBonus(bad) {
 			t.Errorf("a bonus of %d%% was accepted", bad)
@@ -256,7 +261,7 @@ func TestTheExtraHPIsRefusedUnlessItIsASoloSquadBetweenMatchesAndAValidStep(t *t
 	if solo.setBonus(0) {
 		t.Error("the bonus changed while a match was on")
 	}
-	duo := &squad{g: NewTeamGame(cfg, modeWeb, 4), pick: [2]int{-1, -1}}
+	duo := &squad{size: 2, g: NewTeamGame(cfg, modeWeb, 4), pick: noPicks}
 	if duo.setBonus(50) {
 		t.Error("a 2v2 accepted an HP bonus")
 	}
@@ -272,5 +277,128 @@ func TestAnHPBoostScalesMaxHPAndSurvivesAReset(t *testing.T) {
 	g.Ease[0] = 50
 	if want := g.cfg.maxHPOf(pichu) * 150 / 100; g.maxHP(0) != want { // a handicap and a boost simply add up
 		t.Fatalf("max HP %d, want %d", g.maxHP(0), want)
+	}
+}
+
+// ---- team rooms: seats, the start button and the computers that fill in ----
+
+func say(t *testing.T, c *websocket.Conn, msg string) {
+	t.Helper()
+	if err := c.WriteMessage(websocket.TextMessage, []byte(msg)); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func untilLobby(t *testing.T, c *websocket.Conn, ok func(map[string]any) bool) map[string]any {
+	t.Helper()
+	for {
+		if m := next(t, c, "lobby"); ok(m) {
+			return m
+		}
+	}
+}
+
+func TestA3v3HasSixSeatsAndComputersFillTheEmptyOnesAtTheStart(t *testing.T) {
+	srv := httptest.NewServer(newMux(DefaultConfig()))
+	defer srv.Close()
+	host := dialWith(t, srv, "play=squad3&menu=1&mode=web")
+	next(t, host, "hi")
+	mate := dialWith(t, srv, "play=squad3&menu=1&mode=web")
+	rooms := next(t, mate, "rooms")["rooms"].([]any)
+	room := rooms[0].(map[string]any)
+	if room["size"] != float64(3) || room["people"] != float64(1) {
+		t.Fatalf("listed %v, want a 3v3 with one person", room)
+	}
+	say(t, mate, fmt.Sprintf(`{"join":%q}`, room["id"]))
+	next(t, mate, "hi")
+
+	say(t, mate, `{"seat":0}`) // taken: refused
+	say(t, mate, `{"seat":5}`) // the other team
+	m := untilLobby(t, mate, func(m map[string]any) bool { return m["you"] == float64(5) })
+	if here := m["here"].([]any); len(here) != 6 || here[5] != true || here[2] != false || here[0] != true {
+		t.Fatalf("seats %v after moving to slot 5", m["here"])
+	}
+
+	pick(t, host, pichu)
+	say(t, host, `{"start":true}`) // the other person has not chosen: refused
+	if m := untilLobby(t, host, func(m map[string]any) bool { return m["picks"].([]any)[0] == float64(pichu) }); m["on"] != false {
+		t.Fatalf("started before everyone had chosen: %v", m)
+	}
+	pick(t, mate, snorlax)
+	untilLobby(t, host, func(m map[string]any) bool { return m["picks"].([]any)[5] == float64(snorlax) })
+	say(t, host, `{"start":true}`)
+
+	ps := next(t, host, "s")["p"].([]any)
+	if len(ps) != 6 {
+		t.Fatalf("%d fighters, want 6", len(ps))
+	}
+	for i, raw := range ps {
+		p := raw.(map[string]any)
+		k := int(p["k"].(float64))
+		switch {
+		case i == 0 && k != pichu, i == 5 && k != snorlax:
+			t.Errorf("slot %d plays %d, not what its person chose", i, k)
+		case i != 0 && i != 5 && !botCanPlay(k) && k != gyarados:
+			t.Errorf("slot %d plays %d, which no computer can", i, k)
+		case p["hp"].(float64) <= 0:
+			t.Errorf("slot %d starts down", i)
+		}
+	}
+}
+
+func TestOnePersonCanStartATeamMatchAloneAndNobodyJoinsItMeanwhile(t *testing.T) {
+	cfg := DefaultConfig()
+	h := newHub(cfg)
+	c := &client{send: make(chan []byte, 64)}
+	s, slot, _ := h.openSquad(modeWeb, 3, c, false)
+	s.running = true // the test steps the match itself
+	s.mu.Lock()
+	s.choose(slot, pichu)
+	if s.playing() {
+		t.Fatal("a team room waits for the start button")
+	}
+	if !s.start() {
+		t.Fatal("start refused though everyone has chosen")
+	}
+	for i := 1; i < 6; i++ {
+		if s.bots[i] == nil {
+			t.Errorf("seat %d has no computer", i)
+		}
+	}
+	if s.move(c, 1) || s.start() {
+		t.Error("moved or started again while a match was on")
+	}
+	s.mu.Unlock()
+	if _, _, ok := h.joinSquad(s.id, &client{send: make(chan []byte, 1)}); ok {
+		t.Error("someone joined a match that was on")
+	}
+	if n := len(h.waitingRooms()); n != 0 {
+		t.Errorf("%d rooms listed, want none while it plays", n)
+	}
+}
+
+func TestA3v3MatchBetweenComputersRunsAndTheSidesStartApart(t *testing.T) {
+	cfg := DefaultConfig()
+	g := NewTeamGame(cfg, modeMobile, 6)
+	seen := map[[2]float64]bool{}
+	for _, p := range g.P {
+		if p.X < 0 || p.Y < 0 || p.Y > g.court.Width || seen[[2]float64{p.X, p.Y}] {
+			t.Fatalf("a bad or shared spawn point %v,%v", p.X, p.Y)
+		}
+		seen[[2]float64{p.X, p.Y}] = true
+	}
+	bots := make([]*Bot, 6)
+	for i := range bots {
+		bots[i] = newBot(botKinds[i], uint64(i+1))
+		g.P[i].Kind = botKinds[i]
+	}
+	g.Reset()
+	for tick := 0; tick < 30*120 && g.Winner() < 0; tick++ {
+		for i, b := range bots {
+			if g.P[i].HP > 0 {
+				g.P[i].In = b.Decide(g, i)
+			}
+		}
+		g.Step(1.0 / tickRate)
 	}
 }

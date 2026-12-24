@@ -709,8 +709,8 @@ const (
 	modeWeb    = "web"
 )
 
-// maxSlots is the most characters a game holds: a 2v2.
-const maxSlots = 4
+// maxSlots is the most characters a game holds: a 3v3.
+const maxSlots = 6
 
 type Game struct {
 	atkSeq   int           // the last number newAttack gave
@@ -809,7 +809,7 @@ func NewGame(cfg Config) *Game { return NewGameFor(cfg, modeWeb) }
 
 func NewGameFor(cfg Config, mode string) *Game { return NewTeamGame(cfg, mode, 2) }
 
-// NewTeamGame opens a game of n characters (2 for a duel, 4 for a 2v2), the first two being the duel's.
+// NewTeamGame opens a game of n characters (2 for a duel, 4 for a 2v2, 6 for a 3v3), the first two being the duel's.
 func NewTeamGame(cfg Config, mode string, n int) *Game {
 	g := &Game{cfg: cfg, court: cfg.courtFor(mode), rng: rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 1)), P: make([]Player, n)}
 	for i := range g.P {

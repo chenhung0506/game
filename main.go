@@ -34,7 +34,7 @@ type client struct {
 	send chan []byte
 	seen atomic.Int64 // unix nanoseconds of the last pong or message from the page
 
-	squad    *squad // set when this connection plays in a 2v2 room (see squad.go): which one, and which of its two people
+	squad    *squad // set when this connection plays in a team room (see squad.go): which one, and the seat (game slot) it sits in
 	squadIdx int
 }
 
@@ -71,7 +71,7 @@ type room struct {
 type hub struct {
 	mu     sync.Mutex
 	rooms  map[string]*room
-	squads map[string]*squad // the 2v2 rooms
+	squads map[string]*squad // the team rooms (2v2, 3v3 and the 1v2)
 	arena  *arena            // the one match of two computers everybody watches (watch.go)
 	cfg    Config
 	seq    int // rooms opened so far
@@ -191,13 +191,15 @@ func (h *hub) openRoom(mode string, c *client) (r *room, idx int, ok bool) {
 
 // roomInfo is one line of the menu: a room with one person in it.
 type roomInfo struct {
-	ID    string `json:"id"`
-	Wait  int    `json:"wait"`  // seconds the person has been alone
-	Stale bool   `json:"stale"` // quiet for so long that they have probably dropped off
-	Pick  int    `json:"pick"`  // the character they chose, -1 if none yet
-	Bot   bool   `json:"bot"`   // they are playing the computer
-	Team  bool   `json:"team"`
-	Squad bool   `json:"squad,omitempty"` // a 2v2 room: joining it makes you the host's teammate
+	ID     string `json:"id"`
+	Wait   int    `json:"wait"`  // seconds the person has been alone
+	Stale  bool   `json:"stale"` // quiet for so long that they have probably dropped off
+	Pick   int    `json:"pick"`  // the character they chose, -1 if none yet
+	Bot    bool   `json:"bot"`   // they are playing the computer
+	Team   bool   `json:"team"`
+	Squad  bool   `json:"squad,omitempty"` // a team room: joining it takes a free seat, on the host's team at first
+	Size   int    `json:"size,omitempty"`  // a team room's seats per team: 2 or 3
+	People int    `json:"people,omitempty"`
 }
 
 // waitingRooms lists the rooms someone is alone in: those still answering first, then the longest waiting.
@@ -227,15 +229,15 @@ func (h *hub) waitingRooms() []roomInfo {
 	}
 	for _, s := range h.squads {
 		s.mu.Lock()
-		if s.alone() {
-			i := 0
-			if s.c[0] == nil {
-				i = 1
+		if s.joinable() {
+			pick, stale := -1, true
+			for slot := len(s.c) - 1; slot >= 0; slot-- {
+				if c := s.c[slot]; c != nil {
+					pick = s.pick[slot] // the lowest seat's: the host's, unless they moved
+					stale = stale && now.UnixNano()-c.seen.Load() > int64(staleAfter)
+				}
 			}
-			rows = append(rows, row{roomInfo{
-				ID: s.id, Wait: int(now.Sub(s.aloneAt).Seconds()), Pick: s.pick[i], Squad: true,
-				Stale: now.UnixNano()-s.c[i].seen.Load() > int64(staleAfter),
-			}, s.n})
+			rows = append(rows, row{roomInfo{ID: s.id, Wait: int(now.Sub(s.since).Seconds()), Pick: pick, Squad: true, Size: s.size, People: s.people(), Stale: stale}, s.n})
 		}
 		s.mu.Unlock()
 	}
@@ -266,8 +268,9 @@ const (
 	playComputer = "computer"
 	playPlayer   = "player"
 	playDummy    = "dummy"
-	playVs2      = "vs2"   // 1v2: the person alone against two computers, in a squad room nobody else joins
-	playSquad    = "squad" // a 2v2 room: the person opens it, a second person joins from the menu, and two computers are the other side
+	playVs2      = "vs2"    // 1v2: the person alone against two computers, in a squad room nobody else joins
+	playSquad    = "squad"  // a 2v2 room: people join from the menu and pick a seat; computers fill the empty ones at the start
+	playSquad3   = "squad3" // the same with three seats a team: 3v3
 )
 
 // seatFor is seat for a way of playing.
@@ -275,17 +278,21 @@ func (h *hub) seatFor(c *client, mode string, menu bool, play string) (r *room, 
 	if play == playVs2 {
 		h.mu.Lock()
 		defer h.mu.Unlock()
-		if c.squad, c.squadIdx, ok = h.openSquad(mode, c, true); !ok {
+		if c.squad, c.squadIdx, ok = h.openSquad(mode, 2, c, true); !ok {
 			return nil, 0, false
 		}
 		return nil, 0, true
 	}
-	if play == playSquad { // the connection is a squad's: c.squad says which, and there is no duel room
+	if play == playSquad || play == playSquad3 { // the connection is a squad's: c.squad says which, and there is no duel room
+		size := 2
+		if play == playSquad3 {
+			size = 3
+		}
 		for {
-			var list []roomInfo // the squads waiting for a second person, when the page asked for the menu
+			var list []roomInfo // the squads of this size with a seat free, when the page asked for the menu
 			if menu {
 				for _, ri := range h.waitingRooms() {
-					if ri.Squad {
+					if ri.Squad && ri.Size == size {
 						list = append(list, ri)
 					}
 				}
@@ -319,7 +326,7 @@ func (h *hub) seatFor(c *client, mode string, menu bool, play string) (r *room, 
 				}
 			}
 			h.mu.Lock()
-			c.squad, c.squadIdx, ok = h.openSquad(mode, c, false)
+			c.squad, c.squadIdx, ok = h.openSquad(mode, size, c, false)
 			h.mu.Unlock()
 			return nil, 0, ok
 		}
@@ -873,7 +880,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 		return conn.SetReadDeadline(time.Now().Add(pongWait))
 	})
 	play := req.URL.Query().Get("play")
-	if play != playComputer && play != playDummy && play != playSquad && play != playVs2 && play != playWatch {
+	if play != playComputer && play != playDummy && play != playSquad && play != playSquad3 && play != playVs2 && play != playWatch {
 		play = playPlayer // a page that says nothing gets what every page used to: the menu, else whoever is waiting (the page itself asks for the computer unless told otherwise)
 	}
 	if play == playWatch { // no room and no slot: everybody watches the one arena

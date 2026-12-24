@@ -68,9 +68,15 @@
   #easemsg { font-size: 12px; opacity: .75; }
   #playgroups, #playmodes, #modes, #teambar, #tools, #botpick { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
   #botpick { display: none; }
+  #seats { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(420px, 100%); margin: 0 0 14px; }
+  #seats b { text-align: center; }
+  #seats button.me { border-color: #6fd36f; background: #243026; }
+  #pick #seats button.taken { opacity: 1; }
+  #seats #startBtn { grid-column: 1 / -1; background: #243026; border-color: #6fd36f; font-size: 17px; }
   #teambar { margin: 12px 0 0; }
   #pick button, #repick, #exitdummy { font: bold 15px system-ui; padding: 9px 16px; border-radius: 10px; border: 2px solid #3d4a40; background: #1b1f27; color: #eee; cursor: pointer; }
   #pick button.on { border-color: #6fd36f; background: #243026; }
+  #pick #seats button.me { opacity: 1; border-color: #6fd36f; background: #243026; }
   #pick button:disabled { opacity: .4; cursor: default; }
   #exitdummy { position: fixed; right: 10px; top: 10px; z-index: 3; display: none; font-size: 14px; padding: 8px 14px; opacity: .85; }
   #repick { position: fixed; left: 50%; top: 56%; transform: translateX(-50%); z-index: 3; display: none; font-size: 18px; padding: 12px 26px; background: #243026; border-color: #6fd36f; }
@@ -86,7 +92,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">打玩家</button><button data-play="squad" data-group="online">2v2</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="mSingle">單場對戰</button><button id="mTeam">死鬥（依序上場）</button><button id="sz3">3 隻</button><button id="szAll">全部</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -124,7 +130,7 @@ const HELP = [
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
-const SLOTS = 4; // a 2v2 has four characters: the state kept for each is made for all of them
+const SLOTS = 6; // a 3v3 has six characters: the state kept for each is made for all of them
 const perSlot = (make) => Array.from({ length: SLOTS }, make);
 const beamLook = perSlot(() => ({ ang: null, tail: null })); // per slot: the smoothed beam angle, and the fading afterimage when a sweep ends
 const TAIL = 0.2; // seconds
@@ -159,8 +165,8 @@ const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : k === 13 ? egma
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
 const DUMMY = 16; // the practice dummy (only the computer's)
-const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
-const GROUP = PLAY === 'player' || PLAY === 'squad' ? 'online' : 'solo'; // the pick screen has two groups: alone (against computers or the dummy) and online (against people)
+const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'squad3' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
+const GROUP = PLAY === 'player' || PLAY === 'squad' || PLAY === 'squad3' ? 'online' : 'solo'; // the pick screen has two groups: alone (against computers or the dummy) and online (against people)
 const WATCH = PLAY === 'watch'; // only looking: two computers fight in the one arena everybody shares (no pad, no keys)
 let selectSlot = []; // where each character sits on the choice screen, from 'hi'
 let maxHp = [100, 100, 120, 110, 100, 100]; // each character's full HP, from 'hi'
@@ -214,12 +220,13 @@ let picks = [-1, -1], here = [true, false], bots = [-1, -1], padKind = -1; // bo
 let ease = [0, 0]; // each slot's handicap in percent, from the lobby
 let bonus = 0; // a 1v2's extra HP for the person, in percent (the lobby's slider)
 let soloMode = false; // the squad is one person against the two computers (1v2)
-let squadMode = false; // the lobby is a 2v2's: two people on one side (their picks and presence are lists of two, in order of arrival)
+let squadMode = false; // the lobby is a team room's (2v2, 3v3 or the 1v2): picks and presence are lists by seat, a seat being a game slot
+let teamSeats = 2; // that room's seats per team
 const TEAM_BIG = 6; // the two team sizes there are: 3 or 6 of the characters
 let teamMode = false, teamSize = TEAM_BIG, myOrder = [], sentOrder = ''; // the lobby's match type; the order I field my characters in, and the one the server has
 const brawlerIdx = (kind) => (kind === 8 ? 1 : 0); // Ash's numbers are the first of each pair, Machamp's the second
 const ownerIdx = (side) => (snap && side ? brawlerIdx(snap.p[side - 1].k) : 0); // for a fist or a stone: its owner's slot + 1
-// A 2v2 is slots 0 and 2 against 1 and 3: a slot's side is its number mod 2 (in a duel, its number). foeOf is the slot of the nearest
+// A team match is the even slots against the odd ones: a slot's side is its number mod 2 (in a duel, its number). foeOf is the slot of the nearest
 // character of the other side still standing (the opponent, in a duel); a fallen character of a 2v2 is not drawn.
 const sideOf = (i) => i % 2;
 const fallen = (i) => snap && snap.p.length > 2 && snap.p[i].hp <= 0;
@@ -242,7 +249,8 @@ ws.onmessage = (e) => {
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
-    if (m.on || (m.picks[0] >= 0 && m.picks[1] >= 0 && m.here[0] && m.here[1])) return; // a match is on: a refused pick changes nothing
+    if (m.on || (!m.squad && m.picks[0] >= 0 && m.picks[1] >= 0 && m.here[0] && m.here[1])) return; // a match is on: a refused pick changes nothing
+    if (m.squad) { teamSeats = m.size; if (m.you !== you) { you = m.you; setView(); } } // the seat may have changed
     if (teamSize !== (m.size || TEAM_BIG)) { teamSize = m.size || TEAM_BIG; myOrder = []; sentOrder = ''; } // another team size: choose again
     if (teamMode !== !!m.team) { teamMode = !!m.team; myOrder = []; sentOrder = ''; } // another match type: choose again
     if (sentOrder && m.picks[you] < 0) { myOrder = []; sentOrder = ''; } // sent back to choose again
@@ -346,7 +354,7 @@ function showRooms(list) {
   list.forEach((r) => {
     const b = document.createElement('button');
     const who = r.pick >= 0 ? NAMES[r.pick] : '選角中';
-    b.textContent = (r.squad ? '2v2 隊友・' : r.bot ? '對電腦中・' : '') + who + '　等了 ' + r.wait + ' 秒' + (r.stale ? '　（可能已斷線）' : '');
+    b.textContent = (r.squad ? `${r.size}v${r.size} 房 ${r.people}/${2 * r.size} 人・` : r.bot ? '對電腦中・' : '') + who + '　等了 ' + r.wait + ' 秒' + (r.stale ? '　（可能已斷線）' : '');
     if (r.stale) b.className = 'stale';
     b.onclick = () => ws.send(JSON.stringify({ join: r.id }));
     ul.appendChild(b);
@@ -437,7 +445,7 @@ function buildCards() {
 }
 function showPick() {
   GameAudio.scene('pick');
-  const me = squadMode ? you >> 1 : you; // my place in the lobby's lists: in a 2v2 the two people are 0 and 1, whichever slots they play
+  const me = you; // my place in the lobby's lists
   document.getElementById('pick').style.display = 'flex';
   cardEls.forEach(({ el, ord }, k) => {
     const n = myOrder.indexOf(k);
@@ -445,7 +453,7 @@ function showPick() {
     ord.style.display = (teamMode || WATCH) && n >= 0 ? 'block' : 'none';
     ord.textContent = n + 1;
   });
-  const amt = soloMode ? bonus : ease[me]; // the slider: the handicap, or in a 1v2 the extra HP
+  const amt = soloMode ? bonus : ease[me] || 0; // the slider: the handicap, or in a 1v2 the extra HP
   easeEl.max = soloMode ? 300 : 90;
   document.getElementById('easelabel').textContent = soloMode ? '增加血量' : '放水';
   if (document.activeElement !== easeEl) { easeEl.value = amt; document.getElementById('easeval').textContent = amt + '%'; }
@@ -457,7 +465,8 @@ function showPick() {
   for (const b of document.querySelectorAll('#playgroups button')) b.classList.toggle('on', b.dataset.group === GROUP);
   document.getElementById('fullbox').style.display = PLAY === 'dummy' ? 'block' : 'none';
   document.getElementById('tools').style.display = squadMode && !soloMode ? 'none' : ''; // a 2v2 has no computer to pick and no handicap; a 1v2 has the extra-HP slider
-  document.getElementById('modes').style.display = PLAY === 'player' && !squadMode ? '' : 'none'; // single or team match is for people; the computer and the dummy are single bouts // no team match against a dummy
+  document.getElementById('modes').style.display = PLAY === 'player' && !squadMode ? '' : 'none';
+  showSeats(); // single or team match is for people; the computer and the dummy are single bouts // no team match against a dummy
   document.getElementById('mSingle').classList.toggle('on', !teamMode);
   document.getElementById('mTeam').classList.toggle('on', teamMode);
   document.getElementById('teambar').style.display = teamMode ? 'flex' : 'none';
@@ -489,11 +498,10 @@ function showPick() {
       document.getElementById('pickmsg').innerHTML = lines.join('<br>');
       return;
     }
-    if (!here[1 - me]) lines.push('2v2：等隊友加入…<br>隊友要從選單的房間列表（打玩家）選這個房間，對手是兩隻隨機的電腦');
-    else if (mine < 0 && theirs >= 0) lines.push('隊友選了' + NAMES[theirs] + '，換你選');
-    else if (mine >= 0 && theirs < 0) lines.push('隊友選擇中…');
-    if (mine >= 0) lines.push(`你選了${NAMES[mine]}（隊友還沒選好以前，可以重選）`);
-    else if (here[1 - me] && theirs < 0) lines.push('點一隻寶可夢開始：你和隊友一起打兩隻隨機的電腦');
+    const waitingFor = here.filter((h, i) => h && picks[i] < 0).length;
+    lines.push(`${teamSeats}v${teamSeats}：點空位換隊伍，選好寶可夢後按「開始對戰」，空位由電腦補上`);
+    if (picks[me] >= 0) lines.push(`你選了${NAMES[picks[me]]}（開打前可以重選）${waitingFor ? `，還有 ${waitingFor} 位玩家選角中…` : ''}`);
+    else lines.push('點一隻寶可夢');
     document.getElementById('pickmsg').innerHTML = lines.join('<br>');
     return;
   }
@@ -511,6 +519,27 @@ function showPick() {
   if (mine >= 0) lines.push(`你選了${NAMES[mine]}（對手還沒選好以前，可以重選；兩人可以選同一隻）`);
   else if (here[1 - me] && theirs < 0) lines.push('點一隻寶可夢開始');
   document.getElementById('pickmsg').innerHTML = lines.join('<br>');
+}
+// The seats of a team room: a column for each team, a free seat can be taken, and the start button.
+function showSeats() {
+  const box = document.getElementById('seats');
+  box.style.display = squadMode && !soloMode ? 'grid' : 'none';
+  box.textContent = '';
+  if (!squadMode || soloMode) return;
+  const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; box.appendChild(el); return el; };
+  add('b', 'A 隊'); add('b', 'B 隊');
+  for (let slot = 0; slot < 2 * teamSeats; slot++) { // slot order fills the grid row by row: A, B, A, B…
+    const mine = slot === you, taken = here[slot];
+    const chosen = picks[slot] >= 0 ? NAMES[picks[slot]] : '選角中';
+    const b = add('button', mine ? `你・${picks[slot] >= 0 ? chosen : '未選角'}` : taken ? `玩家・${chosen}` : '空位（電腦）');
+    b.className = mine ? 'me' : taken ? 'taken' : '';
+    b.disabled = taken;
+    if (!taken) b.onclick = () => send({ seat: slot });
+  }
+  const start = add('button', '開始對戰');
+  start.id = 'startBtn';
+  start.disabled = here.some((h, i) => h && picks[i] < 0);
+  start.onclick = () => send({ start: true });
 }
 let botOpen = false, easeOpen = false; // the opponent list and the handicap slider are folded away until their button is pressed
 let fullWant = new URLSearchParams(location.search).get('full') === '1'; // the practice option: ultimates always full (kept in the address so a reload remembers it)
