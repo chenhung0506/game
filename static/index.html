@@ -64,8 +64,19 @@
   .card .type svg { width: 100%; height: 100%; }
   .card .type text { font-size: 13px; font-weight: bold; fill: #fff; stroke: #000a; stroke-width: 2.5px; paint-order: stroke; text-anchor: middle; dominant-baseline: central; }
   .card.mine { border-color: #6fd36f; background: #243026; }
-  #fullbox { margin: 0 0 12px; text-align: center; display: none; }
-  #fullbox label { cursor: pointer; }
+  #fullbox, #noultbox { margin: 0 0 12px; flex: none; }
+  #fullbox { display: none; }
+  /* the two options are big switches, the label is part of the tap target */
+  .opt { display: flex; align-items: center; gap: 12px; padding: 4px 0; color: #eee; font: bold 18px system-ui; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
+  .opt .ico { font-size: 24px; line-height: 1; }
+  .opt input { appearance: none; -webkit-appearance: none; position: relative; flex: none; width: 58px; height: 32px; margin: 0; border-radius: 16px; background: #454c59; cursor: pointer; transition: background .15s; }
+  .opt input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px #0006; transition: transform .15s; }
+  .opt input:checked { background: var(--on); }
+  .opt input:checked::after { transform: translateX(26px); }
+  .opt input:focus-visible { outline: 2px solid #fff8; outline-offset: 2px; }
+  #fullbox .opt { --on: #f0b429; }
+  #noultbox .opt { --on: #ef5b6b; }
+  #noultbox .opt:not(:has(input:checked)) .slash { display: none; } /* switched off the bolt is whole, switched on it is struck through */
   #easebox { margin: 0 0 12px; text-align: center; line-height: 1.6; display: none; }
   #easebox input { width: 220px; vertical-align: middle; }
   #easemsg { font-size: 12px; opacity: .75; }
@@ -95,7 +106,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label><input type="checkbox" id="fullcharge"> 絕招一進場就充滿（不用累積能量）</label></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label class="opt"><span class="ico">⚡</span><span class="txt">絕招無需續能</span><input type="checkbox" id="fullcharge"></label></div><div id="noultbox"><label class="opt"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2z" fill="#f0b429" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><g class="slash"><path d="M4 4l16 16" stroke="#14161c" stroke-width="5.5" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#ef5b6b" stroke-width="2.6" stroke-linecap="round"/></g></svg><span class="txt">不使用絕招</span><input type="checkbox" id="noult"></label></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -275,6 +286,8 @@ ws.onmessage = (e) => {
   if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; pikaCfg = m.pika || pikaCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
+    if (noUltPush) { noUltPush = false; if (noUltWant && !m.noult) send({ noult: true }); } // a room of one's own starts with ultimates: say what the address says, once
+    noUltEl.checked = !!m.noult; // the room's, whoever set it
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
     if (m.on || (!m.squad && m.picks[0] >= 0 && m.picks[1] >= 0 && m.here[0] && m.here[1])) return; // a match is on: a refused pick changes nothing
     if (m.squad) { teamSeats = m.size; if (m.you !== you) { you = m.you; setView(); } } // the seat may have changed
@@ -488,10 +501,12 @@ function showPick() {
   document.getElementById('easeBtn').textContent = `${soloMode ? '增加血量 +' : '放水 '}${amt}%${easeOpen ? ' ▲' : ' ▼'}`;
   document.getElementById('easeBtn').classList.toggle('on', amt > 0);
   document.getElementById('easebox').style.display = easeOpen ? 'block' : 'none';
-  document.getElementById('easemsg').textContent = (soloMode ? `你的血量增加 ${amt}%（最高 300%）` : `你的血量和移動速度減少 ${amt}%`) + (!soloMode && ease[1 - me] ? `　對手放水 ${ease[1 - me]}%` : '') + '（開打前設定）';
+  if (PLAY === 'computer') document.getElementById('easeBtn').style.display = document.getElementById('easebox').style.display = 'none'; // 1 vs 1 against the computer has no handicap
+  document.getElementById('easemsg').textContent = (soloMode ? `你的血量增加 ${amt}%（最高 300%）` : `你的血量、移動速度和傷害減少 ${amt}%`) + (!soloMode && ease[1 - me] ? `　對手放水 ${ease[1 - me]}%` : '') + '（開打前設定）';
   for (const b of document.querySelectorAll('#playmodes button')) { b.classList.toggle('on', b.dataset.play === PLAY); b.style.display = b.dataset.group === GROUP ? '' : 'none'; }
   for (const b of document.querySelectorAll('#playgroups button')) b.classList.toggle('on', b.dataset.group === GROUP);
   document.getElementById('fullbox').style.display = PLAY === 'dummy' ? 'block' : 'none';
+  document.getElementById('noultbox').style.display = PLAY === 'dummy' ? 'none' : ''; // practice always has ultimates
   document.getElementById('tools').style.display = squadMode && !soloMode ? 'none' : ''; // a 2v2 has no computer to pick and no handicap; a 1v2 has the extra-HP slider
   document.getElementById('modes').style.display = PLAY === 'player' && !squadMode ? '' : 'none';
   showSeats(); // single or team match is for people; the computer and the dummy are single bouts // no team match against a dummy
@@ -567,12 +582,21 @@ function showSeats() {
   start.onclick = () => send({ start: true });
 }
 let botOpen = false, easeOpen = false; // the opponent list and the handicap slider are folded away until their button is pressed
-let fullWant = new URLSearchParams(location.search).get('full') === '1'; // the practice option: ultimates always full (kept in the address so a reload remembers it)
+// No ultimates: the room's option (the box shows what the room has). A room of one's own also remembers it in the address.
+const noUltWant = new URLSearchParams(location.search).get('noult') === '1';
+let noUltPush = PLAY === 'computer' || PLAY === 'vs2';
+const noUltEl = document.getElementById('noult');
+noUltEl.onchange = () => {
+  const q = new URLSearchParams(location.search); if (noUltEl.checked) q.set('noult', '1'); else q.delete('noult');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  send({ noult: noUltEl.checked });
+};
+let fullWant = new URLSearchParams(location.search).get('full') !== '0'; // the practice option: ultimates always full, on unless switched off (kept in the address so a reload remembers it)
 const fullEl = document.getElementById('fullcharge');
 fullEl.checked = fullWant;
 fullEl.onchange = () => {
   fullWant = fullEl.checked;
-  const q = new URLSearchParams(location.search); if (fullWant) q.set('full', '1'); else q.delete('full');
+  const q = new URLSearchParams(location.search); if (fullWant) q.delete('full'); else q.set('full', '0');
   history.replaceState(null, '', '?' + q.toString());
   send({ fullcharge: fullWant });
 };

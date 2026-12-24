@@ -96,8 +96,18 @@ func (g *Game) stun(p *Player, d float64) bool {
 // maxVoltBolts bounds the bolts of one cast, whatever the config says.
 const maxVoltBolts = 40
 
+// setNoUltimate turns ultimates off or back on for this game, with the full HP that goes with it (`hp_no_ultimate` or `hp`).
+// Only between matches: the HP already on the field is not rescaled.
+func (g *Game) setNoUltimate(on bool) {
+	g.cfg.NoUltimate = on
+	g.cfg.applyHPPercents()
+}
+
 // ultimateOf is the charge rule of a character's ultimate, and whether that character has one.
 func (c Config) ultimateOf(kind int) (Ultimate, bool) {
+	if c.NoUltimate { // nobody has one: no charge, no button, and the computer's never fills either
+		return Ultimate{}, false
+	}
 	switch kind {
 	case pichu:
 		return c.Pichu.Ultimate, true

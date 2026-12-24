@@ -740,8 +740,8 @@ type Game struct {
 	Bursts   []burstCast    // the Burst Punches that have come out and are still letting off explosions
 	Wells    []pullWell     // where Shadow Balls burst and are still dragging the opponent in
 	rng      *rand.Rand     // the fire's random spread; tests replace it
-	// Ease is each player's handicap in percent (a multiple of easeStep, at most easeMax): its HP and its
-	// walking speed are cut by that much. It survives Reset. Only slots 0 and 1 have one; a teammate has none.
+	// Ease is each player's handicap in percent (a multiple of easeStep, at most easeMax): its HP, its walking
+	// speed and the damage it deals are cut by that much. It survives Reset. Only slots 0 and 1 have one; a teammate has none.
 	Ease [2]int
 	// Boost is extra HP in percent of a character's own (at most boostMax), chosen in the lobby of a solo squad for the one person; it
 	// survives Reset like Ease.
@@ -1097,6 +1097,16 @@ func (g *Game) pushedAway(x, y, sx, sy, d, fx, fy float64) (float64, float64) {
 
 func dist(a, b *Player) float64 { return math.Hypot(a.X-b.X, a.Y-b.Y) }
 
+// easedDamage cuts a hit on victim by its attacker's handicap. Only a duel has handicaps, so the attacker is the
+// other slot. A hit that hurts still takes at least 1.
+func (g *Game) easedDamage(victim *Player, dmg int) int {
+	j := g.slotOf(victim)
+	if dmg <= 0 || len(g.P) != 2 || j < 0 || g.Ease[1-j] == 0 {
+		return dmg
+	}
+	return max(1, int(math.Round(float64(dmg)*float64(100-g.Ease[1-j])/100)))
+}
+
 // sweepHits reports whether a beam fired from src toward the facing (fx, fy)
 // touched the target while it rotated from angle a0 down to a1 (degrees from
 // the facing; counter-clockwise on screen is positive, so a0 >= a1).
@@ -1120,6 +1130,7 @@ func sweepHits(src, target *Player, fx, fy, a0, a1, length, width float64) bool 
 }
 
 func (g *Game) hit(victim *Player, dmg int) {
+	dmg = g.easedDamage(victim, dmg)
 	before := victim.HP
 	victim.HP -= dmg
 	if victim.HP < 0 {
@@ -1162,6 +1173,9 @@ func (g *Game) Step(dt float64) []Event {
 		// A frozen or held player is deaf to its keys until it thaws or lands: the held keys take effect
 		// again afterwards.
 		in := p.In
+		if g.cfg.NoUltimate { // the Z keys are dead, whatever sends them
+			in.Ult, in.Mega = false, false
+		}
 		if p.FrozenT > 0 || p.Held || p.StunT > 0 {
 			if p.FrozenT > 0 {
 				if p.FrozenT -= dt; p.FrozenT < 1e-9 {

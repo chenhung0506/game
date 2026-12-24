@@ -218,6 +218,22 @@ func (s *squad) begin() {
 }
 
 // broadcastLobby tells each person who sits where, what they chose, and which seat is their own. Must be called with s.mu held.
+// setNoUltimate is the room's setNoUltimate for a squad. Must be called with s.mu held.
+func (s *squad) setNoUltimate(on bool) {
+	if s.playing() || s.g.cfg.NoUltimate == on {
+		return
+	}
+	s.g.setNoUltimate(on)
+	for slot, c := range s.c {
+		if c != nil {
+			select {
+			case c.send <- hiMessage(s.g.cfg, s.mode, s.g.court, slot):
+			default:
+			}
+		}
+	}
+}
+
 func (s *squad) broadcastLobby() {
 	here := make([]bool, 2*s.size)
 	for slot := range here {
@@ -227,7 +243,7 @@ func (s *squad) broadcastLobby() {
 		if c == nil {
 			continue
 		}
-		msg, _ := json.Marshal(map[string]any{"t": "lobby", "squad": true, "solo": s.solo, "bonus": s.bonus, "on": s.playing(), "size": s.size, "you": slot, "picks": s.pick[:2*s.size], "here": here})
+		msg, _ := json.Marshal(map[string]any{"t": "lobby", "squad": true, "solo": s.solo, "bonus": s.bonus, "on": s.playing(), "size": s.size, "you": slot, "picks": s.pick[:2*s.size], "here": here, "noult": s.g.cfg.NoUltimate})
 		select {
 		case c.send <- msg:
 		default:
@@ -324,18 +340,19 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 		}
 		c.touch()
 		var m struct {
-			Pick   *int `json:"pick"`
-			Bonus  *int `json:"bonus"`
-			Repick bool `json:"repick"`
-			Seat   *int `json:"seat"`
-			Start  bool `json:"start"`
+			Pick   *int  `json:"pick"`
+			Bonus  *int  `json:"bonus"`
+			Repick bool  `json:"repick"`
+			Seat   *int  `json:"seat"`
+			Start  bool  `json:"start"`
+			NoUlt  *bool `json:"noult"`
 			Input
 		}
 		if json.Unmarshal(data, &m) != nil {
 			continue
 		}
 		s.mu.Lock()
-		if m.Pick != nil || m.Bonus != nil || m.Repick || m.Seat != nil || m.Start {
+		if m.Pick != nil || m.Bonus != nil || m.Repick || m.Seat != nil || m.Start || m.NoUlt != nil {
 			switch {
 			case m.Pick != nil:
 				s.choose(c.squadIdx, *m.Pick)
@@ -343,6 +360,8 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 				s.move(c, *m.Seat)
 			case m.Start:
 				s.start()
+			case m.NoUlt != nil:
+				s.setNoUltimate(*m.NoUlt)
 			case m.Bonus != nil:
 				s.setBonus(*m.Bonus)
 			default:

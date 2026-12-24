@@ -582,6 +582,10 @@ type Config struct {
 	GravityScale float64 `json:"gravity_scale"`
 	// HP is the shared base HP; each character's full HP is HP × its `hp_percent` / 100 (rounded), e.g. HP 200 and hp_percent 70 = 140. The Gigantamax forms and the dummy keep their own max_hp.
 	HP int `json:"hp"`
+	// HPNoUltimate takes HP's place while a room plays without ultimates (the choice screen's box).
+	HPNoUltimate int `json:"hp_no_ultimate"`
+	// NoUltimate is that box, set by a room on its own copy of the config (Game.setNoUltimate), never by the file.
+	NoUltimate bool `json:"-"`
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
 	// ring is done; Pichu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
 	RingInterruptLoss float64 `json:"ring_interrupt_loss"`
@@ -1349,6 +1353,7 @@ func DefaultConfig() Config {
 	var c Config
 	c.GravityScale = 1
 	c.HP = 100
+	c.HPNoUltimate = 200
 	c.Paralyze.RecoveryTime = 2
 	c.RingInterruptLoss = 1
 	c.Terrain = defaultTerrain()
@@ -1882,6 +1887,9 @@ func (c Config) validate() error {
 	}
 	if !(c.RingInterruptLoss >= 0 && c.RingInterruptLoss <= 1) {
 		return fmt.Errorf("ring_interrupt_loss must be between 0 and 1, got %v", c.RingInterruptLoss)
+	}
+	if c.HPNoUltimate < 1 {
+		return fmt.Errorf("hp_no_ultimate must be at least 1, got %d", c.HPNoUltimate)
 	}
 	if !(c.GravityScale >= 0.1 && c.GravityScale <= 4) {
 		return fmt.Errorf("gravity_scale must be between 0.1 and 4, got %v", c.GravityScale)
@@ -3143,11 +3151,15 @@ func (c *Config) hpFields() []struct {
 		max, base *int
 		pct       *float64
 	}
+	hp := &c.HP
+	if c.NoUltimate {
+		hp = &c.HPNoUltimate
+	}
 	return []f{
-		{&c.Pichu.MaxHP, &c.HP, &c.Pichu.HPPercent}, {&c.Snorlax.MaxHP, &c.HP, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, &c.HP, &c.Charizard.HPPercent},
-		{&c.Chikorita.MaxHP, &c.HP, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, &c.HP, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, &c.HP, &c.Rowlet.HPPercent},
-		{&c.Magikarp.MaxHP, &c.HP, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, &c.HP, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, &c.HP, &c.Gengar.HPPercent},
-		{&c.Jigglypuff.MaxHP, &c.HP, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, &c.HP, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, &c.HP, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, &c.HP, &c.Eevee.HPPercent}, {&c.Pikachu.MaxHP, &c.HP, &c.Pikachu.HPPercent}, {&c.Mew.MaxHP, &c.HP, &c.Mew.HPPercent}, {&c.Ash.MaxHP, &c.HP, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, &c.HP, &c.Machamp.HPPercent},
+		{&c.Pichu.MaxHP, hp, &c.Pichu.HPPercent}, {&c.Snorlax.MaxHP, hp, &c.Snorlax.HPPercent}, {&c.Charizard.MaxHP, hp, &c.Charizard.HPPercent},
+		{&c.Chikorita.MaxHP, hp, &c.Chikorita.HPPercent}, {&c.Vulpix.MaxHP, hp, &c.Vulpix.HPPercent}, {&c.Rowlet.MaxHP, hp, &c.Rowlet.HPPercent},
+		{&c.Magikarp.MaxHP, hp, &c.Magikarp.HPPercent}, {&c.Gyarados.MaxHP, hp, &c.Gyarados.HPPercent}, {&c.Gengar.MaxHP, hp, &c.Gengar.HPPercent},
+		{&c.Jigglypuff.MaxHP, hp, &c.Jigglypuff.HPPercent}, {&c.Greninja.MaxHP, hp, &c.Greninja.HPPercent}, {&c.Golem.MaxHP, hp, &c.Golem.HPPercent}, {&c.Eevee.MaxHP, hp, &c.Eevee.HPPercent}, {&c.Pikachu.MaxHP, hp, &c.Pikachu.HPPercent}, {&c.Mew.MaxHP, hp, &c.Mew.HPPercent}, {&c.Ash.MaxHP, hp, &c.Ash.HPPercent}, {&c.Machamp.MaxHP, hp, &c.Machamp.HPPercent},
 		{&c.Machamp.Gigantamax.MaxHP, &c.Machamp.MaxHP, &c.Machamp.Gigantamax.HPPercent},
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},

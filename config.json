@@ -1,6 +1,7 @@
 {
   "paralyze": { "recovery_time": 2 },
   "hp": 250,
+  "hp_no_ultimate": 200,
   "gravity_scale": 0.8,
   "air_scale": 0.3,
   "ring_interrupt_loss": 0.2,

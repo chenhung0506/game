@@ -530,6 +530,24 @@ func (r *room) setFull(on bool) bool {
 	return true
 }
 
+// setNoUltimate turns ultimates off or on for the room, from the next match; refused while one is on, and in a dummy room, which always has them. The pages get a new
+// greeting, since it carries each character's full HP and ultimate. Must be called with r.mu held.
+func (r *room) setNoUltimate(on bool) bool {
+	if r.dummy || r.playing() || r.g.cfg.NoUltimate == on {
+		return false
+	}
+	r.g.setNoUltimate(on)
+	for i, c := range r.c {
+		if c != nil {
+			select {
+			case c.send <- hiMessage(r.g.cfg, r.mode, r.g.court, i):
+			default:
+			}
+		}
+	}
+	return true
+}
+
 // setEase records slot idx's handicap, which counts from the next match. It is refused unless it is a multiple of
 // easeStep up to easeMax, and while a match is on. Must be called with r.mu held.
 func (r *room) setEase(idx, pct int) bool {
@@ -661,7 +679,7 @@ func (r *room) broadcastLobby() {
 			bots[i] = b.kind
 		}
 	}
-	msg, _ := json.Marshal(map[string]any{"t": "lobby", "picks": r.pick, "here": [2]bool{r.present(0), r.present(1)}, "bot": bots, "team": r.team, "size": r.teamN(), "ease": r.ease, "full": r.full})
+	msg, _ := json.Marshal(map[string]any{"t": "lobby", "picks": r.pick, "here": [2]bool{r.present(0), r.present(1)}, "bot": bots, "team": r.team, "size": r.teamN(), "ease": r.ease, "full": r.full, "noult": r.g.cfg.NoUltimate})
 	r.broadcast(msg)
 }
 
@@ -921,6 +939,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 			Repick bool  `json:"repick"`
 			Ease   *int  `json:"ease"`
 			Full   *bool `json:"fullcharge"`
+			NoUlt  *bool `json:"noult"`
 			Bot    *int  `json:"bot"`
 			Input
 		}
@@ -928,7 +947,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 			continue
 		}
 		r.mu.Lock()
-		if m.Pick != nil || m.Team != nil || m.Size != nil || m.Order != nil || m.Repick || m.Ease != nil || m.Bot != nil || m.Full != nil {
+		if m.Pick != nil || m.Team != nil || m.Size != nil || m.Order != nil || m.Repick || m.Ease != nil || m.Bot != nil || m.Full != nil || m.NoUlt != nil {
 			switch {
 			case m.Pick != nil:
 				r.choose(idx, *m.Pick)
@@ -944,6 +963,8 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 				r.setBot(idx, *m.Bot)
 			case m.Full != nil:
 				r.setFull(*m.Full)
+			case m.NoUlt != nil:
+				r.setNoUltimate(*m.NoUlt)
 			default:
 				r.repick()
 			}

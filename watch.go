@@ -58,8 +58,18 @@ func (a *arena) start(k0, k1 int) bool {
 
 // lobby is what an idle arena tells the page: nothing is on, choose two characters. Must be called with a.mu held.
 func (a *arena) lobby() []byte {
-	msg, _ := json.Marshal(map[string]any{"t": "lobby", "watch": true, "on": a.on, "picks": [2]int{-1, -1}, "here": [2]bool{true, true}, "watchers": len(a.viewers)})
+	msg, _ := json.Marshal(map[string]any{"t": "lobby", "watch": true, "on": a.on, "picks": [2]int{-1, -1}, "here": [2]bool{true, true}, "watchers": len(a.viewers), "noult": a.g.cfg.NoUltimate})
 	return msg
+}
+
+// setNoUltimate turns ultimates off or on for the arena, only while it is idle, and tells every viewer. Must be called with a.mu held.
+func (a *arena) setNoUltimate(on bool) {
+	if a.on || a.g.cfg.NoUltimate == on {
+		return
+	}
+	a.g.setNoUltimate(on)
+	a.broadcast(hiMessage(a.g.cfg, modeWeb, a.g.court, 0))
+	a.broadcast(a.lobby())
 }
 
 // broadcast must be called with a.mu held. A viewer whose buffer is full misses this snapshot; the next supersedes it.
@@ -150,7 +160,7 @@ func (a *arena) remove(c *client) {
 	}
 }
 
-// serveWatch is the conversation with one viewer: the only thing it may say is {"watch":[a,b]}, the two characters to start a match with.
+// serveWatch is the conversation with one viewer: it may say {"watch":[a,b]}, the two characters to start a match with, and {"noult":bool}.
 func (h *hub) serveWatch(c *client, conn *websocket.Conn) {
 	a := h.arena
 	a.mu.Lock()
@@ -170,11 +180,17 @@ func (h *hub) serveWatch(c *client, conn *websocket.Conn) {
 		c.touch()
 		var m struct {
 			Watch []int `json:"watch"`
+			NoUlt *bool `json:"noult"`
 		}
-		if json.Unmarshal(data, &m) != nil || len(m.Watch) != 2 {
+		if json.Unmarshal(data, &m) != nil || (len(m.Watch) != 2 && m.NoUlt == nil) {
 			continue
 		}
 		a.mu.Lock()
+		if m.NoUlt != nil {
+			a.setNoUltimate(*m.NoUlt)
+			a.mu.Unlock()
+			continue
+		}
 		if !a.start(m.Watch[0], m.Watch[1]) {
 			select { // refused (one is on, or a bad character): tell this viewer what is going on
 			case c.send <- a.lobby():
