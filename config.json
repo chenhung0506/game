@@ -149,7 +149,7 @@
         "angle": 130,
         "length": 90,
         "float_height": 40,
-        "float_duration": 0.3,
+        "float_duration": 0.5,
         "free_in_air": true
       },
       "air": {
