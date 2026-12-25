@@ -67,7 +67,7 @@
     },
     "electro_ball": {
       "min_height": 0,
-      "max_height": 60,
+      "max_height": 80,
       "charge_time": 0.8,
       "speed": 480,
       "radius": 55,
@@ -84,7 +84,7 @@
       "hunt_hp": 40,
       "hunt_range": 0,
       "min_height": 0,
-      "max_height": 60,
+      "max_height": 80,
       "ring_duration": 0.4,
       "ball_duration": 1.2,
       "bolt_start": 0.6,
@@ -124,7 +124,7 @@
     "radius": 20,
     "select_slot": 3,
     "teleport": { "min_height": 0, "max_height": 100, "distance": 220, "cooldown": 4.5, "balls": 5, "scatter_radius": 120, "min_delay": 0.2, "max_delay": 0.8, "speed": 700, "radius": 10, "hp": 3, "damage": 5, "mass": 20 },
-    "photon_geyser": { "min_height": 0, "max_height": 60, "cooldown": 3, "speed": 900, "radius": 10, "hp": 13, "damage": 8, "mass": 20, "mark_duration": 7, "explosion_radius": 100, "explosion_damage": 5, "orbs": 5, "orb_distance": 150, "warning_radius": 10 },
+    "photon_geyser": { "min_height": 0, "max_height": 80, "cooldown": 3, "speed": 900, "radius": 10, "hp": 13, "damage": 8, "mass": 20, "mark_duration": 7, "explosion_radius": 100, "explosion_damage": 5, "orbs": 5, "orb_distance": 150, "warning_radius": 10 },
     "orb": { "min_height": 0, "max_height": 400, "radius": 12, "hp": 3, "mass": 20, "duration": 13, "speed": 700, "damage": 4, "recall_duration": 2 },
     "zen_headbutt": { "min_height": 0, "max_height": 60, "cooldown": 8.5, "summon_duration": 0.5, "speed": 600, "distance": 600, "width": 120, "damage": 5, "lift_height": 40, "carry_interval": 0.2, "carry_damage": 2, "landing_damage": 5, "orbs": 7, "kick_distance": 500, "kick_duration": 0.3 }
   },
@@ -284,7 +284,7 @@
     "radius": 14,
     "frost_field": {
       "min_height": 0,
-      "max_height": 15,
+      "max_height": 80,
       "spray_duration": 2.8,
       "duration": 10,
       "slow": 0.5,
@@ -312,7 +312,7 @@
     },
     "freeze_beam": {
       "min_height": 0,
-      "max_height": 40,
+      "max_height": 80,
       "speed": 550,
       "cooldown": 12,
       "control_duration": 4,
@@ -472,7 +472,7 @@
     },
     "hyper_beam": {
       "min_height": 0,
-      "max_height": 40,
+      "max_height": 80,
       "charge_duration": 0.6,
       "sweep_angle": 50,
       "sweep_duration": 1.2,
@@ -497,7 +497,7 @@
     },
     "fire_breath": {
       "min_height": 0,
-      "max_height": 40,
+      "max_height": 80,
       "speed": 270,
       "radius": 10,
       "hp": 2,
@@ -586,7 +586,7 @@
     },
     "razor_leaf": {
       "min_height": 0,
-      "max_height": 40,
+      "max_height": 80,
       "count": 35,
       "scatter_radius": 150,
       "min_delay": 0.2,
@@ -656,7 +656,7 @@
       "duration": 1.2,
       "cooldown": 3.5,
       "slash": {
-        "min_height": 0, "max_height": 15, "count": 5,"speed": 600,
+        "min_height": 0, "max_height": 80, "count": 5,"speed": 600,
         "radius": 14, "hp": 4, "damage": 3, "mass": 20, "scale": 1
       }
     },
@@ -1000,7 +1000,7 @@
     },
     "hyper_beam": {
       "min_height": 0,
-      "max_height": 40,
+      "max_height": 80,
       "charge_duration": 0.6,
       "sweep_angle": 50,
       "sweep_duration": 1.2,
