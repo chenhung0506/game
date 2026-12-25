@@ -1216,13 +1216,18 @@ type Config struct {
 		Jump  pikaJumpCfg  `json:"jump"`
 		Spin  pikaSpinCfg  `json:"spin"`
 	} `json:"pikachu"`
-	// Mew: it can be picked and walks about; it has no skill yet.
+	// Mew (see mew.go): Teleport (Skill), Photon Geyser (J), Zen Headbutt (K).
 	Mew struct {
 		MaxHP      int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
 		HPPercent  float64 `json:"hp_percent"` // this character's full HP as a fraction of the top-level `hp`
 		WalkSpeed  float64 `json:"walk_speed"`
 		Radius     float64 `json:"radius"`
 		SelectSlot int     `json:"select_slot"`
+
+		Teleport mewTeleportCfg `json:"teleport"`
+		Photon   mewPhotonCfg   `json:"photon_geyser"`
+		Orb      mewOrbCfg      `json:"orb"`
+		Headbutt mewHeadbuttCfg `json:"zen_headbutt"`
 	} `json:"mew"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
@@ -1641,6 +1646,11 @@ func DefaultConfig() Config {
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
 	c.Mew.MaxHP, c.Mew.WalkSpeed, c.Mew.Radius = 100, 165, 16
+	c.Mew.Teleport = mewTeleportCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Distance: 220, Cooldown: 3, Balls: 5, Scatter: 120, MinDelay: 0.2, MaxDelay: 0.8, Speed: 700, Radius: 10, HP: 3, Damage: 5, Mass: 20}
+	c.Mew.Photon = mewPhotonCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 6, Speed: 900, Radius: 10, HP: 3, Damage: 8, Mass: 20, MarkDuration: 4, ExplosionRadius: 100, ExplosionDamage: 5, Orbs: 5, OrbDistance: 150}
+	c.Mew.Orb = mewOrbCfg{Reach: Reach{MinHeight: 0, MaxHeight: 400}, Radius: 12, HP: 3, Mass: 20, Duration: 10, Speed: 700, Damage: 4, RecallDuration: 2}
+	c.Mew.Headbutt = mewHeadbuttCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 7, SummonDuration: 0.5, Speed: 600, Distance: 600, Width: 120, Damage: 5, LiftHeight: 40,
+		CarryInterval: 0.2, CarryDamage: 2, LandingDamage: 5}, KickDistance: 300, KickHeight: 150, FoeGravity: 800}
 	pc := &c.Pikachu.Combo
 	pc.UseWindow, pc.WindowPerPress, pc.Cooldown, pc.SlamSpeed = 0.5, 0.3, 4, 700
 	pc.Ground.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Duration: []float64{0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 6, 8},
@@ -2740,6 +2750,10 @@ func (c Config) validateSkills() error {
 		"eevee.combo":                        c.Eevee.Combo.Reach,
 		"eevee.pounce":                       c.Eevee.Pounce.Reach,
 		"eevee.ram":                          c.Eevee.Ram.Reach,
+		"mew.teleport":                       c.Mew.Teleport.Reach,
+		"mew.photon_geyser":                  c.Mew.Photon.Reach,
+		"mew.orb":                            c.Mew.Orb.Reach,
+		"mew.zen_headbutt":                   c.Mew.Headbutt.Reach,
 		"gyarados.whirlpool":                 c.Gyarados.Whirlpool.Reach,
 		"gyarados.tail_whip":                 c.Gyarados.TailWhip.Reach,
 		"machamp.tree_slam":                  c.Machamp.TreeSlam.Reach,
@@ -2828,6 +2842,9 @@ func (c Config) validateSkills() error {
 		if err := v.validate(name); err != nil {
 			return err
 		}
+	}
+	if err := c.validateMew(); err != nil {
+		return err
 	}
 	if err := c.validateEevee(); err != nil {
 		return err

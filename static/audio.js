@@ -83,18 +83,18 @@ const GameAudio = (() => {
   // Game event type (see Event.T in game.go) -> sound family. An event not listed is silent.
   const EVENTS = {};
   const families = {
-    punch: 'xslash cvhit kickhit uphit bite lickhit evhit evkick rollhit',
+    punch: 'xslash cvhit kickhit uphit bite lickhit evhit evkick rollhit mwhit mwkick',
     heavy: 'mega megahit bpfinale glameteor jslam evslam evstar tree gstarboom',
     boom: 'pslam meteor explode bbboom infboom infpop bpboom gslam rslam slam quake',
     elec: 'thunder skybolt paralyze voltburst ult lpbolt volttail',
-    water: 'surf surfhit waterhit evsplash geyser evpillar bubblepop whirlrain whirl',
+    water: 'surf surfhit waterhit evsplash geyser evpillar bubblepop mwpop whirlrain whirl',
     ice: 'freeze iceburst storm glacast glaslam',
     fire: 'evflame',
     leaf: 'leaf airhit gvcast gvplant gvrise gvslam',
     dash: 'xstart',
     slap: 'slap ptail', smack: 'slaphit ptailhit', stomp: 'stomp jstomp', boing: 'jumpair bounce pjump',
-    swish: 'pspin metfall tail cvpunch lpunch bpunch lick evleap evhop gthrow rollkick',
-    magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand',
+    swish: 'pspin metfall tail cvpunch lpunch bpunch lick evleap evhop mwtp mwshot gthrow rollkick',
+    magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand mwrecall',
     power: 'gmax gmaxend gult evolve',
   };
   for (const [name, list] of Object.entries(families)) for (const ev of list.split(' ')) EVENTS[ev] = name;

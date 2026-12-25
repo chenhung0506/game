@@ -748,6 +748,7 @@ func (c *bctx) hazards() []hazard {
 		switch bl.K {
 		case ballPillar, ballRock, ballGhost: // a ghost flame turns round, so a straight line is wrong for it: see flames
 		case ballFist: // a fist hangs where it appeared: it flies nowhere, and the thing to avoid is the one throwing them (see findThreat)
+		case ballOrb: // lying on the ground it hurts nobody; recalled, it homes and cannot be side-stepped
 		case ballFirebird: // its landing is a threat of its own (see the bird of fire's)
 		case ballVolt: // a bolt flies out and then chases, like a tornado
 			chase(bl.X, bl.Y, cfg.Pichu.ThousandVolt.FollowSpeed, cfg.Pichu.ThousandVolt.Radius)
@@ -830,6 +831,10 @@ func (c Config) ballSpeed(kind int) float64 {
 		return c.Chikorita.RazorLeaf.Speed
 	case ballArrow:
 		return c.Rowlet.Arrows.Speed
+	case ballPhoton:
+		return c.Mew.Photon.Speed
+	case ballShade:
+		return c.Mew.Teleport.Speed
 	case ballSlash:
 		return c.Rowlet.Tailwind.Slash.Speed
 	case ballShadow:

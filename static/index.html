@@ -124,7 +124,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘', '夢幻'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉', '（技能尚未實作）'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉', '瞬移・光子噴涌・意念頭錘'];
 // The badge beside each name on the choice screen: the character's type, by kind; a shape and a colour for each type.
 const TYPES = ['電', '普', '火', '草', '冰', '飛', '水', '格', '格', '鬼', '妖', '忍', '岩', '普', '劍', '超'];
 const TYPE_COLOR = { 電: '#c99a00', 普: '#8a8a72', 火: '#e0602a', 草: '#4e9a3c', 冰: '#3fa9bd', 飛: '#7b86d6', 水: '#3d7fd6', 格: '#b5362c', 鬼: '#63498f', 妖: '#d6649a', 忍: '#3b3f8f', 岩: '#9c8037', 劍: '#5f7488', 超: '#e0457a' };
@@ -164,7 +164,7 @@ const HELP = [
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
   '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）',
-  '你是夢幻　移動 WASD　（技能尚未實作）',
+  '你是夢幻　移動 WASD　空白鍵＝瞬移（朝 WASD 按住的方向瞬移一段距離；有敵人被你的光子噴涌標記時，改瞬到那個敵人身旁，並召喚黑球攻擊它）　J＝光子噴涌（按住選方向、放開射出又快又小的粉紅光球，打中的敵人被標記幾秒並爆炸，炸出的粉紅球掉在周圍地上）　K＝意念頭錘（包在粉紅球裡衝出去，撞到的敵人被帶走、最後撞飛；沿路留下粉紅球，只要撞飛到人，地上所有粉紅球都會飛向那個敵人）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -214,6 +214,7 @@ const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1, taildur: 0.5, tailstep: 260, taildmg: 5, taillen: 1.8, tailjump: 60, tailkb: 80, tailslash: 104 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
+let mewCfg = { shade: 10, photon: 10, orb: 12, w: 120, d: 600, sum: 0.5 }; // Mew's skills (from `hi`)
 let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
@@ -283,7 +284,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; pikaCfg = m.pika || pikaCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; pikaCfg = m.pika || pikaCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; mewCfg = m.mew || mewCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (noUltPush) { noUltPush = false; if (noUltWant && !m.noult) send({ noult: true }); } // a room of one's own starts with ultimates: say what the address says, once
@@ -875,7 +876,7 @@ function drawCards() {
 // ---- input: send only when the held-key state changes ----
 // Directions are read on screen (up is up) and turned back into world directions for the server.
 const keys = new Set();
-const touch = { spin: false, jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, pounce: false, ram: false, clone: false, star: false, ult: false, slide: false }; // the pad's buttons
+const touch = { spin: false, jump: false, tree: false, skill: false, thunder: false, beam: false, ball: false, punch: false, fire: false, toss: false, razor: false, vine: false, storm: false, freeze: false, arrow: false, twister: false, tail: false, comet: false, rock: false, mega: false, gfire: false, sball: false, roll: false, pounce: false, ram: false, clone: false, star: false, ult: false, slide: false, photon: false, zen: false }; // the pad's buttons
 let stick = { x: 0, y: 0 }; // the pad's stick, each -1 / 0 / 1 on screen
 let stickAim = { x: 0, y: 0 }; // the stick's exact direction on screen, a unit vector (0, 0 = not pushed)
 let last = '';
@@ -885,9 +886,9 @@ let last = '';
 // direction sent with the cast, which lasts a moment (a few ticks) so the server cannot miss it.
 let aiming = null, cast = { x: 0, y: 0 };
 let steerAim = { x: 0, y: 0 }; // the Freeze Beam and the Rock Tomb on a phone: the way their own button is dragged while it is held (a unit vector on screen, 0,0 = none)
-const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 16: 'tail' }; // the aimed skill (K's) of each character; its button is `touch[name]`
+const AIMED = { 0: 'ball', 3: 'vine', 9: 'sball', 12: 'slide', 15: 'photon', 16: 'tail' }; // the aimed skill of each character (K's; see aimKey); its button is `touch[name]`
 const CAST_PULSE = 120; // ms
-const aimKey = (k) => k === 12 ? 'j' : 'k'; // the Golem's aimed skill (Rock Slide) is J; every other character's is K
+const aimKey = (k) => k === 12 || k === 15 ? 'j' : 'k'; // Golem's aimed skill (Rock Slide) and Mew's (Photon Geyser) are J; every other character's is K
 const toWorld = (x, y) => { const c = Math.cos(ROT), s = Math.sin(ROT); return { x: x * c + y * s, y: -x * s + y * c }; }; // a direction on screen, in the world
 function kbdAim() { return { x: (keys.has('d') ? 1 : 0) - (keys.has('a') ? 1 : 0), y: (keys.has('s') ? 1 : 0) - (keys.has('w') ? 1 : 0) }; }
 function beginAim(a) { if (aiming || !snap) return; aiming = a; document.body.classList.add('aiming'); } // a: { name, x, y, kbd? }
@@ -926,7 +927,7 @@ function sendInput() {
     razor: k('j') || touch.razor, vine: touch.vine,
     storm: k('j') || touch.storm, freeze: k('k') || touch.freeze,
     arrow: k('j') || touch.arrow, twister: k('k') || touch.twister,
-    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, pounce: k('j') || touch.pounce, ram: k('k') || touch.ram, jump: (padKind === 14 ? k('j') : k('k')) || touch.jump, sball: touch.sball, spin: k('k') || touch.spin, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
+    comet: (padKind === 7 ? k('k') : k('j')) || touch.comet, tree: k('j') || touch.tree, rock: k('k') || touch.rock, slide: touch.slide, photon: touch.photon, zen: k('k') || touch.zen, mega: touch.mega, gfire: k('j') || touch.gfire, clone: k('j') || touch.clone, star: k('k') || touch.star, roll: k('j') || touch.roll, pounce: k('j') || touch.pounce, ram: k('k') || touch.ram, jump: (padKind === 14 ? k('j') : k('k')) || touch.jump, sball: touch.sball, spin: k('k') || touch.spin, ult: k('l') || touch.ult, // the third skill, the ultimate (called Z, its key is L): a character without one ignores it
     pad: touch.rock, // the Rock Tomb's own button is held (a phone): it alone steers the ring and letting it go casts
     tail: touch.tail, tx: Math.round(cast.x * 100) / 100 || 0, ty: Math.round(cast.y * 100) / 100 || 0, // the tail and the vines are cast when the button is let go (see endAim), not while it is held
   });
@@ -991,7 +992,7 @@ const PAD = [
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
-  { main: ['（無技能）', 'skill'], small: [] }, // Mew: no skill yet
+  { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon', true], ['意念頭錘', 'zen']] }, // Mew: Teleport, Photon Geyser (aimed), Zen Headbutt
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -1018,7 +1019,7 @@ function buildPad() {
   const MAIN = 104, SMALL = 58, EDGE = 18, BOTTOM = 28;
   const place = (b, size, cx, cy) => { b.style.width = b.style.height = size + 'px'; b.style.right = (cx - size / 2) + 'px'; b.style.bottom = (cy - size / 2) + 'px'; };
   // which snapshot field holds the time left, and which cooldown is its full length
-  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, { skill: ['tccd', 'pcut'], jump: ['pkjcd', 'pjump'], spin: ['spcd', 'pspin'] }, { skill: ['', ''] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
+  const CD = [{ skill: ['dcd', 'dash'], thunder: ['tcd', 'thunder'], ball: ['ecd', 'ball'] }, { skill: ['jcd', 'jump'], beam: ['bcd', 'beam'], punch: ['pcd', 'punch'] }, { skill: ['fcd', 'fly'], fire: ['hcd', 'fire'], toss: ['gcd', 'toss'] }, { skill: ['lcd', 'leaf'], razor: ['rcd', 'razor'], vine: ['vcd', 'vine'] }, { skill: ['ycd', 'frost'], storm: ['wcd', 'storm'], freeze: ['zcd', 'fbeam'] }, { skill: ['mcd', 'drift'], arrow: ['acd', 'arrow'], twister: ['qcd', 'twister'] }, { skill: ['ocd', 'hop'], fire: ['bbcd', 'bubble'] }, { skill: ['cvcd', 'cpv'], tree: ['trcd', 'tree'], comet: ['kkcd', 'akick'] }, { skill: ['ucd', 'upper'], comet: ['cpcd', 'mcomet'], rock: ['kkcd', 'mkick'] }, { skill: ['gncd', 'gsneak'], gfire: ['gfcd', 'gfire'], sball: ['sbcd', 'sball'] }, { skill: ['slcd', 'slap'], roll: ['rlcd', 'roll'], jump: ['jscd', 'jjump'] }, { skill: ['gxcd', 'gx'], clone: ['gscd', 'gs'], star: ['gwcd', 'gw'] }, { skill: ['gorcd', 'groll'], slide: ['rscd', 'gslide'], rock: ['rkcd', 'rock'] }, { skill: ['evcd', 'ezap'], pounce: ['pocd', 'epounce'], ram: ['wvcd', 'eram'] }, { skill: ['tccd', 'pcut'], jump: ['pkjcd', 'pjump'], spin: ['spcd', 'pspin'] }, { skill: ['mwcd', 'mtp'], photon: ['phcd', 'mphoton'], zen: ['wvcd', 'mzen'] }, { skill: ['wvcd', 'wave'], beam: ['bcd', 'gbeam'], tail: ['tlcd', 'tail'] }];
   const hold = (b, label, name, aimed) => {
     b.textContent = label; let id = null;
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
@@ -1560,7 +1561,7 @@ function art(c, kind, x, y, t, flap, pose = IDLE) {
   else artGyarados(c, x, y, t, pose);
 }
 
-// ---- Mew (夢幻): a pink spirit with cat ears, a short muzzle and a long looping tail. No skill yet ----
+// ---- Mew (夢幻): a pink spirit with cat ears, a short muzzle and a long looping tail. Its skills are drawn with drawMew* ----
 // pose.dir: 0 front, 1 back, 2 left, else right. pose.sit: front view with the feet raised.
 function artMew(c, x, y, t, pose = IDLE) {
   const C = { body: '#fde3e8', shade: '#f0a8ba', belly: '#fff5f7', line: '#8a5a64', gold: '#f28bab' };
@@ -4244,6 +4245,7 @@ function drawTelegraph() {
   for (const si of slotsOf(16)) drawTailWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(16)) drawSurf(snap.p[si], disp[si]);
   for (const si of slotsOf(13)) { drawRam(snap.p[si], disp[si]); drawRamWarning(snap.p[si], disp[si]); drawPounceWarning(si, snap.p[si], disp[si]); }
+  for (const si of slotsOf(15)) drawZenLane(snap.p[si], disp[si]);
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
@@ -4270,6 +4272,14 @@ function drawAimFan(p, d) {
     ctx.strokeStyle = 'rgba(200,140,255,0.85)'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
     ctx.beginPath(); ctx.moveTo(d.x + Math.cos(base) * 30, d.y + Math.sin(base) * 30); ctx.lineTo(d.x + Math.cos(base) * 420, d.y + Math.sin(base) * 420); ctx.stroke(); ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(d.x + Math.cos(base) * off, d.y + Math.sin(base) * off, r, 0, 7); ctx.stroke();
+    ctx.restore(); return;
+  }
+  if (aiming.name === 'photon') { // the light flies straight: a line, and the ball where it starts
+    const base = Math.atan2(w.y, w.x), off = radius[15] + mewCfg.photon;
+    ctx.save(); ctx.globalAlpha = p.phcd > 0 ? 0.4 : 1;
+    ctx.strokeStyle = 'rgba(225,60,140,0.85)'; ctx.lineWidth = 3; ctx.setLineDash([12, 10]);
+    ctx.beginPath(); ctx.moveTo(d.x + Math.cos(base) * 30, d.y + Math.sin(base) * 30); ctx.lineTo(d.x + Math.cos(base) * 420, d.y + Math.sin(base) * 420); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(d.x + Math.cos(base) * off, d.y + Math.sin(base) * off, mewCfg.photon, 0, 7); ctx.stroke();
     ctx.restore(); return;
   }
   if (aiming.name === 'ball') { // the ball flies straight: a line, and the ball where it starts
@@ -4428,6 +4438,9 @@ function drawBall(b) {
   if (b.k === 13) { drawGiantVine(b); return; }
   if (b.k === 14) { drawFirebird(b); return; }
   if (b.k === 15) { drawNote(b); return; }
+  if (b.k === 21) { drawMewOrb(b.x, b.y, mewCfg.photon, true); return; }
+  if (b.k === 22) { drawShade(b); return; }
+  if (b.k === 23) { drawMewOrb(b.x, b.y - (b.z || 0), mewCfg.orb, b.ph === 2, b.z ? b.y : null); return; }
   if (b.k === 16) { drawGnClone(b); return; }
   if (b.k === 17) { drawGnStar(b, gnCfg.wradius * gnCfg.wscale, 5, false); return; }
   if (b.k === 18) { drawGnStar(b, gnCfg.gradius * gnCfg.gscale, 3, true); return; }
@@ -5499,8 +5512,76 @@ function drawEvFlame(f) {
   ctx.save(); ctx.translate(f.x, f.y); ctx.strokeStyle = `rgba(255,190,70,${0.6 * (1 - k)})`; ctx.lineWidth = 3 * (1 - k) + 1; ctx.beginPath(); ctx.arc(0, 0, R * Math.min(1.1, k * 1.6), 0, 7); ctx.stroke(); ctx.restore();
 }
 
+// ---- Mew: Teleport (black balls), Photon Geyser (pink light and orbs), Zen Headbutt (pink bubble) ----
+// A pink orb with a dark rim, so it reads on the sand; `hot` (flying) glows. ground is where its shadow goes while it is in the air.
+function drawMewOrb(x, y, r, hot, ground = null) {
+  ctx.save();
+  if (ground !== null) { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x, ground, r * 0.9, r * 0.45, 0, 0, 7); ctx.fill(); }
+  if (hot) { const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2); g.addColorStop(0, 'rgba(255,120,200,0.8)'); g.addColorStop(1, 'rgba(255,90,180,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill(); }
+  const core = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); core.addColorStop(0, '#fff'); core.addColorStop(0.45, '#ff8fce'); core.addColorStop(1, '#e0368f');
+  ctx.fillStyle = core; ctx.strokeStyle = '#9c1a5e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+function drawShade(b) {
+  const r = mewCfg.shade * (b.w ? 0.9 + 0.12 * Math.sin(performance.now() / 70 + b.x) : 1); // it pulses while it waits
+  ctx.save();
+  const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r * 1.8); g.addColorStop(0, 'rgba(60,20,90,0.9)'); g.addColorStop(1, 'rgba(90,40,140,0)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, r * 1.8, 0, 7); ctx.fill();
+  ctx.fillStyle = '#120b1c'; ctx.strokeStyle = '#a86be0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, b.y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// The lane Zen Headbutt will charge along, marked for both players while Mew gathers itself.
+function drawZenLane(p, d) {
+  if (!(p.sft > 0)) return;
+  const k = 1 - p.sft / Math.max(mewCfg.sum, 1e-6), W = mewCfg.w, L = mewCfg.d + bodyR(p);
+  ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
+  ctx.fillStyle = `rgba(235,60,150,${0.1 + 0.14 * k})`; ctx.fillRect(0, -W / 2, L, W);
+  ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(170,20,100,0.75)'; ctx.lineWidth = 2; ctx.strokeRect(0, -W / 2, L, W); ctx.setLineDash([]);
+  ctx.restore();
+}
+// The pink ball Mew is wrapped in: it grows while the headbutt is called up, and trails streaks while it charges.
+function drawZenBubble(p, d) {
+  const summon = p.sft > 0, k = summon ? 1 - p.sft / Math.max(mewCfg.sum, 1e-6) : 1, R = bodyR(p) * (1.2 + 1.1 * k), x = d.x, y = d.y - (d.z || 0);
+  ctx.save();
+  if (!summon) {
+    ctx.strokeStyle = 'rgba(245,110,185,0.75)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    for (let n = -2; n <= 2; n++) { const off = n * R * 0.38, x0 = x - (p.sfx || 0) * R - (p.sfy || 0) * off, y0 = y - (p.sfy || 0) * R + (p.sfx || 0) * off, len = R * (1.4 - 0.3 * Math.abs(n)); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 - (p.sfx || 0) * len, y0 - (p.sfy || 0) * len); ctx.stroke(); }
+  }
+  const g = ctx.createRadialGradient(x, y, R * 0.3, x, y, R); g.addColorStop(0, 'rgba(255,200,230,0.1)'); g.addColorStop(0.8, `rgba(255,105,185,${0.4 * k})`); g.addColorStop(1, `rgba(225,45,140,${0.75 * k})`);
+  ctx.fillStyle = g; ctx.strokeStyle = 'rgba(180,25,110,0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+// Photon Geyser's mark over a head: a pink diamond and the seconds left.
+function drawPsyMark(p, hudTop, bs) {
+  const y = hudTop - 58 * bs + Math.sin(performance.now() / 160) * 2;
+  ctx.save(); ctx.fillStyle = '#ff5cb0'; ctx.strokeStyle = '#7d0f49'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, y - 11); ctx.lineTo(8, y); ctx.lineTo(0, y + 11); ctx.lineTo(-8, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left'; ctx.fillStyle = '#8c1553'; ctx.fillText(p.psy.toFixed(1), 12, y + 4);
+  ctx.restore();
+}
+// Teleport: a ring of light closing (leaving) or opening (arriving).
+function drawMewPuff(x, y, k, arrive) {
+  const r = arrive ? 10 + 40 * k : 46 * (1 - k) + 4;
+  ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k); ctx.strokeStyle = '#e0368f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  for (let n = 0; n < 6; n++) { const a = n * Math.PI / 3 + k * 2; ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * r * 0.6, y + Math.sin(a) * r * 0.6); ctx.lineTo(x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3); ctx.stroke(); }
+  ctx.restore();
+}
+function drawMewBurst(x, y, R, k, dark = false) {
+  ctx.save(); ctx.globalAlpha = Math.max(0, 1 - k);
+  const r = R * (0.4 + 0.6 * Math.min(1, k * 1.6));
+  ctx.fillStyle = dark ? 'rgba(70,25,110,0.45)' : 'rgba(255,100,180,0.4)'; ctx.strokeStyle = dark ? '#2a0f45' : '#c0206f'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
 // A body a Surf wave carries: a churning ring of water round it on the ground and spray.
 function drawSurfCatch(d, q) {
+  if (snap.p[q.sfb - 1] && snap.p[q.sfb - 1].k === 15) { // Mew's Zen Headbutt: a pink ring round what it carries
+    const r = bodyR(q) * 1.3;
+    ctx.save(); ctx.fillStyle = 'rgba(245,90,170,0.28)'; ctx.strokeStyle = 'rgba(190,30,110,0.8)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.ellipse(d.x, d.y, r, r * 0.7, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); return;
+  }
   if (snap.p[q.sfb - 1] && snap.p[q.sfb - 1].k === 13) { if (!snap.p[q.sfb - 1].emb) drawRamCatch(d, q); return; } // Eevee's wave is fire (the Gigantamax Hug has none)
   const r = bodyR(q) * 1.25, t = performance.now() / 1000;
   ctx.save(); ctx.lineCap = 'round';
@@ -8835,6 +8916,7 @@ function drawPlayer(i, p) {
   if (p.upp > 0) drawUppercut(p, d, bs);
   if (p.lpt > 0) drawLightningCharge(p, d, bs);
   if (p.k === 13) drawEeveeAura(p, d, bs);
+  if (p.k === 15 && (p.sft > 0 || p.sfl > 0)) drawZenBubble(p, d);
   if (p.bpt > 0) drawBurstCharge(p, d, bs);
   if (p.bps > 0) drawBurstSlide(p, d, bs);
   if (p.bd > 0) drawBound(d, p);
@@ -8871,6 +8953,7 @@ function drawPlayer(i, p) {
     if (p.k === 4 && p.yt > 0) { ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#a8e0ff'; ctx.fillText(`冰山 ${p.yt.toFixed(1)}s`, 0, hudTop - 54 * bs); }
     if (p.k === 1 && p.slp > 0) drawSleepFx(p, top, hudTop, bs);
     if (p.smk > 0) drawMarks(p, hudTop, bs);
+    if (p.psy > 0) drawPsyMark(p, hudTop, bs);
     if (p.doz > 0) drawDoze(p, top, hudTop, bs);
     if (p.sn > 0 && !(p.doz > 0)) { drawStunned(p, top, bs); ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffe14d'; ctx.fillText('被擊暈！', 0, hudTop - 54 * bs); }
     if (p.k === 6) { ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd27a'; ctx.fillText(`進化 ${p.hn}/${evolveHops}`, 0, hudTop - 40 * bs); }
@@ -9349,10 +9432,14 @@ function frameBody() {
       else if (f.t === 'gstarboom') drawGnBoom(f);
       else if (f.t === 'freeze') drawFreezeBurst(f);
       else if (f.t === 'iceburst') drawIceBurst(f);
-      else if (f.t === 'surfhit') { if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13 && snap.p[f.s || 0].emb) drawGoldFlash(f); else if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13) drawEvFlame({ ...f, r: eeveeCfg.flame * 0.8, k: 1 }); else drawSurfSplash(f); }
+      else if (f.t === 'surfhit') { if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13 && snap.p[f.s || 0].emb) drawGoldFlash(f); else if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 15) drawMewBurst(f.x, f.y, 45, f.age / 0.35); else if (snap.p[f.s || 0] && snap.p[f.s || 0].k === 13) drawEvFlame({ ...f, r: eeveeCfg.flame * 0.8, k: 1 }); else drawSurfSplash(f); }
       else if (f.t === 'evleap') drawEvLeap(f);
       else if (f.t === 'evhop') drawEvHop(f);
       else if (f.t === 'evhit' || f.t === 'evkick') drawEvHit(f);
+      else if (f.t === 'mwtp') { drawMewPuff(f.dx || 0, f.dy || 0, f.age / 0.35, false); drawMewPuff(f.x, f.y, f.age / 0.35, true); } // where it left, where it came out
+      else if (f.t === 'mwpop') drawMewBurst(f.x, f.y, f.r, f.age / 0.35);
+      else if (f.t === 'mwhit') drawMewBurst(f.x, f.y - (f.z || 0), 26, f.age / 0.35, f.k === 1);
+      else if (f.t === 'mwkick') drawMewBurst(f.x, f.y - (f.z || 0), 80, f.age / 0.35);
       else if (f.t === 'evsplash') { drawJumpHit(f, true); drawEvSplash(f); }
       else if (f.t === 'evslam') drawEvSlam(f);
       else if (f.t === 'evpillar') drawEvPillar(f);

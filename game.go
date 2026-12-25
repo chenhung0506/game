@@ -39,7 +39,7 @@ const (
 	golem      = 12
 	eevee      = 13
 	pikachu    = 14 // the new Pikachu: its tail is a sword (pikachu.go)
-	mew        = 15 // walks only: no skill yet
+	mew        = 15 // Teleport, Photon Geyser, Zen Headbutt (mew.go)
 	// kinds is how many characters a player can pick. Gyarados is not one of them: it is what Magikarp becomes, so it
 	// is a kind a player can be in (Player.Kind, and everything indexed by kind) but never chooses.
 	kinds    = 16
@@ -52,39 +52,41 @@ const (
 // Input is the only thing a client controls: which keys are held. Skill is the
 // space bar; what it does depends on the character (dash or jump).
 type Input struct {
-	DX      int  `json:"dx"`
-	DY      int  `json:"dy"`
-	Skill   bool `json:"skill"`
-	Beam    bool `json:"beam"`    // Snorlax only: Hyper Beam
-	Thunder bool `json:"thunder"` // Pichu only: Thunder
-	Ball    bool `json:"ball"`    // Pichu only: Electro Ball
-	Punch   bool `json:"punch"`   // Snorlax only: Ice Punch
-	Fire    bool `json:"fire"`    // Charizard only: Fire Breath
-	Toss    bool `json:"toss"`    // Charizard only: Seismic Toss
-	Razor   bool `json:"razor"`   // Chikorita only: Razor Leaf
-	Vine    bool `json:"vine"`    // Chikorita only: Vine Whip
-	Storm   bool `json:"storm"`   // Vulpix only: Ice Storm
-	Freeze  bool `json:"freeze"`  // Vulpix only: Freeze Beam
-	Arrow   bool `json:"arrow"`   // Rowlet only: Arrows
-	Twister bool `json:"twister"` // Rowlet only: Tornado
-	Tail    bool `json:"tail"`    // Gyarados only: Tail whip
-	Comet   bool `json:"comet"`   // Machamp only: Comet Punch
-	Rock    bool `json:"rock"`    // Golem only: Rock Tomb
-	Mega    bool `json:"mega"`    // Ash only: Megaton Punch (his ultimate: a person's comes from Ult, see personsInput; it needs the charge full)
-	Tree    bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
-	Volley  bool `json:"volley"`  // Ash only, and only a person's: the volley of punches (the page's main button; personsInput turns Skill into this)
-	Kick    bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
-	Clone   bool `json:"clone"`   // Greninja only: Substitute (the clones)
-	Star    bool `json:"star"`    // Greninja only: Water Shuriken
-	Pounce  bool `json:"pounce"`  // Eevee only: Pounce
-	Ram     bool `json:"ram"`     // Eevee only: Ram
-	Roll    bool `json:"roll"`    // Jigglypuff only: Roll Kick
-	Jump    bool `json:"jump"`    // Jigglypuff (cast in the air it stomps a foe there down) and Pikachu (from the ground): Jump; Jigglypuff's Sing is its ultimate, on Ult
-	Spin    bool `json:"spin"`    // Pikachu only: Spin
-	GFire   bool `json:"gfire"`   // Gengar only: Ghost Fire
-	Ult     bool `json:"ult"`     // the third skill (Z, the ultimate): it works once the character's charge is full
-	SBall   bool `json:"sball"`   // Gengar only: Shadow Ball (aimed like the Vine Whip, see CastX)
-	Slide   bool `json:"slide"`   // Golem only: Rock Slide, the lobbed boulder (aimed by CastX/CastY, whose length is how far)
+	DX       int  `json:"dx"`
+	DY       int  `json:"dy"`
+	Skill    bool `json:"skill"`
+	Beam     bool `json:"beam"`    // Snorlax only: Hyper Beam
+	Thunder  bool `json:"thunder"` // Pichu only: Thunder
+	Ball     bool `json:"ball"`    // Pichu only: Electro Ball
+	Punch    bool `json:"punch"`   // Snorlax only: Ice Punch
+	Fire     bool `json:"fire"`    // Charizard only: Fire Breath
+	Toss     bool `json:"toss"`    // Charizard only: Seismic Toss
+	Razor    bool `json:"razor"`   // Chikorita only: Razor Leaf
+	Vine     bool `json:"vine"`    // Chikorita only: Vine Whip
+	Storm    bool `json:"storm"`   // Vulpix only: Ice Storm
+	Freeze   bool `json:"freeze"`  // Vulpix only: Freeze Beam
+	Arrow    bool `json:"arrow"`   // Rowlet only: Arrows
+	Twister  bool `json:"twister"` // Rowlet only: Tornado
+	Tail     bool `json:"tail"`    // Gyarados only: Tail whip
+	Comet    bool `json:"comet"`   // Machamp only: Comet Punch
+	Rock     bool `json:"rock"`    // Golem only: Rock Tomb
+	Mega     bool `json:"mega"`    // Ash only: Megaton Punch (his ultimate: a person's comes from Ult, see personsInput; it needs the charge full)
+	Tree     bool `json:"tree"`    // Ash only, and only a person's: Tree Slam (the page's second button; personsInput turns it into Skill)
+	Volley   bool `json:"volley"`  // Ash only, and only a person's: the volley of punches (the page's main button; personsInput turns Skill into this)
+	Kick     bool `json:"kick"`    // Ash only, and only the computer's (a person's is dropped on the way in): High Jump Kick, which is Machamp's Skill
+	Clone    bool `json:"clone"`   // Greninja only: Substitute (the clones)
+	Star     bool `json:"star"`    // Greninja only: Water Shuriken
+	Pounce   bool `json:"pounce"`  // Eevee only: Pounce
+	Photon   bool `json:"photon"`  // Mew only: Photon Geyser (aimed, see CastX)
+	Headbutt bool `json:"zen"`     // Mew only: Zen Headbutt
+	Ram      bool `json:"ram"`     // Eevee only: Ram
+	Roll     bool `json:"roll"`    // Jigglypuff only: Roll Kick
+	Jump     bool `json:"jump"`    // Jigglypuff (cast in the air it stomps a foe there down) and Pikachu (from the ground): Jump; Jigglypuff's Sing is its ultimate, on Ult
+	Spin     bool `json:"spin"`    // Pikachu only: Spin
+	GFire    bool `json:"gfire"`   // Gengar only: Ghost Fire
+	Ult      bool `json:"ult"`     // the third skill (Z, the ultimate): it works once the character's charge is full
+	SBall    bool `json:"sball"`   // Gengar only: Shadow Ball (aimed like the Vine Whip, see CastX)
+	Slide    bool `json:"slide"`   // Golem only: Rock Slide, the lobbed boulder (aimed by CastX/CastY, whose length is how far)
 	// The stick's exact direction, a vector of any length (0,0 = none). Walking stays 8-way on DX/DY; this
 	// only aims the Electro Ball and the Ice Punch. A keyboard sends none and aims along DX/DY.
 	AimX float64 `json:"ax"`
@@ -377,6 +379,16 @@ type Player struct {
 	EvFinIn    float64 `json:"-"`
 	EvFinX     float64 `json:"-"`
 	EvFinY     float64 `json:"-"`
+	// Mew (mew.go): the cooldowns of Teleport and Photon Geyser, the main key as of last tick, whether a Zen Headbutt ride is on and the time to its next orb.
+	MwCD   float64 `json:"mwcd,omitempty"`
+	PhCD   float64 `json:"phcd,omitempty"`
+	MwHeld bool    `json:"-"`
+	MwRide bool    `json:"mwr,omitempty"`
+	MwOrbT float64 `json:"-"`
+	// Mew's mark on this player (Photon Geyser): seconds left, and the slot plus one of the Mew that made it.
+	PsyT   float64 `json:"psy,omitempty"`
+	PsyBy  int     `json:"-"`
+	ArcDmg int     `json:"-"` // taken when the arc it is flying ends (thrown by Zen Headbutt)
 	// A foe Eevee slapped down with Pounce: it lands in a burst of water (ArcWater), made by slot ArcBy-1.
 	ArcWater bool    `json:"-"`
 	ArcHang  float64 `json:"-"` // seconds the kicked foe still floats at the top of its flight
@@ -616,6 +628,9 @@ const (
 	ballGiantStar = 18 // Greninja's giant water shuriken (its ultimate): it flies on, spinning, and bursts where it is stopped, pushing the foe back
 	ballBubble    = 19 // one of Magikarp's bubbles (Bubble Beam): it flies like a fire ball, then slows and drifts up and pops, knocking back what is near; it has HP like a fire ball
 	ballRock      = 20 // a rock of the court itself (terrain.rock): no owner, blocks everybody and everything, and is worn down by every skill that wears projectiles down
+	ballPhoton    = 21 // Mew's Photon Geyser
+	ballShade     = 22 // one of the black balls Mew's Teleport brings out
+	ballOrb       = 23 // one of Mew's pink orbs (Ball.Phase: scattering, lying, recalled)
 	ballShadow    = 9  // Gengar's Shadow Ball in charge mode: it flies straight like the Electro Ball, bursts where it is stopped and drags the opponent in; it has HP
 )
 
@@ -961,6 +976,12 @@ func (g *Game) ballRadius(b *Ball) float64 {
 		return g.cfg.Charizard.Gigantamax.Inferno.Radius
 	case ballLeaf:
 		return g.cfg.Chikorita.RazorLeaf.Radius
+	case ballPhoton:
+		return g.cfg.Mew.Photon.Radius
+	case ballShade:
+		return g.cfg.Mew.Teleport.Radius
+	case ballOrb:
+		return g.cfg.Mew.Orb.Radius
 	case ballPillar:
 		if b.Rad > 0 { // one of Glaciate's icicles has its own
 			return b.Rad
@@ -1009,6 +1030,12 @@ func (g *Game) ballMass(b *Ball) float64 {
 		return g.cfg.Charizard.SeismicToss.Mass // heavy: a beam hardly moves it
 	case ballLeaf:
 		return g.cfg.Chikorita.RazorLeaf.Mass
+	case ballPhoton:
+		return g.cfg.Mew.Photon.Mass
+	case ballShade:
+		return g.cfg.Mew.Teleport.Mass
+	case ballOrb:
+		return g.cfg.Mew.Orb.Mass
 	case ballPillar, ballStone, ballRock:
 		return pillarMass // a beam or a punch does not push it
 	case ballFist:
@@ -1210,13 +1237,14 @@ func (g *Game) Step(dt float64) []Event {
 				g.dropJigglypuff(i)                                    // Jigglypuff's swing or roll is cut short
 				g.dropPikachu(i)                                       // and Pikachu's tail chain
 				g.dropEevee(i)                                         // so are Eevee's leaps, its jump and its ram
+				g.dropMew(i)                                           // and Mew's headbutt
 				p.GrDash = 0                                           // Greninja's X Slash run stops
 			}
 		}
 		// Bound by a vine: no walking and no movement skill (the others still work). Paralysis only slows
 		// walking (see paralyzeFactor); skills cast normally.
 		if p.BoundT > 0 {
-			in.DX, in.DY, in.Skill, in.Punch, in.Toss, in.Pounce, in.Ram = 0, 0, false, false, false, false, false
+			in.DX, in.DY, in.Skill, in.Punch, in.Toss, in.Pounce, in.Ram, in.Headbutt = 0, 0, false, false, false, false, false, false
 			in.SteerX, in.SteerY = 0, 0
 		}
 		if p.SilentT > 0 { // under a Gengar's shadow: it can walk, but no skill starts
@@ -1417,6 +1445,11 @@ func (g *Game) Step(dt float64) []Event {
 		if p.Kind == eevee {
 			var ev []Event
 			ev, casting = g.stepEevee(i, in, dt) // the leaps and the jump move it itself; the wave and its summoning root it
+			events = append(events, ev...)
+		}
+		if p.Kind == mew {
+			var ev []Event
+			ev, casting = g.stepMew(i, in, dt) // Zen Headbutt moves it itself
 			events = append(events, ev...)
 		}
 		if p.Kind == pikachu {
@@ -2137,6 +2170,14 @@ func (g *Game) stepBalls(dt float64) []Event {
 			}
 			continue
 		}
+		if b.K == ballPhoton || b.K == ballShade || b.K == ballOrb {
+			ev, stays := g.stepMewBall(&b, dt, &born)
+			events = append(events, ev...)
+			if stays {
+				kept = append(kept, b)
+			}
+			continue
+		}
 		boom := b.HP <= 0 // shot down where it is
 		if !boom {
 			x0, y0 := b.X, b.Y
@@ -2196,6 +2237,15 @@ func (g *Game) ballDamage(b *Ball) int {
 		return g.cfg.Charizard.Gigantamax.Inferno.BallDamage
 	case ballLeaf:
 		return g.cfg.Chikorita.RazorLeaf.Damage
+	case ballPhoton:
+		return g.cfg.Mew.Photon.Damage
+	case ballShade:
+		return g.cfg.Mew.Teleport.Damage
+	case ballOrb:
+		if b.Phase != orbRecall {
+			return 0 // an orb on the ground hurts nothing
+		}
+		return g.cfg.Mew.Orb.Damage
 	case ballPillar, ballStone, ballRock:
 		return pillarBlock
 	case ballFist:

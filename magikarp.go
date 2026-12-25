@@ -75,8 +75,11 @@ func (g *Game) magikarpAirSpeed(p *Player) float64 {
 	return mj.AirSpeedSecondHalf
 }
 
-// waveOf is the wave slot i rides: Gyarados's Surf, or Eevee's Ram.
+// waveOf is the wave slot i rides: Gyarados's Surf, Eevee's Ram or Mew's Zen Headbutt.
 func (g *Game) waveOf(i int) WaveCfg {
+	if g.P[i].Kind == mew {
+		return g.cfg.Mew.Headbutt.WaveCfg
+	}
 	if g.P[i].Kind == eevee {
 		if g.P[i].EvEmb {
 			return g.cfg.Eevee.Gigantamax.Embrace.WaveCfg

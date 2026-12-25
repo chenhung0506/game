@@ -227,9 +227,14 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - 設定檔的 `finish_launch_height`「每顆火焰擊飛高度 5」我解讀成每顆比前一顆再高 5（累計）；`combo.use_window`／`cooldown`、`pounce.kick_radius`／`slam_speed`、`ram.flame_radius`／`finish_flame_interval` 是我加的欄位。
 - 前端 kind 編號：暴鯉龍是 14（`slotsOf(14)`），伊步 13。
 
-## 夢幻（kind 15，`mew`）與選角卡片的屬性章
+## 夢幻（kind 15，`mew`，`mew.go`）與選角卡片的屬性章
 
-夢幻可選、只能走路，**技能尚未實作**（沒有絕招，電腦不玩它）。因為它，`kinds`＝16、暴鯉龍（`gyarados`）是 16、`forms`＝17、木樁 17；本文件其他段落寫的舊編號以此為準。設定 `mew.{hp_percent,walk_speed,radius,select_slot}`，美術 `artMew`。加技能時照「新增技能清單」，並拿掉 `TestMirrorMatchesRunEverySkillWithoutHurtingTheUser` 裡跳過它的 `continue`。
+夢幻可選，有三招、沒有絕招，**電腦不玩它**（其他電腦會照常對打它）。因為它，`kinds`＝16、暴鯉龍（`gyarados`）是 16、`forms`＝17、木樁 17；本文件其他段落寫的舊編號以此為準。設定 `mew.{hp_percent,walk_speed,radius,select_slot,teleport,photon_geyser,orb,zen_headbutt}`，美術 `artMew`，測試 `mew_test.go`。鏡像測試跳過它（瞬移照搖桿走，那組輸入會把兩隻拉開）。
+
+- **空白鍵＝瞬移**（`teleport`，邊緣觸發）：朝按住的方向（沒按就朝向）瞬移 `distance`。有敵人帶著這隻夢幻的標記（`Player.PsyT`／`PsyBy`，快照 `psy`）時，改瞬到那個敵人身旁（不看距離），並在身邊 `scatter_radius` 內放出 `balls` 顆黑球（`ballShade`，和飛葉快刀一樣：各自等 `min_delay`～`max_delay` 秒後朝被標記的敵人直直飛，碰到扣 `damage`）。標記不會因瞬移消耗，時間到才消失。
+- **J＝光子噴涌**（`photon_geyser`，`Input.Photon`，瞄準同尖石攻擊：按住選方向、放開射出，輕點朝敵人）：`ballPhoton` 直飛，打中敵人扣 `damage`、標記 `mark_duration` 秒，並爆炸（`explosion_radius` 內扣 `explosion_damage`，被打中的人兩段都吃），炸出 `orbs` 顆粉紅球落在 `orb_distance` 內。撞牆只消失、不爆。
+- **K＝意念頭錘**（`zen_headbutt`，`Input.Headbutt` json `zen`）：走衝浪的程式（`waveOf`），每 `carry_interval` 在原地留一顆粉紅球；衝完把帶著的人沿衝刺方向拋出（`kick_distance`／`kick_height`／`foe_gravity`，落地受 `landing_damage`，`Player.ArcDmg`）。**有撞飛到人**，場上這隻夢幻的所有粉紅球改成追那個敵人（`orbRecall`，追蹤、不是直飛）。中途被暈／凍／抓：放開敵人、不拋、不召回。
+- **粉紅球**（`ballOrb`，數值在 `orb`，兩個來源共用）：躺在地上不傷人、`duration` 秒後消失；有 `hp`，會被對手的投射物與打投射物的招式打掉。
 
 選角卡片名字右邊是屬性章（每個屬性自己的圖形，中間一個字）：`static/index.html` 的 `TYPES`（依角色編號）、`TYPE_COLOR`、`TYPE_SHAPE`；新增角色要補一個字，新屬性要補顏色與圖形。
 

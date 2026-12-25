@@ -100,6 +100,11 @@ func (g *Game) markFoe(f *Player, kind int) []Event {
 func (g *Game) stepMarks(dt float64) {
 	for i := range g.P {
 		p := &g.P[i]
+		if p.PsyT > 0 {
+			if p.PsyT -= dt; p.PsyT < 1e-9 {
+				p.PsyT, p.PsyBy = 0, 0
+			}
+		}
 		if p.DozeT > 0 {
 			if p.DozeT -= dt; p.DozeT < 1e-9 {
 				p.DozeT = 0

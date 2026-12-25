@@ -711,12 +711,9 @@ func TestSeismicTossStopsTheBreath(t *testing.T) {
 // nothing hurts the one who used it.
 func TestMirrorMatchesRunEverySkillWithoutHurtingTheUser(t *testing.T) {
 	for kind := 0; kind < kinds; kind++ {
-		if kind == mew {
-			continue // no skill yet
-		}
 		g := duel(DefaultConfig(), kind, kind)
-		g.P[1].X = 500                                                                                                                                                                                                                                                                                                  // close enough for every skill to reach
-		all := Input{Skill: true, Beam: true, Thunder: true, Ball: true, Punch: true, Fire: true, Toss: kind != charizard, Storm: true, Freeze: true, Arrow: true, Twister: true, Comet: true, Kick: true, Clone: true, Star: true, Volley: true, Rock: true, GFire: true, SBall: true, Slide: true, Roll: true, DX: 1} // a toss pre-empts Charizard's breath and flight, so it has its own tests
+		g.P[1].X = 500                                                                                                                                                                                                                                                                                                                                // close enough for every skill to reach
+		all := Input{Skill: true, Beam: true, Thunder: true, Ball: true, Punch: true, Fire: true, Toss: kind != charizard, Storm: true, Freeze: true, Arrow: true, Twister: true, Comet: true, Kick: true, Clone: true, Star: true, Volley: true, Rock: true, GFire: true, SBall: true, Slide: true, Roll: true, Photon: true, Headbutt: true, DX: 1} // a toss pre-empts Charizard's breath and flight, so it has its own tests
 		for tick := 0; tick < 20*tickRate; tick++ {
 			g.P[0].In, g.P[1].In = all, all
 			g.P[tick%2].In.DX = -1  // they do not stand still
@@ -742,6 +739,9 @@ func TestMirrorMatchesRunEverySkillWithoutHurtingTheUser(t *testing.T) {
 		}
 		if kind == eevee {
 			continue // its Quick Attack leaps the way the stick is held, and this setup flips the stick every tick, so the leaps do not meet: it has its own tests (eevee_test.go); the court and NaN checks above still ran
+		}
+		if kind == mew {
+			continue // Teleport goes the way the stick is held, which parts them here: it has its own tests (mew_test.go)
 		}
 		if kind == rowlet {
 			continue // both sides shoot at once, so the arrows and the tornados cancel each other out head-on: it has its own mirror test
