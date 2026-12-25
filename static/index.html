@@ -214,7 +214,7 @@ const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1, taildur: 0.5, tailstep: 260, taildmg: 5, taillen: 1.8, tailjump: 60, tailkb: 80, tailslash: 104 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
-let mewCfg = { shade: 10, photon: 10, pwarn: 100, orb: 12, w: 120, d: 600, sum: 0.5 }; // Mew's skills (from `hi`)
+let mewCfg = { shade: 10, photon: 10, pwarn: 10, orb: 12, w: 120, d: 600, sum: 0.5 }; // Mew's skills (from `hi`)
 let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
@@ -5526,17 +5526,21 @@ function drawMewOrb(x, y, r, hot, ground = null) {
 }
 function drawPhotonBall(b) { // the pink light with two Saturn rings round it, tilted, the back halves behind the ball and the front halves over it
   const r = mewCfg.photon, t = performance.now() / 1000;
-  const ring = (R, w, col, front) => {
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(-0.35); ctx.scale(1, 0.32);
+  const ring = (R, w, col, front, tilt = -0.35) => {
+    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(tilt); ctx.scale(1, 0.32);
     ctx.strokeStyle = col; ctx.lineWidth = w / 0.32 * 0.32; ctx.lineWidth = w;
     ctx.beginPath(); ctx.arc(0, 0, R, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); ctx.stroke();
     ctx.restore();
   };
-  ring(r * 2.1, 3, 'rgba(240,168,186,0.55)', false);
-  ring(r * 1.65, 4, 'rgba(225,60,140,0.75)', false);
+  for (const tilt of [-0.35, 0.35]) { // one set sloping each way, crossing like an X
+    ring(r * 2.1, 3, 'rgba(240,168,186,0.55)', false, tilt);
+    ring(r * 1.65, 4, 'rgba(225,60,140,0.75)', false, tilt);
+  }
   drawMewOrb(b.x, b.y, r, true);
-  ring(r * 2.1, 3, 'rgba(240,168,186,0.85)', true);
-  ring(r * 1.65, 4, 'rgba(225,60,140,0.95)', true);
+  for (const tilt of [-0.35, 0.35]) {
+    ring(r * 2.1, 3, 'rgba(240,168,186,0.85)', true, tilt);
+    ring(r * 1.65, 4, 'rgba(225,60,140,0.95)', true, tilt);
+  }
   for (let n = 0; n < 6; n++) { // sparkles running round the outer ring
     const a = t * 4 + n * Math.PI / 3, R = r * 2.1;
     const px = b.x + Math.cos(a) * R * Math.cos(-0.35) - Math.sin(a) * R * 0.32 * Math.sin(-0.35);
