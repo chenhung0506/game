@@ -1650,7 +1650,7 @@ func DefaultConfig() Config {
 	c.Mew.Photon = mewPhotonCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 6, Speed: 900, Radius: 10, HP: 3, Damage: 8, Mass: 20, MarkDuration: 4, ExplosionRadius: 100, ExplosionDamage: 5, Orbs: 5, OrbDistance: 150}
 	c.Mew.Orb = mewOrbCfg{Reach: Reach{MinHeight: 0, MaxHeight: 400}, Radius: 12, HP: 3, Mass: 20, Duration: 10, Speed: 700, Damage: 4, RecallDuration: 2}
 	c.Mew.Headbutt = mewHeadbuttCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 7, SummonDuration: 0.5, Speed: 600, Distance: 600, Width: 120, Damage: 5, LiftHeight: 40,
-		CarryInterval: 0.2, CarryDamage: 2, LandingDamage: 5}, KickDistance: 300, KickHeight: 150, FoeGravity: 800}
+		CarryInterval: 0.2, CarryDamage: 2, LandingDamage: 5}, Orbs: 7, KickDistance: 300, KickDuration: 0.3}
 	pc := &c.Pikachu.Combo
 	pc.UseWindow, pc.WindowPerPress, pc.Cooldown, pc.SlamSpeed = 0.5, 0.3, 4, 700
 	pc.Ground.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Duration: []float64{0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 6, 8},

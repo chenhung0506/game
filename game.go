@@ -384,12 +384,16 @@ type Player struct {
 	PhCD   float64 `json:"phcd,omitempty"`
 	MwHeld bool    `json:"-"`
 	MwRide bool    `json:"mwr,omitempty"`
-	MwOrbT float64 `json:"-"`
+	MwRun  float64 `json:"-"` // how far the ride has run (it paces the orbs)
 	MwOrbN int     `json:"-"` // orbs this ride has dropped (they go left and right in turn)
 	// Mew's mark on this player (Photon Geyser): seconds left, and the slot plus one of the Mew that made it.
-	PsyT   float64 `json:"psy,omitempty"`
-	PsyBy  int     `json:"-"`
-	ArcDmg int     `json:"-"` // taken when the arc it is flying ends (thrown by Zen Headbutt)
+	PsyT  float64 `json:"psy,omitempty"`
+	PsyBy int     `json:"-"`
+	// Knocked away along the ground by Zen Headbutt (stepSlides): seconds left, velocity and the damage taken where it stops.
+	SlideT   float64 `json:"-"`
+	SlideVX  float64 `json:"-"`
+	SlideVY  float64 `json:"-"`
+	SlideDmg int     `json:"-"`
 	// A foe Eevee slapped down with Pounce: it lands in a burst of water (ArcWater), made by slot ArcBy-1.
 	ArcWater bool    `json:"-"`
 	ArcHang  float64 `json:"-"` // seconds the kicked foe still floats at the top of its flight
@@ -1752,6 +1756,7 @@ func (g *Game) Step(dt float64) []Event {
 	events = append(events, g.stepJuggle(dt)...)
 	g.stepMarks(dt)
 	events = append(events, g.stepArcs(dt)...)
+	g.stepSlides(dt)
 	for i := range g.P {
 		if g.P[i].Charge < ch0[i] { // the ultimate started this tick: this character has had its one
 			g.UltUsed[i] = true

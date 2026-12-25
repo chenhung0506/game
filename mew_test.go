@@ -137,7 +137,13 @@ func TestMewZenHeadbuttThrowsAndRecallsTheOrbs(t *testing.T) {
 		}
 	}
 	thrownHP, x := g.P[1].HP, g.P[1].X
-	ev = mewSteps(g, 3*tickRate, Input{})
+	ev = nil
+	for range 3 * tickRate {
+		ev = append(ev, mewSteps(g, 1, Input{})...)
+		if g.P[1].Z != 0 {
+			t.Fatalf("the knocked foe went up into the air: z %v", g.P[1].Z)
+		}
+	}
 	if !hasEvent(ev, "mwhit") || g.P[1].HP >= thrownHP-cfg.Headbutt.LandingDamage || g.P[1].HP >= full {
 		t.Fatalf("recalled orbs or landing did not hurt: %d -> %d", thrownHP, g.P[1].HP)
 	}
@@ -174,7 +180,7 @@ func TestMewZenHeadbuttDropsOrbsLeftAndRightOfItsWay(t *testing.T) {
 	mewSteps(g, 2*tickRate, Input{})
 	hb := g.cfg.Mew.Headbutt
 	orbs := ballsOf(g, ballOrb)
-	if want := int(hb.Distance/hb.Speed/hb.CarryInterval+1e-9) + 1; len(orbs) != want { // one as it sets off, then one every carry_interval
+	if want := hb.Orbs; len(orbs) != want {
 		t.Fatalf("%d orbs, want %d", len(orbs), want)
 	}
 	left := 0

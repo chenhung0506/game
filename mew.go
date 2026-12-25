@@ -12,8 +12,8 @@ import (
 //
 // Photon Geyser (Input.Photon) is a small, fast ball of light. The foe it hits is marked and it bursts, throwing pink orbs onto the ground round the spot.
 //
-// Zen Headbutt (Input.Headbutt) rides the Surf code (see waveOf): Mew charges in a pink bubble, sweeping up the foes it meets and dropping a pink orb to one side of
-// its way, left and right in turn, as it sets off and then every carry_interval. When the ride ends what it carries is thrown away, and if anyone was, every pink orb of Mew's flies after them.
+// Zen Headbutt (Input.Headbutt) rides the Surf code (see waveOf): Mew charges in a pink bubble, sweeping up the foes it meets and dropping `orbs` pink orbs evenly
+// along its way, to the left and the right in turn. When the ride ends what it carries is knocked away along the ground (it never goes up into the air), and if anyone was, every pink orb of Mew's flies after them.
 
 // The stages of a pink orb (Ball.Phase).
 const (
@@ -70,10 +70,10 @@ type mewOrbCfg struct {
 }
 
 type mewHeadbuttCfg struct {
-	WaveCfg              // the ride itself; carry_interval also paces the orbs it leaves, landing_damage is taken when the thrown foe comes down
-	KickDistance float64 `json:"kick_distance"`
-	KickHeight   float64 `json:"kick_height"`
-	FoeGravity   float64 `json:"foe_gravity"`
+	WaveCfg              // the ride itself; landing_damage is taken when the knocked foe stops sliding
+	Orbs         int     `json:"orbs"`          // pink orbs dropped along the way, the first as it sets off and the last at the end
+	KickDistance float64 `json:"kick_distance"` // how far the foe slides when the ride ends
+	KickDuration float64 `json:"kick_duration"` // and how long that takes
 }
 
 // stepMew runs the three skills and reports whether Mew is rooted this tick (calling up or riding Zen Headbutt).
@@ -109,7 +109,7 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	if in.Headbutt && !p.surfing() && p.WaveCD == 0 && p.Z == 0 {
 		p.WaveCD, p.SurfT, p.SurfLeft = hb.Cooldown, hb.SummonDuration, hb.Distance
 		p.SurfX, p.SurfY = g.surfDir(i, in)
-		p.MwRide, p.MwOrbT, p.MwOrbN = true, 0, 0 // the first orb drops as the charge sets off
+		p.MwRide, p.MwRun, p.MwOrbN = true, 0, 0
 		events = append(events, Event{T: "surf", S: i, X: p.X, Y: p.Y, R: hb.Width, DX: p.SurfX, DY: p.SurfY})
 	}
 
@@ -119,8 +119,11 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 			p.SurfT = 0
 		}
 	} else if p.SurfLeft > 0 {
-		events = append(events, g.surf(i, math.Min(hb.Speed*dt, p.SurfLeft))...)
-		for p.MwOrbT -= dt; p.MwOrbT < 1e-9; p.MwOrbT += hb.CarryInterval { // a loop so a tiny interval cannot lose orbs
+		step := math.Min(hb.Speed*dt, p.SurfLeft)
+		events = append(events, g.surf(i, step)...)
+		p.MwRun += step // counted here: a wall cuts SurfLeft to 0, which must not drop the rest of the orbs at once
+		due := min(hb.Orbs, int(p.MwRun/hb.Distance*float64(hb.Orbs-1)+1e-6)+1)
+		for p.MwOrbN < due {
 			side := hb.Width / 2
 			if p.MwOrbN%2 == 1 {
 				side = -side
@@ -219,22 +222,18 @@ func (g *Game) endHeadbutt(i int) []Event {
 	p := &g.P[i]
 	hb := g.cfg.Mew.Headbutt
 	p.MwRide = false
-	gravity := hb.FoeGravity * g.cfg.GravityScale
 	var thrown []int
 	for v := range g.P {
 		f := &g.P[v]
 		if f.SurfBy != i+1 {
 			continue
 		}
-		f.SurfBy, f.SurfOff, f.SurfIn, f.Held = 0, 0, 0, false
-		if g.gatheringBall(f) { // set down, not thrown: a gathering ultimate past its ring goes on
-			f.Z = 0
+		f.SurfBy, f.SurfOff, f.SurfIn, f.Held, f.Z, f.VZ = 0, 0, 0, false, 0, 0 // set down: it is knocked along the ground
+		if g.gatheringBall(f) {                                                 // a gathering ultimate past its ring goes on
 			continue
 		}
-		vz := math.Sqrt(2 * gravity * hb.KickHeight)
-		t := 2 * vz / gravity
-		f.ArcOn, f.Held, f.VZ, f.ArcBounce, f.ArcG, f.ArcHang, f.ArcDmg = true, true, vz, 0, gravity, 0, hb.LandingDamage
-		f.ArcVX, f.ArcVY = p.SurfX*hb.KickDistance/t, p.SurfY*hb.KickDistance/t
+		f.Held, f.SlideT, f.SlideDmg = true, hb.KickDuration, hb.LandingDamage
+		f.SlideVX, f.SlideVY = p.SurfX*hb.KickDistance/hb.KickDuration, p.SurfY*hb.KickDistance/hb.KickDuration
 		thrown = append(thrown, v)
 		events = append(events, Event{T: "mwkick", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: p.SurfX, DY: p.SurfY})
 	}
@@ -255,6 +254,24 @@ func (g *Game) endHeadbutt(i int) []Event {
 		b.Phase, b.Prey, b.Life = orbRecall, best+1, g.cfg.Mew.Orb.RecallDuration
 	}
 	return append(events, Event{T: "mwrecall", S: i, X: p.X, Y: p.Y})
+}
+
+// stepSlides moves the foes Zen Headbutt knocked away; each takes its damage where it stops.
+func (g *Game) stepSlides(dt float64) {
+	for i := range g.P {
+		p := &g.P[i]
+		if p.SlideT <= 0 {
+			continue
+		}
+		step := math.Min(dt, p.SlideT)
+		p.X = math.Min(math.Max(p.X+p.SlideVX*step, 0), g.court.Length)
+		p.Y = math.Min(math.Max(p.Y+p.SlideVY*step, 0), g.court.Width)
+		p.Held = true
+		if p.SlideT -= step; p.SlideT < 1e-9 {
+			p.SlideT, p.Held = 0, false
+			g.hit(p, p.SlideDmg)
+		}
+	}
 }
 
 // stepMewBall moves one of Mew's projectiles by a tick and reports whether it stays in play. Balls it gives birth to go into born.
@@ -380,7 +397,7 @@ func (c Config) validateMew() error {
 		"photon_geyser.speed": ph.Speed, "photon_geyser.radius": ph.Radius, "photon_geyser.hp": float64(ph.HP), "photon_geyser.mark_duration": ph.MarkDuration,
 		"orb.radius": o.Radius, "orb.hp": float64(o.HP), "orb.duration": o.Duration, "orb.speed": o.Speed, "orb.recall_duration": o.RecallDuration,
 		"zen_headbutt.speed": hb.Speed, "zen_headbutt.distance": hb.Distance, "zen_headbutt.width": hb.Width, "zen_headbutt.carry_interval": hb.CarryInterval,
-		"zen_headbutt.kick_height": hb.KickHeight, "zen_headbutt.foe_gravity": hb.FoeGravity,
+		"zen_headbutt.kick_duration": hb.KickDuration,
 	} {
 		if v <= 0 {
 			return fmt.Errorf("mew.%s must be above 0, got %v", name, v)
@@ -393,7 +410,7 @@ func (c Config) validateMew() error {
 		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
 		"zen_headbutt.lift_height": hb.LiftHeight, "zen_headbutt.carry_damage": float64(hb.CarryDamage), "zen_headbutt.landing_damage": float64(hb.LandingDamage),
-		"zen_headbutt.kick_distance": hb.KickDistance,
+		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.orbs": float64(hb.Orbs),
 	} {
 		if v < 0 {
 			return fmt.Errorf("mew.%s must not be negative, got %v", name, v)
@@ -402,8 +419,8 @@ func (c Config) validateMew() error {
 	if tp.MaxDelay < tp.MinDelay {
 		return fmt.Errorf("mew.teleport.max_delay must not be below min_delay")
 	}
-	if tp.Balls > 50 || ph.Orbs > 50 {
-		return fmt.Errorf("mew.teleport.balls and mew.photon_geyser.orbs must be at most 50")
+	if tp.Balls > 50 || ph.Orbs > 50 || hb.Orbs > 50 {
+		return fmt.Errorf("mew.teleport.balls, mew.photon_geyser.orbs and mew.zen_headbutt.orbs must be at most 50")
 	}
 	return nil
 }

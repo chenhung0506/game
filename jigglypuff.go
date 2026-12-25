@@ -367,10 +367,6 @@ func (g *Game) stepArcs(dt float64) []Event {
 			p.Y = math.Min(math.Max(p.Y+p.ArcVY*dt, 0), g.court.Width)
 			if p.Z <= 0 {
 				p.Z = 0
-				if p.ArcDmg > 0 { // thrown by Mew's Zen Headbutt: it hurts when it comes down
-					g.hit(p, p.ArcDmg)
-					p.ArcDmg = 0
-				}
 				if p.ArcWater { // slapped down by Eevee's Pounce: it lands in a burst of water
 					p.ArcWater = false
 					events = append(events, g.waterSlam(p)...)
