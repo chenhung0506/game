@@ -385,7 +385,17 @@ type Player struct {
 	MwHeld bool    `json:"-"`
 	MwRide bool    `json:"mwr,omitempty"`
 	MwRun  float64 `json:"-"` // how far the ride has run (it paces the orbs)
-	MwOrbN int     `json:"-"` // orbs this ride has dropped (they go left and right in turn)
+	// Zen Headbutt before its charge (stepZen): the phase (0 = none), its seconds left, where the wave was cast from and how far its front is, the foes it caught
+	// (a bit per slot) and the two ends of the dive.
+	ZenPhase       int     `json:"zph,omitempty"`
+	ZenT           float64 `json:"-"`
+	ZenX, ZenY     float64 `json:"-"`
+	ZenFront       float64 `json:"-"`
+	ZenCaught      int     `json:"-"`
+	ZenFromX       float64 `json:"-"`
+	ZenFromY       float64 `json:"-"`
+	ZenToX, ZenToY float64 `json:"-"`
+	MwOrbN         int     `json:"-"` // orbs this ride has dropped (they go left and right in turn)
 	// Mew's mark on this player (Photon Geyser): seconds left, and the slot plus one of the Mew that made it.
 	PsyT  float64 `json:"psy,omitempty"`
 	PsyBy int     `json:"-"`
@@ -865,6 +875,9 @@ func (g *Game) Reset() {
 	for i := range g.P {
 		if g.P[i].Kind == rowlet {
 			g.P[i].Z = g.cfg.Rowlet.FlyHigh // it is always in the air
+		}
+		if g.P[i].Kind == mew {
+			g.P[i].Z = g.cfg.Mew.FlyHigh // so is Mew
 		}
 	}
 }
@@ -2217,6 +2230,9 @@ func (g *Game) stepBalls(dt float64) []Event {
 				g.knockBack(b.X, b.Y, foe, bc.Knockback, b.DX, b.DY)
 			}
 		}
+	}
+	for k := range born { // a ball born this tick starts where it is: clashBalls sweeps from (X0, Y0)
+		born[k].X0, born[k].Y0 = born[k].X, born[k].Y
 	}
 	g.Balls = append(kept, born...)
 	g.clashBalls()

@@ -1223,6 +1223,7 @@ type Config struct {
 		WalkSpeed  float64 `json:"walk_speed"`
 		Radius     float64 `json:"radius"`
 		SelectSlot int     `json:"select_slot"`
+		FlyHigh    float64 `json:"fly_high"` // Mew floats this high, like Rowlet: only skills whose min_height..max_height takes it in can hurt it (0 = on the ground)
 
 		Teleport mewTeleportCfg `json:"teleport"`
 		Photon   mewPhotonCfg   `json:"photon_geyser"`
@@ -1646,11 +1647,13 @@ func DefaultConfig() Config {
 	c.Eevee.MaxHP, c.Eevee.WalkSpeed, c.Eevee.Radius = 110, 170, 18
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
 	c.Mew.MaxHP, c.Mew.WalkSpeed, c.Mew.Radius = 100, 165, 16
+	c.Mew.FlyHigh = 20
 	c.Mew.Teleport = mewTeleportCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Distance: 220, Cooldown: 3, Balls: 5, Scatter: 120, MinDelay: 0.2, MaxDelay: 0.8, Speed: 700, Radius: 10, HP: 3, Damage: 5, Mass: 20}
 	c.Mew.Photon = mewPhotonCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 6, Speed: 900, Radius: 10, HP: 3, Damage: 8, Mass: 20, MarkDuration: 4, ExplosionRadius: 100, ExplosionDamage: 5, Orbs: 5, OrbDistance: 150, WarningRadius: 10}
 	c.Mew.Orb = mewOrbCfg{Reach: Reach{MinHeight: 0, MaxHeight: 400}, Radius: 12, HP: 3, Mass: 20, Duration: 10, Speed: 700, Damage: 4, RecallDuration: 2}
 	c.Mew.Headbutt = mewHeadbuttCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 7, SummonDuration: 0.5, Speed: 600, Distance: 600, Width: 120, Damage: 5, LiftHeight: 40,
-		CarryInterval: 0.2, CarryDamage: 2, LandingDamage: 5}, Orbs: 7, KickDistance: 300, KickDuration: 0.3}
+		CarryInterval: 0.2, CarryDamage: 2, LandingDamage: 5},
+		WaveLength: 600, WaveWidth: 140, WaveSpeed: 900, WaveDamage: 5, FloatHeight: 60, FloatDuration: 1.6, RiseDuration: 0.35, DiveHeight: 220, DiveDuration: 0.3, DiveGap: 150, Orbs: 7, KickDistance: 300, KickDuration: 0.3}
 	pc := &c.Pikachu.Combo
 	pc.UseWindow, pc.WindowPerPress, pc.Cooldown, pc.SlamSpeed = 0.5, 0.3, 4, 700
 	pc.Ground.PikaCutCfg = PikaCutCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Duration: []float64{0.3, 0.3, 0.4, 0.55}, Damage: []int{4, 4, 6, 8},
@@ -2197,6 +2200,7 @@ func (c Config) validateSkills() error {
 		{"mew.max_hp", float64(c.Mew.MaxHP), 0},
 		{"mew.walk_speed", c.Mew.WalkSpeed, 0},
 		{"mew.radius", c.Mew.Radius, 0},
+		{"mew.fly_high", c.Mew.FlyHigh, 0},
 		{"eevee.max_hp", float64(c.Eevee.MaxHP), 0},
 		{"eevee.walk_speed", c.Eevee.WalkSpeed, 0},
 		{"eevee.radius", c.Eevee.Radius, 0},

@@ -152,40 +152,86 @@ func TestMewZenHeadbuttThrowsAndRecallsTheOrbs(t *testing.T) {
 	}
 }
 
-func TestMewZenHeadbuttMissRecallsNothing(t *testing.T) {
+func TestMewZenHeadbuttWaveMissEndsThere(t *testing.T) {
 	g := mewDuel()
 	g.P[1].Y = g.court.Width - 1 // well off the lane
 	g.P[0].Y = 100
+	x, full := g.P[0].X, g.P[1].HP
 	ev := mewSteps(g, 1, Input{Headbutt: true, DX: 1})
-	ev = append(ev, mewSteps(g, 2*tickRate, Input{})...)
-	if hasEvent(ev, "mwrecall") || len(ballsOf(g, ballOrb)) == 0 {
-		t.Fatalf("a miss must leave the orbs lying")
-	}
-	for _, o := range ballsOf(g, ballOrb) {
-		if o.Phase != orbLying {
-			t.Fatalf("orb recalled on a miss: %+v", o)
+	for range 2 * tickRate {
+		ev = append(ev, mewSteps(g, 1, Input{})...)
+		if g.P[0].Z != g.cfg.Mew.FlyHigh {
+			t.Fatalf("Mew went up after a miss: z %v", g.P[0].Z)
 		}
 	}
-	mewSteps(g, int(g.cfg.Mew.Orb.Duration*tickRate), Input{})
-	if n := len(ballsOf(g, ballOrb)); n != 0 {
-		t.Fatalf("%d orbs still there after their time", n)
+	if !hasEvent(ev, "mwwave") || hasEvent(ev, "surf") || hasEvent(ev, "mwland") {
+		t.Fatalf("want the wave and nothing after: %v", ev)
+	}
+	if g.P[0].ZenPhase != 0 || g.P[0].X != x || g.P[1].HP != full || len(ballsOf(g, ballOrb)) != 0 || g.P[0].WaveCD == 0 {
+		t.Fatalf("after a miss: phase %d x %v hp %d orbs %d cd %v", g.P[0].ZenPhase, g.P[0].X, g.P[1].HP, len(ballsOf(g, ballOrb)), g.P[0].WaveCD)
+	}
+}
+
+func TestMewZenHeadbuttFloatsThenDivesThenCharges(t *testing.T) {
+	g := mewDuel()
+	hb := g.cfg.Mew.Headbutt
+	g.P[1].X = g.P[0].X + 400
+	full, x0 := g.P[1].HP, g.P[0].X
+	mewSteps(g, 1, Input{Headbutt: true, DX: 1})
+	var floated, top, dived bool
+	var ev []Event
+	for range 3 * tickRate {
+		ev = append(ev, mewSteps(g, 1, Input{})...)
+		m, f := g.P[0], g.P[1]
+		floated = floated || (f.Juggle && f.Held && f.Z > 0)
+		top = top || m.Z >= hb.DiveHeight-1
+		if m.ZenPhase == zenDive {
+			dived = true
+		}
+		if hasEvent(ev, "mwland") {
+			break
+		}
+	}
+	if !floated || !top || !dived {
+		t.Fatalf("floated %v, rose %v, dived %v", floated, top, dived)
+	}
+	if g.P[1].HP != full-hb.WaveDamage {
+		t.Fatalf("the wave hurts once: %d -> %d", full, g.P[1].HP)
+	}
+	if want := x0 + 400 - hb.DiveGap; math.Abs(g.P[0].X-want) > 1e-6 || g.P[0].Z != g.cfg.Mew.FlyHigh || g.P[0].Y != g.P[1].Y {
+		t.Fatalf("landed at %v,%v z %v, want x %v", g.P[0].X, g.P[0].Y, g.P[0].Z, want)
+	}
+	for range tickRate {
+		ev = append(ev, mewSteps(g, 1, Input{})...)
+		if g.P[1].SurfBy == 1 {
+			break
+		}
+	}
+	if g.P[1].SurfBy != 1 || g.P[1].Juggle {
+		t.Fatalf("the charge did not take the floating foe: surfby %d juggle %v z %v", g.P[1].SurfBy, g.P[1].Juggle, g.P[1].Z)
 	}
 }
 
 func TestMewZenHeadbuttDropsOrbsLeftAndRightOfItsWay(t *testing.T) {
 	g := mewDuel()
-	g.P[1].Y = g.court.Width - 1 // well off the lane
-	y := g.P[0].Y
 	mewSteps(g, 1, Input{Headbutt: true, DX: 1})
-	mewSteps(g, 2*tickRate, Input{})
+	y := g.P[0].Y
+	var orbs []Ball
+	for range 3 * tickRate {
+		if hasEvent(mewSteps(g, 1, Input{}), "mwland") {
+			g.P[1].Juggle, g.P[1].Held, g.P[1].Z, g.P[1].Y = false, false, 0, g.court.Width-1 // out of the charge's way: no recall
+		}
+		if orbs = ballsOf(g, ballOrb); len(orbs) > 0 && g.P[0].ZenPhase == 0 && !g.P[0].surfing() {
+			break
+		}
+	}
 	hb := g.cfg.Mew.Headbutt
-	orbs := ballsOf(g, ballOrb)
-	if want := hb.Orbs; len(orbs) != want {
-		t.Fatalf("%d orbs, want %d", len(orbs), want)
+	if len(orbs) != hb.Orbs {
+		t.Fatalf("%d orbs, want %d", len(orbs), hb.Orbs)
 	}
 	left := 0
 	for _, o := range orbs {
-		if math.Abs(math.Abs(o.Y-y)-hb.Width/2) > 1e-6 {
+		if d := math.Abs(o.Y - y); o.Phase == orbLying && math.Abs(d-hb.Width/2) > 1e-6 {
 			t.Fatalf("orb not to the side of the lane: %v from it", o.Y-y)
 		}
 		if o.Y < y {
@@ -194,6 +240,25 @@ func TestMewZenHeadbuttDropsOrbsLeftAndRightOfItsWay(t *testing.T) {
 	}
 	if left != len(orbs)/2 && left != (len(orbs)+1)/2 {
 		t.Fatalf("%d of %d orbs on one side", left, len(orbs))
+	}
+}
+
+func TestMewStunnedMidDiveFallsAndDoesNotCharge(t *testing.T) {
+	g := mewDuel()
+	mewSteps(g, 1, Input{Headbutt: true})
+	for range 3 * tickRate {
+		mewSteps(g, 1, Input{})
+		if g.P[0].ZenPhase == zenDive {
+			break
+		}
+	}
+	if g.P[0].ZenPhase != zenDive || g.P[0].Z <= 0 {
+		t.Fatalf("not diving: phase %d z %v", g.P[0].ZenPhase, g.P[0].Z)
+	}
+	g.stun(&g.P[0], 1)
+	ev := mewSteps(g, 2*tickRate, Input{})
+	if hasEvent(ev, "surf") || g.P[0].ZenPhase != 0 || g.P[0].Z != g.cfg.Mew.FlyHigh {
+		t.Fatalf("after the stun: surf %v phase %d z %v", hasEvent(ev, "surf"), g.P[0].ZenPhase, g.P[0].Z)
 	}
 }
 
@@ -217,7 +282,7 @@ func TestMewBotMarksThenTeleportsToTheMark(t *testing.T) {
 	g := mewDuel()
 	b := newBot(mew, 1)
 	photon := false
-	for range 2 * tickRate {
+	for range 6 * tickRate { // long enough to sit through a Zen Headbutt before the teleport
 		in := b.Decide(g, 0)
 		photon = photon || in.Photon
 		if in.Skill && g.P[1].PsyT > 0 {
@@ -233,5 +298,33 @@ func TestMewBotMarksThenTeleportsToTheMark(t *testing.T) {
 	g.Step(1.0 / tickRate)
 	if len(ballsOf(g, ballShade)) == 0 {
 		t.Fatal("no black balls: it did not teleport to the mark")
+	}
+}
+
+// The orbs a burst gives birth to start where they are: a rock between the court's corner and them must not break them.
+func TestMewPhotonOrbsSurviveARockFarFromThem(t *testing.T) {
+	g := mewDuel()
+	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 900, 600, 1150, 600
+	g.Balls = append(g.Balls, Ball{K: ballRock, Owner: -1, X: 550, Y: 300, Rad: 60, HP: 100000, Life: 1e9})
+	mewSteps(g, 1, Input{Photon: true})
+	for range tickRate {
+		if hasEvent(mewSteps(g, 1, Input{}), "mwpop") {
+			break
+		}
+	}
+	if n := len(ballsOf(g, ballOrb)); n != g.cfg.Mew.Photon.Orbs {
+		t.Fatalf("%d orbs after the burst, want %d", n, g.cfg.Mew.Photon.Orbs)
+	}
+}
+
+func TestMewHoversAndZenHeadbuttIgnoresTheStick(t *testing.T) {
+	g := mewDuel()
+	mewSteps(g, 1, Input{})
+	if fh := g.cfg.Mew.FlyHigh; fh <= 0 || g.P[0].Z != fh {
+		t.Fatalf("z %v, want to hover at %v", g.P[0].Z, fh)
+	}
+	mewSteps(g, 1, Input{Headbutt: true, DX: -1, DY: 1}) // away from the foe
+	if g.P[0].SurfX != 1 || g.P[0].SurfY != 0 {
+		t.Fatalf("cast %v,%v, want at the foe", g.P[0].SurfX, g.P[0].SurfY)
 	}
 }

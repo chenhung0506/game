@@ -189,7 +189,8 @@ func (g *Game) surf(i int, step float64) []Event {
 	rg := g.radius(i)
 	for _, j := range g.foes(i) {
 		f := &g.P[j]
-		if f.Held || f.Twirl != twirlNone || !wv.Reach.hits(f) {
+		floated := p.ZenCaught&(1<<j) != 0 && p.MwRide && f.Juggle // Mew's charge takes the foe its wave left floating
+		if f.Twirl != twirlNone || (!floated && (f.Held || !wv.Reach.hits(f))) {
 			continue
 		}
 		rf := g.radius(j)
@@ -197,6 +198,9 @@ func (g *Game) surf(i int, step float64) []Event {
 		along, across := dx*ux+dy*uy, dx*vx+dy*vy
 		if along < -rg-rf || along > step+rg+rf || math.Abs(across) > wv.Width/2+rf {
 			continue
+		}
+		if floated {
+			f.Juggle, f.JuggleFree, f.JuggleT, f.JuggleFall = false, false, 0, 0
 		}
 		f.Held, f.VZ, f.SurfBy, f.SurfIn = true, 0, i+1, wv.CarryInterval
 		f.SurfOff = math.Min(math.Max(across, -wv.Width/2), wv.Width/2)

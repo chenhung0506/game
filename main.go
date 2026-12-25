@@ -837,7 +837,8 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 		"whirl": map[string]float64{"ring": cfg.Gyarados.Whirlpool.RingDuration, "dist": cfg.Gyarados.Whirlpool.Distance, "radius": cfg.Gyarados.Whirlpool.Radius, "dur": cfg.Gyarados.Whirlpool.Duration, "geyser": cfg.Gyarados.Whirlpool.GeyserRadius,
 			"height": cfg.Gyarados.Whirlpool.LaunchHeight, "linger": cfg.Gyarados.Whirlpool.RainLinger, "gscale": cfg.Gyarados.Whirlpool.GeyserScale, "dark": cfg.Gyarados.Whirlpool.SkyDark}, // Gyarados's Rain Whirlpool: the page draws the rain and the whirlpool
 		"mew": map[string]float64{"shade": cfg.Mew.Teleport.Radius, "photon": cfg.Mew.Photon.Radius, "pwarn": cfg.Mew.Photon.WarningRadius, "orb": cfg.Mew.Orb.Radius,
-			"w": cfg.Mew.Headbutt.Width, "d": cfg.Mew.Headbutt.Distance, "sum": cfg.Mew.Headbutt.SummonDuration},
+			"w": cfg.Mew.Headbutt.Width, "d": cfg.Mew.Headbutt.Distance, "sum": cfg.Mew.Headbutt.SummonDuration,
+			"wl": cfg.Mew.Headbutt.WaveLength, "ww": cfg.Mew.Headbutt.WaveWidth, "ws": cfg.Mew.Headbutt.WaveSpeed},
 		"eevee": map[string]any{"hop": cfg.Eevee.Combo.HopDuration, "dur": cfg.Eevee.Combo.Duration, "leap": cfg.Eevee.Combo.LeapDistance, "slam": cfg.Eevee.Pounce.SlamRadius, "flame": cfg.Eevee.Ram.FlameRadius,
 			"ramw": cfg.Eevee.Ram.Width, "ramd": cfg.Eevee.Ram.Distance, "ramsum": cfg.Eevee.Ram.SummonDuration, "pts": ptsRise, "pdive": ptsDive, "cflames": cfg.Eevee.Ram.CarryFlames, "pcharge": cfg.Eevee.Pounce.ChargeDuration,
 			"pdist": cfg.Eevee.Pounce.PillarDistance, "pspace": cfg.Eevee.Pounce.PillarSpacing, "prad": cfg.Eevee.Pounce.PillarRadius},

@@ -93,7 +93,7 @@ func (b *Bot) escapeBySkill(c *bctx) (Input, bool) {
 			return in, true
 		}
 	case mew:
-		if p.MwCD == 0 && !p.surfing() && p.Z == 0 {
+		if p.MwCD == 0 && p.ZenPhase == 0 && !p.surfing() && !p.airborne() && !p.JpFly {
 			in.Skill = true // the hop goes the way the stick says
 			return in, true
 		}

@@ -53,8 +53,8 @@ type mewPhotonCfg struct {
 	MarkDuration    float64 `json:"mark_duration"`
 	ExplosionRadius float64 `json:"explosion_radius"`
 	ExplosionDamage int     `json:"explosion_damage"`
-	Orbs            int     `json:"orbs"`         // pink orbs the burst throws onto the ground
-	OrbDistance     float64 `json:"orb_distance"` // how far from the burst they come down, at most
+	Orbs            int     `json:"orbs"`           // pink orbs the burst throws onto the ground
+	OrbDistance     float64 `json:"orb_distance"`   // how far from the burst they come down, at most
 	WarningRadius   float64 `json:"warning_radius"` // radius of the warning ring and lane shown round the flying ball (0 = no warning)
 }
 
@@ -71,10 +71,23 @@ type mewOrbCfg struct {
 }
 
 type mewHeadbuttCfg struct {
-	WaveCfg              // the ride itself; landing_damage is taken when the knocked foe stops sliding
-	Orbs         int     `json:"orbs"`          // pink orbs dropped along the way, the first as it sets off and the last at the end
-	KickDistance float64 `json:"kick_distance"` // how far the foe slides when the ride ends
-	KickDuration float64 `json:"kick_duration"` // and how long that takes
+	WaveCfg // the ride itself; landing_damage is taken when the knocked foe stops sliding
+	// Zen Headbutt is a pink wave first (after summon_duration): it runs wave_length forward at wave_speed, wave_width wide, and the foes it touches take wave_damage
+	// and float float_height up for float_duration seconds. Only if it caught somebody does Mew rise to dive_height (rise_duration), dive (dive_duration) to dive_gap short
+	// of the floating foe, and charge on along the wave's way: that charge is the ride the rest of these numbers describe.
+	WaveLength    float64 `json:"wave_length"`
+	WaveWidth     float64 `json:"wave_width"`
+	WaveSpeed     float64 `json:"wave_speed"`
+	WaveDamage    int     `json:"wave_damage"`
+	FloatHeight   float64 `json:"float_height"`
+	FloatDuration float64 `json:"float_duration"`
+	RiseDuration  float64 `json:"rise_duration"`
+	DiveHeight    float64 `json:"dive_height"`
+	DiveDuration  float64 `json:"dive_duration"`
+	DiveGap       float64 `json:"dive_gap"`
+	Orbs          int     `json:"orbs"`          // pink orbs dropped along the way, the first as it sets off and the last at the end
+	KickDistance  float64 `json:"kick_distance"` // how far the foe slides when the ride ends
+	KickDuration  float64 `json:"kick_duration"` // and how long that takes
 }
 
 // stepMew runs the three skills and reports whether Mew is rooted this tick (calling up or riding Zen Headbutt).
@@ -95,11 +108,17 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 		return events, false
 	}
 
+	hover := g.cfg.Mew.FlyHigh
+	if !p.airborne() && !p.JpFly && p.ZenPhase == 0 && p.Z < hover { // back up after it has been brought down (like Rowlet)
+		p.Z = math.Min(p.Z+hover/flyRiseTime*dt, hover)
+	}
+	free := !p.airborne() && !p.JpFly // not in a throw, not falling
+
 	hb := g.cfg.Mew.Headbutt
-	if press && p.MwCD == 0 && !p.surfing() && p.Z == 0 {
+	if press && p.MwCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
 		events = append(events, g.teleport(i, in)...)
 	}
-	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && !p.surfing() && p.Z == 0 {
+	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
 		p.PhCD = ph.Cooldown
 		// Always at the nearest foe: the stick and any aimed direction are ignored.
 		o := &g.P[g.nearestFoe(i)]
@@ -112,14 +131,21 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 			X: math.Min(math.Max(p.X+ux*r, 0), g.court.Length), Y: math.Min(math.Max(p.Y+uy*r, 0), g.court.Width)})
 		events = append(events, Event{T: "mwshot", S: i, X: p.X, Y: p.Y, DX: ux, DY: uy})
 	}
-	if in.Headbutt && !p.surfing() && p.WaveCD == 0 && p.Z == 0 {
-		p.WaveCD, p.SurfT, p.SurfLeft = hb.Cooldown, hb.SummonDuration, hb.Distance
-		p.SurfX, p.SurfY = g.surfDir(i, in)
-		p.MwRide, p.MwRun, p.MwOrbN = true, 0, 0
-		events = append(events, Event{T: "surf", S: i, X: p.X, Y: p.Y, R: hb.Width, DX: p.SurfX, DY: p.SurfY})
+	if in.Headbutt && p.ZenPhase == 0 && !p.surfing() && p.WaveCD == 0 && free {
+		p.WaveCD, p.ZenPhase, p.ZenT = hb.Cooldown, zenSummon, hb.SummonDuration
+		// Always at the nearest foe: the stick is ignored.
+		o := &g.P[g.nearestFoe(i)]
+		if p.SurfX, p.SurfY = unit(o.X-p.X, o.Y-p.Y); p.SurfX == 0 && p.SurfY == 0 {
+			p.SurfX = float64(p.FX)
+		}
+		p.ZenX, p.ZenY, p.ZenCaught = p.X, p.Y, 0
 	}
 
-	rooted := p.surfing() // through the tick the ride ends in, free from the next
+	rooted := p.ZenPhase != 0 || p.surfing() // through the tick the ride ends in, free from the next
+	if p.ZenPhase != 0 {
+		events = append(events, g.stepZen(i, dt)...)
+		return events, rooted // the ride it may have just started runs from the next tick
+	}
 	if p.SurfT > 0 {
 		if p.SurfT -= dt; p.SurfT < 1e-9 {
 			p.SurfT = 0
@@ -144,9 +170,121 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	return events, rooted
 }
 
+// Zen Headbutt before its charge (Player.ZenPhase).
+const (
+	zenSummon = 1 + iota // gathering, the lane shown
+	zenWave              // the pink wave running forward
+	zenRise              // going up in the pink ball
+	zenDive              // coming down to just short of the floating foe
+)
+
+// stepZen runs one tick of what comes before the charge: the wave, and only if it caught somebody, the rise and the dive.
+func (g *Game) stepZen(i int, dt float64) []Event {
+	var events []Event
+	p := &g.P[i]
+	hb := g.cfg.Mew.Headbutt
+	p.ZenT -= dt
+	over := p.ZenT < 1e-9
+	switch p.ZenPhase {
+	case zenSummon:
+		if over {
+			p.ZenPhase, p.ZenT, p.ZenFront = zenWave, hb.WaveLength/hb.WaveSpeed, 0
+			events = append(events, Event{T: "mwwave", S: i, X: p.ZenX, Y: p.ZenY, DX: p.SurfX, DY: p.SurfY})
+		}
+	case zenWave:
+		from := p.ZenFront
+		p.ZenFront = math.Min(from+hb.WaveSpeed*dt, hb.WaveLength)
+		events = append(events, g.zenSweep(i, from, p.ZenFront)...)
+		if p.ZenFront >= hb.WaveLength {
+			if p.ZenCaught == 0 { // a miss: nothing follows
+				p.ZenPhase, p.ZenT = 0, 0
+			} else {
+				p.ZenPhase, p.ZenT = zenRise, hb.RiseDuration
+			}
+		}
+	case zenRise:
+		p.Z = g.cfg.Mew.FlyHigh + (hb.DiveHeight-g.cfg.Mew.FlyHigh)*math.Min(1-p.ZenT/hb.RiseDuration, 1)
+		if over {
+			p.ZenPhase, p.ZenT = zenDive, hb.DiveDuration
+			p.ZenFromX, p.ZenFromY = p.X, p.Y
+			p.ZenToX, p.ZenToY = g.zenLanding(i)
+		}
+	case zenDive:
+		s := math.Min(1-p.ZenT/hb.DiveDuration, 1)
+		p.X, p.Y = p.ZenFromX+(p.ZenToX-p.ZenFromX)*s, p.ZenFromY+(p.ZenToY-p.ZenFromY)*s
+		p.Z = g.cfg.Mew.FlyHigh + (hb.DiveHeight-g.cfg.Mew.FlyHigh)*(1-s*s) // it falls faster and faster
+		if over {
+			p.ZenPhase, p.ZenT, p.Z = 0, 0, g.cfg.Mew.FlyHigh
+			p.SurfT, p.SurfLeft = 0, hb.Distance
+			p.MwRide, p.MwRun, p.MwOrbN = true, 0, 0
+			events = append(events, Event{T: "surf", S: i, X: p.X, Y: p.Y, R: hb.Width, DX: p.SurfX, DY: p.SurfY},
+				Event{T: "mwland", S: i, X: p.X, Y: p.Y})
+		}
+	}
+	return events
+}
+
+// zenSweep is the wave's front going from `from` to `to` along the lane: each foe is caught once.
+func (g *Game) zenSweep(i int, from, to float64) []Event {
+	var events []Event
+	p := &g.P[i]
+	hb := g.cfg.Mew.Headbutt
+	ux, uy := p.SurfX, p.SurfY
+	inBand := func(x, y, r float64) (along float64, ok bool) {
+		dx, dy := x-p.ZenX, y-p.ZenY
+		along = dx*ux + dy*uy
+		return along, math.Abs(dx*-uy+dy*ux) <= hb.WaveWidth/2+r && along >= -r && along <= hb.WaveLength+r
+	}
+	for _, j := range g.foes(i) {
+		f := &g.P[j]
+		if p.ZenCaught&(1<<j) != 0 || f.Held || f.Twirl != twirlNone || !hb.Reach.hits(f) {
+			continue
+		}
+		rf := g.radius(j)
+		if along, ok := inBand(f.X, f.Y, rf); !ok || along > to+rf {
+			continue
+		}
+		p.ZenCaught |= 1 << j
+		g.hit(f, hb.WaveDamage)
+		if !g.gatheringBall(f) { // a gathering ultimate past its ring is only hurt
+			g.launch(f, hb.FloatHeight, hb.FloatDuration)
+		}
+		events = append(events, Event{T: "surfhit", X: f.X, Y: f.Y, S: i})
+	}
+	g.hurtClones(i, hb.Reach, hb.WaveDamage, func(x, y, r float64) bool {
+		along, ok := inBand(x, y, r)
+		return ok && along+r > from && along+r <= to // once, as the front reaches it
+	})
+	return events
+}
+
+// zenLanding is where the dive comes down: on the lane, dive_gap short of the nearest foe the wave caught.
+func (g *Game) zenLanding(i int) (float64, float64) {
+	p := &g.P[i]
+	hb := g.cfg.Mew.Headbutt
+	near := math.Inf(1)
+	for j := range g.P {
+		if p.ZenCaught&(1<<j) != 0 && g.P[j].HP > 0 {
+			near = math.Min(near, (g.P[j].X-p.ZenX)*p.SurfX+(g.P[j].Y-p.ZenY)*p.SurfY)
+		}
+	}
+	if math.IsInf(near, 1) {
+		near = 0
+	}
+	a := math.Max(near-hb.DiveGap, 0)
+	return math.Min(math.Max(p.ZenX+p.SurfX*a, 0), g.court.Length), math.Min(math.Max(p.ZenY+p.SurfY*a, 0), g.court.Width)
+}
+
 // dropMew cuts Zen Headbutt short (stunned, frozen, held): dropSurf lets go of what it carries, and nobody is thrown.
 func (g *Game) dropMew(i int) {
-	if p := &g.P[i]; p.MwRide {
+	p := &g.P[i]
+	if p.ZenPhase != 0 {
+		p.ZenPhase, p.ZenT = 0, 0
+		if p.Z > 0 && !p.Held { // it falls from where it is (stepArcs)
+			p.JpFly, p.VZ, p.JpG = true, 0, 0
+		}
+	}
+	if p.MwRide {
 		p.MwRide = false
 		g.dropSurf(i)
 	}
@@ -404,6 +542,9 @@ func (c Config) validateMew() error {
 		"orb.radius": o.Radius, "orb.hp": float64(o.HP), "orb.duration": o.Duration, "orb.speed": o.Speed, "orb.recall_duration": o.RecallDuration,
 		"zen_headbutt.speed": hb.Speed, "zen_headbutt.distance": hb.Distance, "zen_headbutt.width": hb.Width, "zen_headbutt.carry_interval": hb.CarryInterval,
 		"zen_headbutt.kick_duration": hb.KickDuration,
+		"zen_headbutt.wave_length":   hb.WaveLength, "zen_headbutt.wave_width": hb.WaveWidth, "zen_headbutt.wave_speed": hb.WaveSpeed,
+		"zen_headbutt.float_height": hb.FloatHeight, "zen_headbutt.float_duration": hb.FloatDuration, "zen_headbutt.rise_duration": hb.RiseDuration,
+		"zen_headbutt.dive_height": hb.DiveHeight, "zen_headbutt.dive_duration": hb.DiveDuration,
 	} {
 		if v <= 0 {
 			return fmt.Errorf("mew.%s must be above 0, got %v", name, v)
@@ -416,7 +557,7 @@ func (c Config) validateMew() error {
 		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
 		"zen_headbutt.lift_height": hb.LiftHeight, "zen_headbutt.carry_damage": float64(hb.CarryDamage), "zen_headbutt.landing_damage": float64(hb.LandingDamage),
-		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.orbs": float64(hb.Orbs),
+		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.wave_damage": float64(hb.WaveDamage), "zen_headbutt.dive_gap": hb.DiveGap, "zen_headbutt.orbs": float64(hb.Orbs),
 	} {
 		if v < 0 {
 			return fmt.Errorf("mew.%s must not be negative, got %v", name, v)

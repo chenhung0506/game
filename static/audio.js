@@ -93,7 +93,7 @@ const GameAudio = (() => {
     leaf: 'leaf airhit gvcast gvplant gvrise gvslam',
     dash: 'xstart',
     slap: 'slap ptail', smack: 'slaphit ptailhit', stomp: 'stomp jstomp', boing: 'jumpair bounce pjump',
-    swish: 'pspin metfall tail cvpunch lpunch bpunch lick evleap evhop mwtp mwshot gthrow rollkick',
+    swish: 'pspin metfall tail cvpunch lpunch bpunch lick evleap evhop mwtp mwshot mwwave gthrow rollkick',
     magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand mwrecall',
     power: 'gmax gmaxend gult evolve',
   };
