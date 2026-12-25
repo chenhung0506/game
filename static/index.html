@@ -5541,12 +5541,6 @@ function drawPhotonBall(b) { // the pink light with two Saturn rings round it, t
     ring(r * 2.1, 3, 'rgba(240,168,186,0.85)', true, tilt);
     ring(r * 1.65, 4, 'rgba(225,60,140,0.95)', true, tilt);
   }
-  for (let n = 0; n < 6; n++) { // sparkles running round the outer ring
-    const a = t * 4 + n * Math.PI / 3, R = r * 2.1;
-    const px = b.x + Math.cos(a) * R * Math.cos(-0.35) - Math.sin(a) * R * 0.32 * Math.sin(-0.35);
-    const py = b.y + Math.cos(a) * R * Math.sin(-0.35) + Math.sin(a) * R * 0.32 * Math.cos(-0.35);
-    ctx.save(); ctx.fillStyle = 'rgba(255,245,250,0.95)'; ctx.beginPath(); ctx.arc(px, py, 1.8, 0, 7); ctx.fill(); ctx.restore();
-  }
 }
 function drawShade(b) {
   const r = mewCfg.shade * (b.w ? 0.9 + 0.12 * Math.sin(performance.now() / 70 + b.x) : 1); // it pulses while it waits
