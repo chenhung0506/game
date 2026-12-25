@@ -1647,7 +1647,7 @@ func DefaultConfig() Config {
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
 	c.Mew.MaxHP, c.Mew.WalkSpeed, c.Mew.Radius = 100, 165, 16
 	c.Mew.Teleport = mewTeleportCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Distance: 220, Cooldown: 3, Balls: 5, Scatter: 120, MinDelay: 0.2, MaxDelay: 0.8, Speed: 700, Radius: 10, HP: 3, Damage: 5, Mass: 20}
-	c.Mew.Photon = mewPhotonCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 6, Speed: 900, Radius: 10, HP: 3, Damage: 8, Mass: 20, MarkDuration: 4, ExplosionRadius: 100, ExplosionDamage: 5, Orbs: 5, OrbDistance: 150}
+	c.Mew.Photon = mewPhotonCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 6, Speed: 900, Radius: 10, HP: 3, Damage: 8, Mass: 20, MarkDuration: 4, ExplosionRadius: 100, ExplosionDamage: 5, Orbs: 5, OrbDistance: 150, WarningRadius: 100}
 	c.Mew.Orb = mewOrbCfg{Reach: Reach{MinHeight: 0, MaxHeight: 400}, Radius: 12, HP: 3, Mass: 20, Duration: 10, Speed: 700, Damage: 4, RecallDuration: 2}
 	c.Mew.Headbutt = mewHeadbuttCfg{WaveCfg: WaveCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 7, SummonDuration: 0.5, Speed: 600, Distance: 600, Width: 120, Damage: 5, LiftHeight: 40,
 		CarryInterval: 0.2, CarryDamage: 2, LandingDamage: 5}, Orbs: 7, KickDistance: 300, KickDuration: 0.3}
