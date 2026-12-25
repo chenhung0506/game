@@ -206,3 +206,26 @@ func TestMewStunnedMidChargeThrowsNobody(t *testing.T) {
 		t.Fatalf("the charge did not end cleanly: %+v", g.P[1])
 	}
 }
+
+func TestMewBotMarksThenTeleportsToTheMark(t *testing.T) {
+	g := mewDuel()
+	b := newBot(mew, 1)
+	photon := false
+	for range 2 * tickRate {
+		in := b.Decide(g, 0)
+		photon = photon || in.Photon
+		if in.Skill && g.P[1].PsyT > 0 {
+			break
+		}
+		g.P[0].In = in
+		g.Step(1.0 / tickRate)
+	}
+	if !photon || g.P[1].PsyT <= 0 {
+		t.Fatalf("photon %v, mark %v", photon, g.P[1].PsyT)
+	}
+	g.P[0].In = Input{Skill: true}
+	g.Step(1.0 / tickRate)
+	if len(ballsOf(g, ballShade)) == 0 {
+		t.Fatal("no black balls: it did not teleport to the mark")
+	}
+}

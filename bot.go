@@ -21,7 +21,7 @@ const (
 )
 
 // botKinds are the characters a Bot can play so far.
-var botKinds = []int{pichu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem, eevee, pikachu} // a magikarp bot goes on as the Gyarados it evolves into
+var botKinds = []int{pichu, snorlax, chikorita, ash, machamp, charizard, vulpix, gengar, rowlet, jigglypuff, greninja, magikarp, golem, eevee, pikachu, mew} // a magikarp bot goes on as the Gyarados it evolves into
 
 func botCanPlay(kind int) bool {
 	for _, k := range botKinds {
@@ -114,6 +114,8 @@ func (b *Bot) Decide(g *Game, me int) Input {
 		in = b.eevee(c)
 	case pikachu:
 		in = b.pikachu(c)
+	case mew:
+		in = b.mew(c)
 	case magikarp:
 		in = b.magikarp(c) // and the Gyarados it turns into
 	}
