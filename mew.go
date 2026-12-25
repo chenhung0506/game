@@ -101,7 +101,12 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	}
 	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && !p.surfing() && p.Z == 0 {
 		p.PhCD = ph.Cooldown
-		ux, uy := g.castDir(i, in)
+		// Always at the nearest foe: the stick and any aimed direction are ignored.
+		o := &g.P[g.nearestFoe(i)]
+		ux, uy := unit(o.X-p.X, o.Y-p.Y)
+		if ux == 0 && uy == 0 {
+			ux, uy = unit(float64(p.FX), float64(p.FY))
+		}
 		r := g.radius(i) + ph.Radius
 		g.Balls = append(g.Balls, Ball{K: ballPhoton, Owner: i, HP: ph.HP, DX: ux, DY: uy,
 			X: math.Min(math.Max(p.X+ux*r, 0), g.court.Length), Y: math.Min(math.Max(p.Y+uy*r, 0), g.court.Width)})
