@@ -4246,7 +4246,6 @@ function drawTelegraph() {
   for (const si of slotsOf(16)) drawSurf(snap.p[si], disp[si]);
   for (const si of slotsOf(13)) { drawRam(snap.p[si], disp[si]); drawRamWarning(snap.p[si], disp[si]); drawPounceWarning(si, snap.p[si], disp[si]); }
   for (const si of slotsOf(15)) drawZenLane(snap.p[si], disp[si]);
-  for (const b of snap.b || []) if (b.k === 21) drawPhotonWarning(b); // Photon Geyser's warning: the lane ahead and the burst ring, for both players
   snap.p.forEach((q, i) => { if (q.sfb && !fallen(i)) drawSurfCatch(disp[i], q); });
   for (const si of [...slotsOf(7), ...slotsOf(8)]) drawTreeWarning(snap.p[si], disp[si]);
   for (const si of slotsOf(7)) drawMegaCharge(snap.p[si], disp[si]);
@@ -5551,12 +5550,12 @@ function drawShade(b) {
   ctx.restore();
 }
 // The lane Zen Headbutt will charge along, marked for both players while Mew gathers itself.
-function drawPhotonWarning(b) { // like the Megaton Punch warning: a red lane ahead of the flying light, its edge pulsing orange
+function drawPhotonWarning(f) { // like the Megaton Punch warning: a fixed red lane from where Mew cast it, gone as the ball sets off (it does not follow the ball)
   const R = mewCfg.pwarn; if (!(R > 0)) return;
-  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 70);
-  ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.dy || 0, b.dx || 1));
-  ctx.fillStyle = 'rgba(255,50,40,0.25)'; ctx.strokeStyle = `rgba(255,${120 + 80 * pulse | 0},60,${0.7 + 0.3 * pulse})`; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.rect(0, -R, 420, R * 2); ctx.fill(); ctx.stroke();
+  const a = Math.max(0, 1 - f.age / 0.35), pulse = 0.5 + 0.5 * Math.sin(performance.now() / 70);
+  ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(Math.atan2(f.dy || 0, f.dx || 1));
+  ctx.fillStyle = `rgba(255,50,40,${0.25 * a})`; ctx.strokeStyle = `rgba(255,${120 + 80 * pulse | 0},60,${(0.7 + 0.3 * pulse) * a})`; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.rect(0, -R, 840, R * 2); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
 function drawZenLane(p, d) {
@@ -9465,6 +9464,7 @@ function frameBody() {
       else if (f.t === 'evhop') drawEvHop(f);
       else if (f.t === 'evhit' || f.t === 'evkick') drawEvHit(f);
       else if (f.t === 'mwtp') { drawMewPuff(f.dx || 0, f.dy || 0, f.age / 0.35, false); drawMewPuff(f.x, f.y, f.age / 0.35, true); } // where it left, where it came out
+      else if (f.t === 'mwshot') drawPhotonWarning(f);
       else if (f.t === 'mwpop') drawMewBurst(f.x, f.y, f.r, f.age / 0.35);
       else if (f.t === 'mwhit') drawMewBurst(f.x, f.y - (f.z || 0), 26, f.age / 0.35, f.k === 1);
       else if (f.t === 'mwkick') drawMewBurst(f.x, f.y - (f.z || 0), 80, f.age / 0.35);
