@@ -118,7 +118,7 @@ func TestMewZenHeadbuttThrowsAndRecallsTheOrbs(t *testing.T) {
 	cfg := g.cfg.Mew
 	full := g.P[1].HP
 	ev := mewSteps(g, 1, Input{Headbutt: true})
-	for range 3 * tickRate {
+	for range 5 * tickRate {
 		ev = append(ev, mewSteps(g, 1, Input{})...)
 		if hasEvent(ev, "mwrecall") {
 			break
@@ -175,31 +175,37 @@ func TestMewZenHeadbuttWaveMissEndsThere(t *testing.T) {
 func TestMewZenHeadbuttFloatsThenDivesThenCharges(t *testing.T) {
 	g := mewDuel()
 	hb := g.cfg.Mew.Headbutt
-	g.P[1].X = g.P[0].X + 400
-	full, x0 := g.P[1].HP, g.P[0].X
-	mewSteps(g, 1, Input{Headbutt: true, DX: 1})
-	var floated, top, dived bool
+	g.P[1].X, g.P[1].Y = g.P[0].X+400, g.P[0].Y+30
+	full := g.P[1].HP
+	mewSteps(g, 1, Input{Headbutt: true})
+	var floated, top, dived, early bool
+	ox, oy := g.P[0].X, g.P[0].Y
 	var ev []Event
 	for range 3 * tickRate {
 		ev = append(ev, mewSteps(g, 1, Input{})...)
 		m, f := g.P[0], g.P[1]
 		floated = floated || (f.Juggle && f.Held && f.Z > 0)
 		top = top || m.Z >= hb.DiveHeight-1
-		if m.ZenPhase == zenDive {
+		early = early || (m.ZenPhase == zenRise && m.ZenWave == zenOut) // up while the wave is still going out
+		if m.ZenPhase == zenDive && !dived {
 			dived = true
+			// the wave cast at the foe brought it to pull_distance along that way
+			if d := math.Hypot(f.X-ox, f.Y-oy); math.Abs(d-hb.PullDistance) > 1e-6 || !f.Juggle {
+				t.Fatalf("pulled to %v from Mew, juggle %v; want %v floating", d, f.Juggle, hb.PullDistance)
+			}
 		}
 		if hasEvent(ev, "mwland") {
 			break
 		}
 	}
-	if !floated || !top || !dived {
-		t.Fatalf("floated %v, rose %v, dived %v", floated, top, dived)
+	if !floated || !early || !top || !dived {
+		t.Fatalf("floated %v, rose early %v, rose %v, dived %v", floated, early, top, dived)
 	}
 	if g.P[1].HP != full-hb.WaveDamage {
 		t.Fatalf("the wave hurts once: %d -> %d", full, g.P[1].HP)
 	}
-	if want := x0 + 400 - hb.DiveGap; math.Abs(g.P[0].X-want) > 1e-6 || g.P[0].Z != g.cfg.Mew.FlyHigh || g.P[0].Y != g.P[1].Y {
-		t.Fatalf("landed at %v,%v z %v, want x %v", g.P[0].X, g.P[0].Y, g.P[0].Z, want)
+	if d := math.Hypot(g.P[0].X-g.P[1].X, g.P[0].Y-g.P[1].Y); math.Abs(d-hb.DiveGap) > 1e-6 || g.P[0].Z != g.cfg.Mew.FlyHigh {
+		t.Fatalf("landed %v from the foe at z %v, want %v", d, g.P[0].Z, hb.DiveGap)
 	}
 	for range tickRate {
 		ev = append(ev, mewSteps(g, 1, Input{})...)
@@ -212,12 +218,58 @@ func TestMewZenHeadbuttFloatsThenDivesThenCharges(t *testing.T) {
 	}
 }
 
+func TestMewZenHeadbuttWaveReturnSpeed(t *testing.T) {
+	ticks := func(speed float64) (n int) {
+		g := mewDuel()
+		g.cfg.Mew.Headbutt.ReturnSpeed = speed
+		g.P[1].Y = g.court.Width - 1 // off the lane
+		g.P[0].Y = 100
+		mewSteps(g, 1, Input{Headbutt: true})
+		g.P[0].SurfX, g.P[0].SurfY = 1, 0
+		for range 10 * tickRate {
+			mewSteps(g, 1, Input{})
+			if g.P[0].ZenWave == zenBack {
+				n++
+			}
+		}
+		return n
+	}
+	if same, slow := ticks(0), ticks(DefaultConfig().Mew.Headbutt.WaveSpeed/3); slow < 2*same {
+		t.Fatalf("the way back took %d ticks at wave_speed and %d at a third of it", same, slow)
+	}
+}
+
+func TestMewZenHeadbuttCatchOnTheWayBackDoesNotDive(t *testing.T) {
+	g := mewDuel()
+	full := g.P[1].HP
+	g.P[1].Y = g.P[0].Y + 250 // off the lane
+	mewSteps(g, 1, Input{Headbutt: true})
+	g.P[0].SurfX, g.P[0].SurfY = 1, 0 // the wave goes straight, past the foe's side
+	for range 3 * tickRate {
+		mewSteps(g, 1, Input{})
+		if g.P[0].ZenWave == zenBack {
+			break
+		}
+	}
+	g.P[1].Y = g.P[0].Y // it steps in behind the front
+	var ev []Event
+	for range 3 * tickRate {
+		ev = append(ev, mewSteps(g, 1, Input{})...)
+		if g.P[0].Z != g.cfg.Mew.FlyHigh {
+			t.Fatalf("Mew went up for a catch on the way back: z %v", g.P[0].Z)
+		}
+	}
+	if g.P[1].HP >= full || hasEvent(ev, "surf") || g.P[0].ZenPhase != 0 || g.P[1].Juggle || g.P[1].Held {
+		t.Fatalf("hp %d surf %v phase %d juggle %v held %v", g.P[1].HP, hasEvent(ev, "surf"), g.P[0].ZenPhase, g.P[1].Juggle, g.P[1].Held)
+	}
+}
+
 func TestMewZenHeadbuttDropsOrbsLeftAndRightOfItsWay(t *testing.T) {
 	g := mewDuel()
 	mewSteps(g, 1, Input{Headbutt: true, DX: 1})
 	y := g.P[0].Y
 	var orbs []Ball
-	for range 3 * tickRate {
+	for range 5 * tickRate {
 		if hasEvent(mewSteps(g, 1, Input{}), "mwland") {
 			g.P[1].Juggle, g.P[1].Held, g.P[1].Z, g.P[1].Y = false, false, 0, g.court.Width-1 // out of the charge's way: no recall
 		}
@@ -265,7 +317,7 @@ func TestMewStunnedMidDiveFallsAndDoesNotCharge(t *testing.T) {
 func TestMewStunnedMidChargeThrowsNobody(t *testing.T) {
 	g := mewDuel()
 	mewSteps(g, 1, Input{Headbutt: true})
-	for range 2 * tickRate {
+	for range 5 * tickRate {
 		mewSteps(g, 1, Input{})
 		if g.P[1].SurfBy != 0 {
 			break

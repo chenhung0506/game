@@ -85,9 +85,12 @@ type mewHeadbuttCfg struct {
 	DiveHeight    float64 `json:"dive_height"`
 	DiveDuration  float64 `json:"dive_duration"`
 	DiveGap       float64 `json:"dive_gap"`
-	Orbs          int     `json:"orbs"`          // pink orbs dropped along the way, the first as it sets off and the last at the end
-	KickDistance  float64 `json:"kick_distance"` // how far the foe slides when the ride ends
-	KickDuration  float64 `json:"kick_duration"` // and how long that takes
+	ReturnSpeed   float64 `json:"wave_return_speed"` // how fast the wave comes back (0 = wave_speed)
+	KickScale     float64 `json:"kick_scale"`        // how big the burst where a foe is thrown is drawn (the page only; 0 = none)
+	PullDistance  float64 `json:"pull_distance"`     // the wave turns back at its end and drags the floating foes to this far ahead of Mew
+	Orbs          int     `json:"orbs"`              // pink orbs dropped along the way, the first as it sets off and the last at the end
+	KickDistance  float64 `json:"kick_distance"`     // how far the foe slides when the ride ends
+	KickDuration  float64 `json:"kick_duration"`     // and how long that takes
 }
 
 // stepMew runs the three skills and reports whether Mew is rooted this tick (calling up or riding Zen Headbutt).
@@ -170,41 +173,84 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	return events, rooted
 }
 
-// Zen Headbutt before its charge (Player.ZenPhase).
+// Zen Headbutt before its charge (Player.ZenPhase). The wave runs on its own (Player.ZenWave) while Mew may already be going up.
 const (
 	zenSummon = 1 + iota // gathering, the lane shown
-	zenWave              // the pink wave running forward
-	zenRise              // going up in the pink ball
-	zenDive              // coming down to just short of the floating foe
+	zenWave              // on the ground, the wave out and nobody caught on the way out
+	zenRise              // going up in the pink ball, and waiting up there until the wave is home
+	zenDive              // coming down on the floating foe
 )
 
-// stepZen runs one tick of what comes before the charge: the wave, and only if it caught somebody, the rise and the dive.
+// Player.ZenWave.
+const (
+	zenOut  = 1 + iota // running forward
+	zenBack            // coming back, dragging what it caught
+)
+
+// returnSpeed is how fast the wave comes back.
+func (c mewHeadbuttCfg) returnSpeed() float64 {
+	if c.ReturnSpeed > 0 {
+		return c.ReturnSpeed
+	}
+	return c.WaveSpeed
+}
+
+// stepZenWave moves the wave one tick: out to wave_length, then back to pull_distance.
+func (g *Game) stepZenWave(i int, dt float64) []Event {
+	var events []Event
+	p := &g.P[i]
+	hb := g.cfg.Mew.Headbutt
+	from := p.ZenFront
+	switch p.ZenWave {
+	case zenOut:
+		p.ZenFront = math.Min(from+hb.WaveSpeed*dt, hb.WaveLength)
+		events = g.zenSweep(i, math.Inf(-1), p.ZenFront)
+		g.hurtZenClones(i, from, p.ZenFront)
+		if p.ZenFront >= hb.WaveLength {
+			p.ZenWave = zenBack
+		}
+	case zenBack:
+		pull := math.Min(hb.PullDistance, hb.WaveLength)
+		p.ZenFront = math.Max(from-hb.returnSpeed()*dt, pull)
+		events = g.zenSweep(i, p.ZenFront, hb.WaveLength) // whoever stepped into it since
+		g.zenPull(i, from, p.ZenFront, pull, hb.returnSpeed()*dt)
+		if p.ZenFront <= pull {
+			p.ZenWave = 0
+		}
+	}
+	return events
+}
+
+// stepZen runs one tick of what comes before the charge: the wave, and only if it caught somebody on its way out, the rise and the dive.
 func (g *Game) stepZen(i int, dt float64) []Event {
 	var events []Event
 	p := &g.P[i]
 	hb := g.cfg.Mew.Headbutt
 	p.ZenT -= dt
 	over := p.ZenT < 1e-9
+	for _, j := range g.foes(i) { // what the wave floated stays up until the charge takes it; if Mew is interrupted it just falls
+		if f := &g.P[j]; p.ZenCaught&(1<<j) != 0 && f.Juggle {
+			f.JuggleT = math.Max(f.JuggleT, 2*dt)
+		}
+	}
+	outbound := p.ZenWave == zenOut
+	events = append(events, g.stepZenWave(i, dt)...)
 	switch p.ZenPhase {
 	case zenSummon:
 		if over {
-			p.ZenPhase, p.ZenT, p.ZenFront = zenWave, hb.WaveLength/hb.WaveSpeed, 0
+			p.ZenPhase, p.ZenWave, p.ZenFront = zenWave, zenOut, 0
 			events = append(events, Event{T: "mwwave", S: i, X: p.ZenX, Y: p.ZenY, DX: p.SurfX, DY: p.SurfY})
 		}
 	case zenWave:
-		from := p.ZenFront
-		p.ZenFront = math.Min(from+hb.WaveSpeed*dt, hb.WaveLength)
-		events = append(events, g.zenSweep(i, from, p.ZenFront)...)
-		if p.ZenFront >= hb.WaveLength {
-			if p.ZenCaught == 0 { // a miss: nothing follows
-				p.ZenPhase, p.ZenT = 0, 0
-			} else {
-				p.ZenPhase, p.ZenT = zenRise, hb.RiseDuration
-			}
+		switch {
+		case outbound && p.ZenCaught != 0: // caught on the way out: up at once
+			p.ZenPhase, p.ZenT = zenRise, hb.RiseDuration
+		case p.ZenWave == 0: // nothing on the way out: nothing follows, whatever the way back caught
+			p.ZenPhase, p.ZenT = 0, 0
 		}
 	case zenRise:
 		p.Z = g.cfg.Mew.FlyHigh + (hb.DiveHeight-g.cfg.Mew.FlyHigh)*math.Min(1-p.ZenT/hb.RiseDuration, 1)
-		if over {
+		if over && p.ZenWave == 0 { // the wave has brought the foe to its spot
 			p.ZenPhase, p.ZenT = zenDive, hb.DiveDuration
 			p.ZenFromX, p.ZenFromY = p.X, p.Y
 			p.ZenToX, p.ZenToY = g.zenLanding(i)
@@ -224,24 +270,42 @@ func (g *Game) stepZen(i int, dt float64) []Event {
 	return events
 }
 
-// zenSweep is the wave's front going from `from` to `to` along the lane: each foe is caught once.
-func (g *Game) zenSweep(i int, from, to float64) []Event {
+// zenPull drags the floating foes back with the returning front (now at `to`, last tick at `from`) to `pull` ahead of the cast, onto the middle of the lane.
+func (g *Game) zenPull(i int, from, to, pull, step float64) {
+	p := &g.P[i]
+	ux, uy := p.SurfX, p.SurfY
+	for _, j := range g.foes(i) {
+		f := &g.P[j]
+		if p.ZenCaught&(1<<j) == 0 || !f.Juggle {
+			continue
+		}
+		dx, dy := f.X-p.ZenX, f.Y-p.ZenY
+		along, across := dx*ux+dy*uy, dx*-uy+dy*ux
+		switch {
+		case to <= pull: // the wave is home: everyone is at the spot
+			along, across = pull, 0
+		case along < pull:
+			along = math.Min(along+step, pull)
+		case along > to: // the front has reached it: it goes along
+			along, across = to, across*(to-pull)/math.Max(from-pull, 1e-9)
+		}
+		f.X = math.Min(math.Max(p.ZenX+ux*along-uy*across, 0), g.court.Length)
+		f.Y = math.Min(math.Max(p.ZenY+uy*along+ux*across, 0), g.court.Width)
+	}
+}
+
+// zenSweep catches the foes on the lane between `lo` and `hi` along it: each foe once.
+func (g *Game) zenSweep(i int, lo, hi float64) []Event {
 	var events []Event
 	p := &g.P[i]
 	hb := g.cfg.Mew.Headbutt
-	ux, uy := p.SurfX, p.SurfY
-	inBand := func(x, y, r float64) (along float64, ok bool) {
-		dx, dy := x-p.ZenX, y-p.ZenY
-		along = dx*ux + dy*uy
-		return along, math.Abs(dx*-uy+dy*ux) <= hb.WaveWidth/2+r && along >= -r && along <= hb.WaveLength+r
-	}
 	for _, j := range g.foes(i) {
 		f := &g.P[j]
 		if p.ZenCaught&(1<<j) != 0 || f.Held || f.Twirl != twirlNone || !hb.Reach.hits(f) {
 			continue
 		}
 		rf := g.radius(j)
-		if along, ok := inBand(f.X, f.Y, rf); !ok || along > to+rf {
+		if along, ok := g.zenBand(i, f.X, f.Y, rf); !ok || along > hi+rf || along < lo-rf {
 			continue
 		}
 		p.ZenCaught |= 1 << j
@@ -251,11 +315,25 @@ func (g *Game) zenSweep(i int, from, to float64) []Event {
 		}
 		events = append(events, Event{T: "surfhit", X: f.X, Y: f.Y, S: i})
 	}
-	g.hurtClones(i, hb.Reach, hb.WaveDamage, func(x, y, r float64) bool {
-		along, ok := inBand(x, y, r)
-		return ok && along+r > from && along+r <= to // once, as the front reaches it
-	})
 	return events
+}
+
+// zenBand is whether a circle is on the wave's lane, and how far along it.
+func (g *Game) zenBand(i int, x, y, r float64) (along float64, ok bool) {
+	p := &g.P[i]
+	hb := g.cfg.Mew.Headbutt
+	dx, dy := x-p.ZenX, y-p.ZenY
+	along = dx*p.SurfX + dy*p.SurfY
+	return along, math.Abs(dx*-p.SurfY+dy*p.SurfX) <= hb.WaveWidth/2+r && along >= -r && along <= hb.WaveLength+r
+}
+
+// hurtZenClones wears down clones and solids as the outgoing front (from `from` to `to`) reaches them, once.
+func (g *Game) hurtZenClones(i int, from, to float64) {
+	hb := g.cfg.Mew.Headbutt
+	g.hurtClones(i, hb.Reach, hb.WaveDamage, func(x, y, r float64) bool {
+		along, ok := g.zenBand(i, x, y, r)
+		return ok && along+r > from && along+r <= to
+	})
 }
 
 // zenLanding is where the dive comes down: on the lane, dive_gap short of the nearest foe the wave caught.
@@ -279,7 +357,7 @@ func (g *Game) zenLanding(i int) (float64, float64) {
 func (g *Game) dropMew(i int) {
 	p := &g.P[i]
 	if p.ZenPhase != 0 {
-		p.ZenPhase, p.ZenT = 0, 0
+		p.ZenPhase, p.ZenT, p.ZenWave = 0, 0, 0
 		if p.Z > 0 && !p.Held { // it falls from where it is (stepArcs)
 			p.JpFly, p.VZ, p.JpG = true, 0, 0
 		}
@@ -557,7 +635,7 @@ func (c Config) validateMew() error {
 		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
 		"zen_headbutt.lift_height": hb.LiftHeight, "zen_headbutt.carry_damage": float64(hb.CarryDamage), "zen_headbutt.landing_damage": float64(hb.LandingDamage),
-		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.wave_damage": float64(hb.WaveDamage), "zen_headbutt.dive_gap": hb.DiveGap, "zen_headbutt.orbs": float64(hb.Orbs),
+		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.wave_damage": float64(hb.WaveDamage), "zen_headbutt.dive_gap": hb.DiveGap, "zen_headbutt.pull_distance": hb.PullDistance, "zen_headbutt.wave_return_speed": hb.ReturnSpeed, "zen_headbutt.kick_scale": hb.KickScale, "zen_headbutt.orbs": float64(hb.Orbs),
 	} {
 		if v < 0 {
 			return fmt.Errorf("mew.%s must not be negative, got %v", name, v)

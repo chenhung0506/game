@@ -389,6 +389,7 @@ type Player struct {
 	// (a bit per slot) and the two ends of the dive.
 	ZenPhase       int     `json:"zph,omitempty"`
 	ZenT           float64 `json:"-"`
+	ZenWave        int     `json:"-"` // the wave: 0 none, going out, coming back
 	ZenX, ZenY     float64 `json:"-"`
 	ZenFront       float64 `json:"-"`
 	ZenCaught      int     `json:"-"`
