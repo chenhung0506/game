@@ -46,6 +46,7 @@ type pikaComboCfg struct {
 		PikaCutCfg
 		FloatHeight   float64 `json:"float_height"`   // the third cut lifts the foe this high
 		FloatDuration float64 `json:"float_duration"` // and it hangs there this long
+		FreeInAir     bool    `json:"free_in_air"`    // it is not helpless up there: it can still walk and use its skills, only its height is held
 	} `json:"ground"`
 	// In the air min_height and max_height are measured from Pikachu's own height: -300..300 at a height of 600 reaches 300..900.
 	Air struct {
@@ -251,7 +252,11 @@ func (g *Game) tailCut(i int) []Event {
 			if f.ArcOn {
 				f.ArcOn, f.Held = false, false
 			}
-			g.relaunch(f, combo.Ground.FloatHeight, combo.Ground.FloatDuration)
+			if gr := combo.Ground; f.Juggle {
+				g.relaunch(f, gr.FloatHeight, gr.FloatDuration) // up already: whether it can act stays as that throw had it
+			} else {
+				g.launchAir(f, gr.FloatHeight, gr.FloatDuration, gr.FreeInAir)
+			}
 		}
 	}
 	if p.TcAir && n == 3 && hit {

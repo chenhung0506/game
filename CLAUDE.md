@@ -239,7 +239,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 
 **技能（`pikachu.go`，測試 `pikachu_test.go`）：鐵尾。**
 - 空白鍵＝鐵尾連斬（`pikachu.combo`，邊緣觸發、按鍵排隊、按下一下的時間只在兩下之間倒數：第一下給 `use_window`，之後每按一下加 `window_per_press`、最多到 `use_window`；打完／逾時／被打斷就進 `cooldown`，打空不會結束連段）。每一下定身 `duration[n]`，這段時間往前走 `step_distance[n]`（碰到敵人身體就停；浮在 `ground.max_height` 以內的敵人也擋得住），**結束那一刻**判定前方扇形（`angle`／`length`）：`damage`、`knockback`、`stun_duration`，五個 list 地面 4 格、空中 5 格。
-  - 地面四下：右上→左下、左上→右下（前滾翻）、後空翻由下往上（敵人浮到 `float_height`、停 `float_duration`）、前空翻兩圈由上往下（劈飛；浮空的敵人以 `slam_speed` 砸到地上）。
+  - 地面四下：右上→左下、左上→右下（前滾翻）、後空翻由下往上（敵人浮到 `float_height`、停 `float_duration`；`ground.free_in_air` 為 true 時浮空中仍可走路、出招，只有高度被固定到落下，預設 false）、前空翻兩圈由上往下（劈飛；浮空的敵人以 `slam_speed` 砸到地上）。
   - 空中五下（第一下按的當下 `Z>0`）：後空翻兩圈把打到的人以 `pull_speed` 拉到皮卡丘高度、兩下斜斬、後空翻把人打到皮卡丘上方 `launch_height`、前空翻兩圈劈下去。連段中皮卡丘只會升到跳躍頂點、不會下墜，抓到的人用 `Juggle` 吊著（每 tick 重新給 0.1 秒，所以連段一斷自己就掉下來）。空中的 `min_height`／`max_height` 是**相對皮卡丘當下高度**（-300～300 在高度 600 打得到 300～900），所以跳太高打不到地面的人；下緣最低到 0，打不到地下潛行的梗鬼。
   - 已過集氣圈的絕招（`gatheringBall`）只受傷與擊退，不浮空、不吊起。
 - J＝跳躍（`pikachu.jump`，`Input.Jump`，只能從地面起跳；沒有傷害；冷卻從起跳算）。地面連段中間可以跳出去（連段不進冷卻），接空中連段。

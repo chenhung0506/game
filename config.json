@@ -145,7 +145,8 @@
         "angle": 130,
         "length": 90,
         "float_height": 40,
-        "float_duration": 0.7
+        "float_duration": 0.3,
+        "free_in_air": true
       },
       "air": {
         "min_height": -80,

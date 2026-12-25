@@ -320,3 +320,29 @@ func TestPikachuSpinCooldownDependsOnWhereItWasCast(t *testing.T) {
 		}
 	}
 }
+
+func TestPikachuThirdCutFloatsAFoeThatCanStillActWithFreeInAir(t *testing.T) {
+	for _, free := range []bool{true, false} {
+		g := pikaDuel(t)
+		g.cfg.Pikachu.Combo.Ground.FreeInAir = free
+		f := &g.P[1]
+		for range 3 {
+			pressCut(g)
+		}
+		steps(g, 3)
+		if f.Z <= 0 || f.Held == free {
+			t.Fatalf("free %v: floating foe z=%v held=%v", free, f.Z, f.Held)
+		}
+		y := f.Y
+		f.In.DY = 1
+		steps(g, 3)
+		if (f.Y != y) != free {
+			t.Fatalf("free %v: foe walked from %v to %v", free, y, f.Y)
+		}
+		f.In = Input{}
+		steps(g, 60)
+		if f.Z != 0 || f.Held || f.Juggle || f.JuggleFree {
+			t.Fatalf("free %v: it must land clean, z=%v held=%v", free, f.Z, f.Held)
+		}
+	}
+}
