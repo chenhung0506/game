@@ -128,8 +128,8 @@ func TestMewZenHeadbuttThrowsAndRecallsTheOrbs(t *testing.T) {
 		t.Fatalf("caught, thrown, recalled: %v %v %v", hasEvent(ev, "surfhit"), hasEvent(ev, "mwkick"), hasEvent(ev, "mwrecall"))
 	}
 	orbs := ballsOf(g, ballOrb)
-	if want := int(cfg.Headbutt.Distance/cfg.Headbutt.Speed/cfg.Headbutt.CarryInterval) - 1; len(orbs) < want {
-		t.Fatalf("%d orbs left behind, want at least %d", len(orbs), want)
+	if len(orbs) == 0 {
+		t.Fatal("no orbs left behind")
 	}
 	for _, o := range orbs {
 		if o.Phase != orbRecall || o.Prey != 2 {
@@ -163,6 +163,31 @@ func TestMewZenHeadbuttMissRecallsNothing(t *testing.T) {
 	mewSteps(g, int(g.cfg.Mew.Orb.Duration*tickRate), Input{})
 	if n := len(ballsOf(g, ballOrb)); n != 0 {
 		t.Fatalf("%d orbs still there after their time", n)
+	}
+}
+
+func TestMewZenHeadbuttDropsOrbsLeftAndRightOfItsWay(t *testing.T) {
+	g := mewDuel()
+	g.P[1].Y = g.court.Width - 1 // well off the lane
+	y := g.P[0].Y
+	mewSteps(g, 1, Input{Headbutt: true, DX: 1})
+	mewSteps(g, 2*tickRate, Input{})
+	hb := g.cfg.Mew.Headbutt
+	orbs := ballsOf(g, ballOrb)
+	if want := int(hb.Distance/hb.Speed/hb.CarryInterval+1e-9) + 1; len(orbs) != want { // one as it sets off, then one every carry_interval
+		t.Fatalf("%d orbs, want %d", len(orbs), want)
+	}
+	left := 0
+	for _, o := range orbs {
+		if math.Abs(math.Abs(o.Y-y)-hb.Width/2) > 1e-6 {
+			t.Fatalf("orb not to the side of the lane: %v from it", o.Y-y)
+		}
+		if o.Y < y {
+			left++
+		}
+	}
+	if left != len(orbs)/2 && left != (len(orbs)+1)/2 {
+		t.Fatalf("%d of %d orbs on one side", left, len(orbs))
 	}
 }
 

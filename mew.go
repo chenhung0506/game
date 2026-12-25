@@ -12,8 +12,8 @@ import (
 //
 // Photon Geyser (Input.Photon) is a small, fast ball of light. The foe it hits is marked and it bursts, throwing pink orbs onto the ground round the spot.
 //
-// Zen Headbutt (Input.Headbutt) rides the Surf code (see waveOf): Mew charges in a pink bubble, sweeping up the foes it meets and leaving a pink orb behind every
-// carry_interval. When the ride ends what it carries is thrown away, and if anyone was, every pink orb of Mew's flies after them.
+// Zen Headbutt (Input.Headbutt) rides the Surf code (see waveOf): Mew charges in a pink bubble, sweeping up the foes it meets and dropping a pink orb to one side of
+// its way, left and right in turn, as it sets off and then every carry_interval. When the ride ends what it carries is thrown away, and if anyone was, every pink orb of Mew's flies after them.
 
 // The stages of a pink orb (Ball.Phase).
 const (
@@ -109,7 +109,7 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	if in.Headbutt && !p.surfing() && p.WaveCD == 0 && p.Z == 0 {
 		p.WaveCD, p.SurfT, p.SurfLeft = hb.Cooldown, hb.SummonDuration, hb.Distance
 		p.SurfX, p.SurfY = g.surfDir(i, in)
-		p.MwRide, p.MwOrbT = true, hb.CarryInterval
+		p.MwRide, p.MwOrbT, p.MwOrbN = true, 0, 0 // the first orb drops as the charge sets off
 		events = append(events, Event{T: "surf", S: i, X: p.X, Y: p.Y, R: hb.Width, DX: p.SurfX, DY: p.SurfY})
 	}
 
@@ -121,7 +121,12 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	} else if p.SurfLeft > 0 {
 		events = append(events, g.surf(i, math.Min(hb.Speed*dt, p.SurfLeft))...)
 		for p.MwOrbT -= dt; p.MwOrbT < 1e-9; p.MwOrbT += hb.CarryInterval { // a loop so a tiny interval cannot lose orbs
-			g.Balls = append(g.Balls, g.lyingOrb(i, p.X, p.Y))
+			side := hb.Width / 2
+			if p.MwOrbN%2 == 1 {
+				side = -side
+			}
+			p.MwOrbN++
+			g.Balls = append(g.Balls, g.scatteredOrb(i, p.X, p.Y, p.X+p.SurfY*side, p.Y-p.SurfX*side))
 		}
 	}
 	if p.MwRide && !p.surfing() {
@@ -198,6 +203,14 @@ func (g *Game) teleport(i int, in Input) []Event {
 func (g *Game) lyingOrb(i int, x, y float64) Ball {
 	o := g.cfg.Mew.Orb
 	return Ball{K: ballOrb, Owner: i, Phase: orbLying, X: x, Y: y, HP: o.HP, Life: o.Duration}
+}
+
+// scatteredOrb is a pink orb of slot i flying from (x, y) to come down at (tx, ty), kept inside the court.
+func (g *Game) scatteredOrb(i int, x, y, tx, ty float64) Ball {
+	tx, ty = math.Min(math.Max(tx, 0), g.court.Length), math.Min(math.Max(ty, 0), g.court.Width)
+	o := g.lyingOrb(i, x, y)
+	o.Phase, o.Delay, o.BaseX, o.BaseY = orbScatter, orbScatterTime, (tx-x)/orbScatterTime, (ty-y)/orbScatterTime
+	return o
 }
 
 // endHeadbutt throws away what the ride carries; if it threw anyone, Mew's orbs fly after them.
@@ -286,11 +299,7 @@ func (g *Game) stepPhoton(b *Ball, dt float64, born *[]Ball) ([]Event, bool) {
 	for n := 0; n < ph.Orbs; n++ { // evenly round the burst, each a different way out
 		a := turn + 2*math.Pi*float64(n)/float64(ph.Orbs)
 		d := ph.OrbDistance * (0.5 + 0.5*g.rng.Float64())
-		tx := math.Min(math.Max(x+math.Cos(a)*d, 0), g.court.Length)
-		ty := math.Min(math.Max(y+math.Sin(a)*d, 0), g.court.Width)
-		o := g.lyingOrb(b.Owner, x, y)
-		o.Phase, o.Delay, o.BaseX, o.BaseY = orbScatter, orbScatterTime, (tx-x)/orbScatterTime, (ty-y)/orbScatterTime
-		*born = append(*born, o)
+		*born = append(*born, g.scatteredOrb(b.Owner, x, y, x+math.Cos(a)*d, y+math.Sin(a)*d))
 	}
 	return []Event{{T: "mwpop", S: b.Owner, X: x, Y: y, R: ph.ExplosionRadius}}, false
 }

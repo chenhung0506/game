@@ -5517,9 +5517,9 @@ function drawEvFlame(f) {
 function drawMewOrb(x, y, r, hot, ground = null) {
   ctx.save();
   if (ground !== null) { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x, ground, r * 0.9, r * 0.45, 0, 0, 7); ctx.fill(); }
-  if (hot) { const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2); g.addColorStop(0, 'rgba(255,120,200,0.8)'); g.addColorStop(1, 'rgba(255,90,180,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill(); }
-  const core = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); core.addColorStop(0, '#fff'); core.addColorStop(0.45, '#ff8fce'); core.addColorStop(1, '#e0368f');
-  ctx.fillStyle = core; ctx.strokeStyle = '#9c1a5e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  if (hot) { const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2); g.addColorStop(0, 'rgba(240,168,186,0.85)'); g.addColorStop(1, 'rgba(240,168,186,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill(); }
+  const core = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); core.addColorStop(0, '#fff5f7'); core.addColorStop(0.5, '#fde3e8'); core.addColorStop(1, '#f0a8ba'); // Mew's own body colours (artMew)
+  ctx.fillStyle = core; ctx.strokeStyle = '#8a5a64'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
 function drawShade(b) {
@@ -5544,11 +5544,11 @@ function drawZenBubble(p, d) {
   const summon = p.sft > 0, k = summon ? 1 - p.sft / Math.max(mewCfg.sum, 1e-6) : 1, R = bodyR(p) * (1.2 + 1.1 * k), x = d.x, y = d.y - (d.z || 0);
   ctx.save();
   if (!summon) {
-    ctx.strokeStyle = 'rgba(245,110,185,0.75)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(240,168,186,0.9)'; ctx.lineWidth = 4; ctx.lineCap = 'round';
     for (let n = -2; n <= 2; n++) { const off = n * R * 0.38, x0 = x - (p.sfx || 0) * R - (p.sfy || 0) * off, y0 = y - (p.sfy || 0) * R + (p.sfx || 0) * off, len = R * (1.4 - 0.3 * Math.abs(n)); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 - (p.sfx || 0) * len, y0 - (p.sfy || 0) * len); ctx.stroke(); }
   }
-  const g = ctx.createRadialGradient(x, y, R * 0.3, x, y, R); g.addColorStop(0, 'rgba(255,200,230,0.1)'); g.addColorStop(0.8, `rgba(255,105,185,${0.4 * k})`); g.addColorStop(1, `rgba(225,45,140,${0.75 * k})`);
-  ctx.fillStyle = g; ctx.strokeStyle = 'rgba(180,25,110,0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.stroke();
+  const g = ctx.createRadialGradient(x, y, R * 0.3, x, y, R); g.addColorStop(0, 'rgba(255,245,247,0.1)'); g.addColorStop(0.8, `rgba(253,227,232,${0.5 * k})`); g.addColorStop(1, `rgba(240,168,186,${0.85 * k})`);
+  ctx.fillStyle = g; ctx.strokeStyle = 'rgba(138,90,100,0.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
 // Photon Geyser's mark over a head: a pink diamond and the seconds left.

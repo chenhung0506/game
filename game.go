@@ -385,6 +385,7 @@ type Player struct {
 	MwHeld bool    `json:"-"`
 	MwRide bool    `json:"mwr,omitempty"`
 	MwOrbT float64 `json:"-"`
+	MwOrbN int     `json:"-"` // orbs this ride has dropped (they go left and right in turn)
 	// Mew's mark on this player (Photon Geyser): seconds left, and the slot plus one of the Mew that made it.
 	PsyT   float64 `json:"psy,omitempty"`
 	PsyBy  int     `json:"-"`

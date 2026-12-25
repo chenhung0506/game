@@ -233,7 +233,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 
 - **空白鍵＝瞬移**（`teleport`，邊緣觸發）：朝按住的方向（沒按就朝向）瞬移 `distance`。有敵人帶著這隻夢幻的標記（`Player.PsyT`／`PsyBy`，快照 `psy`）時，改瞬到那個敵人身旁（不看距離），並在身邊 `scatter_radius` 內放出 `balls` 顆黑球（`ballShade`，和飛葉快刀一樣：各自等 `min_delay`～`max_delay` 秒後朝被標記的敵人直直飛，碰到扣 `damage`）。標記不會因瞬移消耗，時間到才消失。
 - **J＝光子噴涌**（`photon_geyser`，`Input.Photon`，瞄準同尖石攻擊：按住選方向、放開射出，輕點朝敵人）：`ballPhoton` 直飛，打中敵人扣 `damage`、標記 `mark_duration` 秒，並爆炸（`explosion_radius` 內扣 `explosion_damage`，被打中的人兩段都吃），炸出 `orbs` 顆粉紅球落在 `orb_distance` 內。撞牆只消失、不爆。
-- **K＝意念頭錘**（`zen_headbutt`，`Input.Headbutt` json `zen`）：走衝浪的程式（`waveOf`），每 `carry_interval` 在原地留一顆粉紅球；衝完把帶著的人沿衝刺方向拋出（`kick_distance`／`kick_height`／`foe_gravity`，落地受 `landing_damage`，`Player.ArcDmg`）。**有撞飛到人**，場上這隻夢幻的所有粉紅球改成追那個敵人（`orbRecall`，追蹤、不是直飛）。中途被暈／凍／抓：放開敵人、不拋、不召回。
+- **K＝意念頭錘**（`zen_headbutt`，`Input.Headbutt` json `zen`）：走衝浪的程式（`waveOf`），起步時丟一顆、之後每 `carry_interval` 丟一顆粉紅球，左右交替落在衝刺路線兩側（離中線 `width`/2）；衝完把帶著的人沿衝刺方向拋出（`kick_distance`／`kick_height`／`foe_gravity`，落地受 `landing_damage`，`Player.ArcDmg`）。**有撞飛到人**，場上這隻夢幻的所有粉紅球改成追那個敵人（`orbRecall`，追蹤、不是直飛）。中途被暈／凍／抓：放開敵人、不拋、不召回。
 - **粉紅球**（`ballOrb`，數值在 `orb`，兩個來源共用）：躺在地上不傷人、`duration` 秒後消失；有 `hp`，會被對手的投射物與打投射物的招式打掉。
 
 選角卡片名字右邊是屬性章（每個屬性自己的圖形，中間一個字）：`static/index.html` 的 `TYPES`（依角色編號）、`TYPE_COLOR`、`TYPE_SHAPE`；新增角色要補一個字，新屬性要補顏色與圖形。
