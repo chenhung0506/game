@@ -55,6 +55,7 @@ type mewPhotonCfg struct {
 	ExplosionDamage int     `json:"explosion_damage"`
 	Orbs            int     `json:"orbs"`         // pink orbs the burst throws onto the ground
 	OrbDistance     float64 `json:"orb_distance"` // how far from the burst they come down, at most
+	WarningRadius   float64 `json:"warning_radius"` // radius of the warning ring and lane shown round the flying ball (0 = no warning)
 }
 
 // mewOrbCfg is the pink orb lying on the ground (from Photon Geyser's burst or Zen Headbutt's trail) and flying back at a thrown foe.
@@ -100,7 +101,12 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	}
 	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && !p.surfing() && p.Z == 0 {
 		p.PhCD = ph.Cooldown
-		ux, uy := g.castDir(i, in)
+		// Always at the nearest foe: the stick and any aimed direction are ignored.
+		o := &g.P[g.nearestFoe(i)]
+		ux, uy := unit(o.X-p.X, o.Y-p.Y)
+		if ux == 0 && uy == 0 {
+			ux, uy = unit(float64(p.FX), float64(p.FY))
+		}
 		r := g.radius(i) + ph.Radius
 		g.Balls = append(g.Balls, Ball{K: ballPhoton, Owner: i, HP: ph.HP, DX: ux, DY: uy,
 			X: math.Min(math.Max(p.X+ux*r, 0), g.court.Length), Y: math.Min(math.Max(p.Y+uy*r, 0), g.court.Width)})
@@ -407,7 +413,7 @@ func (c Config) validateMew() error {
 		"teleport.cooldown": tp.Cooldown, "teleport.balls": float64(tp.Balls), "teleport.scatter_radius": tp.Scatter, "teleport.min_delay": tp.MinDelay,
 		"teleport.damage": float64(tp.Damage), "teleport.mass": tp.Mass, "photon_geyser.cooldown": ph.Cooldown, "photon_geyser.damage": float64(ph.Damage),
 		"photon_geyser.mass": ph.Mass, "photon_geyser.explosion_radius": ph.ExplosionRadius, "photon_geyser.explosion_damage": float64(ph.ExplosionDamage),
-		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
+		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
 		"zen_headbutt.lift_height": hb.LiftHeight, "zen_headbutt.carry_damage": float64(hb.CarryDamage), "zen_headbutt.landing_damage": float64(hb.LandingDamage),
 		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.orbs": float64(hb.Orbs),
