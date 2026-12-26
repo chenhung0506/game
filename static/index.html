@@ -214,7 +214,7 @@ const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1, taildur: 0.5, tailstep: 260, taildmg: 5, taillen: 1.8, tailjump: 60, tailkb: 80, tailslash: 104 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
-let mewCfg = { shade: 10, photon: 10, pwarn: 10, orb: 12, w: 120, d: 600, sum: 0.5, wl: 600, ww: 140, ws: 900, pull: 150, rs: 900, ks: 1 }; // Mew's skills (from `hi`)
+let mewCfg = { shade: 10, photon: 10, pscale: 1, pwarn: 10, orb: 12, w: 120, d: 600, sum: 0.5, wl: 600, ww: 140, ws: 900, pull: 150, rs: 900, ks: 1 }; // Mew's skills (from `hi`)
 let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
@@ -5523,23 +5523,50 @@ function drawMewOrb(x, y, r, hot, ground = null) {
   ctx.fillStyle = core; ctx.strokeStyle = '#8a5a64'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
-function drawPhotonBall(b) { // the pink light with two Saturn rings round it, tilted, the back halves behind the ball and the front halves over it
-  const r = mewCfg.photon, t = performance.now() / 1000;
-  const ring = (R, w, col, front, tilt = -0.35) => {
-    ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(tilt); ctx.scale(1, 0.32);
-    ctx.strokeStyle = col; ctx.lineWidth = w / 0.32 * 0.32; ctx.lineWidth = w;
-    ctx.beginPath(); ctx.arc(0, 0, R, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); ctx.stroke();
-    ctx.restore();
+function drawPhotonBall(b) { // a blazing pink comet: a long tail, a pulsing halo, turning light rays, three spinning rings and orbiting sparks. Only the picture is this big: what hits is `photon`
+  const r = mewCfg.photon * mewCfg.pscale, t = performance.now() / 1000, pulse = 1 + 0.12 * Math.sin(t * 22);
+  const [ux, uy] = b.dx || b.dy ? [b.dx || 0, b.dy || 0] : [1, 0], nx = -uy, ny = ux;
+  const disc = (x, y, R, col) => { ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.fill(); };
+  ctx.save(); ctx.lineCap = 'round';
+  // the tail: a wide dark streak, a pink one inside it and a white core, each tapering to a point behind
+  for (const [w, len, col] of [[2.3, 13, '190,30,120'], [1.5, 11, '255,105,190'], [0.6, 8, '255,240,250']]) {
+    const tx = b.x - ux * r * len, ty = b.y - uy * r * len, g = ctx.createLinearGradient(tx, ty, b.x, b.y);
+    g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(1, `rgba(${col},0.9)`);
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(b.x + nx * r * w, b.y + ny * r * w); ctx.lineTo(b.x - nx * r * w, b.y - ny * r * w); ctx.closePath(); ctx.fill();
+  }
+  // two strands twisting round the tail
+  for (const [phase, col] of [[0, '#ff3d9e'], [Math.PI, '#b455e8']]) {
+    ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath();
+    for (let n = 0; n <= 24; n++) { const u = n / 24, d = r * 10 * u, o = Math.sin(u * 12 - t * 24 + phase) * r * 2 * (1 - u * 0.6), x = b.x - ux * d + nx * o, y = b.y - uy * d + ny * o; n ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+  }
+  // sparks shed behind
+  for (let n = 0; n < 12; n++) {
+    const u = (t * 2.6 + n / 12) % 1, side = Math.sin(n * 7.3) * r * 3.2 * u, d = r * (1 + 12 * u);
+    disc(b.x - ux * d + nx * side, b.y - uy * d + ny * side, r * 0.38 * (1 - u), n % 2 ? '#fff5fb' : '#ff4fa8');
+  }
+  const halo = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r * 4.6 * pulse);
+  halo.addColorStop(0, 'rgba(255,255,255,0.95)'); halo.addColorStop(0.35, 'rgba(255,95,180,0.7)'); halo.addColorStop(1, 'rgba(200,60,200,0)');
+  disc(b.x, b.y, r * 4.6 * pulse, halo);
+  // light rays turning round it, long and short by turns
+  ctx.fillStyle = '#ffd9ee'; ctx.strokeStyle = '#d0257f'; ctx.lineWidth = 1.5;
+  for (let n = 0; n < 8; n++) {
+    const a = t * 3.5 + n * Math.PI / 4, len = r * (n % 2 ? 3 : 4.6) * pulse;
+    ctx.beginPath(); ctx.moveTo(b.x + Math.cos(a - 0.22) * r, b.y + Math.sin(a - 0.22) * r); ctx.lineTo(b.x + Math.cos(a) * len, b.y + Math.sin(a) * len); ctx.lineTo(b.x + Math.cos(a + 0.22) * r, b.y + Math.sin(a + 0.22) * r); ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  // three rings spinning at their own slant, the back halves behind the ball and the front halves over it
+  const rings = (front) => {
+    for (const [tilt, R, col] of [[t * 4, 3.1, '#e1328c'], [-t * 5 + 1.1, 2.6, '#ff86c4'], [t * 6.5 + 2.3, 2.2, '#a53fd6']]) {
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(tilt); ctx.scale(1, 0.32); ctx.beginPath(); ctx.arc(0, 0, r * R, front ? 0 : Math.PI, front ? Math.PI : 2 * Math.PI); ctx.restore(); // stroked unscaled: an even line
+      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.stroke(); ctx.strokeStyle = 'rgba(255,240,250,0.9)'; ctx.lineWidth = 1.2; ctx.stroke();
+    }
   };
-  for (const tilt of [-0.35, 0.35]) { // one set sloping each way, crossing like an X
-    ring(r * 2.1, 3, 'rgba(240,168,186,0.55)', false, tilt);
-    ring(r * 1.65, 4, 'rgba(225,60,140,0.75)', false, tilt);
-  }
-  drawMewOrb(b.x, b.y, r, true);
-  for (const tilt of [-0.35, 0.35]) {
-    ring(r * 2.1, 3, 'rgba(240,168,186,0.85)', true, tilt);
-    ring(r * 1.65, 4, 'rgba(225,60,140,0.95)', true, tilt);
-  }
+  rings(false);
+  drawMewOrb(b.x, b.y, r * 1.6 * pulse, true);
+  disc(b.x, b.y, r * 0.7, '#fff');
+  rings(true);
+  for (let n = 0; n < 4; n++) { const a = -t * 9 + n * Math.PI / 2, x = b.x + Math.cos(a) * r * 3.4, y = b.y + Math.sin(a) * r * 3.4; disc(x, y, r * 0.45, '#c41f7c'); disc(x, y, r * 0.22, '#fff'); }
+  ctx.restore();
 }
 function drawShade(b) {
   const r = mewCfg.shade * (b.w ? 0.9 + 0.12 * Math.sin(performance.now() / 70 + b.x) : 1); // it pulses while it waits
@@ -5560,25 +5587,24 @@ function drawPhotonWarning(f) { // like the Megaton Punch warning: a fixed red l
 }
 function drawZenLane(p, d) {
   if (p.zph !== 1) return;
-  const k = 1 - (performance.now() - (d.zenAt || (d.zenAt = performance.now()))) / 1000 / Math.max(mewCfg.sum, 1e-6), W = mewCfg.ww, L = mewCfg.wl;
+  const k = (performance.now() - (d.zenAt || (d.zenAt = performance.now()))) / 1000 / Math.max(mewCfg.sum, 1e-6), W = mewCfg.ww, L = mewCfg.wl;
   ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(p.sfy || 0, p.sfx || 0));
-  ctx.fillStyle = `rgba(235,60,150,${0.24 - 0.14 * Math.max(0, k)})`; ctx.fillRect(0, -W / 2, L, W);
+  ctx.fillStyle = 'rgba(235,60,150,0.14)'; ctx.fillRect(0, -W / 2, L, W);
+  ctx.fillStyle = 'rgba(235,60,150,0.22)'; ctx.fillRect(0, -W / 2, L * Math.min(1, k), W); // fills as it winds up, like the Meteor Shower's
   ctx.setLineDash([10, 8]); ctx.strokeStyle = 'rgba(170,20,100,0.75)'; ctx.lineWidth = 2; ctx.strokeRect(0, -W / 2, L, W); ctx.setLineDash([]);
   ctx.restore();
 }
-// The pink wave: crests running forward from where Mew cast it, as wide as what it hits, the front one the brightest.
+// The pink wave: crests running forward from where Mew cast it, as wide as what it hits, the front one the brightest. It fades out at its end: the way back is not drawn.
 function drawZenWave(f) {
-  const t = (performance.now() - f.at) / 1000, run = t * mewCfg.ws, L = mewCfg.wl, H = mewCfg.ww / 2, pull = Math.min(mewCfg.pull, L);
-  const back = run > L, since = t - L / mewCfg.ws, head = back ? Math.max(pull, L - since * mewCfg.rs) : run, s = back ? -1 : 1; // (since: seconds on the way back)
-   // at its end it turns round and comes back to `pull`, the crests facing home
-  const fade = Math.max(0, 1 - Math.max(0, since - (L - pull) / mewCfg.rs) / 0.2);
+  const t = (performance.now() - f.at) / 1000, L = mewCfg.wl, H = mewCfg.ww / 2, head = Math.min(t * mewCfg.ws, L);
+  const fade = Math.max(0, 1 - Math.max(0, t - L / mewCfg.ws) / 0.2);
   ctx.save(); ctx.translate(f.x, f.y); ctx.rotate(Math.atan2(f.dy || 0, f.dx || 0)); ctx.lineCap = 'round';
-  const tail = Math.max(0, Math.min(L, head - s * 220)), glow = ctx.createLinearGradient(tail, 0, head, 0);
+  const tail = Math.max(0, head - 220), glow = ctx.createLinearGradient(tail, 0, head, 0);
   glow.addColorStop(0, 'rgba(255,120,185,0)'); glow.addColorStop(1, `rgba(255,120,185,${0.5 * fade})`);
-  ctx.fillStyle = glow; ctx.fillRect(Math.min(tail, head), -H, Math.abs(head - tail), H * 2);
+  ctx.fillStyle = glow; ctx.fillRect(tail, -H, head - tail, H * 2);
   for (let n = 0; n < 4; n++) {
-    const x = head - s * n * 48; if (x < 8 || x > L) continue;
-    const crest = () => { ctx.beginPath(); for (let y = -H; y <= H + 0.1; y += H / 12) { const u = y / H, wx = x - s * 34 * u * u + 7 * Math.sin(u * 9 + t * 26 + n); y === -H ? ctx.moveTo(wx, y) : ctx.lineTo(wx, y); } };
+    const x = head - n * 48; if (x < 8 || x > L) continue;
+    const crest = () => { ctx.beginPath(); for (let y = -H; y <= H + 0.1; y += H / 12) { const u = y / H, wx = x - 34 * u * u + 7 * Math.sin(u * 9 + t * 26 + n); y === -H ? ctx.moveTo(wx, y) : ctx.lineTo(wx, y); } };
     const a = (1 - n * 0.22) * fade;
     crest(); ctx.strokeStyle = `rgba(180,30,110,${0.8 * a})`; ctx.lineWidth = 13 - n * 2; ctx.stroke();
     crest(); ctx.strokeStyle = `rgba(255,150,205,${a})`; ctx.lineWidth = 8 - n * 1.4; ctx.stroke();
@@ -9468,7 +9494,7 @@ function frameBody() {
     drawSlapPips();
     drawVolleyLevel();
     for (const si of slotsOf(11)) drawGnCharge(si);
-    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'mwkick' ? 0.5 : f.t === 'slam' ? QUAKE_LIFE : f.t === 'mwwave' ? mewCfg.wl / mewCfg.ws + (mewCfg.wl - Math.min(mewCfg.pull, mewCfg.wl)) / mewCfg.rs + 0.2 : f.t === 'metfall' ? (f.l || 0.45) : f.t === 'meteor' ? 0.75 : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'volttail' ? 0.85 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'evstar' ? 0.8 : f.t === 'evsand' ? (f.r + egmaxCfg.sdw) / Math.max(egmaxCfg.sdspeed, 1) : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
+    fx = fx.filter((f) => (f.age = f.real ? (performance.now() - f.at) / 1000 : f.age + 1 / 60) < (f.t === 'mwkick' ? 0.5 : f.t === 'slam' ? QUAKE_LIFE : f.t === 'mwwave' ? mewCfg.wl / mewCfg.ws + 0.2 : f.t === 'metfall' ? (f.l || 0.45) : f.t === 'meteor' ? 0.75 : f.t === 'explode' || f.t === 'voltburst' || f.t === 'ult' || f.t === 'bbboom' ? 0.5 : f.t === 'glameteor' ? Math.max(glaCfg.msd, glaCfg.mcd, 1.7) : f.t === 'infboom' ? 0.7 : f.t === 'infpop' ? 0.45 : f.t === 'freeze' || f.t === 'iceburst' ? 0.6 : f.t === 'surfhit' ? 0.5 : f.t === 'bubblepop' ? 0.35 : f.t === 'volttail' ? 0.85 : f.t === 'tail' ? TAIL_SWING + 0.15 : f.t === 'tree' || f.t === 'gslam' || f.t === 'rslam' ? 0.6 : f.t === 'rollhit' ? 0.4 : f.t === 'lickhit' ? 0.35 : f.t === 'bite' ? Math.max(0.4, ggmaxCfg.lbite + 0.25) : f.t === 'mega' ? Math.max(0.5, megaCfg.fwdur) : f.t === 'megahit' ? Math.max(0.65, megaCfg.htdur) : f.t === 'kickhit' || f.t === 'uphit' ? 0.6 : f.t === 'slaphit' || f.t === 'cvhit' ? 0.4 : f.t === 'cvpunch' ? 0.25 : f.t === 'gmax' || f.t === 'gmaxend' ? 0.9 : f.t === 'quake' ? (f.l || 3) + 0.5 : f.t === 'bpunch' ? 0.7 + (f.l || 0) : f.t === 'bpboom' ? 0.45 : f.t === 'bpfinale' ? 0.9 : f.t === 'lpunch' ? 0.45 : f.t === 'lpbolt' ? 0.8 : f.t === 'gwell' ? gengarCfg.pull : f.t === 'glacast' ? glaCfg.dur + glaCfg.fall + 0.3 : f.t === 'evstar' ? 0.8 : f.t === 'evsand' ? (f.r + egmaxCfg.sdw) / Math.max(egmaxCfg.sdspeed, 1) : f.t === 'glameteor' ? 0.9 : f.t === 'glaslam' ? 0.45 : f.t === 'bbwell' ? bbCfg.pull : f.t === 'evolve' ? 0.9 : f.t === 'whirl' ? (f.l || 4) + WHIRL_AFTER : f.t === 'geyser' ? 1.3 : f.t === 'gvplant' ? 0.7 : f.t === 'gvrise' || f.t === 'gvslam' ? 0.5 : f.t === 'storm' ? 0.4 : f.t === 'sing' ? 0.7 : f.t === 'jumpair' ? 0.55 : f.t === 'jslam' ? 1.0 : f.t === 'xslash' ? 0.75 : f.t === 'gstarboom' ? 0.9 : f.t === 'jstomp' || f.t === 'gsplit' ? 0.5 : f.t === 'evpillar' ? (f.l || 0.6) : f.t === 'evsplash' || f.t === 'evflame' ? 0.55 : f.t === 'evslam' ? 0.75 : 0.35));
     for (const f of fx) {
       if (f.t === 'thunder') drawBolt(f);
       else if (f.t === 'skybolt') drawSkyBolt(f);

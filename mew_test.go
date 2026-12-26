@@ -218,6 +218,24 @@ func TestMewZenHeadbuttFloatsThenDivesThenCharges(t *testing.T) {
 	}
 }
 
+func TestMewZenHeadbuttDiveBack(t *testing.T) {
+	g := mewDuel()
+	g.cfg.Mew.Headbutt.DiveBack = 350
+	g.P[0].X = 600
+	g.P[1].X, g.P[1].Y = g.P[0].X+400, g.P[0].Y
+	mewSteps(g, 1, Input{Headbutt: true})
+	for range 3 * tickRate {
+		mewSteps(g, 1, Input{})
+		if m, f := g.P[0], g.P[1]; m.ZenPhase == zenDive {
+			if d := f.X - m.X; math.Abs(d-350) > 1e-6 {
+				t.Fatalf("the dive starts %v behind the foe, want 350", d)
+			}
+			return
+		}
+	}
+	t.Fatal("never dived")
+}
+
 func TestMewZenHeadbuttWaveReturnSpeed(t *testing.T) {
 	ticks := func(speed float64) (n int) {
 		g := mewDuel()

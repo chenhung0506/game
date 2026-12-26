@@ -124,18 +124,18 @@
     "radius": 20,
     "fly_high": 20,
     "select_slot": 3,
-    "teleport": { "min_height": 0, "max_height": 100, "distance": 220, "cooldown": 4.5, "balls": 5, "scatter_radius": 120, "min_delay": 0.2, "max_delay": 0.8, "speed": 700, "radius": 10, "hp": 3, "damage": 5, "mass": 20 },
+    "teleport": { "min_height": 0, "max_height": 100, "distance": 220, "cooldown": 4.5, "balls": 6, "scatter_radius": 120, "min_delay": 0.2, "max_delay": 0.8, "speed": 700, "radius": 10, "hp": 3, "damage": 4, "mass": 20 },
     "photon_geyser": { 
-      "min_height": 0, "max_height": 80, "cooldown": 3, "speed": 900, "radius": 10, "hp": 15, "damage": 8, "mass": 20, "mark_duration": 7, "explosion_radius": 100, "explosion_damage": 5, "orbs": 6, "orb_distance": 150, "warning_radius": 10 
+      "min_height": 0, "max_height": 80, "cooldown": 3, "speed": 900, "radius": 10, "hp": 15, "damage": 8, "mass": 20, "mark_duration": 6, "explosion_radius": 100, "explosion_damage": 5, "orbs": 6, "orb_distance": 150, "warning_radius": 10, "scale": 0.7 
     },
     "orb": { 
       "min_height": 0, "max_height": 400, "radius": 12, "hp": 3, "mass": 20, 
-      "duration": 13, "speed": 700, "damage": 4, "recall_duration": 2 
+      "duration": 12, "speed": 700, "damage": 3, "recall_duration": 2 
     },
     "zen_headbutt": { 
-      "min_height": 0, "max_height": 60, "cooldown": 8.5, "summon_duration": 0.5, "speed": 1200, "distance": 300, "width": 120, "damage": 5, "lift_height": 40, "carry_interval": 0.2, "carry_damage": 2, "landing_damage": 5, "orbs": 7, "kick_distance": 400, "kick_duration": 0.35,
+      "min_height": 0, "max_height": 60, "cooldown": 8.5, "summon_duration": 0.8, "speed": 1200, "distance": 300, "width": 120, "damage": 5, "lift_height": 40, "carry_interval": 0.2, "carry_damage": 2, "landing_damage": 5, "orbs": 7, "kick_distance": 400, "kick_duration": 0.35,
       "wave_length": 600, "wave_width": 140, "wave_speed": 1000, "wave_return_speed": 1400, "wave_damage": 5, "float_height": 60, "float_duration": 1.6,
-      "rise_duration": 0.35, "dive_height": 200, "dive_duration": 0.15, "dive_gap": 0, "pull_distance": 30, "kick_scale": 2 
+      "rise_duration": 0.35, "dive_height": 200, "dive_duration": 0.15, "dive_back": 400, "dive_gap": 0, "pull_distance": 30, "kick_scale": 2 
     }
   },
   "pikachu": {

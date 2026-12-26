@@ -836,10 +836,10 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 			"sscale": cfg.Golem.RockSlide.BallScale, "sslam": cfg.Golem.RockSlide.SlamRadius, "sflight": cfg.Golem.RockSlide.Duration, "slob": cfg.Golem.RockSlide.Height, "sshard": cfg.Golem.RockSlide.ShardRadius, "scharge": cfg.Golem.RockSlide.ChargeTime, "tring": cfg.Golem.RockTomb.RingRadius, "taim": cfg.Golem.RockTomb.AimDuration, "fring": cfg.Golem.RockFall.RingDuration, "fbstart": cfg.Golem.RockFall.BoltStart, "fbcount": cfg.Golem.RockFall.BoltCount, "fbint": cfg.Golem.RockFall.BoltInterval, "fboffs": cfg.Golem.RockFall.BoltOffsets, "frad": cfg.Golem.RockFall.Radius}, // the Golem's Roll and Rock Slide, for the page
 		"whirl": map[string]float64{"ring": cfg.Gyarados.Whirlpool.RingDuration, "dist": cfg.Gyarados.Whirlpool.Distance, "radius": cfg.Gyarados.Whirlpool.Radius, "dur": cfg.Gyarados.Whirlpool.Duration, "geyser": cfg.Gyarados.Whirlpool.GeyserRadius,
 			"height": cfg.Gyarados.Whirlpool.LaunchHeight, "linger": cfg.Gyarados.Whirlpool.RainLinger, "gscale": cfg.Gyarados.Whirlpool.GeyserScale, "dark": cfg.Gyarados.Whirlpool.SkyDark}, // Gyarados's Rain Whirlpool: the page draws the rain and the whirlpool
-		"mew": map[string]float64{"shade": cfg.Mew.Teleport.Radius, "photon": cfg.Mew.Photon.Radius, "pwarn": cfg.Mew.Photon.WarningRadius, "orb": cfg.Mew.Orb.Radius,
+		"mew": map[string]float64{"shade": cfg.Mew.Teleport.Radius, "photon": cfg.Mew.Photon.Radius, "pwarn": cfg.Mew.Photon.WarningRadius, "pscale": cfg.Mew.Photon.Scale, "orb": cfg.Mew.Orb.Radius,
 			"w": cfg.Mew.Headbutt.Width, "d": cfg.Mew.Headbutt.Distance, "sum": cfg.Mew.Headbutt.SummonDuration,
-			"wl": cfg.Mew.Headbutt.WaveLength, "ww": cfg.Mew.Headbutt.WaveWidth, "ws": cfg.Mew.Headbutt.WaveSpeed, "pull": cfg.Mew.Headbutt.PullDistance,
-			"rs": cfg.Mew.Headbutt.returnSpeed(), "ks": cfg.Mew.Headbutt.KickScale},
+			"wl": cfg.Mew.Headbutt.WaveLength, "ww": cfg.Mew.Headbutt.WaveWidth, "ws": cfg.Mew.Headbutt.WaveSpeed,
+			"ks": cfg.Mew.Headbutt.KickScale},
 		"eevee": map[string]any{"hop": cfg.Eevee.Combo.HopDuration, "dur": cfg.Eevee.Combo.Duration, "leap": cfg.Eevee.Combo.LeapDistance, "slam": cfg.Eevee.Pounce.SlamRadius, "flame": cfg.Eevee.Ram.FlameRadius,
 			"ramw": cfg.Eevee.Ram.Width, "ramd": cfg.Eevee.Ram.Distance, "ramsum": cfg.Eevee.Ram.SummonDuration, "pts": ptsRise, "pdive": ptsDive, "cflames": cfg.Eevee.Ram.CarryFlames, "pcharge": cfg.Eevee.Pounce.ChargeDuration,
 			"pdist": cfg.Eevee.Pounce.PillarDistance, "pspace": cfg.Eevee.Pounce.PillarSpacing, "prad": cfg.Eevee.Pounce.PillarRadius},

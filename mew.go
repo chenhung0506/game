@@ -56,6 +56,7 @@ type mewPhotonCfg struct {
 	Orbs            int     `json:"orbs"`           // pink orbs the burst throws onto the ground
 	OrbDistance     float64 `json:"orb_distance"`   // how far from the burst they come down, at most
 	WarningRadius   float64 `json:"warning_radius"` // radius of the warning ring and lane shown round the flying ball (0 = no warning)
+	Scale           float64 `json:"scale"`          // how big the flying ball is drawn (the page only; what hits is radius)
 }
 
 // mewOrbCfg is the pink orb lying on the ground (from Photon Geyser's burst or Zen Headbutt's trail) and flying back at a thrown foe.
@@ -85,6 +86,7 @@ type mewHeadbuttCfg struct {
 	DiveHeight    float64 `json:"dive_height"`
 	DiveDuration  float64 `json:"dive_duration"`
 	DiveGap       float64 `json:"dive_gap"`
+	DiveBack      float64 `json:"dive_back"`         // the rise also backs off along the lane, to this far from the floating foe (0 = straight up)
 	ReturnSpeed   float64 `json:"wave_return_speed"` // how fast the wave comes back (0 = wave_speed)
 	KickScale     float64 `json:"kick_scale"`        // how big the burst where a foe is thrown is drawn (the page only; 0 = none)
 	PullDistance  float64 `json:"pull_distance"`     // the wave turns back at its end and drags the floating foes to this far ahead of Mew
@@ -245,11 +247,19 @@ func (g *Game) stepZen(i int, dt float64) []Event {
 		switch {
 		case outbound && p.ZenCaught != 0: // caught on the way out: up at once
 			p.ZenPhase, p.ZenT = zenRise, hb.RiseDuration
+			p.ZenFromX, p.ZenFromY = p.X, p.Y
 		case p.ZenWave == 0: // nothing on the way out: nothing follows, whatever the way back caught
 			p.ZenPhase, p.ZenT = 0, 0
 		}
 	case zenRise:
 		p.Z = g.cfg.Mew.FlyHigh + (hb.DiveHeight-g.cfg.Mew.FlyHigh)*math.Min(1-p.ZenT/hb.RiseDuration, 1)
+		if hb.DiveBack > 0 { // up and away: the foe ends at pull_distance, so the spot is known while the wave is still out
+			s := math.Min(1-p.ZenT/hb.RiseDuration, 1)
+			a := math.Min(hb.PullDistance, hb.WaveLength) - hb.DiveBack
+			x := math.Min(math.Max(p.ZenX+p.SurfX*a, 0), g.court.Length)
+			y := math.Min(math.Max(p.ZenY+p.SurfY*a, 0), g.court.Width)
+			p.X, p.Y = p.ZenFromX+(x-p.ZenFromX)*s, p.ZenFromY+(y-p.ZenFromY)*s
+		}
 		if over && p.ZenWave == 0 { // the wave has brought the foe to its spot
 			p.ZenPhase, p.ZenT = zenDive, hb.DiveDuration
 			p.ZenFromX, p.ZenFromY = p.X, p.Y
@@ -616,7 +626,7 @@ func (c Config) validateMew() error {
 	tp, ph, o, hb := c.Mew.Teleport, c.Mew.Photon, c.Mew.Orb, c.Mew.Headbutt
 	for name, v := range map[string]float64{
 		"teleport.distance": tp.Distance, "teleport.speed": tp.Speed, "teleport.radius": tp.Radius, "teleport.hp": float64(tp.HP),
-		"photon_geyser.speed": ph.Speed, "photon_geyser.radius": ph.Radius, "photon_geyser.hp": float64(ph.HP), "photon_geyser.mark_duration": ph.MarkDuration,
+		"photon_geyser.speed": ph.Speed, "photon_geyser.radius": ph.Radius, "photon_geyser.scale": ph.Scale, "photon_geyser.hp": float64(ph.HP), "photon_geyser.mark_duration": ph.MarkDuration,
 		"orb.radius": o.Radius, "orb.hp": float64(o.HP), "orb.duration": o.Duration, "orb.speed": o.Speed, "orb.recall_duration": o.RecallDuration,
 		"zen_headbutt.speed": hb.Speed, "zen_headbutt.distance": hb.Distance, "zen_headbutt.width": hb.Width, "zen_headbutt.carry_interval": hb.CarryInterval,
 		"zen_headbutt.kick_duration": hb.KickDuration,
@@ -635,7 +645,7 @@ func (c Config) validateMew() error {
 		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
 		"zen_headbutt.lift_height": hb.LiftHeight, "zen_headbutt.carry_damage": float64(hb.CarryDamage), "zen_headbutt.landing_damage": float64(hb.LandingDamage),
-		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.wave_damage": float64(hb.WaveDamage), "zen_headbutt.dive_gap": hb.DiveGap, "zen_headbutt.pull_distance": hb.PullDistance, "zen_headbutt.wave_return_speed": hb.ReturnSpeed, "zen_headbutt.kick_scale": hb.KickScale, "zen_headbutt.orbs": float64(hb.Orbs),
+		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.wave_damage": float64(hb.WaveDamage), "zen_headbutt.dive_gap": hb.DiveGap, "zen_headbutt.dive_back": hb.DiveBack, "zen_headbutt.pull_distance": hb.PullDistance, "zen_headbutt.wave_return_speed": hb.ReturnSpeed, "zen_headbutt.kick_scale": hb.KickScale, "zen_headbutt.orbs": float64(hb.Orbs),
 	} {
 		if v < 0 {
 			return fmt.Errorf("mew.%s must not be negative, got %v", name, v)
