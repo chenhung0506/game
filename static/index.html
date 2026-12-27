@@ -5519,9 +5519,10 @@ function drawEvFlame(f) {
 function drawMewOrb(x, y, r, hot, ground = null) {
   ctx.save();
   if (ground !== null) { ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.beginPath(); ctx.ellipse(x, ground, r * 0.9, r * 0.45, 0, 0, 7); ctx.fill(); }
-  if (hot) { const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2); g.addColorStop(0, 'rgba(240,168,186,0.85)'); g.addColorStop(1, 'rgba(240,168,186,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2, 0, 7); ctx.fill(); }
+  const h = r * (hot ? 2 : 1.8), g = ctx.createRadialGradient(x, y, 0, x, y, h); g.addColorStop(0, 'rgba(255,100,165,0.9)'); g.addColorStop(0.55, 'rgba(255,110,170,0.6)'); g.addColorStop(1, 'rgba(255,120,175,0)'); // a soft halo, like the black ball's
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, h, 0, 7); ctx.fill();
   const core = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); core.addColorStop(0, '#fff5f7'); core.addColorStop(0.5, '#fde3e8'); core.addColorStop(1, '#f0a8ba'); // Mew's own body colours (artMew)
-  ctx.fillStyle = core; ctx.strokeStyle = '#8a5a64'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = core; ctx.strokeStyle = '#ec7ba3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
 function drawPhotonBall(b) { // a blazing pink comet: a long tail, a pulsing halo, turning light rays, three spinning rings and orbiting sparks. Only the picture is this big: what hits is `photon`
