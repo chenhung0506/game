@@ -9521,7 +9521,7 @@ function frameBody() {
       else if (f.t === 'mwland') drawMewBurst(f.x, f.y, 90, f.age / 0.35);
       else if (f.t === 'mwpop') drawMewBurst(f.x, f.y, f.r, f.age / 0.35);
       else if (f.t === 'mwhit') drawMewBurst(f.x, f.y - (f.z || 0), 26, f.age / 0.35, f.k === 1);
-      else if (f.t === 'mwkick') { if (mewCfg.ks > 0) drawJumpHit({ ...f, z: 40, size: mewCfg.ks }, false, true); } // at the body, not its feet
+      else if (f.t === 'mwkick') { if (mewCfg.ks > 0) drawJumpHit({ ...f, z: 40, size: f.r || mewCfg.ks }, false, true); } // at the body, not its feet
       else if (f.t === 'evsplash') { drawJumpHit(f, true); drawEvSplash(f); }
       else if (f.t === 'evslam') drawEvSlam(f);
       else if (f.t === 'evpillar') drawEvPillar(f);

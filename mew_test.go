@@ -124,6 +124,15 @@ func TestMewZenHeadbuttThrowsAndRecallsTheOrbs(t *testing.T) {
 			break
 		}
 	}
+	kicks := 0
+	for _, e := range ev {
+		if e.T == "mwkick" {
+			kicks++
+		}
+	}
+	if kicks != 3 { // the burst at the start of the charge, halfway along it, and the throw at the end
+		t.Fatalf("%d kick bursts, want 3", kicks)
+	}
 	if !hasEvent(ev, "surfhit") || !hasEvent(ev, "mwkick") || !hasEvent(ev, "mwrecall") {
 		t.Fatalf("caught, thrown, recalled: %v %v %v", hasEvent(ev, "surfhit"), hasEvent(ev, "mwkick"), hasEvent(ev, "mwrecall"))
 	}
