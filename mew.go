@@ -165,7 +165,20 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	} else if p.SurfLeft > 0 {
 		step := math.Min(hb.Speed*dt, p.SurfLeft)
 		events = append(events, g.surf(i, step)...)
+		was := p.MwRun
 		p.MwRun += step // counted here: a wall cuts SurfLeft to 0, which must not drop the rest of the orbs at once
+		// The kick burst that throws the foe at the end also fires where the charge starts and halfway along it,
+		// on whoever it is carrying: a 500 charge bursts at 0, 250 and (the throw) 500.
+		for _, at := range []float64{0, hb.Distance / 2} {
+			if p.MwFx < 2 && was <= at && p.MwRun >= at {
+				p.MwFx++
+				for v := range g.P {
+					if f := &g.P[v]; f.SurfBy == i+1 {
+						events = append(events, Event{T: "mwkick", S: i, X: f.X, Y: f.Y, Z: f.Z, R: 1, DX: p.SurfX, DY: p.SurfY}) // R: the burst scale, fixed at 1 for the first two
+					}
+				}
+			}
+		}
 		due := min(hb.Orbs, int(p.MwRun/hb.Distance*float64(hb.Orbs-1)+1e-6)+1)
 		for p.MwOrbN < due {
 			side := hb.Width / 2
@@ -279,7 +292,7 @@ func (g *Game) stepZen(i int, dt float64) []Event {
 		if over {
 			p.ZenPhase, p.ZenT, p.Z = 0, 0, g.cfg.Mew.FlyHigh
 			p.SurfT, p.SurfLeft = 0, hb.Distance
-			p.MwRide, p.MwRun, p.MwOrbN = true, 0, 0
+			p.MwRide, p.MwRun, p.MwOrbN, p.MwFx = true, 0, 0, 0
 			events = append(events, Event{T: "surf", S: i, X: p.X, Y: p.Y, R: hb.Width, DX: p.SurfX, DY: p.SurfY},
 				Event{T: "mwland", S: i, X: p.X, Y: p.Y})
 		}
@@ -487,7 +500,7 @@ func (g *Game) endHeadbutt(i int) []Event {
 		f.Held, f.SlideT, f.SlideDmg = true, hb.KickDuration, hb.LandingDamage
 		f.SlideVX, f.SlideVY = p.SurfX*hb.KickDistance/hb.KickDuration, p.SurfY*hb.KickDistance/hb.KickDuration
 		thrown = append(thrown, v)
-		events = append(events, Event{T: "mwkick", S: i, X: f.X, Y: f.Y, Z: f.Z, DX: p.SurfX, DY: p.SurfY})
+		events = append(events, Event{T: "mwkick", S: i, X: f.X, Y: f.Y, Z: f.Z, R: hb.KickScale, DX: p.SurfX, DY: p.SurfY})
 	}
 	if len(thrown) == 0 {
 		return events

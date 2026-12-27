@@ -385,6 +385,7 @@ type Player struct {
 	MwHeld bool    `json:"-"`
 	MwRide bool    `json:"mwr,omitempty"`
 	MwRun  float64 `json:"-"` // how far the ride has run (it paces the orbs)
+	MwFx   int     `json:"-"` // how many of the ride's kick bursts (start, middle) have fired; the throw at the end is the third
 	// Zen Headbutt before its charge (stepZen): the phase (0 = none), its seconds left, where the wave was cast from and how far its front is, the foes it caught
 	// (a bit per slot) and the two ends of the dive.
 	ZenPhase       int     `json:"zph,omitempty"`
