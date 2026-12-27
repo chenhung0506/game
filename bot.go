@@ -81,6 +81,11 @@ func (b *Bot) Decide(g *Game, me int) Input {
 		b.held = Input{DX: esc.DX, DY: esc.DY, AimX: esc.AimX, AimY: esc.AimY}
 		return esc
 	}
+	if c.th.kind == thLane && c.th.eta <= botHorizon { // a lane painted on the ground: every bot leaves it before doing anything else
+		in := c.move(c.th.ax, c.th.ay)
+		b.held = in
+		return in
+	}
 	if blk, ok := c.walledIn(); ok { // every way out is shut by a foe's pillars or stones: they have HP, so break them
 		in := b.breakOut(c, blk)
 		b.held = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY}
@@ -254,6 +259,7 @@ const (
 	thRush   // Pichu is in the middle of a Volt Tackle chain (only Snorlax minds it)
 	thFire   // standing on ground a Seismic Toss set alight
 	thTree   // inside the shape (trunk and canopy) of a tree that is held up or coming down
+	thLane   // on the lane of a Zen Headbutt (its wave or its charge): walk off it, whatever else the bot would do
 )
 
 type threat struct {
@@ -408,6 +414,52 @@ func (c *bctx) findThreat() threat {
 			eta := math.Max(0, f.SurfT+math.Max(0, along-c.fr-c.pr)/wv.Speed-lag)
 			ax, ay, out := c.wayOutT(inLane)
 			considerBig(threat{thPunch, eta, ax, ay}, out > eta)
+		}
+	}
+
+	if hb := cfg.Mew.Headbutt; f.Kind == mew { // whatever the height now: a bot in the air comes down again
+		// Zen Headbutt: the pink wave's lane is on the ground from the wind-up until it is home, and whoever steps into it is caught.
+		if f.ZenPhase == zenSummon || f.ZenWave != 0 {
+			dx, dy := p.X-f.ZenX, p.Y-f.ZenY
+			along, across := dx*f.SurfX+dy*f.SurfY, math.Abs(dy*f.SurfX-dx*f.SurfY)
+			inLane := func(x, y float64) bool {
+				dx, dy := x-f.ZenX, y-f.ZenY
+				a := dx*f.SurfX + dy*f.SurfY
+				return a >= -c.pr && a <= hb.WaveLength+c.pr && math.Abs(dy*f.SurfX-dx*f.SurfY) <= hb.WaveWidth/2+c.pr+15
+			}
+			near := 75.0
+			if p.GolRollT > 0 {
+				near = 200 // a rolling Golem covers ground fast
+			}
+			if along >= -c.pr && along <= hb.WaveLength+c.pr && across <= hb.WaveWidth/2+c.pr+near {
+				eta := 0.0
+				switch {
+				case f.ZenPhase == zenSummon:
+					eta = f.ZenT + along/hb.WaveSpeed
+				case f.ZenWave == zenOut:
+					eta = (along - f.ZenFront) / hb.WaveSpeed
+				case f.ZenWave == zenBack: // the whole lane from the front to its end catches, and the front is still coming
+					eta = (f.ZenFront - along) / math.Max(hb.ReturnSpeed, hb.WaveSpeed)
+				}
+				eta = math.Max(0, eta-lag)
+				if inLane(p.X, p.Y) {
+					ax, ay, out := c.wayOutT(inLane)
+					considerBig(threat{thLane, eta, ax, ay}, out > eta+lag && f.ZenWave != zenBack) // a skill commits: only when walking really will not do
+				} else { // just off it: stay there, do not wander back on
+					ax, ay := 0.0, 0.0
+					if p.GolRollT > 0 { // it cannot stand still: keep steering away
+						ax, ay = c.sideOf(f.ZenX, f.ZenY, f.SurfX, f.SurfY, p.X, p.Y)
+					}
+					consider(threat{thLane, eta, ax, ay})
+				}
+			}
+		}
+		if f.surfing() { // and the charge after it
+			inPath := func(x, y float64) bool { return g.surfLane(f, x, y, c.pr+15) }
+			if inPath(p.X, p.Y) {
+				ax, ay, out := c.wayOutT(inPath)
+				considerBig(threat{thLane, 0, ax, ay}, out > 0.3)
+			}
 		}
 	}
 
@@ -750,7 +802,11 @@ func (c *bctx) hazards() []hazard {
 		switch bl.K {
 		case ballPillar, ballRock, ballGhost: // a ghost flame turns round, so a straight line is wrong for it: see flames
 		case ballFist: // a fist hangs where it appeared: it flies nowhere, and the thing to avoid is the one throwing them (see findThreat)
-		case ballOrb: // lying on the ground it hurts nobody; recalled, it homes and cannot be side-stepped
+		case ballOrb: // lying on the ground it hurts nobody; recalled and off, it flies straight
+			if bl.Phase == orbRecall && bl.Delay == 0 {
+				sp := cfg.Mew.Orb.Speed
+				hz = append(hz, hazard{x: bl.X, y: bl.Y, vx: bl.DX * sp, vy: bl.DY * sp, r: cfg.Mew.Orb.Radius, kind: thBall})
+			}
 		case ballFirebird: // its landing is a threat of its own (see the bird of fire's)
 		case ballVolt: // a bolt flies out and then chases, like a tornado
 			chase(bl.X, bl.Y, cfg.Pichu.ThousandVolt.FollowSpeed, cfg.Pichu.ThousandVolt.Radius)

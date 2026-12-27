@@ -71,8 +71,8 @@ func TestMewPhotonGeyserMarksBurstsAndTeleportFollowsTheMark(t *testing.T) {
 		t.Fatalf("HP %d, want %d", g.P[1].HP, want)
 	}
 	orbs := ballsOf(g, ballOrb)
-	if len(orbs) != cfg.Photon.Orbs {
-		t.Fatalf("%d orbs, want %d", len(orbs), cfg.Photon.Orbs)
+	if len(orbs) != cfg.Photon.Orbs+cfg.Photon.BlackOrbs {
+		t.Fatalf("%d orbs, want %d", len(orbs), cfg.Photon.Orbs+cfg.Photon.BlackOrbs)
 	}
 	for _, o := range orbs {
 		if o.Phase != orbLying || o.Z != 0 {
@@ -382,8 +382,8 @@ func TestMewPhotonOrbsSurviveARockFarFromThem(t *testing.T) {
 			break
 		}
 	}
-	if n := len(ballsOf(g, ballOrb)); n != g.cfg.Mew.Photon.Orbs {
-		t.Fatalf("%d orbs after the burst, want %d", n, g.cfg.Mew.Photon.Orbs)
+	if n := len(ballsOf(g, ballOrb)); n != g.cfg.Mew.Photon.Orbs+g.cfg.Mew.Photon.BlackOrbs {
+		t.Fatalf("%d orbs after the burst, want %d", n, g.cfg.Mew.Photon.Orbs+g.cfg.Mew.Photon.BlackOrbs)
 	}
 }
 
@@ -396,5 +396,110 @@ func TestMewHoversAndZenHeadbuttIgnoresTheStick(t *testing.T) {
 	mewSteps(g, 1, Input{Headbutt: true, DX: -1, DY: 1}) // away from the foe
 	if g.P[0].SurfX != 1 || g.P[0].SurfY != 0 {
 		t.Fatalf("cast %v,%v, want at the foe", g.P[0].SurfX, g.P[0].SurfY)
+	}
+}
+
+func TestMewTeleportThrowsTheMarkedFoeUpFreeToAct(t *testing.T) {
+	g := mewDuel()
+	tp := g.cfg.Mew.Teleport
+	g.P[1].PsyT, g.P[1].PsyBy = 5, 1
+	mewSteps(g, 1, Input{Skill: true})
+	f := &g.P[1]
+	if !f.Juggle || f.Held {
+		t.Fatalf("thrown and free: juggle %v held %v", f.Juggle, f.Held)
+	}
+	x := f.X
+	for range tickRate / 2 {
+		g.P[0].In, g.P[1].In = Input{}, Input{DX: 1}
+		g.Step(dtBot)
+	}
+	if f.Z != tp.LaunchHeight || f.X <= x {
+		t.Fatalf("in the air at z %v, walked %v -> %v", f.Z, x, f.X)
+	}
+}
+
+func TestMewBlackOrbsWaitForTheNextTeleport(t *testing.T) {
+	g := mewDuel()
+	ph := g.cfg.Mew.Photon
+	mewSteps(g, tickRate, Input{Photon: true})
+	black, pink := 0, 0
+	for _, o := range ballsOf(g, ballOrb) {
+		if o.Black {
+			black++
+		} else {
+			pink++
+		}
+	}
+	if black != ph.BlackOrbs || pink != ph.Orbs {
+		t.Fatalf("black %d pink %d", black, pink)
+	}
+	g.P[1].PsyT = 0
+	mewSteps(g, 1, Input{Skill: true})
+	off := 0
+	for _, o := range ballsOf(g, ballOrb) {
+		if o.Phase == orbRecall {
+			if !o.Black || o.HP != g.cfg.Mew.Orb.HP {
+				t.Fatalf("sent off: %+v", o)
+			}
+			off++
+		}
+	}
+	if off != ph.BlackOrbs {
+		t.Fatalf("after the hop: %d black orbs off, want %d", off, ph.BlackOrbs)
+	}
+}
+
+func TestMewRecalledOrbsDoNotHome(t *testing.T) {
+	g := mewDuel()
+	o := g.lyingOrb(0, 100, 100)
+	o.Phase, o.Prey, o.Life = orbRecall, 2, 2
+	o.Delay = dtBot
+	g.P[1].X, g.P[1].Y = 500, 100
+	g.Balls = []Ball{o}
+	mewSteps(g, 1, Input{}) // it aims
+	g.P[1].Y = 400          // step aside
+	full := g.P[1].HP
+	mewSteps(g, tickRate, Input{})
+	if g.P[1].HP != full {
+		t.Fatalf("a sidestep did not dodge it: %d -> %d", full, g.P[1].HP)
+	}
+}
+
+// Every bot walks out of Zen Headbutt's wave when it can see it coming.
+func TestBotsStepOutOfZenHeadbutt(t *testing.T) {
+	cfg, err := LoadConfig("config.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range botKinds {
+		caught := 0
+		for seed := range 10 {
+			g := duel(cfg, mew, kind)
+			g.P[0].X, g.P[0].Y = g.court.Length/2-200, g.court.Width/2
+			g.P[1].X, g.P[1].Y = g.court.Length/2+100, g.court.Width/2
+			g.P[0].Z = cfg.Mew.FlyHigh
+			b := newBot(kind, uint64(seed))
+			for range botReact + 1 {
+				b.observe(g, 1)
+			}
+			in := Input{Headbutt: true}
+			for i := range 2 * tickRate {
+				g.P[0].In, g.P[1].In = in, Input{}
+				if i > botReact { // nothing pressed before it could have seen the wind-up: what it started then is its own business
+					g.P[1].In = b.Decide(g, 1)
+				} else {
+					b.observe(g, 1)
+				}
+				g.Step(dtBot)
+				in = Input{}
+				if g.P[0].ZenCaught != 0 {
+					caught++
+					break
+				}
+			}
+		}
+		if caught > 2 {
+			t.Errorf("kind %d: caught %d of 10", kind, caught)
+		}
 	}
 }

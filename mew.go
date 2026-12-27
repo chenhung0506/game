@@ -8,18 +8,19 @@ import (
 // Mew: three skills (see Config.Mew).
 //
 // The main button (Skill) is Teleport: a short hop the way the left stick is held (else the way Mew faces). While a foe carries Mew's mark (Photon Geyser) the hop goes to that
-// foe's side instead, and black balls come out round Mew that shoot at it like Razor Leaf's leaves.
+// foe's side instead, throwing it up into the air, and black balls come out round Mew that shoot at it like Razor Leaf's leaves. Every
+// hop also sends off the black balls lying on the ground.
 //
-// Photon Geyser (Input.Photon) is a small, fast ball of light. The foe it hits is marked and it bursts, throwing pink orbs onto the ground round the spot.
+// Photon Geyser (Input.Photon) is a small, fast ball of light. The foe it hits is marked and it bursts, throwing pink orbs and black balls onto the ground round the spot.
 //
 // Zen Headbutt (Input.Headbutt) rides the Surf code (see waveOf): Mew charges in a pink bubble, sweeping up the foes it meets and dropping `orbs` pink orbs evenly
-// along its way, to the left and the right in turn. When the ride ends what it carries is knocked away along the ground (it never goes up into the air), and if anyone was, every pink orb of Mew's flies after them.
+// along its way, to the left and the right in turn. When the ride ends what it carries is knocked away along the ground (it never goes up into the air), and if anyone was, every pink orb of Mew's flies off their way.
 
 // The stages of a pink orb (Ball.Phase).
 const (
 	orbScatter = iota // flying out of a burst to its spot on the ground
 	orbLying          // on the ground, hurting nobody
-	orbRecall         // homing on a foe that Zen Headbutt threw
+	orbRecall         // sent off (a pink one by Zen Headbutt's throw, a black one by Teleport): it aims once, as it takes off, and flies straight
 )
 
 const (
@@ -40,6 +41,11 @@ type mewTeleportCfg struct {
 	HP       int     `json:"hp"`
 	Damage   int     `json:"damage"`
 	Mass     float64 `json:"mass"`
+	// The marked foe Mew hops to is thrown up to launch_height for launch_duration seconds (0 in either = not thrown); with free_in_air it can
+	// still walk and use its skills up there.
+	LaunchHeight   float64 `json:"launch_height"`
+	LaunchDuration float64 `json:"launch_duration"`
+	FreeInAir      bool    `json:"free_in_air"`
 }
 
 type mewPhotonCfg struct {
@@ -54,6 +60,7 @@ type mewPhotonCfg struct {
 	ExplosionRadius float64 `json:"explosion_radius"`
 	ExplosionDamage int     `json:"explosion_damage"`
 	Orbs            int     `json:"orbs"`           // pink orbs the burst throws onto the ground
+	BlackOrbs       int     `json:"black_orbs"`     // black balls it throws onto the ground; Mew's next Teleport sends them off (mew.orb's numbers, like the pink ones)
 	OrbDistance     float64 `json:"orb_distance"`   // how far from the burst they come down, at most
 	WarningRadius   float64 `json:"warning_radius"` // radius of the warning ring and lane shown round the flying ball (0 = no warning)
 	Scale           float64 `json:"scale"`          // how big the flying ball is drawn (the page only; what hits is radius)
@@ -417,8 +424,21 @@ func (g *Game) teleport(i int, in Input) []Event {
 	}
 	p.X, p.Y = math.Min(math.Max(x, 0), g.court.Length), math.Min(math.Max(y, 0), g.court.Width)
 	events := []Event{{T: "mwtp", S: i, X: p.X, Y: p.Y, DX: x0, DY: y0}} // DX, DY: the spot it left
+	prey := j
+	if prey < 0 {
+		prey = g.nearestFoe(i)
+	}
+	for n := range g.Balls { // the black orbs lying about take off, each after its own delay; they stay orbs (mew.orb's numbers)
+		if b := &g.Balls[n]; b.K == ballOrb && b.Black && b.Owner == i && b.Phase == orbLying && b.HP > 0 {
+			b.Phase, b.Prey, b.Life = orbRecall, prey+1, g.cfg.Mew.Orb.RecallDuration
+			b.Delay, b.DX, b.DY = tp.MinDelay+g.rng.Float64()*(tp.MaxDelay-tp.MinDelay), 0, 0
+		}
+	}
 	if j < 0 {
 		return events
+	}
+	if f := &g.P[j]; !g.gatheringBall(f) { // a gathering ultimate past its ring stays put
+		g.launchAir(f, tp.LaunchHeight, tp.LaunchDuration, tp.FreeInAir)
 	}
 	near := g.radius(i) + tp.Radius // not inside the body
 	for n := 0; n < tp.Balls; n++ {
@@ -474,7 +494,7 @@ func (g *Game) endHeadbutt(i int) []Event {
 	}
 	for n := range g.Balls {
 		b := &g.Balls[n]
-		if b.K != ballOrb || b.Owner != i || b.HP <= 0 {
+		if b.K != ballOrb || b.Black || b.Owner != i || b.HP <= 0 {
 			continue
 		}
 		best, bd := thrown[0], math.Inf(1)
@@ -483,7 +503,8 @@ func (g *Game) endHeadbutt(i int) []Event {
 				best, bd = v, d
 			}
 		}
-		b.Phase, b.Prey, b.Life = orbRecall, best+1, g.cfg.Mew.Orb.RecallDuration
+		// they take off when the throw is over, so the foe is on its feet and can step out of the way
+		b.Phase, b.Prey, b.Life, b.Delay, b.DX, b.DY, b.Z = orbRecall, best+1, g.cfg.Mew.Orb.RecallDuration, hb.KickDuration, 0, 0, 0
 	}
 	return append(events, Event{T: "mwrecall", S: i, X: p.X, Y: p.Y})
 }
@@ -545,10 +566,16 @@ func (g *Game) stepPhoton(b *Ball, dt float64, born *[]Ball) ([]Event, bool) {
 	}
 	g.hurtClones(b.Owner, ph.Reach, ph.ExplosionDamage, circle(x, y, ph.ExplosionRadius))
 	turn := g.rng.Float64() * 2 * math.Pi
-	for n := 0; n < ph.Orbs; n++ { // evenly round the burst, each a different way out
-		a := turn + 2*math.Pi*float64(n)/float64(ph.Orbs)
+	total, black := ph.Orbs+ph.BlackOrbs, 0
+	for n := 0; n < total; n++ { // evenly round the burst, each a different way out, the two colours mixed
+		a := turn + 2*math.Pi*float64(n)/float64(total)
 		d := ph.OrbDistance * (0.5 + 0.5*g.rng.Float64())
-		*born = append(*born, g.scatteredOrb(b.Owner, x, y, x+math.Cos(a)*d, y+math.Sin(a)*d))
+		o := g.scatteredOrb(b.Owner, x, y, x+math.Cos(a)*d, y+math.Sin(a)*d)
+		if (n+1)*ph.BlackOrbs/total > black {
+			black++
+			o.Black = true
+		}
+		*born = append(*born, o)
 	}
 	return []Event{{T: "mwpop", S: b.Owner, X: x, Y: y, R: ph.ExplosionRadius}}, false
 }
@@ -601,17 +628,22 @@ func (g *Game) stepOrb(b *Ball, dt float64) ([]Event, bool) {
 		b.Life -= dt
 		return nil, b.Life > 1e-9
 	}
-	f := &g.P[b.Prey-1]
-	if b.Life -= dt; b.Life <= 1e-9 || f.HP <= 0 {
+	if b.Delay > 0 { // waiting for the throw to end
+		if b.Delay -= dt; b.Delay > 1e-9 {
+			return nil, true
+		}
+		b.Delay = 0
+		f := &g.P[b.Prey-1]
+		if b.DX, b.DY = unit(f.X-b.X, f.Y-b.Y); b.DX == 0 && b.DY == 0 {
+			b.DX = float64(g.P[b.Owner].FX)
+		}
+		return nil, true
+	}
+	if b.Life -= dt; b.Life <= 1e-9 || !g.inCourt(b.X, b.Y) {
 		return nil, false
 	}
 	x0, y0 := b.X, b.Y
-	d := math.Hypot(f.X-x0, f.Y-y0)
-	if step := math.Min(o.Speed*dt, d); d > 1e-9 {
-		b.DX, b.DY = (f.X-x0)/d, (f.Y-y0)/d
-		b.X, b.Y = x0+b.DX*step, y0+b.DY*step
-	}
-	b.Z += (f.Z - b.Z) * math.Min(1, 10*dt) // for the page: it rises to the body it chases
+	b.X, b.Y = x0+b.DX*o.Speed*dt, y0+b.DY*o.Speed*dt
 	if foe, ok := g.touchedFoe(b.Owner, func(v *Player, rad float64) bool {
 		return o.Reach.hits(v) && segDist(v.X, v.Y, x0, y0, b.X, b.Y) <= o.Radius+rad
 	}); ok {
@@ -642,7 +674,8 @@ func (c Config) validateMew() error {
 		"teleport.cooldown": tp.Cooldown, "teleport.balls": float64(tp.Balls), "teleport.scatter_radius": tp.Scatter, "teleport.min_delay": tp.MinDelay,
 		"teleport.damage": float64(tp.Damage), "teleport.mass": tp.Mass, "photon_geyser.cooldown": ph.Cooldown, "photon_geyser.damage": float64(ph.Damage),
 		"photon_geyser.mass": ph.Mass, "photon_geyser.explosion_radius": ph.ExplosionRadius, "photon_geyser.explosion_damage": float64(ph.ExplosionDamage),
-		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
+		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.black_orbs": float64(ph.BlackOrbs),
+		"teleport.launch_height": tp.LaunchHeight, "teleport.launch_duration": tp.LaunchDuration, "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
 		"zen_headbutt.lift_height": hb.LiftHeight, "zen_headbutt.carry_damage": float64(hb.CarryDamage), "zen_headbutt.landing_damage": float64(hb.LandingDamage),
 		"zen_headbutt.kick_distance": hb.KickDistance, "zen_headbutt.wave_damage": float64(hb.WaveDamage), "zen_headbutt.dive_gap": hb.DiveGap, "zen_headbutt.dive_back": hb.DiveBack, "zen_headbutt.pull_distance": hb.PullDistance, "zen_headbutt.wave_return_speed": hb.ReturnSpeed, "zen_headbutt.kick_scale": hb.KickScale, "zen_headbutt.orbs": float64(hb.Orbs),
@@ -654,8 +687,8 @@ func (c Config) validateMew() error {
 	if tp.MaxDelay < tp.MinDelay {
 		return fmt.Errorf("mew.teleport.max_delay must not be below min_delay")
 	}
-	if tp.Balls > 50 || ph.Orbs > 50 || hb.Orbs > 50 {
-		return fmt.Errorf("mew.teleport.balls, mew.photon_geyser.orbs and mew.zen_headbutt.orbs must be at most 50")
+	if tp.Balls > 50 || ph.Orbs > 50 || ph.BlackOrbs > 50 || hb.Orbs > 50 {
+		return fmt.Errorf("mew.teleport.balls, mew.photon_geyser.orbs, mew.photon_geyser.black_orbs and mew.zen_headbutt.orbs must be at most 50")
 	}
 	return nil
 }
