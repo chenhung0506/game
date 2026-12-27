@@ -205,6 +205,44 @@ func TestTheVulpixBotWallsTheFoeInBeforeGlaciate(t *testing.T) {
 	}
 }
 
+// Preparing Glaciate, one cast of the Freeze Beam walls the foe in twice: a ring of pillars and another outside it.
+func TestTheVulpixBotWallsTheFoeInWithTwoRings(t *testing.T) {
+	cfg, err := LoadConfig("config.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := duel(cfg, vulpix, snorlax)
+	g.P[0].X, g.P[0].Y = g.court.Length/2-150, g.court.Width/2
+	g.P[1].X, g.P[1].Y = g.court.Length/2+150, g.court.Width/2
+	g.P[0].StormCD, g.P[0].FrostCD, g.P[0].Charge = 99, 99, cfg.Vulpix.Ultimate.Max*0.96
+	b, fr := newBot(vulpix, 7), g.bodyRadius(&g.P[1])
+	for i := range int(cfg.Vulpix.FreezeBeam.ControlDuration*tickRate) + 2*tickRate {
+		g.P[0].In = b.Decide(g, 0)
+		if i > 0 && g.P[0].FBeamT == 0 && g.P[0].FBeamCD > 0 {
+			break
+		}
+		g.P[1].X, g.P[1].Y, g.P[1].HP = g.court.Length/2+150, g.court.Width/2, 100 // held still, to look at the wall
+		g.Step(1.0 / tickRate)
+	}
+	for name, r := range map[string]float64{"inner": botRingRadius(g, fr), "outer": botOuterRingRadius(g, fr)} {
+		var shut [8]bool
+		for _, o := range ballsOf(g, ballPillar) {
+			if dx, dy := o.X-g.P[1].X, o.Y-g.P[1].Y; math.Abs(math.Hypot(dx, dy)-r) < cfg.Vulpix.FreezeBeam.PillarRadius {
+				shut[int(math.Round(math.Atan2(dy, dx)/(math.Pi/4)))&7] = true
+			}
+		}
+		n := 0
+		for _, v := range shut {
+			if v {
+				n++
+			}
+		}
+		if n < 8 {
+			t.Errorf("%s ring: %d of 8 ways shut (%v)", name, n, shut)
+		}
+	}
+}
+
 // Against Jigglypuff the Vulpix bot always keeps its distance, whatever Jigglypuff has on cooldown: inside the
 // roll-and-kick reach it rides the iceberg away, and from far off it never rides in.
 func TestTheVulpixBotAlwaysKeepsItsDistanceFromJigglypuff(t *testing.T) {

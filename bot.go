@@ -49,6 +49,11 @@ type Bot struct {
 	comboT  float64 // Snorlax: seconds left to follow a landing with the punch
 	voltT   float64 // Pichu: seconds left to follow a finished Volt Tackle chain with Thunder or an Electro Ball
 	wasAir  bool
+
+	// Vulpix walling the foe in (steerBeam): how far round the inner ring this cast has gone, the angle it was at
+	// (ringOn says it has one) and the beam time left, which tells a new cast from the one going on.
+	ringTurn, ringAt, ringLeft float64
+	ringOn                     bool
 }
 
 func newBot(kind int, seed uint64) *Bot {
@@ -149,8 +154,25 @@ func (b *Bot) steerBeam(g *Game, me int) Input {
 		// Preparing Glaciate: the end of the beam walks a ring round the foe, so the pillars it raises box the foe in
 		// and it cannot simply walk out of the icicles. The target is a step further round the ring from where the
 		// end is now (the ring follows the foe as it moves).
+		// One ring is not enough to hold a foe, so once it has gone right round the inner one it walks a second outside it.
+		if p.FBeamT > b.ringLeft { // a new cast
+			b.ringTurn, b.ringOn = 0, false
+		}
+		b.ringLeft = p.FBeamT
 		ring := botRingRadius(g, g.radius(g.nearestFoe(me)))
-		a := math.Atan2(p.FBeamY-f.Y, p.FBeamX-f.X) + 0.6
+		at := math.Atan2(p.FBeamY-f.Y, p.FBeamX-f.X)
+		if on := math.Abs(math.Hypot(p.FBeamX-f.X, p.FBeamY-f.Y)-ring) < fb.PillarRadius; on {
+			if b.ringOn {
+				b.ringTurn += math.Max(0, math.Remainder(at-b.ringAt, 2*math.Pi))
+			}
+			b.ringAt, b.ringOn = at, true
+		} else {
+			b.ringOn = false
+		}
+		if b.ringTurn >= 2*math.Pi {
+			ring = botOuterRingRadius(g, g.radius(g.nearestFoe(me)))
+		}
+		a := at + 0.6
 		tx, ty := f.X+ring*math.Cos(a), f.Y+ring*math.Sin(a)
 		if dx, dy := tx-p.FBeamX, ty-p.FBeamY; math.Hypot(dx, dy) > 6 {
 			in.AimX, in.AimY = unit(dx, dy)
@@ -1429,6 +1451,12 @@ func botRingRadius(g *Game, fr float64) float64 {
 	return math.Max(90, fr+g.cfg.Vulpix.FreezeBeam.PillarRadius*2.2)
 }
 
+// botOuterRingRadius is the second ring of the wall, far enough outside the first that its pillars grow too (a pillar
+// does not come up within 1.5 radii of another).
+func botOuterRingRadius(g *Game, fr float64) float64 {
+	return botRingRadius(g, fr) + g.cfg.Vulpix.FreezeBeam.PillarRadius*2.5
+}
+
 // foeBoxed says whether the bot's own pillars stand round the foe in most directions, so it cannot simply walk out
 // of Glaciate's circle: of the eight ways out, at least six have a pillar standing on the ring the beam walks.
 func (c *bctx) foeBoxed() bool {
@@ -1495,7 +1523,7 @@ func (b *Bot) vulpix(c *bctx) Input {
 		in.Ult = true
 		return in
 	}
-	if prep && p.FBeamCD == 0 && !danger && c.rootedFor() == 0 && c.dist >= 120 && c.dist >= keep && c.dist <= fb.Length-botRingRadius(g, c.fr) {
+	if prep && p.FBeamCD == 0 && !danger && c.rootedFor() == 0 && c.dist >= 120 && c.dist >= keep && c.dist <= fb.Length-botOuterRingRadius(g, c.fr) {
 		in := c.stay()
 		in.Freeze = true // wall the foe in for the ultimate: steerBeam walks the end of the beam round it
 		return in
@@ -1533,7 +1561,7 @@ func (b *Bot) vulpix(c *bctx) Input {
 	switch {
 	case c.dist < 170 || c.dist < keep:
 		return c.move(-c.ux+tx*0.6, -c.uy+ty*0.6)
-	case prep && c.dist > fb.Length-botRingRadius(g, c.fr):
+	case prep && c.dist > fb.Length-botOuterRingRadius(g, c.fr):
 		return c.move(c.ux+tx*0.3, c.uy+ty*0.3) // preparing: close to where the beam can walk its ring round the foe
 	case c.dist > lo+160:
 		return c.move(c.ux+tx*0.3, c.uy+ty*0.3)
