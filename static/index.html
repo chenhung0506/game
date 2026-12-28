@@ -2153,10 +2153,21 @@ function artPikachuCut(c, t, cut) { // in the middle of a cut: curled into a bal
   c.restore();
 }
 
-// artPikachuSpin is the Spin on the ground, like a top: the body turns through its four sides while the tail goes round it at the reach of the blow
+// artPikachuTop is the body spinning too fast to make out: a yellow ball with its bottom quarter cut off flat and two brown bands round its middle.
+function artPikachuTop(c) {
+  const R = 18, cy = 4, cut = Math.asin(1 / 2); // the flat bottom sits on the ground, at cy + R / 2 (a quarter of the height is gone)
+  const ball = () => { c.beginPath(); c.arc(0, cy, R, cut, Math.PI - cut, true); c.closePath(); };
+  ball(); c.fillStyle = '#f7cf3a'; c.fill();
+  c.save(); ball(); c.clip(); c.strokeStyle = '#7a4a1e'; c.lineWidth = 3.4;
+  for (const y of [cy - 9, cy - 2]) { c.beginPath(); c.moveTo(-R, y); c.quadraticCurveTo(0, y + 5, R, y); c.stroke(); }
+  c.restore();
+  ball(); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
+}
+
+// artPikachuSpin is the Spin on the ground, like a top: the body is a blur (artPikachuTop) while the tail goes round it at the reach of the blow
 // (seen at a slant, so the circle is squashed), passing behind the body at the far side.
 function artPikachuSpin(c, t, radius) {
-  const a = t * 20, side = Math.floor(t * 18) % 4, R = Math.max(30, radius - 8);
+  const a = t * 20, R = Math.max(30, radius - 8);
   const ring = (from, to, w, col) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.ellipse(0, 4, R, R * 0.45, 0, from, to); c.stroke(); };
   const trail = () => { for (const [len, w, col] of [[4.6, 17, 'rgba(150,80,0,.45)'], [4.4, 12, '#ffd21e'], [2.2, 5, '#fffbe0']]) ring(a - len, a, w, col); };
   const tail = () => {
@@ -2166,12 +2177,14 @@ function artPikachuSpin(c, t, radius) {
   };
   c.save(); c.lineCap = 'round';
   ring(0, 7, 2, 'rgba(150,80,0,.35)');
+  // the streak is split at the middle of the circle: its far half goes under the body, its near half over it
+  const half = (far) => { c.save(); c.beginPath(); c.rect(-999, far ? -995 : 4, 1998, 999); c.clip(); trail(); c.restore(); };
   const behind = Math.sin(a) < 0;
-  if (behind) { trail(); tail(); }
-  c.save(); c.rotate(Math.sin(t * 9) * 0.12); if (side === 3) c.scale(-1, 1); // it wobbles like a top
-  [artPikachuFront, artPikachuSide, artPikachuBack, artPikachuSide][side](c, 0, 0, t, { mv: 0, ph: 0 });
-  c.restore();
-  if (!behind) { trail(); tail(); }
+  half(true);
+  if (behind) tail();
+  c.save(); c.translate(0, 13); c.scale(1.1, 1.1); c.translate(0, -13); artPikachuTop(c); c.restore(); // 1.1 times, its flat bottom staying put
+  half(false);
+  if (!behind) tail();
   c.restore();
 }
 
