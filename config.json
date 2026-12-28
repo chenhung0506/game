@@ -959,7 +959,7 @@
   },
   "magikarp": {
     "select_slot": 10,
-    "hp_percent": 1.250,
+    "hp_percent": 1.35,
     "walk_speed": 95,
     "radius": 10,
     "evolve_hops": 3,
@@ -967,7 +967,7 @@
       "height": 140,
       "duration": 0.7,
       "highest_point_duration": 0.3,
-      "cooldown": 6,
+      "cooldown": 5,
       "air_speed_first_half": 100,
       "air_speed_second_half": 30
     },
@@ -991,8 +991,8 @@
     }
   },
   "gyarados": {
-    "ultimate": { "max": 100, "gain_taken": 0.48, "gain_dealt": 0.72, "gain_ultimate_dealt": 0.48, "gain_per_second": 1.2 },
-    "hp_percent": 1.55,
+    "ultimate": { "max": 100, "gain_taken": 0.5, "gain_dealt": 0.8, "gain_ultimate_dealt": 0.5, "gain_per_second": 1.2 },
+    "hp_percent": 1.6,
     "walk_speed": 130,
     "radius": 75,
     "wave": {
