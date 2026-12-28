@@ -318,7 +318,7 @@
   },
   "vulpix": {
     "select_slot": 6,
-    "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 1, "gain_per_second": 1},
+    "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1},
     "hp_percent": 0.875,
     "walk_speed": 130,
     "radius": 14,
