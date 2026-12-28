@@ -421,7 +421,8 @@ type Player struct {
 	// to press the next; the foes the air chain holds level with it (TcLift higher); and its jump.
 	SpinT      float64           `json:"spt,omitempty"` // Spin (pikachu_spin.go): the seconds of it (or of the rolls in the air) left
 	SpinAir    bool              `json:"spa,omitempty"`
-	SpinZ0     float64           `json:"-"` // the height the air form started down from
+	SpinZ0     float64           `json:"-"`             // the height the air form started down from
+	PkWindT    float64           `json:"pwt,omitempty"` // Gigantamax Pikachu gathering for its bounces
 	SpinCD     float64           `json:"spcd"`
 	SpinCDMax  float64           `json:"spmax,omitempty"` // the cooldown the last spin started with (ground or air)
 	SpinHeld   bool              `json:"-"`
@@ -440,7 +441,7 @@ type Player struct {
 	TcLift     float64           `json:"-"`
 	PkJumpCD   float64           `json:"pkjcd"`
 	PkJumpHeld bool              `json:"-"`
-	PkAir      bool              `json:"-"`
+	PkAir      bool              `json:"pka,omitempty"`
 	SlapT      float64           `json:"slt"`
 	SlapRecT   float64           `json:"slr"`
 	SlapCD     float64           `json:"slcd"`
@@ -1683,7 +1684,7 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 			if p.Kind == pikachu && p.SpinT > 0 {
-				sg := g.cfg.Pikachu.Spin.Ground // the top picks up speed as it goes
+				sg := g.pikaSpinGround(p) // the top picks up speed as it goes
 				v = sg.Speed + (sg.EndSpeed-sg.Speed)*math.Max(0, math.Min(1, 1-p.SpinT/sg.Duration))
 				if p.SpinAir {
 					v = g.cfg.Pikachu.Spin.Air.Speed

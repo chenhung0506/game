@@ -6,19 +6,21 @@ import "math"
 // steered while it spins, and what the tail reaches (a foe, or anything of a foe's skill that has HP) is hurt and knocked away. Cast in the air it
 // hops higher still, then front-rolls as it falls (and can be steered), then slams its tail into the ground, stunning the foes round the spot.
 
+type pikaSpinGroundCfg struct {
+	Reach
+	Cooldown      float64 `json:"cooldown"` // counted from the cast; the two forms share one timer, set to the one that was used
+	Duration      float64 `json:"duration"`
+	Radius        float64 `json:"radius"`    // how far round it the tail reaches (plus the body it hits)
+	Speed         float64 `json:"speed"`     // how fast it is steered as the spin starts
+	EndSpeed      float64 `json:"end_speed"` // and at its end: it gets there evenly over the spin
+	Damage        int     `json:"damage"`    // to a foe, and to the HP of a skill
+	Knockback     float64 `json:"knockback"`
+	RehitInterval float64 `json:"rehit_interval"` // the same target can be struck again after this long
+}
+
 type pikaSpinCfg struct {
-	Ground struct {
-		Reach
-		Cooldown      float64 `json:"cooldown"` // counted from the cast; the two forms share one timer, set to the one that was used
-		Duration      float64 `json:"duration"`
-		Radius        float64 `json:"radius"`    // how far round it the tail reaches (plus the body it hits)
-		Speed         float64 `json:"speed"`     // how fast it is steered as the spin starts
-		EndSpeed      float64 `json:"end_speed"` // and at its end: it gets there evenly over the spin
-		Damage        int     `json:"damage"`    // to a foe, and to the HP of a skill
-		Knockback     float64 `json:"knockback"`
-		RehitInterval float64 `json:"rehit_interval"` // the same target can be struck again after this long
-	} `json:"ground"`
-	Air struct {
+	Ground pikaSpinGroundCfg `json:"ground"`
+	Air    struct {
 		Reach                // heights of the slam, measured from the ground
 		Cooldown     float64 `json:"cooldown"`      // as on the ground, for a spin cast in the air
 		HopHeight    float64 `json:"hop_height"`    // it first jumps this much higher than where it was
@@ -39,6 +41,7 @@ func (g *Game) startSpin(i int) []Event {
 	p := &g.P[i]
 	sp := g.cfg.Pikachu.Spin
 	air := p.Z > 0
+	ground := g.pikaSpinGround(p)
 	if air && p.BoundT > 0 { // the fall is a movement
 		return nil
 	}
@@ -46,7 +49,7 @@ func (g *Game) startSpin(i int) []Event {
 		p.endTail(g.cfg.Pikachu.Combo.Cooldown)
 	}
 	p.TcQ, p.StepLeft, p.SpinHit = false, 0, [maxSlots]float64{}
-	p.SpinCD = sp.Ground.Cooldown
+	p.SpinCD = ground.Cooldown
 	if air {
 		p.SpinCD = sp.Air.Cooldown
 	}
@@ -54,7 +57,7 @@ func (g *Game) startSpin(i int) []Event {
 	if air {
 		p.SpinAir, p.SpinT, p.SpinZ0, p.PkAir, p.VZ = true, sp.Air.HopDuration+sp.Air.RollDuration, p.Z, true, 0
 	} else {
-		p.SpinAir, p.SpinT = false, sp.Ground.Duration
+		p.SpinAir, p.SpinT = false, ground.Duration
 	}
 	return []Event{{T: "pspin", X: p.X, Y: p.Y, Z: p.Z, S: i}}
 }
@@ -92,7 +95,7 @@ func (g *Game) stepSpinFall(i int, dt float64) []Event {
 // stepSpinGround strikes what the spinning tail reaches: foes, and the things of their skills that have HP.
 func (g *Game) stepSpinGround(i int, dt float64) []Event {
 	p := &g.P[i]
-	sg := g.cfg.Pikachu.Spin.Ground
+	sg := g.pikaSpinGround(p)
 	if p.SpinT -= dt; p.SpinT < 1e-9 {
 		p.SpinT = 0
 	}

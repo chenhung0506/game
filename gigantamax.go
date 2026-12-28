@@ -31,6 +31,9 @@ func (c Config) gigantamaxOf(kind int) (gmaxStats, bool) {
 	case eevee:
 		gm := c.Eevee.Gigantamax
 		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
+	case pikachu:
+		gm := c.Pikachu.Gigantamax
+		return gmaxStats{gm.MaxHP, gm.WalkSpeed, gm.Radius, gm.Duration, gm.RingDuration}, true
 	}
 	return gmaxStats{}, false
 }
@@ -84,6 +87,9 @@ func (g *Game) stepGigantamax(i int, in Input, u Ultimate, dt float64) ([]Event,
 				g.dropSurf(i) // a hug that is still running lets go (what it carries falls)
 				p.EvEmb = false
 			}
+			if p.Kind == pikachu {
+				g.endPikaGmax(i)
+			}
 			return []Event{{T: "gmaxend", X: p.X, Y: p.Y, R: g.radius(i), K: p.Kind}}, false
 		}
 		return nil, false
@@ -100,7 +106,8 @@ func (g *Game) stepGigantamax(i int, in Input, u Ultimate, dt float64) ([]Event,
 		p.Z != 0 || p.Held || p.FrozenT > 0 || p.StunT > 0 ||
 		p.TossPhase != tossNone || p.FlyT > 0 || p.BreathT > 0 || p.InfT > 0 || // Charizard: in a toss, a flight, a breath or calling its bird
 		p.SneakT > 0 || p.SBallT > 0 || p.LickPhase != lickNone || // Gengar: under the ground, charging a Shadow Ball or licking
-		p.EvPhase != 0 || p.PoLeft > 0 || p.PoChargeT > 0 || p.surfing() || p.EvFinLeft > 0 // Eevee: in a leap, a pounce, a ram
+		p.EvPhase != 0 || p.PoLeft > 0 || p.PoChargeT > 0 || p.surfing() || p.EvFinLeft > 0 || // Eevee: in a leap, a pounce, a ram
+		p.Kind == pikachu && (p.TcT > 0 || p.spinning() || p.PkAir) // Pikachu: in a cut, a spin or a jump
 	if !in.Ult || p.Charge < u.Max || busy {
 		return nil, false
 	}
@@ -116,6 +123,9 @@ func (g *Game) stepGigantamax(i int, in Input, u Ultimate, dt float64) ([]Event,
 func (g *Game) becomeGigantamax(i int, gm gmaxStats) []Event {
 	p := &g.P[i]
 	before := g.maxHP(i)
+	if p.Kind == pikachu && p.TcChain {
+		p.endTail(g.cfg.Pikachu.Combo.Cooldown)
+	}
 	p.GmaxT = gm.Duration
 	g.rescaleHP(i, before)
 	return []Event{{T: "gmax", X: p.X, Y: p.Y, R: g.radius(i), K: p.Kind}}

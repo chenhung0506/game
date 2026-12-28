@@ -78,12 +78,18 @@ func (g *Game) stepPikachu(i int, in Input, dt float64) ([]Event, bool) {
 	var events []Event
 	p := &g.P[i]
 	pk := g.cfg.Pikachu
-	for _, t := range []*float64{&p.TcCD, &p.PkJumpCD, &p.SpinCD} {
+	for _, t := range []*float64{&p.TcCD, &p.PkJumpCD, &p.SpinCD, &p.GolRollCD} {
 		if *t > 0 {
 			if *t -= dt; *t < 1e-9 {
 				*t = 0
 			}
 		}
+	}
+	if p.UltT > 0 { // gathering to Gigantamax: nothing else starts
+		in = Input{}
+	}
+	if p.gigantamax() {
+		return g.stepPikaGmax(i, in, dt)
 	}
 	spinPress := in.Spin && !p.SpinHeld
 	p.SpinHeld = in.Spin
@@ -295,11 +301,18 @@ func (g *Game) dropPikachu(i int) {
 		p.endTail(g.cfg.Pikachu.Combo.Cooldown)
 	}
 	p.TcQ, p.StepLeft = false, 0
+	if p.FallN > 0 && !p.Held { // bounces cut short: it falls
+		p.PkAir, p.VZ = true, 0
+	}
+	p.GolRollT, p.PkWindT, p.FallN, p.FallT = 0, 0, 0, 0
 	p.SpinT, p.SpinAir = 0, false // a spin stops where it is; its cooldown was started when it was cast
 }
 
 // validatePikachu checks the lists and numbers of Pikachu's skills.
 func (c Config) validatePikachu() error {
+	if err := c.validatePikaGmax(); err != nil {
+		return err
+	}
 	combo, jump, spin := c.Pikachu.Combo, c.Pikachu.Jump, c.Pikachu.Spin
 	for name, r := range map[string]Reach{"ground": spin.Ground.Reach, "air": spin.Air.Reach} {
 		if r.MinHeight < 0 || r.MaxHeight < r.MinHeight {

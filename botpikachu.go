@@ -11,6 +11,17 @@ func (b *Bot) pikachu(c *bctx) Input {
 	if p.FrozenT > 0 || p.StunT > 0 || p.Held {
 		return c.stay()
 	}
+	if p.UltT > 0 {
+		return c.stay()
+	}
+	if p.gigantamax() {
+		return b.pikachuGmax(c)
+	}
+	if p.GmaxT == 0 && p.Charge >= g.cfg.Pikachu.Ultimate.Max && c.th.kind == thNone && p.Z == 0 && p.TcT == 0 && c.dist <= 600 {
+		in := c.stay()
+		in.Ult = true
+		return in
+	}
 	if p.spinning() { // only the steering is left: the top, or the fall, goes where the foe is
 		return c.move(c.ux, c.uy)
 	}
@@ -67,6 +78,23 @@ func (b *Bot) pikachu(c *bctx) Input {
 		return c.move(c.ux+tx*0.15, c.uy+ty*0.15)
 	}
 	return c.move(tx, ty)
+}
+
+// pikachuGmax plays the Gigantamax Pikachu: it bounces onto a foe that is near, rolls at one in its path, and spins when it is close.
+func (b *Bot) pikachuGmax(c *bctx) Input {
+	gm := c.g.cfg.Pikachu.Gigantamax
+	p := c.p
+	in := c.move(c.ux, c.uy)
+	switch {
+	case p.spinning() || p.FallN > 0 || p.PkWindT > 0 || p.GolRollT > 0 || p.Z != 0:
+	case p.PkJumpCD == 0 && c.dist <= gm.Jump.Radius[0]*3:
+		in.Jump = true
+	case p.SpinCD == 0 && c.dist <= gm.Spin.Ground.Radius+c.fr:
+		in.Spin = true
+	case p.GolRollCD == 0 && c.dist <= 700:
+		in.Skill = true // the roll sets off along the stick, which points at the foe
+	}
+	return in
 }
 
 // tailReaches says whether an air chain started now would reach f: the chain hangs Pikachu where it is (at the top of the jump if it is still rising). A foe no higher than the

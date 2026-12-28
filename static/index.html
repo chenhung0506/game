@@ -124,7 +124,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘', '夢幻'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉', '瞬移・光子噴涌・意念頭錘'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉・極巨化（絕招）', '瞬移・光子噴涌・意念頭錘'];
 // The badge beside each name on the choice screen: the character's type, by kind; a shape and a colour for each type.
 const TYPES = ['電', '普', '火', '草', '冰', '飛', '水', '格', '格', '鬼', '妖', '忍', '岩', '普', '劍', '超'];
 const TYPE_COLOR = { 電: '#c99a00', 普: '#8a8a72', 火: '#e0602a', 草: '#4e9a3c', 冰: '#3fa9bd', 飛: '#7b86d6', 水: '#3d7fd6', 格: '#b5362c', 鬼: '#63498f', 妖: '#d6649a', 忍: '#3b3f8f', 岩: '#9c8037', 劍: '#5f7488', 超: '#e0457a' };
@@ -163,7 +163,7 @@ const HELP = [
   '你是忍蛙　移動 WASD　空白鍵＝X斬（在原地留下一個分身，本尊朝按住的方向快速斬出去，場上已有的分身也各自朝最近的敵人斬過去，路上碰到敵人就對他斬出一個X並再留下一個分身，沒碰到就沒有）　J＝分身（在周圍分出幾個分身，本尊瞬間移動到範圍內的隨機位置）　K＝水手裏劍（本尊和場上所有分身同時朝最近的敵人丟出藍色水手裏劍）　L＝巨型水手裏劍（絕招，蓄能滿了才能放：本尊和所有分身同時丟出一顆旋轉的巨大水手裏劍，打到人會爆炸並把人打飛到空中）　分身不會動也不會攻擊，有血量與持續時間，會被各種招式打掉',
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
-  '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）',
+  '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）　L＝極巨化（蓄能滿了才能放：變大、血量增加；空白鍵換成衝刺——朝按下時的方向一直滾、可以用方向鍵轉彎、撞牆和石頭會反彈；J 跳躍換成連續彈跳五次、用方向鍵移動、每次落地把周圍的人打飛；K 旋轉只能在地上用）',
   '你是夢幻　移動 WASD　空白鍵＝瞬移（朝 WASD 按住的方向瞬移一段距離；有敵人被你的光子噴涌標記時，改瞬到那個敵人身旁，把它打飛到空中（在空中仍能移動與出招），並召喚黑球攻擊它；每次瞬移也會把地上的黑球朝敵人射出）　J＝光子噴涌（朝最近的敵人射出又快又小的粉紅光球，打中的敵人被標記幾秒並爆炸，炸出的粉紅球與黑球掉在周圍地上）　K＝意念頭錘（先向前放出粉紅波浪，打中的敵人浮在空中；有打中才接第二段：飛上高空、包在粉紅球裡俯衝，再沿波浪方向衝撞，把敵人帶走、最後撞飛；沒打中就到此為止；沿路留下粉紅球，只要撞飛到人，地上所有粉紅球都會朝那個敵人的方向直直飛出（不追蹤，可以閃開））',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
@@ -192,14 +192,15 @@ let thunderCfg = { radius: 60, delay: 1, interval: 0.5, strikes: 3 }; // likewis
 // that is also the size the server hits with, and it does not depend on the court's size.
 let radius = [16, 24, 26, 18, 14, 13]; // indexed by character
 const REF = [16, 24, 26, 18, 14, 13, 10, 30, 30, 20, 16, 20, 27, 18, 16, 30, 36, 28];
+let pgmaxCfg = { hp: 270, radius: 50, dur: 15, charge: 1, roll: 4.5, spinr: 140, wind: 0.6, frad: [], fbstart: 0.2, fbcount: 6, fbint: 0.2, fboffs: [60, -60] }; // the Gigantamax Pikachu's
 let gmaxCfg = { hp: 190, radius: 40, dur: 15, charge: 1.5 }; // the Gigantamax Machamp's HP, body size and time, from 'hi'
 let cgmaxCfg = { hp: 600, radius: 60, dur: 8, fire: 28, firehp: 12, toss: 160, scale: 1, sky: 300, boom: 220, bhp: 60, charge: 1.5, cd: { fly: 14, fire: 8, toss: 7 } }; // the Gigantamax Charizard's: HP, body size, time, fire ball size and HP, the toss's glow, and the cooldowns of its three skills, from 'hi'
 let sleepCfg = { dur: 5, hp: 100, ring: 0.6, delay: 1 }; // Snorlax's Sleep, from 'hi'
 let egmaxCfg = { hp: 300, radius: 45, dur: 15, charge: 1.2, hugw: 220, hugd: 900, star: 130, sscale: 1, sfall: 0.8, swarn: 130 }; // the Gigantamax Eevee: body, hug width, the Swift Stars
 let ggmaxCfg = { hp: 330, radius: 40, dur: 15, charge: 1.2, llen: 520, lwidth: 44, lcharge: 0.5, lbite: 0.35, tscale: 1, bscale: 1, dgrav: 420, dsil: 160, dgdur: 2, dsdur: 3.5, dscale: 1, angle: 90, fire: 22 }; // the Gigantamax Gengar's: body, Lick, Devour and fan of fire, from 'hi'
 const GENGAR_GMAX_REF = 40; // the Gigantamax Gengar's art is drawn about this wide (its body radius is 1 : 1 with it)
-const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9 || p.k === 13) && p.gmt > 0; // p is a Gigantamax Machamp, Charizard or Gengar now
-const gmaxOf = (k) => (k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : k === 13 ? egmaxCfg : gmaxCfg);
+const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9 || p.k === 13 || p.k === 14) && p.gmt > 0; // p is a Gigantamax Machamp, Charizard or Gengar now
+const gmaxOf = (k) => (k === 14 ? pgmaxCfg : k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : k === 13 ? egmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
 const DUMMY = 17; // the practice dummy (only the computer's)
@@ -284,7 +285,7 @@ const beamSlots = () => (snap ? [...snap.p.keys()].filter((i) => hasBeam(snap.p[
 const slotsOf = (k) => (snap ? [...snap.p.keys()].filter((i) => snap.p[i].k === k) : []); // the slots playing that character (both may play the same one)
 ws.onmessage = (e) => {
   const m = JSON.parse(e.data);
-  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; pikaCfg = m.pika || pikaCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; mewCfg = m.mew || mewCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
+  if (m.t === 'hi') { hideRooms(); gnCfg = m.gr || gnCfg; pikaCfg = m.pika || pikaCfg; pgmaxCfg = m.pgmax || pgmaxCfg; you = m.you; airScale = m.air || 0; beamCfg = m.beam; gbeamCfg = m.gbeam; thunderCfg = m.thunder; cdCfg = m.cooldown; ballCfg = m.ball; punchCfg = m.punch; bubbleCfg = m.bubble || bubbleCfg; fireCfg = m.fire; tossCfg = m.toss; flyCfg = m.fly; voltCfg = m.volt; leafCfg = m.leaf; razorCfg = m.razor; vineCfg = m.vine; frostCfg = m.frost; stormCfg = m.storm; fbeamCfg = m.fbeam; arrowCfg = m.arrow; slashCfg = m.slash; tornadoCfg = m.tornado; waveCfg = m.wave; eeveeCfg = m.eevee || eeveeCfg; mewCfg = m.mew || mewCfg; tailCfg = m.tail; slapCfg = m.slap; cpvCfg = m.cpv; singCfg = m.sing; treeCfgs = m.tree; megaCfg = m.mega; kickWarn = m.kickwarn; kickText = m.kicktext; gmaxCfg = m.gmax; cgmaxCfg = m.cgmax; ggmaxCfg = m.ggmax; egmaxCfg = m.egmax || egmaxCfg; sleepCfg = m.sleep; upText = m.uptext; upWarn = m.upwarn; gengarCfg = m.gengar; golemCfg = m.golem || golemCfg; fistCfgs = m.fist; gFistCfg = m.gfist; lpCfg = m.glp; bpCfg = m.gbp; abpCfg = m.abp; stoneCfg = m.stone; ultCfg = m.ult; tvoltCfg = m.tvolt; bbCfg = m.bbird; glaCfg = m.glaciate; gvCfg = m.gvine; evolveHops = m.evolve; whirlCfg = m.whirl || whirlCfg; maxHp = m.maxhp; selectSlot = m.slot || selectSlot; radius = m.radius; arena = m.arena; cam = m.cam; setView(); buildCards(); }
   else if (m.t === 'lobby') {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (noUltPush) { noUltPush = false; if (noUltWant && !m.noult) send({ noult: true }); } // a room of one's own starts with ultimates: say what the address says, once
@@ -991,7 +992,7 @@ const PAD = [
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star']], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
-  { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
+  { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']], ult: ['極巨化', 'ult'] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
   { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon'], ['意念頭錘', 'zen']] }, // Mew: Teleport, Photon Geyser (at the nearest foe), Zen Headbutt
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
@@ -1025,7 +1026,7 @@ function buildPad() {
     const span = document.createElement('div'); span.className = 'cd'; b.append(span);
     if (name === 'ult') { // no cooldown: the dark pie is the charge still missing, and the button lights up when it is full
       const pct = document.createElement('div'); pct.className = 'pct'; b.append(pct); b.classList.add('ult'); ultBtn = { b, span, pct };
-    } else cdBtns.push({ span, field: CD[padKind][name][0], total: CD[padKind][name][1], b, label, gmLabel: padKind === 13 && name === 'skill' ? '熱情擁抱' : padKind === 13 && name === 'pounce' ? '高速星星' : padKind === 13 && name === 'ram' ? '潑沙' : padKind === 2 && name === 'toss' ? '流星雨' : padKind === 9 && name === 'skill' ? '舔舌' : padKind === 9 && name === 'sball' ? '吞噬' : padKind === 8 && name === 'rock' ? '閃電拳' : padKind === 8 && name === 'skill' ? '爆裂拳' : padKind === 2 && name === 'skill' ? '地獄滅焰' : null }); // gmLabel: what the button says while Machamp is Gigantamax
+    } else cdBtns.push({ span, field: CD[padKind][name][0], total: CD[padKind][name][1], b, label, gmLabel: padKind === 14 && name === 'skill' ? '衝刺' : padKind === 13 && name === 'skill' ? '熱情擁抱' : padKind === 13 && name === 'pounce' ? '高速星星' : padKind === 13 && name === 'ram' ? '潑沙' : padKind === 2 && name === 'toss' ? '流星雨' : padKind === 9 && name === 'skill' ? '舔舌' : padKind === 9 && name === 'sball' ? '吞噬' : padKind === 8 && name === 'rock' ? '閃電拳' : padKind === 8 && name === 'skill' ? '爆裂拳' : padKind === 2 && name === 'skill' ? '地獄滅焰' : null }); // gmLabel: what the button says while Machamp is Gigantamax
     if (padKind === 0 && name === 'skill') { usesBadge = document.createElement('div'); usesBadge.className = 'uses'; b.append(usesBadge); }
     if (aimed === 'steer') { // the Freeze Beam and the Rock Tomb: press to start it, then drag the button like a stick to move the beam's end / the ring while it is held
       const ring = document.createElement('div'), dot = document.createElement('div'); ring.className = 'aimring'; dot.className = 'aimdot'; b.append(ring, dot);
@@ -2188,10 +2189,38 @@ function artPikachuSpin(c, t, radius) {
   c.restore();
 }
 
+// artPikachuRoll is a forward roll seen from the front (dir 1: coming down the screen) or the back (-1: going up): a plain ball whose back stripes and tail go
+// round it top to bottom (or bottom to top), foreshortened towards the edges. phase is how far round it is, in radians.
+function artPikachuRoll(c, phase, dir) {
+  const R = 19, a = dir * phase;
+  const ts = Math.sin(a + Math.PI), near = Math.cos(a + Math.PI) >= 0; // the tail: up and down the middle, behind the ball for half the turn
+  const tail = () => { // it sticks out from the body, so towards or away from the viewer it is foreshortened
+    c.save(); c.translate(0, R * 0.8 * ts); c.scale(1, Math.abs(ts) < 0.2 ? (ts < 0 ? -0.2 : 0.2) : ts); c.rotate(Math.PI / 2); c.scale(0.2, 0.2);
+    pika2BallTail(c, 0, 0, 0.41);
+    c.restore();
+  };
+  c.save();
+  if (!near) tail();
+  c.beginPath(); c.arc(0, 0, R, 0, 7); c.fillStyle = '#f7cf3a'; c.fill();
+  c.save(); c.clip(); c.lineWidth = 3.5; c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = '#7a4a1e';
+  for (const lat of [-0.35, 0.35, Math.PI - 0.35, Math.PI + 0.35]) { // a pair on each side, so there is always one in sight
+    const sn = Math.sin(a + lat), k = Math.cos(a + lat);
+    if (k <= 0.05) continue; // on the far side
+    c.save(); c.translate(0, R * 0.82 * sn); c.scale(1, Math.max(0.15, k));
+    c.beginPath(); c.moveTo(-15, 1); c.quadraticCurveTo(0, -6, 15, 1); c.quadraticCurveTo(0, 2, -15, 1); c.fill(); c.stroke();
+    c.restore();
+  }
+  c.restore();
+  c.beginPath(); c.arc(0, 0, R, 0, 7); c.strokeStyle = OUTLINE; c.lineWidth = 0.8; c.stroke();
+  if (near) tail();
+  c.restore();
+}
+
 function artPikachu(c, x, y, t, pose) { // standing views when still, down on all fours when running
   const { dir, mv } = pose, run = mv > 0.2;
   if (pose.cut) { c.save(); c.translate(x, y); artPikachuCut(c, t, pose.cut); c.restore(); return; }
   if (pose.spin) { c.save(); c.translate(x, y); artPikachuSpin(c, t, pose.spin); c.restore(); return; }
+  if (pose.pikaRoll) { c.save(); c.translate(x, y - 3.4); artPikachuRoll(c, pose.pikaRoll.phase, pose.pikaRoll.dir); c.restore(); return; } // not pose.roll: that is Jigglypuff's, -1 when it is not rolling
   if (pose.dive) { // the air Spin: a hop, then five front rolls on the way down, the tail swung into the ground at the end
     const { k, face } = pose.dive;
     c.save(); c.translate(x, y - 3.4);
@@ -4257,6 +4286,11 @@ function drawBody(kind, X, Y, alpha, lift = 0, flap = 0, pose = IDLE, spin = 0, 
   ctx.globalAlpha = alpha;
   if (spin) { ctx.translate(0, -lift / bs); ctx.rotate(spin); ctx.translate(0, lift / bs); } // turned about its own centre (a tornado is spinning it)
   if (tumble) { ctx.translate(0, -lift / bs); ctx.scale(1, Math.cos(tumble)); ctx.translate(0, lift / bs); } // a flip towards or away from the viewer: squashed flat and over
+  if (pose.gmax && kind === 14) { // the red glow of a Gigantamax
+    const g = ctx.createRadialGradient(0, -lift / bs, 4, 0, -lift / bs, 34);
+    g.addColorStop(0, 'rgba(255,40,90,0.55)'); g.addColorStop(1, 'rgba(255,40,90,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, -lift / bs, 34, 0, 7); ctx.fill();
+  }
   art(ctx, kind, 0, -lift / bs, performance.now() / 1000, flap, pose); // lift is a height in world units, so it is not scaled
   ctx.restore();
 }
@@ -4281,6 +4315,7 @@ function drawTelegraph() {
   for (const si of slotsOf(12)) drawRockZone(si);
   for (const si of slotsOf(12)) drawRockBolts(si);
   for (const si of slotsOf(12)) drawRockfall(si);
+  for (const si of slotsOf(14)) { drawRockBolts(si); drawRockfall(si); }
   for (const si of slotsOf(0)) drawVoltCharge(si);
   for (const si of slotsOf(5)) drawBirdCharge(si);
   for (const si of slotsOf(4)) drawGlaciateCharge(si);
@@ -4663,8 +4698,8 @@ function drawFirebirdBody(b) {
 function drawGmaxCharge() {
   const now = performance.now() / 1000;
   for (const [i, p] of snap.p.entries()) {
-    if ((p.k !== 2 && p.k !== 8 && p.k !== 9 && p.k !== 13) || !(p.uct > 0)) continue;
-    const d = disp[i], total = Math.max(0.2, gmaxOf(p.k).charge), k = Math.min(1, Math.max(0, 1 - p.uct / total)), r0 = Math.max(radius[p.k], 18), col = p.k === 2 ? '255,150,30' : p.k === 9 ? '150,60,220' : p.k === 13 ? '235,170,70' : '190,110,255', hot = p.k === 2 ? '255,235,150' : p.k === 9 ? '225,185,255' : p.k === 13 ? '255,240,190' : '235,210,255';
+    if ((p.k !== 2 && p.k !== 8 && p.k !== 9 && p.k !== 13 && p.k !== 14) || !(p.uct > 0)) continue;
+    const d = disp[i], total = Math.max(0.2, gmaxOf(p.k).charge), k = Math.min(1, Math.max(0, 1 - p.uct / total)), r0 = Math.max(radius[p.k], 18), col = p.k === 14 ? '255,210,40' : p.k === 2 ? '255,150,30' : p.k === 9 ? '150,60,220' : p.k === 13 ? '235,170,70' : '190,110,255', hot = p.k === 2 ? '255,235,150' : p.k === 9 ? '225,185,255' : p.k === 13 ? '255,240,190' : '235,210,255';
     const G = r0 * (3 + 5 * k), gr = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, G); // a big glow that swells to fill the screen round it
     gr.addColorStop(0, `rgba(255,255,240,${0.55 * k + 0.1})`); gr.addColorStop(0.35, `rgba(${col},${0.5 * k + 0.1})`); gr.addColorStop(1, `rgba(${col},0)`);
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(d.x, d.y, G, 0, 7); ctx.fill();
@@ -7611,12 +7646,13 @@ function boulderShape(r) {
 const rfStart = {}; // slot -> when Rockfall's gathering was first seen
 function drawRockBolts(i) {
   const p = snap.p[i], d = disp[i];
-  if (!(p.uct > 0 || p.rfn > 0)) { delete rfStart[i]; return; }
+  const pika = p.k === 14, cfg = pika ? pgmaxCfg : golemCfg; // Pikachu gathers for its bounces with pwt (uct is its transformation)
+  if (!((pika ? p.pwt : p.uct) > 0 || p.rfn > 0)) { delete rfStart[i]; return; }
   const e = (performance.now() - (rfStart[i] ??= performance.now())) / 1000, BOLT = 0.22; // seconds since the cast began (the page's own clock; it is only a picture)
-  for (let n = 0; n < golemCfg.fbcount; n++) {
-    const since = e - (golemCfg.fbstart + n * golemCfg.fbint);
+  for (let n = 0; n < cfg.fbcount; n++) {
+    const since = e - (cfg.fbstart + n * cfg.fbint);
     if (since < 0 || since >= BOLT) continue;
-    const a = 1 - since / BOLT, sy = screenY(d.x, d.y), offs = golemCfg.fboffs || [], off = offs.length ? offs[n % offs.length] : 0;
+    const a = 1 - since / BOLT, sy = screenY(d.x, d.y), offs = cfg.fboffs || [], off = offs.length ? offs[n % offs.length] : 0;
     const dark = megaBlack(55); // flickers black and white, as the Megaton Punch's charge does
     upright(d.x, d.y, () => {
       ctx.fillStyle = dark ? `rgba(10,10,15,${0.6 * a})` : `rgba(250,250,250,${0.6 * a})`; ctx.beginPath(); ctx.arc(0, 0, 60, 0, 7); ctx.fill();
@@ -8236,18 +8272,21 @@ const RING_ROCK = ['110,75,40', '190,150,100', '150,110,60'];
 // under it shows where the landing will hurt (the radius is that bounce's `radius`), for both players to see.
 function drawRockfall(i) {
   const p = snap.p[i], d = disp[i];
-  if (p.uct > 0) chargeRings(d.x, d.y, golemCfg.fring > 0 ? 1 - p.uct / golemCfg.fring : 1, 0.8, RING_ROCK);
+  const pika = p.k === 14, cfg = pika ? pgmaxCfg : golemCfg;
+  if (!pika && p.uct > 0) chargeRings(d.x, d.y, golemCfg.fring > 0 ? 1 - p.uct / golemCfg.fring : 1, 0.8, RING_ROCK);
+  if (pika && p.pwt > 0) chargeRings(d.x, d.y, cfg.wind > 0 ? 1 - p.pwt / cfg.wind : 1, 0.8, RING_PIKA);
   if (!(p.rfn > 0)) return;
-  const R = (golemCfg.frad || [])[p.rfn - 1] || 0, now = performance.now() / 1000, pulse = 0.5 + 0.5 * Math.sin(now * 10);
+  const R = (cfg.frad || [])[p.rfn - 1] || 0, now = performance.now() / 1000, pulse = 0.5 + 0.5 * Math.sin(now * 10);
   if (!(R > 0)) return;
   ctx.save();
   const g = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, R);
-  g.addColorStop(0, `rgba(150,100,50,${0.12 + 0.08 * pulse})`); g.addColorStop(1, `rgba(120,70,30,${0.4 + 0.12 * pulse})`);
+  g.addColorStop(0, `rgba(${pika ? '255,225,60' : '150,100,50'},${0.12 + 0.08 * pulse})`); g.addColorStop(1, `rgba(${pika ? '230,170,0' : '120,70,30'},${0.4 + 0.12 * pulse})`);
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.x, d.y, R, 0, 7); ctx.fill();
-  ctx.strokeStyle = 'rgba(70,40,15,0.95)'; ctx.lineWidth = 6; ctx.setLineDash([18, 10]); ctx.lineDashOffset = -now * 50; ctx.stroke(); // a dark line under the bright one, so it shows on sand
-  ctx.strokeStyle = 'rgba(235,190,120,0.95)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+  ctx.strokeStyle = pika ? 'rgba(130,80,0,0.95)' : 'rgba(70,40,15,0.95)'; ctx.lineWidth = 6; ctx.setLineDash([18, 10]); ctx.lineDashOffset = -now * 50; ctx.stroke(); // a dark line under the bright one, so it shows on sand
+  ctx.strokeStyle = pika ? 'rgba(255,240,130,0.95)' : 'rgba(235,190,120,0.95)'; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
   ctx.restore();
 }
+const RING_PIKA = ['190,140,0', '255,240,120', '255,210,30'];
 const RING_SLEEP = ['110,140,225', '195,215,255', '150,175,250'];
 function drawSleepCharge(i) {
   const p = snap.p[i], d = disp[i];
@@ -8966,7 +9005,13 @@ function drawPlayer(i, p) {
     pose.cut = { style, air: !!p.tca, face: sx < 0 ? -1 : 1, front: Math.abs(sy) > Math.abs(sx), k: Math.min(1, Math.max(0, 1 - p.tct / Math.max(dur || 0.3, 1e-6))) };
   }
   if (p.k === 14 && p.spa) pose.dive = { k: Math.min(1, Math.max(0, 1 - (p.spt || 0) / Math.max(pikaCfg.roll, 1e-6))), face: lk.dir === 3 ? 1 : -1 };
-  else if (p.k === 14 && p.spt > 0) pose.spin = pikaCfg.radius;
+  else if (p.k === 14 && p.spt > 0) pose.spin = isGmax(p) ? pgmaxCfg.spinr * REF[14] / pgmaxCfg.radius : pikaCfg.radius; // the art is scaled with the body
+  if (p.k === 14 && !(p.tct > 0) && !(p.spt > 0) && (p.gort > 0 || p.rfn > 0 || p.pka)) { // the jump, the bounces and the Dash: a forward roll, seen the way it is going
+    const turn = (performance.now() / (p.rfn > 0 ? 250 : 600)) % 1, [gx, gy] = p.gort > 0 ? rv(p.gorx, p.gory) : [0, 0];
+    const upDown = p.gort > 0 ? Math.abs(gy) > Math.abs(gx) : lk.dir < 2;
+    if (upDown) pose.pikaRoll = { phase: turn * Math.PI * 2, dir: (p.gort > 0 ? gy < 0 : lk.dir === 1) ? -1 : 1 };
+    else pose.dive = { k: turn * 0.2, face: (p.gort > 0 ? gx < 0 : lk.dir !== 3) ? -1 : 1 }; // sideways: one whole turn of the side ball
+  }
   if (p.k === 3) { // the leaf grows for the Leaf Slash and is swung by it, upper left to lower right on the first, the other way on the next
     const sgn = p.ln % 2 === 0 ? 1 : -1, e = p.lk * p.lk * (3 - 2 * p.lk); // eased: the swing gathers speed and slows at the end
     lk.ls += ((p.lp > 0 ? leafCfg.scale : 1) - lk.ls) * 0.3;
@@ -9119,6 +9164,9 @@ function drawCooldowns() {
     const gg = snap.p[you].k === 9 && snap.p[you].gmt > 0; // the Gigantamax Gengar's Lick and Devour have cooldowns of their own
     const ge = snap.p[you].k === 13 && snap.p[you].gmt > 0; // the Gigantamax Eevee's Hug (shares the ram's wave cooldown) and Swift Stars have cooldowns of their own
     const tot = ge && c.total === 'ezap' ? 'ehug' : ge && c.total === 'epounce' ? 'estars' : ge && c.total === 'eram' ? 'esand' : c.total, fld = ge && c.total === 'ezap' ? 'wvcd' : ge && c.total === 'epounce' ? 'stcd' : ge && c.total === 'eram' ? 'sdcd' : c.field;
+    const gp = snap.p[you].k === 14 && snap.p[you].gmt > 0; // the Gigantamax Pikachu's Dash, Jump and Spin have cooldowns of their own
+    if (gp && c.total === 'pcut') { c.span.style.setProperty('--cd', Math.min(1, snap.p[you].gorcd / (cdCfg.pgdash || 1)) * 360 + 'deg'); continue; }
+    if (gp && c.total === 'pjump') { c.span.style.setProperty('--cd', Math.min(1, snap.p[you].pkjcd / (cdCfg.pgjump || 1)) * 360 + 'deg'); continue; }
     const total = tot === 'pspin' && snap.p[you].spmax ? snap.p[you].spmax : cgm ? cgmaxCfg.cd[tot] : cdCfg[gm && tot === 'mkick' ? 'glp' : gm && tot === 'upper' ? 'gbp' : gg && tot === 'gsneak' ? 'glick' : gg && tot === 'sball' ? 'gdevour' : gg && tot === 'gfire' ? 'ggfire' : tot], left = snap.p[you][gm && fld === 'kkcd' ? 'lpcd' : gm && fld === 'ucd' ? 'bpcd' : gg && fld === 'gncd' ? 'lkcd' : gg && fld === 'sbcd' ? 'dvcd' : fld];
     c.span.style.setProperty('--cd', (total > 0 ? Math.min(Math.max(left / total, 0), 1) * 360 : 0) + 'deg');
   }

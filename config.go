@@ -1217,6 +1217,9 @@ type Config struct {
 		Combo pikaComboCfg `json:"combo"`
 		Jump  pikaJumpCfg  `json:"jump"`
 		Spin  pikaSpinCfg  `json:"spin"`
+		// Its ultimate: Gigantamax (pikachu_gmax.go).
+		Ultimate   Ultimate    `json:"ultimate"`
+		Gigantamax pikaGmaxCfg `json:"gigantamax"`
 	} `json:"pikachu"`
 	// Mew (see mew.go): Teleport (Skill), Photon Geyser (J), Zen Headbutt (K).
 	Mew struct {
@@ -1673,6 +1676,7 @@ func DefaultConfig() Config {
 	ps.Air.Damage, ps.Air.StunDuration = 12, 1.5
 	ps.Air.HopHeight, ps.Air.HopDuration = 100, 0.25
 	c.Pikachu.Jump = pikaJumpCfg{Height: 140, Duration: 0.9, Cooldown: 3, AirSpeedFirstHalf: 220, AirSpeedSecondHalf: 220}
+	c.defaultPikaGmax()
 	c.Eevee.Combo = eeveeComboCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, UseWindow: 2, Cooldown: 1.5, HopDuration: 0.1, Radius: 20,
 		Duration: []float64{0.3, 0.3, 0.3, 0.3}, Damage: []int{5, 5, 10, 10}, SideDistance: []float64{50, 50, 50, 50}, LeapDistance: []float64{250, 250, 250, 250},
 		Knockback: []float64{20, 20, 20, 20}, ParalyzeDuration: []float64{0.1, 0.1, 0.1, 2}}
@@ -3191,6 +3195,7 @@ func (c *Config) hpFields() []struct {
 		{&c.Charizard.Gigantamax.MaxHP, &c.Charizard.MaxHP, &c.Charizard.Gigantamax.HPPercent},
 		{&c.Gengar.Gigantamax.MaxHP, &c.Gengar.MaxHP, &c.Gengar.Gigantamax.HPPercent},
 		{&c.Eevee.Gigantamax.MaxHP, &c.Eevee.MaxHP, &c.Eevee.Gigantamax.HPPercent},
+		{&c.Pikachu.Gigantamax.MaxHP, &c.Pikachu.MaxHP, &c.Pikachu.Gigantamax.HPPercent},
 	}
 }
 

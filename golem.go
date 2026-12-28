@@ -270,6 +270,54 @@ func (g *Game) rollSpeed(elapsed float64) float64 {
 	return r.StartSpeed + (r.EndSpeed-r.StartSpeed)*math.Min(math.Max(elapsed/r.Duration, 0), 1)
 }
 
+// rollStep moves a rolling ball (the Golem's Roll, Gigantamax Pikachu's Dash) by one step at speed v along GolRollX/Y: walls and solids mirror it,
+// and what it runs into is hurt and pushed along.
+func (g *Game) rollStep(i int, step, v float64, reach Reach, damage int, knockback, rehit, dt float64) []Event {
+	p := &g.P[i]
+	var events []Event
+	pinned := p.pinned()
+	if pinned { // bound by a vine or the water, or paralyzed: the ball is held on the spot until that is over; its time still runs
+		v = 0
+	}
+	x0, y0 := p.X, p.Y
+	ux, uy := p.GolRollX, p.GolRollY
+	p.X, p.Y = p.X+ux*v*step, p.Y+uy*v*step
+	if p.X < 0 { // a wall bounces it: the way it was going across the wall flips
+		p.X, p.GolRollX = 0, math.Abs(p.GolRollX)
+	} else if p.X > g.court.Length {
+		p.X, p.GolRollX = g.court.Length, -math.Abs(p.GolRollX)
+	}
+	if p.Y < 0 {
+		p.Y, p.GolRollY = 0, math.Abs(p.GolRollY)
+	} else if p.Y > g.court.Width {
+		p.Y, p.GolRollY = g.court.Width, -math.Abs(p.GolRollY)
+	}
+	if !pinned {
+		g.bounceOffSolids(i)
+	}
+	for j := range p.GolRollHit {
+		if p.GolRollHit[j] > 0 {
+			p.GolRollHit[j] -= dt
+		}
+	}
+	for _, j := range g.foes(i) {
+		foe := &g.P[j]
+		if p.GolRollHit[j] <= 0 && reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= g.radius(i)+g.radius(j) {
+			p.GolRollHit[j] = rehit
+			if rehit == 0 {
+				p.GolRollHit[j] = math.Inf(1) // once a roll
+			}
+			g.hit(foe, damage)
+			if !foe.Held { // pushed along the roll, but not out of what else has hold of it
+				foe.X, foe.Y = g.bounceIn(foe.X+ux*knockback, foe.Y+uy*knockback)
+			}
+			events = append(events, Event{T: "rollhit", X: foe.X, Y: foe.Y, DX: ux, DY: uy, S: i})
+		}
+	}
+	g.hurtClones(i, reach, damage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= g.radius(i)+r })
+	return events
+}
+
 // stepGolem runs the Golem's three skills and says whether it is rooted this tick (the roll moves it itself; the Rock Tomb jump is steered like a walk).
 func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 	var events []Event
@@ -313,46 +361,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 			p.GolRollX, p.GolRollY = math.Cos(a), math.Sin(a)
 		}
 		v := g.rollSpeed(rl.Duration - p.GolRollT + step/2) // the speed in the middle of the step
-		pinned := p.pinned()
-		if pinned { // bound by a vine or the water, or paralyzed: the ball is held on the spot until that is over; its time still runs
-			v = 0
-		}
-		x0, y0 := p.X, p.Y
-		ux, uy := p.GolRollX, p.GolRollY
-		p.X, p.Y = p.X+ux*v*step, p.Y+uy*v*step
-		if p.X < 0 { // a wall bounces it: the way it was going across the wall flips
-			p.X, p.GolRollX = 0, math.Abs(p.GolRollX)
-		} else if p.X > g.court.Length {
-			p.X, p.GolRollX = g.court.Length, -math.Abs(p.GolRollX)
-		}
-		if p.Y < 0 {
-			p.Y, p.GolRollY = 0, math.Abs(p.GolRollY)
-		} else if p.Y > g.court.Width {
-			p.Y, p.GolRollY = g.court.Width, -math.Abs(p.GolRollY)
-		}
-		if !pinned {
-			g.bounceOffSolids(i)
-		}
-		for j := range p.GolRollHit {
-			if p.GolRollHit[j] > 0 {
-				p.GolRollHit[j] -= dt
-			}
-		}
-		for _, j := range g.foes(i) {
-			foe := &g.P[j]
-			if p.GolRollHit[j] <= 0 && rl.Reach.hits(foe) && segDist(foe.X, foe.Y, x0, y0, p.X, p.Y) <= g.radius(i)+g.radius(j) {
-				p.GolRollHit[j] = rl.Rehit
-				if rl.Rehit == 0 {
-					p.GolRollHit[j] = math.Inf(1) // once a roll
-				}
-				g.hit(foe, rl.Damage)
-				if !foe.Held { // pushed along the roll, but not out of what else has hold of it
-					foe.X, foe.Y = g.bounceIn(foe.X+ux*rl.Knockback, foe.Y+uy*rl.Knockback)
-				}
-				events = append(events, Event{T: "rollhit", X: foe.X, Y: foe.Y, DX: ux, DY: uy, S: i})
-			}
-		}
-		g.hurtClones(i, rl.Reach, rl.Damage, func(x, y, r float64) bool { return segDist(x, y, x0, y0, p.X, p.Y) <= g.radius(i)+r })
+		events = append(events, g.rollStep(i, step, v, rl.Reach, rl.Damage, rl.Knockback, rl.Rehit, dt)...)
 		if p.GolRollT -= step; p.GolRollT < 1e-9 {
 			p.GolRollT = 0
 		}
@@ -614,15 +623,27 @@ func (g *Game) stepRockFall(i int, in Input, u Ultimate, dt float64) ([]Event, b
 // rockFallLanding is what bounce k does where the Golem comes down: the blast hurts what is in `radius` and throws it away along a 45 degree arc.
 func (g *Game) rockFallLanding(i, k int) []Event {
 	p, rf := &g.P[i], g.cfg.Golem.RockFall
-	events := []Event{{T: "slam", X: p.X, Y: p.Y, R: rf.Radius[k]}}
+	events := g.bounceBlast(i, rf.Reach, rf.Radius[k], rf.Damage[k], rf.LaunchDistance[k], rf.FreeInAir)
+	for n := 0; n < rf.ShardCount[k]; n++ {
+		a := 2 * math.Pi * float64(n) / float64(rf.ShardCount[k])
+		g.addShard(rockShard{Owner: i, X: p.X, Y: p.Y, DX: math.Cos(a), DY: math.Sin(a), Max: rf.ShardSpreadDistance, Speed: rf.ShardSpreadSpeed,
+			R: rf.ShardRadius, HP: rf.ShardHP, Dmg: rf.ShardDamage, Reach: rf.Reach, Arm: rf.ShardArmDelay, Rehit: rf.ShardRehit, Ult: true})
+	}
+	return events
+}
+
+// bounceBlast is one landing of a bounce (Rockfall's, Gigantamax Pikachu's): what is within radius is hurt and thrown away along a 45 degree arc.
+func (g *Game) bounceBlast(i int, reach Reach, radius float64, damage int, distance float64, free bool) []Event {
+	p := &g.P[i]
+	events := []Event{{T: "slam", X: p.X, Y: p.Y, R: radius}}
 	for _, j := range g.foes(i) {
 		foe := &g.P[j]
 		d := math.Hypot(foe.X-p.X, foe.Y-p.Y)
-		if !rf.Reach.hits(foe) || d > rf.Radius[k]+g.radius(j) {
+		if !reach.hits(foe) || d > radius+g.radius(j) {
 			continue
 		}
-		g.hit(foe, rf.Damage[k])
-		if foe.Held || rf.LaunchDistance[k] <= 0 { // what something else has hold of is hurt, not thrown
+		g.hit(foe, damage)
+		if foe.Held || distance <= 0 { // what something else has hold of is hurt, not thrown
 			continue
 		}
 		ux, uy := 1.0, 0.0
@@ -630,16 +651,11 @@ func (g *Game) rockFallLanding(i, k int) []Event {
 			ux, uy = (foe.X-p.X)/d, (foe.Y-p.Y)/d
 		}
 		gr := rockFallGravity * g.cfg.GravityScale
-		v := math.Sqrt(rf.LaunchDistance[k] * gr / 2) // 45 degrees: the sideways speed is the upward speed
-		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, !rf.FreeInAir, v, 0, gr, false
-		foe.ArcFree, foe.Juggle, foe.JuggleFree = rf.FreeInAir, false, false // a throw it was in gives way to this flight
+		v := math.Sqrt(distance * gr / 2) // 45 degrees: the sideways speed is the upward speed
+		foe.ArcOn, foe.Held, foe.VZ, foe.ArcBounce, foe.ArcG, foe.ArcFx = true, !free, v, 0, gr, false
+		foe.ArcFree, foe.Juggle, foe.JuggleFree = free, false, false // a throw it was in gives way to this flight
 		foe.ArcVX, foe.ArcVY = ux*v, uy*v
 	}
-	g.hurtClones(i, rf.Reach, rf.Damage[k], circle(p.X, p.Y, rf.Radius[k]))
-	for n := 0; n < rf.ShardCount[k]; n++ {
-		a := 2 * math.Pi * float64(n) / float64(rf.ShardCount[k])
-		g.addShard(rockShard{Owner: i, X: p.X, Y: p.Y, DX: math.Cos(a), DY: math.Sin(a), Max: rf.ShardSpreadDistance, Speed: rf.ShardSpreadSpeed,
-			R: rf.ShardRadius, HP: rf.ShardHP, Dmg: rf.ShardDamage, Reach: rf.Reach, Arm: rf.ShardArmDelay, Rehit: rf.ShardRehit, Ult: true})
-	}
+	g.hurtClones(i, reach, damage, circle(p.X, p.Y, radius))
 	return events
 }

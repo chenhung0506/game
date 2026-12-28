@@ -241,7 +241,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 
 ## 皮卡丘（kind 14，新版）與皮丘（kind 0，原本的皮卡丘）
 
-原本的皮卡丘改名**皮丘**（kind 0；Go 常數、設定區塊、美術函式一律 `pichu` / `Pichu` / `artPichu`），技能與數值不變。**皮卡丘**是新角色（kind 14，`pikachu`），因為它，`kinds`＝15、暴鯉龍（`gyarados`）是 15、`forms`＝16、木樁 16；本文件其他段落寫的舊編號以此為準。電腦會玩它（`botpikachu.go`，見「單機」），沒有絕招。
+原本的皮卡丘改名**皮丘**（kind 0；Go 常數、設定區塊、美術函式一律 `pichu` / `Pichu` / `artPichu`），技能與數值不變。**皮卡丘**是新角色（kind 14，`pikachu`），因為它，`kinds`＝15、暴鯉龍（`gyarados`）是 15、`forms`＝16、木樁 16；本文件其他段落寫的舊編號以此為準。電腦會玩它（`botpikachu.go`，見「單機」），絕招是極巨化（見下面「皮卡丘的絕招」）。
 
 **技能（`pikachu.go`，測試 `pikachu_test.go`）：鐵尾。**
 - 空白鍵＝鐵尾連斬（`pikachu.combo`，邊緣觸發、按鍵排隊、按下一下的時間只在兩下之間倒數：第一下給 `use_window`，之後每按一下加 `window_per_press`、最多到 `use_window`；打完／逾時／被打斷就進 `cooldown`，打空不會結束連段）。每一下定身 `duration[n]`，這段時間往前走 `step_distance[n]`（碰到敵人身體就停；浮在 `ground.max_height` 以內的敵人也擋得住），**結束那一刻**判定前方扇形（`angle`／`length`）：`damage`、`knockback`、`stun_duration`，五個 list 地面 4 格、空中 5 格。
@@ -253,6 +253,17 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
   - 地面（按的當下 `Z==0`）：轉 `duration` 秒，可用方向鍵移動，速度從 `speed` 均勻加快到 `end_speed`（越轉越快）；`radius`（加對方身體）內的敵人受 `damage`、擊退 `knockback`，對方招式裡**有血量的東西**（`Game.Balls`，場地岩石與正抓著人的龍捲風除外）也扣 `damage` 並擊退，飛行中的投射物改朝外飛；Golem 的碎石只扣血。同一目標每 `rehit_interval` 秒可再打一次。
   - 空中（`Z>0`）：先花 `hop_duration` 秒再往上跳 `hop_height`，接著 `roll_duration` 秒內一邊前滾翻五圈一邊從最高點加速落到地面（不受 `gravity_scale` 影響），期間可用方向鍵以 `speed` 移動；落地 `radius` 內（高度 `min_height`～`max_height`）的敵人受 `damage`、暈 `stun_duration`。
 - 畫面：出招時是球形圖旋轉（`artPikachuCut`）加尾巴劍與月牙斬擊（`PIKA_CUTS`、`pikaSlash`），事件 `ptail`（`K`＝招式樣子）／`ptailhit`／`pjump`，`hi.pika`。平時用站立／趴跑圖（`artPikachu`）。
+
+## 皮卡丘的絕招：極巨化（`pikachu_gmax.go`，設定 `pikachu.ultimate`＋`pikachu.gigantamax`）
+
+蓄能、變身、血量換算和其他極巨化共用（`stepGigantamax`）。變身期間三招換掉，各有自己的數值：
+- **空白鍵＝衝刺**（`gigantamax.dash`）：朝按下時的方向滾 `duration` 秒（`start_speed`→`end_speed`），左搖桿每秒最多轉 `turn_rate` 弧度（0＝不能轉），撞牆、冰柱、石頭照鏡射反彈（`rollStep`，和隆隆岩滾動同一段）。快照沿用 `gort/gorx/gory/gorcd`。
+- **J＝彈跳**（`gigantamax.jump`）：隆隆岩岩崩沒有碎石的版本，改用 `cooldown`：集氣 `ring_duration`（`Player.PkWindT` 快照 `pwt`，可被打斷）後彈跳 5 次（`FallN/FallT`），彈跳中不能暈／凍；落地用共用的 `bounceBlast`。
+- **K＝旋轉**：只有地面版（`gigantamax.spin.ground`），空中按不出來。
+
+變回原形時衝刺與彈跳立刻停，在空中就照跳躍重力落下。極巨化美術還沒做：用原本的圖放大加紅色光暈。測試 `pikachu_gmax_test.go`。
+
+跳躍、彈跳、衝刺的圖：畫面上左右移動是側滾翻（`artPikachuBallSide` 轉一圈），上下移動是前滾翻（`artPikachuRoll`，一顆球只有背部條紋和尾巴上下繞著轉，沒有臉和耳朵；往上是反向）。快照 `pka`＝正在跳。
 
 ## 衝撞技的 mass（對撞規則）
 
