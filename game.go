@@ -477,7 +477,7 @@ type Player struct {
 	JpVX                            float64 `json:"-"`
 	JpVY                            float64 `json:"-"`
 	// A body Jigglypuff stomped or kicked is a ball while ArcOn (Held, flown by stepArcs): its drift, the height it will bounce to when it lands (0 = none) and how far it drifts then, along (ArcDX, ArcDY).
-	ArcG      float64 `json:"-"` // the gravity this ball flies under (0 = jigglypuff.gravity): a foe Jigglypuff kicked falls under its self_gravity
+	ArcG      float64 `json:"-"` // the gravity this ball flies under (0 = jigglypuff.gravity): a foe its roll kicked falls under its self_gravity; below 0, it goes down in a straight line and only then falls under |ArcG|
 	ArcOn     bool    `json:"arc"`
 	ArcFree   bool    `json:"-"` // the arc leaves it free to act in the air (Rockfall's free_in_air): not Held, only the flight is kept
 	ArcVX     float64 `json:"-"`

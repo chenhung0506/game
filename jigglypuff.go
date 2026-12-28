@@ -288,7 +288,9 @@ func (g *Game) stomp(i, n int) (bool, []Event) {
 		}
 		hit = true
 		g.hit(f, air.Damage[n])
-		g.knockBack(p.X, p.Y, f, air.Knockback[n], ux, uy)
+		if n < 2 || air.KickDownSpeed == 0 {
+			g.knockBack(p.X, p.Y, f, air.Knockback[n], ux, uy)
+		}
 		if n < 2 { // driven down: it lands, then bounces up like a ball
 			f.ArcOn, f.Held, f.VZ, f.ArcVX, f.ArcVY = true, true, -air.SlamSpeed, 0, 0
 			f.ArcBounce, f.ArcDist, f.ArcDX, f.ArcDY = air.FoeBounceHeight[n], air.FoeBounceDistance[n], ux, uy
@@ -297,7 +299,10 @@ func (g *Game) stomp(i, n int) (bool, []Event) {
 		} else { // kicked away: it falls, and bounces up when it lands, `foe_bounce_height[2]` high, drifting `foe_bounce_distance[2]` along the kick
 			f.ArcBounce, f.ArcDist, f.ArcDX, f.ArcDY, f.ArcVX, f.ArcVY, f.VZ = air.FoeBounceHeight[2], air.FoeBounceDistance[2], ux, uy, 0, 0, math.Min(f.VZ, 0)
 			f.ArcOn, f.Held = true, true
-			f.ArcG = jp.SelfGravity // kicked away: it falls like Jigglypuff does
+			f.ArcG = jp.Gravity // kicked away: it falls under `gravity`, like a stomped foe
+			if v := air.KickDownSpeed; v > 0 {
+				f.ArcVX, f.ArcVY, f.VZ, f.ArcG = ux*v, uy*v, -v, -jp.Gravity
+			}
 			events = append(events, Event{T: "stomp", X: f.X, Y: f.Y, Z: f.Z, R: air.Radius, K: n, DX: ux, DY: uy})
 		}
 	}
@@ -341,7 +346,7 @@ func (g *Game) rollKick(i int) []Event {
 	return events
 }
 
-// stepArcs flies the bodies Jigglypuff threw (a stomped foe is a ball under `gravity`, a kicked one under `self_gravity`, with a bounce when it lands if one is due) and Jigglypuff's own
+// stepArcs flies the bodies Jigglypuff threw (a stomped foe is a ball under `gravity`, one the roll kicked under `self_gravity`, with a bounce when it lands if one is due) and Jigglypuff's own
 // flights (a ball too: it ends when it lands, and an air chain with it).
 func (g *Game) stepArcs(dt float64) []Event {
 	var events []Event
@@ -355,14 +360,18 @@ func (g *Game) stepArcs(dt float64) []Event {
 				continue
 			}
 			gr := gr
-			if p.ArcG > 0 {
-				gr = p.ArcG
+			if p.ArcG != 0 {
+				gr = math.Abs(p.ArcG)
+			}
+			fall := gr
+			if p.ArcG < 0 && p.VZ < 0 { // driven down in a straight line; gravity is back once it has bounced
+				fall = 0
 			}
 			if !p.ArcFree {
 				p.Held = true
 			}
-			p.Z += p.VZ*dt - 0.5*gr*dt*dt
-			p.VZ -= gr * dt
+			p.Z += p.VZ*dt - 0.5*fall*dt*dt
+			p.VZ -= fall * dt
 			p.X = math.Min(math.Max(p.X+p.ArcVX*dt, 0), g.court.Length)
 			p.Y = math.Min(math.Max(p.Y+p.ArcVY*dt, 0), g.court.Width)
 			if p.Z <= 0 {
@@ -379,6 +388,9 @@ func (g *Game) stepArcs(dt float64) []Event {
 					p.VZ = math.Sqrt(2 * gr * p.ArcBounce)
 					t := 2 * p.VZ / gr
 					p.ArcVX, p.ArcVY = p.ArcDX*p.ArcDist/t, p.ArcDY*p.ArcDist/t
+					if p.ArcG < 0 {
+						p.ArcG = gr // the straight drive is over: the bounce falls normally
+					}
 					p.ArcBounce = 0
 					events = append(events, Event{T: "bounce", X: p.X, Y: p.Y})
 				} else {
@@ -469,6 +481,9 @@ func (c Config) validateJigglypuff() error {
 				return fmt.Errorf("jigglypuff.%s must not be negative, got %d", name, v)
 			}
 		}
+	}
+	if ar.KickDownSpeed < 0 {
+		return fmt.Errorf("jigglypuff.combo.air.kick_down_speed must not be negative")
 	}
 	if !(jp.Gravity > 0) || !(jp.SelfGravity > 0) || !(ar.SlamSpeed > 0) || !(gr.Length > 0) || !(ar.Radius > 0) || !(rk.RollSpeed > 0) {
 		return fmt.Errorf("jigglypuff: gravity, combo.air.slam_speed, combo.ground.length and combo.air.radius must be positive, roll_kick.roll_speed positive")

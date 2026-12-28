@@ -1198,7 +1198,7 @@ type Config struct {
 	// drawn on the ground) and then hits whoever is in the fan (`angle` wide, `length` long, at a height inside min_height..max_height): `damage[n]`, `knockback[n]`, stunned `stun_duration`.
 	// In the air (`air`) it stomps: the first press (after `duration[0]`) stomps a foe within `radius` below it, and that foe is driven into the ground, bounces up like a ball `foe_bounce_height[0]`
 	// high, drifting `foe_bounce_distance[0]` away, while Jigglypuff itself bounces up to `self_bounce_height[0]`, drifting `self_bounce_distance[0]` the way the blow was aimed. A second press needs the first to have connected and stomps the ball again (index 1); a
-	// third needs the second to have connected and kicks the foe away (`damage[2]`, `knockback[2]`). `slam_speed` is how fast a stomped foe is driven down. `gravity` pulls every ball-like flight.
+	// third needs the second to have connected and kicks the foe away (`damage[2]`, `knockback[2]`). With `kick_down_speed` above 0 the kick is instead a straight 45 degree drive to the floor at that speed (across and down), and `knockback[2]` is not used. `slam_speed` is how fast a stomped foe is driven down. `gravity` pulls every ball-like flight.
 	// The second skill (`roll_kick`) rolls `roll_distance` the way the stick points at `roll_speed` per second, then kicks whoever is within `kick_radius` of it (plus both bodies) and stuns them `stun_duration` seconds. (It used to say: then kicks whoever is within `kick_radius` of it (plus both bodies): `damage`, and the
 	// foe flies off at 45 degrees `kick_distance` away, up to `kick_height`, while Jigglypuff itself flies up to `self_height`, following `self_distance` along.
 	Jigglypuff jigglypuffCfg `json:"jigglypuff"`
@@ -3073,7 +3073,7 @@ type jigglypuffCfg struct {
 	WalkSpeed   float64 `json:"walk_speed"`
 	Radius      float64 `json:"radius"`
 	Gravity     float64 `json:"gravity"`      // pulls the foes it throws (a stomped or kicked foe is a ball)
-	SelfGravity float64 `json:"self_gravity"` // pulls Jigglypuff itself when it flies (after a stomp or a roll kick); lower = it hangs in the air longer and lands softer
+	SelfGravity float64 `json:"self_gravity"` // pulls Jigglypuff itself when it flies (after a stomp or a roll kick) and the foe the roll kick threw; lower = it hangs in the air longer and lands softer
 	Combo       struct {
 		UseWindow float64 `json:"use_window"`
 		Cooldown  float64 `json:"cooldown"`
@@ -3101,6 +3101,7 @@ type jigglypuffCfg struct {
 			SelfBounceDistance []float64 `json:"self_bounce_distance"`
 			FoeBounceHeight    []float64 `json:"foe_bounce_height"`
 			FoeBounceDistance  []float64 `json:"foe_bounce_distance"`
+			KickDownSpeed      float64   `json:"kick_down_speed"` // 0 = the kick knocks the foe back and it drops
 		} `json:"air"`
 	} `json:"combo"`
 	RollKick rollKickCfg `json:"roll_kick"`

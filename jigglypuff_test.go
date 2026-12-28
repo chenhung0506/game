@@ -565,3 +565,48 @@ func TestGroundSlapSendsAHitEventOnTheFoeItHit(t *testing.T) {
 		}
 	}
 }
+
+func TestKickDownSpeedDrivesTheFoeToTheFloorAt45Degrees(t *testing.T) {
+	g := airJig()
+	g.cfg.Jigglypuff.Combo.Air.KickDownSpeed = 600
+	g.cfg.Jigglypuff.Combo.Air.FoeBounceHeight = []float64{90, 110, 120}
+	airSwing(g, 0)
+	f, p := &g.P[1], &g.P[0]
+	p.X, p.Y = f.X-30, f.Y
+	p.Z, p.VZ, f.VZ = f.Z+20, 400, 300
+	airSwing(g, 1)
+	p.X, p.Y = f.X-30, f.Y
+	f.Z = 300
+	p.Z, p.VZ, f.VZ = 320, 400, 300
+	press(g, 0, Input{Skill: true})
+	x, z := f.X, f.Z
+	for i := 0; i < int(tickRate) && f.VZ != -600; i++ {
+		x, z = f.X, f.Z // where it was before the kick landed
+		g.Step(dt)
+	}
+	if f.VZ != -600 || f.ArcVX != 600 {
+		t.Fatalf("kicked: VX %v VZ %v, want 600 across and down", f.ArcVX, f.VZ)
+	}
+	x, z = f.X, f.Z
+	for i := 0; i < int(2*tickRate) && f.VZ < 0; i++ {
+		g.Step(dt)
+		if f.Z > 0 && math.Abs((f.X-x)-(z-f.Z)) > 1e-6 {
+			t.Fatalf("not 45 degrees: across %v, down %v", f.X-x, z-f.Z)
+		}
+	}
+	if f.Z != 0 || f.VZ <= 0 {
+		t.Fatalf("it should hit the floor and bounce: Z %v VZ %v", f.Z, f.VZ)
+	}
+	// the chain's kick falls under `gravity`, not self_gravity
+	if want := math.Sqrt(2 * g.cfg.Jigglypuff.Gravity * 120); math.Abs(f.VZ-want) > 1e-6 {
+		t.Fatalf("bounce speed %v, want %v (from jigglypuff.gravity)", f.VZ, want)
+	}
+	// and it comes back down under that gravity, not drifting: up and down take 2*VZ/gravity
+	n, want := 0, 2*f.VZ/g.cfg.Jigglypuff.Gravity*tickRate
+	for ; f.ArcOn && n < int(10*tickRate); n++ {
+		g.Step(dt)
+	}
+	if math.Abs(float64(n)-want) > 2 {
+		t.Fatalf("the bounce took %d ticks, want about %.0f", n, want)
+	}
+}
