@@ -356,6 +356,7 @@ const GameAudio = (() => {
 
   // Two small switches in the top left corner.
   const box = document.createElement('div');
+  box.id = 'toggles'; // the page adds its own switch beside these
   box.style.cssText = 'position:fixed;left:6px;top:calc(6px + env(safe-area-inset-top));z-index:5;display:flex;gap:4px';
   for (const [k, label] of [['music', '🎵'], ['sfx', '🔊']]) {
     const b = document.createElement('button');

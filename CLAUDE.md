@@ -12,7 +12,9 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 ```
 
 本機試玩要開**兩個分頁**（會自動配成一桌，不需要房號；選角色在畫面上選）。網址不帶參數是手機直式版，
-加 `?landscape` 是網頁橫式版。環境變數：`PORT`（預設 8000，Dockerfile 仍設 8080）、`CONFIG`（設定檔路徑，預設 `config.json`）。
+加 `?landscape` 是網頁橫式版。`?lite`（或 `?lite=0.7`，0.3～1，預設 0.5）是低畫質：畫布像素變少、螢幕上大小不變；
+前端畫圖一律用 `VW`×`VH`，不要讀 `cv.width`/`cv.height`。左上角 🏝️ 關閉背景（海、沙灘、椰子樹、水池通往海的海灣），場地換成單色，
+場地線、岩石、岩漿、水池照畫；記在 localStorage `view.bg`。環境變數：`PORT`（預設 8000，Dockerfile 仍設 8080）、`CONFIG`（設定檔路徑，預設 `config.json`）。
 
 ## 檔案
 
