@@ -578,6 +578,8 @@ type Config struct {
 	} `json:"paralyze"`
 	// AirScale makes a character look bigger the higher it is above the ground: its picture is drawn (1 + air_scale x height / 100) times as big. 0 = no change. Only the picture; the body (radius) is not changed.
 	AirScale float64 `json:"air_scale"`
+	// CountdownSeconds is how long both sides stand still before a bout starts (the page counts it down). 0 = it starts at once.
+	CountdownSeconds float64 `json:"countdown_seconds"`
 	// GravityScale makes gravity stronger or weaker for jumps, falls and thrown bodies, Jigglypuff's excepted (see gravity.go). 1 = as designed.
 	GravityScale float64 `json:"gravity_scale"`
 	// HP is the shared base HP; each character's full HP is HP × its `hp_percent` / 100 (rounded), e.g. HP 200 and hp_percent 70 = 140. The Gigantamax forms and the dummy keep their own max_hp.
@@ -1906,6 +1908,9 @@ func (c Config) validate() error {
 	}
 	if !(c.GravityScale >= 0.1 && c.GravityScale <= 4) {
 		return fmt.Errorf("gravity_scale must be between 0.1 and 4, got %v", c.GravityScale)
+	}
+	if !(c.CountdownSeconds >= 0 && c.CountdownSeconds <= 10) {
+		return fmt.Errorf("countdown_seconds must be between 0 and 10, got %v", c.CountdownSeconds)
 	}
 	if !(c.AirScale >= 0 && c.AirScale <= 5) {
 		return fmt.Errorf("air_scale must be between 0 and 5, got %v", c.AirScale)

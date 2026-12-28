@@ -29,6 +29,7 @@ type squad struct {
 	running bool
 	overAt  time.Time // zero while a match is in progress
 	winner  int
+	wait    int       // ticks of countdown left before the bout starts
 	since   time.Time // since when it has been open
 	bonus   int       // a solo squad's extra HP for its person, in percent (0 to boostMax, a multiple of easeStep)
 	solo    bool      // one person alone against the two computers ("1v2"): slot 2 stays empty (fallen from the start) and nobody else joins
@@ -210,6 +211,7 @@ func (s *squad) begin() {
 	}
 	s.g.Boost[0] = s.bonus
 	s.reset()
+	s.wait = s.g.cfg.countdownTicks()
 	s.overAt, s.winner = time.Time{}, -1
 	if !s.running {
 		s.running = true
@@ -282,7 +284,9 @@ func (s *squad) loop() {
 // step advances the match by one tick and returns the snapshot to send. Must be called with s.mu held while a match is on.
 func (s *squad) step(now time.Time) []byte {
 	var events []Event
-	if s.overAt.IsZero() {
+	if s.wait > 0 {
+		s.wait--
+	} else if s.overAt.IsZero() {
 		for slot, b := range s.bots {
 			if b != nil && s.g.P[slot].HP > 0 {
 				s.g.P[slot].In = b.Decide(s.g, slot)
@@ -294,6 +298,7 @@ func (s *squad) step(now time.Time) []byte {
 		}
 	} else if now.Sub(s.overAt) > resultHold { // the same characters play again
 		s.reset()
+		s.wait = s.g.cfg.countdownTicks()
 		for _, b := range s.bots {
 			if b != nil {
 				b.reset()
@@ -319,7 +324,8 @@ func (s *squad) step(now time.Time) []byte {
 		EZ [2]int      `json:"ez"`
 		MX []int       `json:"mx"` // each slot's full HP, which the page draws the bars against
 		TR *Terrain    `json:"tr,omitempty"`
-	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Shards, s.g.Rocks, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain})
+		CN float64     `json:"cn,omitempty"`
+	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Shards, s.g.Rocks, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain, float64(s.wait) / tickRate})
 	return msg
 }
 

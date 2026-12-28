@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"log"
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"os"
@@ -54,6 +55,7 @@ type room struct {
 	running bool
 	overAt  time.Time // zero while a round is in progress
 	winner  int
+	wait    int       // ticks of countdown left before the bout starts
 	aloneAt time.Time // since when one person has been in it alone
 
 	// Team match: both players send the order they field `teamN()` characters in (3 or 6 of the `kinds`); when one is knocked out the
@@ -601,6 +603,9 @@ func (r *room) startIfReady() {
 		r.g.SetKinds(r.pick[0], r.pick[1])
 	}
 	r.overAt, r.winner = time.Time{}, -1
+	if !r.dummy { // practice starts at once
+		r.wait = r.g.cfg.countdownTicks()
+	}
 	if !r.running {
 		r.running = true
 		go r.loop()
@@ -648,6 +653,9 @@ func (r *room) nextRound() {
 		}
 	}
 	r.overAt, r.winner = time.Time{}, -1
+	if !r.dummy {
+		r.wait = r.g.cfg.countdownTicks()
+	}
 	r.resetBots()
 }
 
@@ -716,7 +724,9 @@ func (r *room) loop() {
 // r.mu held while a match is on.
 func (r *room) step(now time.Time) []byte {
 	var events []Event
-	if r.overAt.IsZero() {
+	if r.wait > 0 { // counting down: nothing moves and the computers do not decide
+		r.wait--
+	} else if r.overAt.IsZero() {
 		for i, b := range r.bot {
 			if b != nil {
 				r.g.P[i].In = b.Decide(r.g, i)
@@ -766,9 +776,13 @@ func (r *room) step(now time.Time) []byte {
 		TM *teamInfo   `json:"tm,omitempty"`
 		EZ [2]int      `json:"ez"`
 		TR *Terrain    `json:"tr,omitempty"`
-	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Shards, r.g.Rocks, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain})
+		CN float64     `json:"cn,omitempty"` // seconds left of the countdown
+	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Shards, r.g.Rocks, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain, float64(r.wait) / tickRate})
 	return msg
 }
+
+// countdownTicks is the pause before a bout, in ticks.
+func (c *Config) countdownTicks() int { return int(math.Round(c.CountdownSeconds * tickRate)) }
 
 // hiMessage is the page's greeting: which slot it plays, the court and the camera, and every number the page draws from. mode is
 // the view the room was opened from.

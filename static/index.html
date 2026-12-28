@@ -305,7 +305,7 @@ ws.onmessage = (e) => {
   else if (m.t === 'rooms') showRooms(m.rooms);
   else if (m.t === 'full') { status = '房間已滿（最多 2 人）'; waiting = false; }
   else if (m.t === 's') {
-    if (!snap) { ghosts.length = iceTrail.length = voltTrail.length = smoke.length = flames.length = 0; fx = []; for (const b of beamLook) b.ang = b.tail = null; for (const sh of shadow) sh.x = null; for (const l of stormLook) l.x = null; for (const l of fbLook) l.x = null; for (const d of disp) d.x = null; for (const l of look) l.dir = null; } // a new match starts clean
+    if (!snap) { goUntil = 0; ghosts.length = iceTrail.length = voltTrail.length = smoke.length = flames.length = 0; fx = []; for (const b of beamLook) b.ang = b.tail = null; for (const sh of shadow) sh.x = null; for (const l of stormLook) l.x = null; for (const l of fbLook) l.x = null; for (const d of disp) d.x = null; for (const l of look) l.dir = null; } // a new match starts clean
     const old = snap;
     waiting = false; snap = m; snapAt = performance.now();
     GameAudio.snapshot(old, m);
@@ -8968,7 +8968,11 @@ function drawPlayer(i, p) {
       for (const [c, w] of [[`rgba(40,25,10,${0.3 * a})`, 3.2], [`rgba(${col},${0.9 * a})`, 1.6]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(0, fy); ctx.lineTo(0, fy - d.z + 2 * bs); ctx.stroke(); } // (a dark line under the bright one, so it shows on the sand)
       ctx.restore();
     }
-    if (snap.p.length > 2) { // a 2v2: a ring in the colour of the side, green for mine and red for theirs
+    if (i === you && !WATCH) { // where am I: a bright blue ring that pulses, over a dark one so it shows on the sand
+      const rw = 28 * bs * (1 + 0.08 * Math.sin(performance.now() / 160)), rh = rw * 0.42;
+      ctx.fillStyle = 'rgba(0,200,255,0.28)'; ctx.beginPath(); ctx.ellipse(0, fy, rw, rh, 0, 0, 7); ctx.fill();
+      for (const [c, w] of [['rgba(5,35,70,0.75)', 6], ['#19d3ff', 3]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.ellipse(0, fy, rw, rh, 0, 0, 7); ctx.stroke(); }
+    } else if (snap.p.length > 2) { // a 2v2: a ring in the colour of the side, green for mine and red for theirs
       ctx.strokeStyle = sideOf(i) === sideOf(you) ? '#5fe08a' : '#ff6b6b'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.ellipse(0, fy, 24 * bs * (1 - 0.4 * lift), 10 * bs * (1 - 0.4 * lift), 0, 0, 7); ctx.stroke();
     }
@@ -9118,6 +9122,21 @@ function drawTeamHud() {
       if (fallen) { ctx.strokeStyle = '#e44'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 11, y - 11); ctx.lineTo(x + 11, y + 11); ctx.moveTo(x + 11, y - 11); ctx.lineTo(x - 11, y + 11); ctx.stroke(); }
     }
   });
+  ctx.restore();
+}
+
+// The countdown before a bout: 3, 2, 1 while the server holds everyone still, then "開始！" for a moment.
+let goUntil = 0;
+function drawCountdown() {
+  const left = snap.cn || 0, now = performance.now();
+  if (left > 0) goUntil = now + 700;
+  else if (now >= goUntil || snap.w >= 0) return;
+  const text = left > 0 ? String(Math.ceil(left)) : '開始！';
+  ctx.save();
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.font = `bold ${left > 0 ? 110 : 64}px system-ui`;
+  ctx.lineWidth = 10; ctx.strokeStyle = '#000c'; ctx.strokeText(text, cv.width / 2, cv.height / 2);
+  ctx.fillStyle = left > 0 ? '#ffe14d' : '#7dffb0'; ctx.fillText(text, cv.width / 2, cv.height / 2);
   ctx.restore();
 }
 
@@ -9587,6 +9606,7 @@ function frameBody() {
     drawRainSky(dt);
     drawTeamHud();
     drawResult();
+    drawCountdown();
   }
   ctx.restore();
   document.getElementById('exitdummy').style.display = PLAY === 'dummy' && snap ? 'block' : 'none';

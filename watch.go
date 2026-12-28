@@ -30,6 +30,7 @@ type arena struct {
 	started time.Time
 	overAt  time.Time // zero while it is being fought
 	winner  int
+	wait    int // ticks of countdown left
 }
 
 func newArena(cfg Config) *arena {
@@ -49,6 +50,7 @@ func (a *arena) start(k0, k1 int) bool {
 	seed := uint64(time.Now().UnixNano())
 	a.bots = [2]*Bot{newBot(k0, seed), newBot(k1, seed+1000)}
 	a.on, a.started, a.overAt, a.winner = true, time.Now(), time.Time{}, -1
+	a.wait = a.g.cfg.countdownTicks()
 	if !a.running {
 		a.running = true
 		go a.loop()
@@ -105,7 +107,9 @@ func (a *arena) loop() {
 // step advances the match by one tick and returns the snapshot to send, and whether the result has been shown long enough. Must be called with a.mu held.
 func (a *arena) step(now time.Time) (msg []byte, over bool) {
 	var events []Event
-	if a.overAt.IsZero() {
+	if a.wait > 0 {
+		a.wait--
+	} else if a.overAt.IsZero() {
 		for i, b := range a.bots {
 			a.g.P[i].In = b.Decide(a.g, i)
 		}
@@ -134,7 +138,8 @@ func (a *arena) step(now time.Time) (msg []byte, over bool) {
 		W  int         `json:"w"`
 		EZ [2]int      `json:"ez"`
 		TR *Terrain    `json:"tr,omitempty"`
-	}{"s", a.g.P, events, a.g.Balls, a.g.Frost, a.g.Fires, a.g.Shards, a.g.Rocks, a.g.Icicles, a.winner, a.g.Ease, a.g.Terrain})
+		CN float64     `json:"cn,omitempty"`
+	}{"s", a.g.P, events, a.g.Balls, a.g.Frost, a.g.Fires, a.g.Shards, a.g.Rocks, a.g.Icicles, a.winner, a.g.Ease, a.g.Terrain, float64(a.wait) / tickRate})
 	return msg, over
 }
 
