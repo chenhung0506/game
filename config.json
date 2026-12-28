@@ -768,9 +768,9 @@
         "slam_speed": 650,
         "kick_down_speed": 900,
         "self_bounce_height": [200, 300],
-        "self_bounce_distance": [130, 150],
-        "foe_bounce_height": [100, 250, 270],
-        "foe_bounce_distance": [80, 100, 220]
+        "self_bounce_distance": [130, 170],
+        "foe_bounce_height": [100, 250, 280],
+        "foe_bounce_distance": [80, 100, 200]
       }
     },
     "roll_kick": {
