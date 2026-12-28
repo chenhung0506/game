@@ -161,3 +161,19 @@ func TestStunBreaksTheGatheringOfTheJumpButNotTheBounces(t *testing.T) {
 		t.Fatal("the bounces cannot be stunned")
 	}
 }
+
+func TestPikachuBotTurnsGigantamaxFromAfarAndRollsAtTheFoe(t *testing.T) {
+	g := duel(DefaultConfig(), pikachu, snorlax)
+	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 200, 200, 1600, 800
+	g.P[0].Charge = g.cfg.Pikachu.Ultimate.Max
+	b := newBot(pikachu, 1)
+	rolled := false
+	for range 200 {
+		g.P[0].In = b.Decide(g, 0)
+		g.Step(dt)
+		rolled = rolled || g.P[0].GolRollT > 0
+	}
+	if !g.P[0].gigantamax() || !rolled {
+		t.Fatalf("gigantamax %v, rolled %v", g.P[0].gigantamax(), rolled)
+	}
+}

@@ -17,7 +17,8 @@ func (b *Bot) pikachu(c *bctx) Input {
 	if p.gigantamax() {
 		return b.pikachuGmax(c)
 	}
-	if p.GmaxT == 0 && p.Charge >= g.cfg.Pikachu.Ultimate.Max && c.th.kind == thNone && p.Z == 0 && p.TcT == 0 && c.dist <= 600 {
+	// the change needs no range, and a broken gathering gives most of the charge back: only what is about to hit holds it off
+	if _, has := g.cfg.ultimateOf(pikachu); has && p.GmaxT == 0 && p.Charge >= g.cfg.Pikachu.Ultimate.Max && (c.th.kind == thNone || c.th.eta > 0.35) && p.Z == 0 && !p.PkAir && p.TcT == 0 {
 		in := c.stay()
 		in.Ult = true
 		return in
@@ -80,19 +81,19 @@ func (b *Bot) pikachu(c *bctx) Input {
 	return c.move(tx, ty)
 }
 
-// pikachuGmax plays the Gigantamax Pikachu: it bounces onto a foe that is near, rolls at one in its path, and spins when it is close.
+// pikachuGmax plays the Gigantamax Pikachu: it spins when the foe is close, bounces onto one that is near, and rolls at one further off (or while the others cool down).
 func (b *Bot) pikachuGmax(c *bctx) Input {
 	gm := c.g.cfg.Pikachu.Gigantamax
 	p := c.p
 	in := c.move(c.ux, c.uy)
 	switch {
 	case p.spinning() || p.FallN > 0 || p.PkWindT > 0 || p.GolRollT > 0 || p.Z != 0:
-	case p.PkJumpCD == 0 && c.dist <= gm.Jump.Radius[0]*3:
-		in.Jump = true
 	case p.SpinCD == 0 && c.dist <= gm.Spin.Ground.Radius+c.fr:
 		in.Spin = true
-	case p.GolRollCD == 0 && c.dist <= 700:
-		in.Skill = true // the roll sets off along the stick, which points at the foe
+	case p.PkJumpCD == 0 && c.dist <= gm.Jump.Radius[0]*3:
+		in.Jump = true
+	case p.GolRollCD == 0:
+		in.Skill = true // the roll sets off along the stick, which points at the foe, and is steered at it from there
 	}
 	return in
 }
