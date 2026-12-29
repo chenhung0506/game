@@ -248,8 +248,24 @@ const ctx = cv.getContext('2d');
 // Low picture quality (?lite, or ?lite=0.7): the canvas holds fewer pixels and is shown at the same size on screen. Phones that cannot keep up
 // spend their time filling pixels. The drawing code goes on working in VW x VH units.
 const LITE = new URLSearchParams(location.search).get('lite');
-const RES = LITE === null ? 1 : Math.min(1, Math.max(0.3, parseFloat(LITE) || 0.5));
+let RES = LITE === null ? 1 : Math.min(1, Math.max(0.3, parseFloat(LITE) || 0.5));
 let VW = cv.width, VH = cv.height;
+// Without ?lite the page lowers the picture itself when a fight runs slowly: two windows in a row under SLOW_FPS step it down once. It only goes down
+// (1, 0.7, 0.5), so it never flickers between the two, and it is not remembered: a reload starts sharp again.
+const SLOW_FPS = 45, FPS_WINDOW = 2000, FPS_SETTLE = 2000, STEPS = [0.7, 0.5];
+let fpsSettle = 0, fpsMs = 0, fpsFrames = 0, slowWindows = 0;
+function watchSpeed(ms, fighting) {
+  if (LITE !== null || RES <= STEPS[STEPS.length - 1]) return;
+  if (!fighting || document.hidden || ms > 500) { fpsSettle = fpsMs = fpsFrames = slowWindows = 0; return; } // not in a fight, or the page was away
+  if (fpsSettle < FPS_SETTLE) { fpsSettle += ms; return; } // a fight's first moments paint the island and are slow once
+  fpsMs += ms; fpsFrames++;
+  if (fpsMs < FPS_WINDOW) return;
+  slowWindows = fpsFrames * 1000 / fpsMs < SLOW_FPS ? slowWindows + 1 : 0;
+  fpsMs = fpsFrames = 0;
+  if (slowWindows < 2) return;
+  RES = STEPS.find((s) => s < RES); slowWindows = fpsSettle = 0;
+  sizeCanvas(VW, VH);
+}
 function sizeCanvas(w, h) {
   VW = w; VH = h; cv.width = Math.round(w * RES); cv.height = Math.round(h * RES);
   if (RES === 1) return;
@@ -9572,7 +9588,9 @@ function drawStormSky(dt) {
 
 let lastFrame = performance.now();
 function frameBody() {
-  const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
+  const now = performance.now(), dt = Math.min(0.1, (now - lastFrame) / 1000);
+  watchSpeed(now - lastFrame, !!snap && document.getElementById('pick').style.display !== 'flex');
+  lastFrame = now;
   drawCooldowns();
   drawCards();
   updateCamera(dt);
