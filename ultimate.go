@@ -22,6 +22,8 @@ func (g *Game) gatheringBall(p *Player) bool {
 		return p.FallN > 0 // the bounces: only the ring can be broken
 	case pikachu:
 		return p.FallN > 0 // the Gigantamax Pikachu's bounces, like the Golem's
+	case mew:
+		return p.PsStormT > 0 // the ball is up: only the ring can be broken
 	case rowlet:
 		return p.BirdDive || (p.UltT > 0 && p.UltT <= g.cfg.Rowlet.BraveBird.ChargeDuration)
 	}
@@ -39,7 +41,7 @@ func (g *Game) inRing(p *Player) bool {
 		return p.UltT > g.cfg.Greninja.GiantShuriken.ChargeDuration
 	case rowlet:
 		return !p.BirdDive && p.UltT > g.cfg.Rowlet.BraveBird.ChargeDuration
-	case snorlax, vulpix, chikorita, machamp, charizard, gengar, jigglypuff, gyarados, golem, pikachu: // all their gathering is the ring
+	case snorlax, vulpix, chikorita, machamp, charizard, gengar, jigglypuff, gyarados, golem, pikachu, mew: // all their gathering is the ring
 		return p.UltT > 0
 	}
 	return false
@@ -141,6 +143,8 @@ func (c Config) ultimateOf(kind int) (Ultimate, bool) {
 		return c.Eevee.Ultimate, true
 	case pikachu:
 		return c.Pikachu.Ultimate, true
+	case mew:
+		return c.Mew.Ultimate, true
 	}
 	return Ultimate{}, false
 }
@@ -191,6 +195,9 @@ func (g *Game) stepUltimate(i int, in Input, dt float64) ([]Event, bool) {
 	}
 	if ok && p.Kind == snorlax {
 		return g.stepSleep(i, in, u, dt)
+	}
+	if ok && p.Kind == mew {
+		return g.stepPsystrike(i, in, u, dt)
 	}
 	if ok && p.Kind == golem {
 		return g.stepRockFall(i, in, u, dt)

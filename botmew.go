@@ -1,12 +1,23 @@
 package main
 
 // The Mew bot. It keeps a middle distance and looks for the mark: Photon Geyser at where the foe is going, then Teleport to the marked foe for the black balls. Zen Headbutt
-// goes straight at a foe within reach of it. When something is about to land it teleports out of the way, if it can.
+// goes straight at a foe within reach of it. A full charge with the foe near goes to Psystrike. When something is about to land it teleports out of the way, if it can.
 func (b *Bot) mew(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	cfg := g.cfg.Mew
-	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ZenPhase != 0 || p.surfing() {
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ZenPhase != 0 || p.surfing() || p.UltT > 0 {
 		return c.stay()
+	}
+	if p.PsStormT > 0 { // channelling Psystrike: it can only walk, so out of harm's way, else round the foe
+		if c.th.kind != thNone {
+			return c.move(c.th.ax, c.th.ay)
+		}
+		return c.move(-c.uy*b.strafe, c.ux*b.strafe)
+	}
+	if p.Charge >= cfg.Ultimate.Max && !p.airborne() && !p.JpFly && c.dist <= 600 && (c.th.kind == thNone || c.th.eta > cfg.Psystrike.RingDuration) {
+		in := c.stay()
+		in.Ult = true
+		return in
 	}
 	marked := f.PsyT > 0 && f.PsyBy == c.me+1
 	free := !p.airborne() && !p.JpFly

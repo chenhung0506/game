@@ -398,6 +398,10 @@ type Player struct {
 	ZenFromY       float64 `json:"-"`
 	ZenToX, ZenToY float64 `json:"-"`
 	MwOrbN         int     `json:"-"` // orbs this ride has dropped (they go left and right in turn)
+	// Psystrike: seconds the ball is still held, and the orbs that have left it.
+	PsStormT float64 `json:"pst,omitempty"`
+	PsShot   int     `json:"-"`
+	PsBlack  int     `json:"-"` // how many of those were black
 	// Mew's mark on this player (Photon Geyser): seconds left, and the slot plus one of the Mew that made it.
 	PsyT  float64 `json:"psy,omitempty"`
 	PsyBy int     `json:"-"`
@@ -666,6 +670,7 @@ type Ball struct {
 	Delay     float64         `json:"dl,omitempty"`  // leaf: seconds before it shoots; giant vine: seconds before it comes out (the page spreads the earth out to its place by this, not by its own clock)
 	Wait      bool            `json:"w,omitempty"`   // leaf: still hanging around Chikorita
 	Black     bool            `json:"blk,omitempty"` // a Mew orb that is a black ball: Mew's next Teleport sends it off
+	Arc       *orbPath        `json:"-"`             // a Mew orb on Psystrike's half circle (never changed once thrown)
 	HP        int             `json:"hp"`
 	LastSweep int             `json:"-"`            // the Hyper Beam sweep that last hit it
 	HitCD     float64         `json:"-"`            // until the beam may hit it again (hyper_beam.hit_interval)
@@ -1260,6 +1265,7 @@ func (g *Game) Step(dt float64) []Event {
 				g.dropPikachu(i)                                       // and Pikachu's tail chain
 				g.dropEevee(i)                                         // so are Eevee's leaps, its jump and its ram
 				g.dropMew(i)                                           // and Mew's headbutt
+				p.PsStormT = 0                                         // a catch takes its Psystrike ball; the orbs already out fly on
 				p.GrDash = 0                                           // Greninja's X Slash run stops
 			}
 		}
@@ -1275,7 +1281,7 @@ func (g *Game) Step(dt float64) []Event {
 		if p.SleepT > 0 { // asleep: no walking and no skill, whatever the keys say; the sleep itself goes on whatever is done to it (stepSleep)
 			in = Input{}
 		}
-		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 || p.FallN > 0 { // gathering the ultimate (or diving): no other skill starts
+		if p.UltT > 0 || p.BirdDive || p.GlaRootT > 0 || p.FallN > 0 || p.PsStormT > 0 { // gathering the ultimate (or diving): no other skill starts
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Pad: in.Pad}
 		} else if p.Kind == pichu && g.voltRooted(i) {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
@@ -2268,7 +2274,7 @@ func (g *Game) ballDamage(b *Ball) int {
 	case ballShade:
 		return g.cfg.Mew.Teleport.Damage
 	case ballOrb:
-		if b.Phase != orbRecall {
+		if b.Phase != orbRecall && b.Phase != orbArc {
 			return 0 // an orb on the ground hurts nothing
 		}
 		return g.cfg.Mew.Orb.Damage

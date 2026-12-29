@@ -1234,6 +1234,9 @@ type Config struct {
 		Photon   mewPhotonCfg   `json:"photon_geyser"`
 		Orb      mewOrbCfg      `json:"orb"`
 		Headbutt mewHeadbuttCfg `json:"zen_headbutt"`
+		// Ultimate (Z) is the charge for Psystrike below.
+		Ultimate  Ultimate        `json:"ultimate"`
+		Psystrike mewPsystrikeCfg `json:"psystrike"`
 	} `json:"mew"`
 	// Eevee (see eevee.go): Quick Attack chain (Skill), Pounce (J), Ram (K).
 	Eevee struct {
@@ -1653,6 +1656,8 @@ func DefaultConfig() Config {
 	c.Pikachu.MaxHP, c.Pikachu.WalkSpeed, c.Pikachu.Radius = 100, 165, 16
 	c.Mew.MaxHP, c.Mew.WalkSpeed, c.Mew.Radius = 100, 165, 16
 	c.Mew.FlyHigh = 20
+	c.Mew.Ultimate = Ultimate{Max: 100, GainTaken: 1, GainDealt: 1, GainUltDealt: 1, GainPerSecond: 1}
+	c.Mew.Psystrike = mewPsystrikeCfg{RingDuration: 0.8, Duration: 3, Count: 30, Speed: 500, ExtraDistance: 150, ArcMin: 60, ArcMax: 240, Scale: 1}
 	c.Mew.Teleport = mewTeleportCfg{Reach: Reach{MinHeight: 0, MaxHeight: 100}, Distance: 220, Cooldown: 3, Balls: 5, Scatter: 120, MinDelay: 0.2, MaxDelay: 0.8, Speed: 700, Radius: 10, HP: 3, Damage: 5, Mass: 20, LaunchHeight: 50, LaunchDuration: 1.2, FreeInAir: true}
 	c.Mew.Photon = mewPhotonCfg{Reach: Reach{MinHeight: 0, MaxHeight: 60}, Cooldown: 6, Speed: 900, Radius: 10, HP: 3, Damage: 8, Mass: 20, MarkDuration: 4, ExplosionRadius: 100, ExplosionDamage: 5, Orbs: 3, BlackOrbs: 3, OrbDistance: 150, WarningRadius: 10, Scale: 1}
 	c.Mew.Orb = mewOrbCfg{Reach: Reach{MinHeight: 0, MaxHeight: 400}, Radius: 12, HP: 3, Mass: 20, Duration: 10, Speed: 700, Damage: 4, RecallDuration: 2}

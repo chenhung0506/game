@@ -11,7 +11,7 @@ package main
 
 const (
 	nCastBars = 18
-	nChanBars = 20
+	nChanBars = 21
 )
 
 // barTracks remembers, for each timer a bar can read, what it was last tick and what it was when it began.
@@ -36,7 +36,7 @@ func (p *Player) castTimers() (t [nCastBars]*float64) {
 func (g *Game) chanTimers(i int) (t [nChanBars]*float64) {
 	p := &g.P[i]
 	t = [nChanBars]*float64{&p.GlaRootT, nil, nil, &p.VineRecT, &p.TwistRecT, &p.RechargeT, &p.PunchRecover, nil,
-		nil, &p.StarT, &p.SandT, &p.SleepT, &p.FlyT, &p.BreathT, &p.BubbleT, &p.RockWait, &p.GolRollT, &p.SneakT, &p.DevourT, &p.CometT}
+		nil, &p.StarT, &p.SandT, &p.SleepT, &p.FlyT, &p.BreathT, &p.BubbleT, &p.RockWait, &p.GolRollT, &p.SneakT, &p.DevourT, &p.CometT, &p.PsStormT}
 	if p.ThunderLeft > 0 { // Thunder: the wait for the next bolt and the bolts after it
 		p.thunderT = p.ThunderIn + float64(p.ThunderLeft-1)*g.cfg.Pichu.Thunder.Interval
 		t[8] = &p.thunderT

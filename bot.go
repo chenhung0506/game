@@ -825,8 +825,11 @@ func (c *bctx) hazards() []hazard {
 		case ballPillar, ballRock, ballGhost: // a ghost flame turns round, so a straight line is wrong for it: see flames
 		case ballFist: // a fist hangs where it appeared: it flies nowhere, and the thing to avoid is the one throwing them (see findThreat)
 		case ballOrb: // lying on the ground it hurts nobody; recalled and off, it flies straight
-			if bl.Phase == orbRecall && bl.Delay == 0 {
+			if (bl.Phase == orbRecall || bl.Phase == orbArc) && bl.Delay == 0 {
 				sp := cfg.Mew.Orb.Speed
+				if bl.Phase == orbArc { // on its half circle: straight on for the moment, as far as the bot can tell
+					sp = cfg.Mew.Psystrike.Speed
+				}
 				hz = append(hz, hazard{x: bl.X, y: bl.Y, vx: bl.DX * sp, vy: bl.DY * sp, r: cfg.Mew.Orb.Radius, kind: thBall})
 			}
 		case ballFirebird: // its landing is a threat of its own (see the bird of fire's)

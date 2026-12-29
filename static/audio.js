@@ -94,7 +94,7 @@ const GameAudio = (() => {
     dash: 'xstart',
     slap: 'slap ptail', smack: 'slaphit ptailhit', stomp: 'stomp jstomp', boing: 'jumpair bounce pjump',
     swish: 'pspin metfall tail cvpunch lpunch bpunch lick evleap evhop mwtp mwshot mwwave gthrow rollkick',
-    magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand mwrecall',
+    magic: 'sing mark doze sleep wake gwell devour gsplit evhug evsand mwrecall mwstorm',
     power: 'gmax gmaxend gult evolve',
   };
   for (const [name, list] of Object.entries(families)) for (const ev of list.split(' ')) EVENTS[ev] = name;

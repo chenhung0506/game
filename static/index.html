@@ -124,7 +124,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘', '夢幻'];
 const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
-const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉・極巨化（絕招）', '瞬移・光子噴涌・意念頭錘'];
+const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉・極巨化（絕招）', '瞬移・光子噴涌・意念頭錘・精神擊破（絕招）'];
 // The badge beside each name on the choice screen: the character's type, by kind; a shape and a colour for each type.
 const TYPES = ['電', '普', '火', '草', '冰', '飛', '水', '格', '格', '鬼', '妖', '忍', '岩', '普', '禁電', '超'];
 const TYPE_COLOR = { 電: '#c99a00', 普: '#8a8a72', 火: '#e0602a', 草: '#4e9a3c', 冰: '#3fa9bd', 飛: '#7b86d6', 水: '#3d7fd6', 格: '#b5362c', 鬼: '#63498f', 妖: '#d6649a', 忍: '#3b3f8f', 岩: '#9c8037', 超: '#e0457a' };
@@ -165,7 +165,7 @@ const HELP = [
   '你是隆隆岩　移動 WASD　空白鍵＝滾動（縮成一顆石球朝按住的方向滾出去，愈滾愈快；滾動中用 WASD 慢慢轉彎，撞到牆會彈回來，撞到的敵人受傷並被推開；滾動時不能做別的事）　J＝尖石攻擊（按住 J 或小按鈕選落點，放開才丟；輕點就丟向敵人；一顆大岩石拋向空中，落地砸傷附近的敵人，並向四面飛出碎石）　K＝岩石封鎖（跳起來，落地時在周圍排出一圈岩石，岩石只擋對手、不擋你，會被打壞也會崩塌）　L＝岩崩（絕招，蓄能滿才能放：集氣後像球一樣彈跳 5 次，彈跳中用 WASD／搖桿控制落地位置，地上的圈是落地的傷害範圍；落地傷害範圍內的敵人，並沿 45 度拋物線被打飛）',
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
   '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）　L＝極巨化（蓄能滿了才能放：變大、血量增加；空白鍵換成衝刺——朝按下時的方向一直滾、可以用方向鍵轉彎、撞牆和石頭會反彈；J 跳躍換成連續彈跳五次、用方向鍵移動、每次落地把周圍的人打飛；K 旋轉只能在地上用）',
-  '你是夢幻　移動 WASD　空白鍵＝瞬移（朝 WASD 按住的方向瞬移一段距離；有敵人被你的光子噴涌標記時，改瞬到那個敵人身旁，把它打飛到空中（在空中仍能移動與出招），並召喚黑球攻擊它；每次瞬移也會把地上的黑球朝敵人射出）　J＝光子噴涌（朝最近的敵人射出又快又小的粉紅光球，打中的敵人被標記幾秒並爆炸，炸出的粉紅球與黑球掉在周圍地上）　K＝意念頭錘（先向前放出粉紅波浪，打中的敵人浮在空中；有打中才接第二段：飛上高空、包在粉紅球裡俯衝，再沿波浪方向衝撞，把敵人帶走、最後撞飛；沒打中就到此為止；沿路留下粉紅球，只要撞飛到人，地上所有粉紅球都會朝那個敵人的方向直直飛出（不追蹤，可以閃開））',
+  '你是夢幻　移動 WASD　空白鍵＝瞬移（朝 WASD 按住的方向瞬移一段距離；有敵人被你的光子噴涌標記時，改瞬到那個敵人身旁，把它打飛到空中（在空中仍能移動與出招），並召喚黑球攻擊它；每次瞬移也會把地上的黑球朝敵人射出）　J＝光子噴涌（朝最近的敵人射出又快又小的粉紅光球，打中的敵人被標記幾秒並爆炸，炸出的粉紅球與黑球掉在周圍地上）　K＝意念頭錘（先向前放出粉紅波浪，打中的敵人浮在空中；有打中才接第二段：飛上高空、包在粉紅球裡俯衝，再沿波浪方向衝撞，把敵人帶走、最後撞飛；沒打中就到此為止；沿路留下粉紅球，只要撞飛到人，地上所有粉紅球都會朝那個敵人的方向直直飛出（不追蹤，可以閃開））　L＝精神擊破（絕招，蓄能滿才能放：舉起外黑內粉的巨大球體，粉紅球與黑球沿彎度不一的弧線飛向敵人，球體邊射邊縮小；引導中可以移動、不能用別招；沒打中的球落在地上，之後和平常的球一樣由意念頭錘或瞬移再射出去）',
   '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
@@ -216,7 +216,7 @@ const iceTrail = []; // fading ice puffs the dash leaves behind
 let leafCfg = { radius: 90, scale: 2.5 }, razorCfg = { radius: 10, scale: 1, hp: 5 }, vineCfg = { len: 160, w: 24, angle: 70, duration: 0.35, charge: 0.4, recharge: 0.5 }; // Chikorita's Leaf Slash reach, from 'hi'
 let voltCfg = { radius: 16, uses: 3, window: 2, scale: 1, taildur: 0.5, tailstep: 260, taildmg: 5, taillen: 1.8, tailjump: 60, tailkb: 80, tailslash: 104 }; // Volt Tackle, from 'hi'
 let ultCfg = [], tvoltCfg = { jump: 0, dark: 0, fevery: 0, falpha: 0, colors: ['#ffd21e'], radius: 20, hp: 10, rrad: 220, boom: 120, time: 5, link: 9, tip: 0.6, charge: 2.4, ring: 0.6, bstart: 1.2, bcount: 6, bint: 0.2, boffs: [0], rscale: 1, bscale: 1 }; // per kind, the charge its ultimate (Z) needs (0 = it has none); Thousand Volt's, from 'hi'
-let mewCfg = { shade: 10, photon: 10, pscale: 1, pwarn: 10, orb: 12, w: 120, d: 600, sum: 0.5, wl: 600, ww: 140, ws: 900, pull: 150, rs: 900, ks: 1 }; // Mew's skills (from `hi`)
+let mewCfg = { shade: 10, photon: 10, pscale: 1, pwarn: 10, orb: 12, w: 120, d: 600, sum: 0.5, wl: 600, ww: 140, ws: 900, pull: 150, rs: 900, ks: 1, uring: 0.8, udur: 3, uscale: 1 }; // Mew's skills (from `hi`)
 let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
@@ -1021,7 +1021,7 @@ const PAD = [
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']], ult: ['極巨化', 'ult'] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
-  { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon'], ['意念頭錘', 'zen']] }, // Mew: Teleport, Photon Geyser (at the nearest foe), Zen Headbutt
+  { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon'], ['意念頭錘', 'zen']], ult: ['精神擊破', 'ult'] }, // Mew: Teleport, Photon Geyser (at the nearest foe), Zen Headbutt; Z is Psystrike
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -4351,6 +4351,7 @@ function drawTelegraph() {
   for (const si of slotsOf(1)) drawSleepCharge(si);
   for (const si of slotsOf(16)) drawWhirlCharge(si);
   for (const si of slotsOf(10)) drawSingCharge(si);
+  for (const si of slotsOf(15)) drawPsystrikeCharge(si);
   if (aiming && AIMED[snap.p[you].k] === aiming.name && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
 }
 // The fan of an aimed skill the player is choosing, drawn for them only (the opponent's page never gets it; it is not sent) until the cast, when the
@@ -4533,7 +4534,7 @@ function drawBall(b) {
   if (b.k === 21) { drawPhotonBall(b); return; }
   if (b.k === 22) { drawShade(b); return; }
   if (b.k === 23 && b.blk) { drawShade({ x: b.x, y: b.y - (b.z || 0) }, mewCfg.orb); return; }
-  if (b.k === 23) { drawMewOrb(b.x, b.y - (b.z || 0), mewCfg.orb, b.ph === 2, b.z ? b.y : null); return; }
+  if (b.k === 23) { drawMewOrb(b.x, b.y - (b.z || 0), mewCfg.orb, b.ph === 2 || b.ph === 3, b.z ? b.y : null); return; }
   if (b.k === 16) { drawGnClone(b); return; }
   if (b.k === 17) { drawGnStar(b, gnCfg.wradius * gnCfg.wscale, 5, false); return; }
   if (b.k === 18) { drawGnStar(b, gnCfg.gradius * gnCfg.gscale, 3, true); return; }
@@ -5615,6 +5616,21 @@ function drawMewOrb(x, y, r, hot, ground = null) {
   const core = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, 0, x, y, r); core.addColorStop(0, '#fff5f7'); core.addColorStop(0.5, '#fde3e8'); core.addColorStop(1, '#f0a8ba'); // Mew's own body colours (artMew)
   ctx.fillStyle = core; ctx.strokeStyle = '#ec7ba3'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
   ctx.restore();
+}
+// The huge ball Mew holds over its head during Psystrike: pink inside, black outside, shrinking as the orbs leave it (p.pst is the time left).
+function drawPsystrikeBall(p, d) {
+  const left = Math.min(1, p.pst / Math.max(mewCfg.udur, 1e-6)), R = 60 * mewCfg.uscale * left, t = performance.now() / 1000;
+  if (!(R > 1)) return;
+  const x = 0, y = -(d.z || 0) - 45 - R;
+  upright(d.x, d.y, () => { // as drawZenBubble
+  ctx.save();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, R);
+  g.addColorStop(0, '#fff0f6'); g.addColorStop(0.3, '#ff7ab8'); g.addColorStop(0.6, '#b02a6e'); g.addColorStop(0.85, '#1c0a18'); g.addColorStop(1, 'rgba(10,4,10,0.85)');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R * (1 + 0.04 * Math.sin(t * 18)), 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,130,190,0.8)'; ctx.lineWidth = 2;
+  for (let n = 0; n < 3; n++) { const a = t * 4 + n * 2.1; ctx.beginPath(); ctx.arc(x, y, R * (0.55 + 0.17 * n), a, a + 1.6); ctx.stroke(); }
+  ctx.restore();
+  });
 }
 function drawPhotonBall(b) { // a blazing pink comet: a long tail, a pulsing halo, turning light rays, three spinning rings and orbiting sparks. Only the picture is this big: what hits is `photon`
   const r = mewCfg.photon * mewCfg.pscale, t = performance.now() / 1000, pulse = 1 + 0.12 * Math.sin(t * 22);
@@ -8328,6 +8344,12 @@ function drawSingCharge(i) {
   if (!(p.uct > 0)) return;
   chargeRings(d.x, d.y, singCfg.charge > 0 ? 1 - p.uct / singCfg.charge : 1, 0.8, RING_PINK);
 }
+// Mew gathering Psystrike (p.uct > 0, `psystrike.ring_duration`): pink rings close in on it.
+function drawPsystrikeCharge(i) {
+  const p = snap.p[i], d = disp[i];
+  if (!(p.uct > 0)) return;
+  chargeRings(d.x, d.y, mewCfg.uring > 0 ? 1 - p.uct / mewCfg.uring : 1, 0.9, RING_PINK);
+}
 // Chikorita gathering for Giant Vines (p.uct > 0, `giant_vines.ring_duration`): the amber rings close in on it before the head goes out.
 function drawGiantCharge(i) {
   const p = snap.p[i], d = disp[i];
@@ -9100,6 +9122,7 @@ function drawPlayer(i, p) {
   if (p.lpt > 0) drawLightningCharge(p, d, bs);
   if (p.k === 13) drawEeveeAura(p, d, bs);
   if (p.k === 15 && (p.zph === 3 || p.zph === 4 || p.sfl > 0)) drawZenBubble(p, d);
+  if (p.k === 15 && p.pst > 0) drawPsystrikeBall(p, d);
   if (p.zph !== 1) d.zenAt = 0;
   if (p.bpt > 0) drawBurstCharge(p, d, bs);
   if (p.bps > 0) drawBurstSlide(p, d, bs);
@@ -9163,7 +9186,7 @@ function drawPlayer(i, p) {
 
 // The cast bar (詠唱: the gathering before a skill goes off, filling from the left) and the channel bar (引導: the time held in place after it, running out from the right),
 // in the character's own colours, under the HP and charge bars. The server sends what is left and the whole of it (cst/csd, cht/chd).
-const BAR_COL = [['#e8b800', '#fff0a0'], ['#2f8f9f', '#a8e6ee'], ['#ee6a10', '#ffc080'], ['#4aae3a', '#b6f0a0'], ['#4aa8ee', '#c6e8ff'], ['#9aae38', '#e0f090'], ['#e8503c', '#ffb0a0'], ['#d62f2f', '#ffb0b0'], ['#5a70b0', '#c0ccf0'], ['#8a4cc8', '#d8b8f4'], ['#f070b0', '#ffc8e4'], ['#2f68d0', '#a8c8ff'], ['#8a6a48', '#dcc0a0'], ['#b06c30', '#f0c898'], ['#3a64c8', '#a8c0f4']]; // each kind's colour and a light one
+const BAR_COL = [['#e8b800', '#fff0a0'], ['#2f8f9f', '#a8e6ee'], ['#ee6a10', '#ffc080'], ['#4aae3a', '#b6f0a0'], ['#4aa8ee', '#c6e8ff'], ['#9aae38', '#e0f090'], ['#e8503c', '#ffb0a0'], ['#d62f2f', '#ffb0b0'], ['#5a70b0', '#c0ccf0'], ['#8a4cc8', '#d8b8f4'], ['#f070b0', '#ffc8e4'], ['#2f68d0', '#a8c8ff'], ['#8a6a48', '#dcc0a0'], ['#b06c30', '#f0c898'], ['#3a64c8', '#a8c0f4'], ['#e0508c', '#ffb8d4']]; // each kind's colour and a light one
 function drawCastBars(p, hudTop, bs) {
   const col = BAR_COL[p.k] || BAR_COL[0];
   const bar = (y, left, whole, fillFromLeft, color, label) => {
@@ -9567,11 +9590,12 @@ function drawLava(r, t) {
 // While a Thousand Volt is on (its gathering, then its bolts out) the sky goes dark, and the screen flashes white and black once for each explosion; while a
 // Thunder is on (from the cast until the last strike) the sky goes dark and the screen flashes once for each strike that lands. For everyone watching.
 // Ash's Megaton Punch makes the sky dark from the start of its gathering, and the screen flashes all through the second half of it (the ball).
+// Mew's Psystrike darkens it too, from its gathering to the end of its channel (no flash).
 // All use pikachu.thousand_volt's sky_dark, flash_every and flash_alpha.
 let skyK = 0, flashT = 0, ballFrames = 0; // flashT: frames left of the flash an explosion or a Thunder strike set off; ballFrames: how long the ball of a Megaton Punch has flashed
 const calm = matchMedia('(prefers-reduced-motion: reduce)'); // whoever asks the system for less motion gets the dark sky and no flashing
 function drawStormSky(dt) {
-  const on = snap.p.some((p, i) => p.k === 0 && (p.uct > 0 || (snap.b || []).some((b) => b.k === 11 && b.sd === i + 1))) || snap.p.some((p) => p.k === 0 && p.tn > 0) || snap.p.some((p) => p.k === 7 && p.mgt > 0);
+  const on = snap.p.some((p, i) => p.k === 0 && (p.uct > 0 || (snap.b || []).some((b) => b.k === 11 && b.sd === i + 1))) || snap.p.some((p) => p.k === 0 && p.tn > 0) || snap.p.some((p) => p.k === 7 && p.mgt > 0) || snap.p.some((p) => p.k === 15 && (p.uct > 0 || p.pst > 0)); // or Mew's Psystrike (its gathering and channel)
   const ball = snap.p.some((p) => p.k === 7 && p.mgt > 0 && p.mgt <= megaCfg.charge - megaCfg.ring); // the ball of a Megaton Punch is swelling
   skyK = Math.min(1, Math.max(0, skyK + (on ? 1 : -1) * dt / 0.4)); // fades over 0.4 s
   const N = tvoltCfg.fevery, bn = megaCfg.fevery; // the frames a flash lasts: for the explosions and strikes, and for the ball of a Megaton Punch

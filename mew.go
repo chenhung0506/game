@@ -5,7 +5,7 @@ import (
 	"math"
 )
 
-// Mew: three skills (see Config.Mew).
+// Mew: three skills and an ultimate (see Config.Mew).
 //
 // The main button (Skill) is Teleport: a short hop the way the left stick is held (else the way Mew faces). While a foe carries Mew's mark (Photon Geyser) the hop goes to that
 // foe's side instead, throwing it up into the air, and black balls come out round Mew that shoot at it like Razor Leaf's leaves. Every
@@ -16,16 +16,66 @@ import (
 // Zen Headbutt (Input.Headbutt) rides the Surf code (see waveOf): Mew charges in a pink bubble, sweeping up the foes it meets and dropping `orbs` pink orbs evenly
 // along its way, to the left and the right in turn. When the ride ends what it carries is knocked away along the ground (it never goes up into the air), and if anyone was, every pink orb of Mew's flies off their way.
 
+// The ultimate is Psystrike (Z): after ring_duration Mew channels a huge pink and black ball over its head for `duration` seconds (it can walk, but use no skill) and
+// `count` orbs leave it, half pink and half black in a random order, each along an arc from Mew to the foe (as they stand when it leaves) bent a random amount
+// (arc_min_angle..arc_max_angle; 180 is a half circle) to a random side, then straight on along the tangent for extra_distance, and lies down: from then on it is an orb like any other (a pink one waits for Zen Headbutt's throw, a black one for Teleport). The ball shrinks as it empties.
+
 // The stages of a pink orb (Ball.Phase).
 const (
 	orbScatter = iota // flying out of a burst to its spot on the ground
 	orbLying          // on the ground, hurting nobody
 	orbRecall         // sent off (a pink one by Zen Headbutt's throw, a black one by Teleport): it aims once, as it takes off, and flies straight
+	orbArc            // out of Psystrike's ball, on its arc and then the tangent (Ball.Arc, Ball.Travel)
 )
 
 const (
 	orbScatterTime = 0.3 // seconds an orb takes from the burst to the ground
 	orbScatterTop  = 40  // and how high it goes on the way
+)
+
+type mewPsystrikeCfg struct {
+	RingDuration  float64 `json:"ring_duration"`  // gathering before the ball is up: a stun, a freeze or a catch still breaks it
+	Duration      float64 `json:"duration"`       // the orbs leave evenly over this many seconds, and the ball shrinks away
+	Count         int     `json:"count"`          // how many orbs; each is one of mew.orb's (radius, hp, mass, damage, duration)
+	Speed         float64 `json:"speed"`          // along the arc and the tangent
+	ExtraDistance float64 `json:"extra_distance"` // how far it goes on past the arc before it lies down
+	ArcMin        float64 `json:"arc_min_angle"`  // degrees of the circle each orb's arc takes, picked at random in arc_min_angle..arc_max_angle
+	ArcMax        float64 `json:"arc_max_angle"`  // (180 = a half circle; small = nearly straight, above 180 = bulging wide)
+	Scale         float64 `json:"scale"`          // how big the held ball is drawn (the page only; the ball itself hurts nobody)
+}
+
+// orbPath is the way of one Psystrike orb: from (X0, Y0) round (CX, CY) for Angle radians, Turn saying which way (+1 or -1), then on along the tangent.
+type orbPath struct{ X0, Y0, CX, CY, Turn, Angle float64 }
+
+// arcTo is the path from (x0, y0) that comes to (x1, y1) after turning angle radians (above 0, below 2π), bulging to the side turn says.
+func arcTo(x0, y0, x1, y1, angle, turn float64) orbPath {
+	mx, my := (x0+x1)/2, (y0+y1)/2
+	ux, uy := unit(x1-x0, y1-y0)
+	h := math.Hypot(x1-x0, y1-y0) / 2 / math.Tan(angle/2) // from the chord to the centre, away from the bulge (below 0 past a half circle)
+	return orbPath{X0: x0, Y0: y0, CX: mx - turn*uy*h, CY: my + turn*ux*h, Turn: turn, Angle: angle}
+}
+
+// at is where the orb is after going s, and the way it is heading there.
+func (o orbPath) at(s float64) (x, y, dx, dy float64) {
+	r := math.Hypot(o.X0-o.CX, o.Y0-o.CY)
+	a0 := math.Atan2(o.Y0-o.CY, o.X0-o.CX)
+	a := a0 + o.Turn*math.Min(s/r, o.Angle)
+	x, y = o.CX+r*math.Cos(a), o.CY+r*math.Sin(a)
+	dx, dy = -o.Turn*math.Sin(a), o.Turn*math.Cos(a)
+	if over := s - o.length(); over > 0 {
+		x, y = x+dx*over, y+dy*over
+	}
+	return
+}
+
+// length is how far it goes on the arc.
+func (o orbPath) length() float64 { return o.Angle * math.Hypot(o.X0-o.CX, o.Y0-o.CY) }
+
+const (
+	orbArcTop    = 70   // how high an orb leaves the held ball (drawn only)
+	orbArcFall   = 0.25 // and by what share of the arc it is down
+	maxStormOrbs = 100  // the most orbs of one Psystrike
+	maxArcAngle  = 300  // degrees: nearer a full circle the arc swings out without bound
 )
 
 type mewTeleportCfg struct {
@@ -100,6 +150,99 @@ type mewHeadbuttCfg struct {
 	Orbs          int     `json:"orbs"`              // pink orbs dropped along the way, the first as it sets off and the last at the end
 	KickDistance  float64 `json:"kick_distance"`     // how far the foe slides when the ride ends
 	KickDuration  float64 `json:"kick_duration"`     // and how long that takes
+}
+
+// stepPsystrike runs Mew's ultimate: the gathering, then the orbs leaving the ball. It says whether Mew is rooted: only while it gathers, the channel lets it walk.
+func (g *Game) stepPsystrike(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
+	p := &g.P[i]
+	ps := g.cfg.Mew.Psystrike
+	var events []Event
+	start := func() {
+		p.UltT, p.PsStormT, p.PsShot, p.PsBlack = 0, ps.Duration, 0, 0
+		events = append(events, Event{T: "mwstorm", S: i, X: p.X, Y: p.Y})
+	}
+	if p.PsStormT <= 0 {
+		if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.ZenPhase == 0 && !p.surfing() && !p.airborne() && !p.JpFly && !p.Held {
+			p.Charge = 0
+			if p.UltT = ps.RingDuration; p.UltT == 0 {
+				start()
+			}
+		} else if p.UltT > 0 {
+			if p.UltT -= dt; p.UltT < 1e-9 {
+				start()
+			}
+		} else {
+			return nil, false
+		}
+		if p.PsStormT <= 0 {
+			return events, p.UltT > 0
+		}
+	}
+	due := min(ps.Count, int((ps.Duration-p.PsStormT)/ps.Duration*float64(ps.Count)+1e-6)+1)
+	for ; p.PsShot < due; p.PsShot++ {
+		g.Balls = append(g.Balls, g.stormOrb(i, p.PsShot))
+	}
+	if p.PsStormT -= dt; p.PsStormT < 1e-9 {
+		p.PsStormT = 0
+	}
+	return events, false
+}
+
+// stormOrb is the n-th orb of a Psystrike. Its colour is drawn from what is left of the cast (count/2 black in all), its bend and side at random.
+func (g *Game) stormOrb(i, n int) Ball {
+	p, ps := &g.P[i], g.cfg.Mew.Psystrike
+	f := &g.P[g.nearestFoe(i)]
+	x, y := f.X, f.Y
+	if math.Hypot(x-p.X, y-p.Y) < 2 { // on top of each other: a tiny arc the way Mew faces
+		x, y = p.X+2*float64(p.FX), p.Y
+	}
+	turn := 1.0
+	if g.rng.Float64() < 0.5 {
+		turn = -1
+	}
+	angle := (ps.ArcMin + g.rng.Float64()*(ps.ArcMax-ps.ArcMin)) * math.Pi / 180
+	arc := arcTo(p.X, p.Y, x, y, angle, turn)
+	black := g.rng.Float64()*float64(ps.Count-n) < float64(ps.Count/2-p.PsBlack)
+	if black {
+		p.PsBlack++
+	}
+	o := g.lyingOrb(i, p.X, p.Y)
+	o.Phase, o.Arc, o.Black, o.Ult, o.Z = orbArc, &arc, black, true, orbArcTop
+	_, _, o.DX, o.DY = arc.at(0)
+	return o
+}
+
+// stepArcOrb flies a Psystrike orb a tick further: it hurts the first foe it touches, else lies down at the end of its way.
+func (g *Game) stepArcOrb(b *Ball, dt float64) ([]Event, bool) {
+	o, ps := g.cfg.Mew.Orb, g.cfg.Mew.Psystrike
+	arc := b.Arc.length()
+	total := arc + ps.ExtraDistance
+	b.Travel = math.Min(b.Travel+ps.Speed*dt, total)
+	x0, y0 := b.X, b.Y
+	x, y, dx, dy := b.Arc.at(b.Travel)
+	// by a wall it slides along it: the way goes on, the orb does not leave the court
+	b.X, b.Y = math.Min(math.Max(x, 0), g.court.Length), math.Min(math.Max(y, 0), g.court.Width)
+	b.DX, b.DY = dx, dy
+	b.Z = orbArcTop * math.Max(1-b.Travel/(arc*orbArcFall), 0)
+	if foe, ok := g.touchedFoe(b.Owner, func(v *Player, rad float64) bool {
+		return o.Reach.hits(v) && segDist(v.X, v.Y, x0, y0, b.X, b.Y) <= o.Radius+rad
+	}); ok {
+		defer g.ultimateDamage()()
+		g.hit(foe, o.Damage)
+		return []Event{{T: "mwhit", S: b.Owner, X: foe.X, Y: foe.Y, Z: foe.Z, K: blackK(b.Black)}}, false
+	}
+	if b.Travel >= total {
+		b.Phase, b.Arc, b.Z, b.DX, b.DY = orbLying, nil, 0, 0, 0
+	}
+	return nil, true
+}
+
+// blackK is the colour of a hit's burst on the page: 1 black, 0 pink.
+func blackK(black bool) int {
+	if black {
+		return 1
+	}
+	return 0
 }
 
 // stepMew runs the three skills and reports whether Mew is rooted this tick (calling up or riding Zen Headbutt).
@@ -626,6 +769,8 @@ func (g *Game) stepShade(b *Ball, dt float64) ([]Event, bool) {
 func (g *Game) stepOrb(b *Ball, dt float64) ([]Event, bool) {
 	o := g.cfg.Mew.Orb
 	switch b.Phase {
+	case orbArc:
+		return g.stepArcOrb(b, dt)
 	case orbScatter:
 		step := math.Min(dt, b.Delay)
 		b.X = math.Min(math.Max(b.X+b.BaseX*step, 0), g.court.Length)
@@ -660,6 +805,9 @@ func (g *Game) stepOrb(b *Ball, dt float64) ([]Event, bool) {
 	if foe, ok := g.touchedFoe(b.Owner, func(v *Player, rad float64) bool {
 		return o.Reach.hits(v) && segDist(v.X, v.Y, x0, y0, b.X, b.Y) <= o.Radius+rad
 	}); ok {
+		if b.Ult { // one of Psystrike's, sent off later
+			defer g.ultimateDamage()()
+		}
 		g.hit(foe, o.Damage)
 		return []Event{{T: "mwhit", S: b.Owner, X: foe.X, Y: foe.Y, Z: foe.Z}}, false
 	}
@@ -668,6 +816,24 @@ func (g *Game) stepOrb(b *Ball, dt float64) ([]Event, bool) {
 
 // validateMew checks the numbers of Mew's skills.
 func (c Config) validateMew() error {
+	u, ps := c.Mew.Ultimate, c.Mew.Psystrike
+	for name, v := range map[string]float64{"ultimate.max": u.Max, "psystrike.duration": ps.Duration, "psystrike.count": float64(ps.Count), "psystrike.speed": ps.Speed, "psystrike.scale": ps.Scale, "psystrike.arc_min_angle": ps.ArcMin} {
+		if v <= 0 {
+			return fmt.Errorf("mew.%s must be above 0, got %v", name, v)
+		}
+	}
+	for name, v := range map[string]float64{"ultimate.gain_taken": u.GainTaken, "ultimate.gain_dealt": u.GainDealt, "ultimate.gain_ultimate_dealt": u.GainUltDealt,
+		"ultimate.gain_per_second": u.GainPerSecond, "psystrike.ring_duration": ps.RingDuration, "psystrike.extra_distance": ps.ExtraDistance} {
+		if v < 0 {
+			return fmt.Errorf("mew.%s must not be negative, got %v", name, v)
+		}
+	}
+	if ps.ArcMax < ps.ArcMin || ps.ArcMax > maxArcAngle {
+		return fmt.Errorf("mew.psystrike.arc_max_angle must be between arc_min_angle and %d, got %v", maxArcAngle, ps.ArcMax)
+	}
+	if ps.Count > maxStormOrbs {
+		return fmt.Errorf("mew.psystrike.count must be at most %d", maxStormOrbs)
+	}
 	tp, ph, o, hb := c.Mew.Teleport, c.Mew.Photon, c.Mew.Orb, c.Mew.Headbutt
 	for name, v := range map[string]float64{
 		"teleport.distance": tp.Distance, "teleport.speed": tp.Speed, "teleport.radius": tp.Radius, "teleport.hp": float64(tp.HP),
