@@ -10,7 +10,7 @@ package main
 // wind-up only has to be listed here.
 
 const (
-	nCastBars = 18
+	nCastBars = 19
 	nChanBars = 21
 )
 
@@ -22,7 +22,7 @@ type barTracks struct {
 
 // castTimers lists the gathering timers of p that are running as a gathering now (a nil is not one), in a fixed order: that order is what the tracker keys on.
 func (p *Player) castTimers() (t [nCastBars]*float64) {
-	t = [nCastBars]*float64{&p.UltT, &p.BallT, &p.PunchT, &p.BeamT, &p.TailT, &p.ArrowT, &p.TwistT, &p.VineChargeT, &p.SurfT, &p.InfT, nil, &p.MegaT, &p.LpT, &p.BpT, &p.SlideChargeT, &p.SBallT, nil, &p.PoChargeT}
+	t = [nCastBars]*float64{&p.UltT, &p.BallT, &p.PunchT, &p.BeamT, &p.TailT, &p.ArrowT, &p.TwistT, &p.VineChargeT, &p.SurfT, &p.InfT, nil, &p.MegaT, &p.LpT, &p.BpT, &p.SlideChargeT, &p.SBallT, nil, &p.PoChargeT, &p.PhT}
 	if p.TreePhase == treeSmash {
 		t[10] = &p.TreeT // the other phases of the tree are the jump and the swing
 	}

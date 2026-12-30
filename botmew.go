@@ -5,7 +5,7 @@ package main
 func (b *Bot) mew(c *bctx) Input {
 	g, p, f := c.g, c.p, c.f
 	cfg := g.cfg.Mew
-	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ZenPhase != 0 || p.surfing() || p.UltT > 0 {
+	if p.FrozenT > 0 || p.StunT > 0 || p.Held || p.ZenPhase != 0 || p.surfing() || p.UltT > 0 || p.PhT > 0 {
 		return c.stay()
 	}
 	if p.PsStormT > 0 { // channelling Psystrike: it can only walk, so out of harm's way, else round the foe
@@ -36,7 +36,7 @@ func (b *Bot) mew(c *bctx) Input {
 	case p.PhCD == 0 && free && !danger && c.dist <= 550 && b.rng.Float64() < 0.7:
 		in := c.stay()
 		in.Photon = true
-		in.CastX, in.CastY = c.lead(c.dist / cfg.Photon.Speed)
+		in.CastX, in.CastY = c.lead(cfg.Photon.ChargeTime + c.dist/cfg.Photon.Speed)
 		return in
 	case p.WaveCD == 0 && free && !danger && c.dist <= cfg.Headbutt.WaveLength*0.9 && b.rng.Float64() < 0.5:
 		in := c.stay() // no stick: it charges straight at the foe

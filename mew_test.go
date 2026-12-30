@@ -527,3 +527,37 @@ func TestBotsStepOutOfZenHeadbutt(t *testing.T) {
 		}
 	}
 }
+
+func TestPhotonGeyserGathersBeforeItLeaves(t *testing.T) {
+	balls := func(g *Game) (n int) {
+		for _, b := range g.Balls {
+			if b.K == ballPhoton {
+				n++
+			}
+		}
+		return n
+	}
+	for _, stunned := range []bool{false, true} {
+		cfg := DefaultConfig()
+		cfg.Mew.Photon.ChargeTime = 0.1
+		g := NewGame(cfg)
+		g.SetKinds(mew, snorlax)
+		g.stepMew(0, Input{Photon: true}, 1.0/30)
+		if balls(g) != 0 || g.P[0].PhT == 0 {
+			t.Fatalf("press: balls %d, gathering %v", balls(g), g.P[0].PhT)
+		}
+		if stunned {
+			g.P[0].StunT = 1
+		}
+		for n := 0; n < 4; n++ {
+			g.stepMew(0, Input{}, 1.0/30)
+		}
+		want := 1
+		if stunned {
+			want = 0
+		}
+		if balls(g) != want || g.P[0].PhT != 0 || g.P[0].PhCD == 0 {
+			t.Errorf("stunned %v: balls %d, want %d; gathering %v, cooldown %v", stunned, balls(g), want, g.P[0].PhT, g.P[0].PhCD)
+		}
+	}
+}

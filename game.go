@@ -382,6 +382,7 @@ type Player struct {
 	// Mew (mew.go): the cooldowns of Teleport and Photon Geyser, the main key as of last tick, whether a Zen Headbutt ride is on and the time to its next orb.
 	MwCD   float64 `json:"mwcd,omitempty"`
 	PhCD   float64 `json:"phcd,omitempty"`
+	PhT    float64 `json:"-"` // seconds left gathering Photon Geyser (rooted); the page reads it off the cast bar
 	MwHeld bool    `json:"-"`
 	MwRide bool    `json:"mwr,omitempty"`
 	MwRun  float64 `json:"-"` // how far the ride has run (it paces the orbs)

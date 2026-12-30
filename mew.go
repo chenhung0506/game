@@ -102,6 +102,7 @@ type mewTeleportCfg struct {
 type mewPhotonCfg struct {
 	Reach
 	Cooldown        float64 `json:"cooldown"`
+	ChargeTime      float64 `json:"charge_time"` // Mew stands still this long before the ball leaves (0 = at once)
 	Speed           float64 `json:"speed"`
 	Radius          float64 `json:"radius"`
 	HP              int     `json:"hp"`
@@ -163,7 +164,7 @@ func (g *Game) stepPsystrike(i int, in Input, u Ultimate, dt float64) ([]Event, 
 		events = append(events, Event{T: "mwstorm", S: i, X: p.X, Y: p.Y})
 	}
 	if p.PsStormT <= 0 {
-		if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.ZenPhase == 0 && !p.surfing() && !p.airborne() && !p.JpFly && !p.Held {
+		if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.ZenPhase == 0 && p.PhT == 0 && !p.surfing() && !p.airborne() && !p.JpFly && !p.Held {
 			p.Charge = 0
 			if p.UltT = ps.RingDuration; p.UltT == 0 {
 				start()
@@ -271,21 +272,24 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 	free := !p.airborne() && !p.JpFly // not in a throw, not falling
 
 	hb := g.cfg.Mew.Headbutt
-	if press && p.MwCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
+	if press && p.MwCD == 0 && p.ZenPhase == 0 && p.PhT == 0 && !p.surfing() && free {
 		events = append(events, g.teleport(i, in)...)
 	}
-	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
-		p.PhCD = ph.Cooldown
-		// Always at the nearest foe: the stick and any aimed direction are ignored.
-		o := &g.P[g.nearestFoe(i)]
-		ux, uy := unit(o.X-p.X, o.Y-p.Y)
-		if ux == 0 && uy == 0 {
-			ux, uy = unit(float64(p.FX), float64(p.FY))
+	if p.FrozenT > 0 || p.StunT > 0 {
+		p.PhT = 0 // the gathering is lost, its cooldown still runs
+	} else if p.PhT > 0 {
+		if p.PhT -= dt; p.PhT < 1e-9 {
+			p.PhT = 0
+			events = append(events, g.shootPhoton(i))
 		}
-		r := g.radius(i) + ph.Radius
-		g.Balls = append(g.Balls, Ball{K: ballPhoton, Owner: i, HP: ph.HP, DX: ux, DY: uy,
-			X: math.Min(math.Max(p.X+ux*r, 0), g.court.Length), Y: math.Min(math.Max(p.Y+uy*r, 0), g.court.Width)})
-		events = append(events, Event{T: "mwshot", S: i, X: p.X, Y: p.Y, DX: ux, DY: uy})
+		return events, true
+	}
+	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
+		p.PhCD, p.PhT = ph.Cooldown, ph.ChargeTime
+		if p.PhT > 0 {
+			return events, true
+		}
+		events = append(events, g.shootPhoton(i))
 	}
 	if in.Headbutt && p.ZenPhase == 0 && !p.surfing() && p.WaveCD == 0 && free {
 		p.WaveCD, p.ZenPhase, p.ZenT = hb.Cooldown, zenSummon, hb.SummonDuration
@@ -527,9 +531,24 @@ func (g *Game) zenLanding(i int) (float64, float64) {
 	return math.Min(math.Max(p.ZenX+p.SurfX*a, 0), g.court.Length), math.Min(math.Max(p.ZenY+p.SurfY*a, 0), g.court.Width)
 }
 
+// shootPhoton lets go of the Photon Geyser ball. It always flies at the nearest foe, as that foe stands now: the stick and any aimed direction are ignored.
+func (g *Game) shootPhoton(i int) Event {
+	p, ph := &g.P[i], g.cfg.Mew.Photon
+	o := &g.P[g.nearestFoe(i)]
+	ux, uy := unit(o.X-p.X, o.Y-p.Y)
+	if ux == 0 && uy == 0 {
+		ux, uy = unit(float64(p.FX), float64(p.FY))
+	}
+	r := g.radius(i) + ph.Radius
+	g.Balls = append(g.Balls, Ball{K: ballPhoton, Owner: i, HP: ph.HP, DX: ux, DY: uy,
+		X: math.Min(math.Max(p.X+ux*r, 0), g.court.Length), Y: math.Min(math.Max(p.Y+uy*r, 0), g.court.Width)})
+	return Event{T: "mwshot", S: i, X: p.X, Y: p.Y, DX: ux, DY: uy}
+}
+
 // dropMew cuts Zen Headbutt short (stunned, frozen, held): dropSurf lets go of what it carries, and nobody is thrown.
 func (g *Game) dropMew(i int) {
 	p := &g.P[i]
+	p.PhT = 0
 	if p.ZenPhase != 0 {
 		p.ZenPhase, p.ZenT, p.ZenWave = 0, 0, 0
 		if p.Z > 0 && !p.Held { // it falls from where it is (stepArcs)
@@ -856,7 +875,7 @@ func (c Config) validateMew() error {
 	for name, v := range map[string]float64{
 		"teleport.cooldown": tp.Cooldown, "teleport.balls": float64(tp.Balls), "teleport.scatter_radius": tp.Scatter, "teleport.min_delay": tp.MinDelay,
 		"teleport.damage": float64(tp.Damage), "teleport.mass": tp.Mass, "photon_geyser.cooldown": ph.Cooldown, "photon_geyser.damage": float64(ph.Damage),
-		"photon_geyser.mass": ph.Mass, "photon_geyser.explosion_radius": ph.ExplosionRadius, "photon_geyser.explosion_damage": float64(ph.ExplosionDamage),
+		"photon_geyser.mass": ph.Mass, "photon_geyser.charge_time": ph.ChargeTime, "photon_geyser.explosion_radius": ph.ExplosionRadius, "photon_geyser.explosion_damage": float64(ph.ExplosionDamage),
 		"photon_geyser.orbs": float64(ph.Orbs), "photon_geyser.black_orbs": float64(ph.BlackOrbs),
 		"teleport.launch_height": tp.LaunchHeight, "teleport.launch_duration": tp.LaunchDuration, "photon_geyser.orb_distance": ph.OrbDistance, "photon_geyser.warning_radius": ph.WarningRadius, "orb.damage": float64(o.Damage), "orb.mass": o.Mass,
 		"zen_headbutt.cooldown": hb.Cooldown, "zen_headbutt.summon_duration": hb.SummonDuration, "zen_headbutt.damage": float64(hb.Damage),
