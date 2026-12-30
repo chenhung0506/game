@@ -427,6 +427,21 @@ func TestMewTeleportThrowsTheMarkedFoeUpFreeToAct(t *testing.T) {
 	}
 }
 
+func TestMewTeleportPushesTheMarkedFoeAway(t *testing.T) {
+	g := mewDuel()
+	tp := g.cfg.Mew.Teleport
+	g.P[1].PsyT, g.P[1].PsyBy = 5, 1
+	x, y := g.P[1].X, g.P[1].Y
+	mewSteps(g, 1, Input{Skill: true})
+	m, f := &g.P[0], &g.P[1]
+	if d := math.Hypot(f.X-x, f.Y-y); math.Abs(d-tp.Knockback) > 1e-6 {
+		t.Fatalf("pushed %v, want %v", d, tp.Knockback)
+	}
+	if d, want := math.Hypot(f.X-m.X, f.Y-m.Y), g.radius(0)+g.radius(1)+tp.Knockback; math.Abs(d-want) > 1e-6 {
+		t.Fatalf("%v from Mew, want %v: it must be pushed away", d, want)
+	}
+}
+
 func TestMewBlackOrbsWaitForTheNextTeleport(t *testing.T) {
 	g := mewDuel()
 	ph := g.cfg.Mew.Photon

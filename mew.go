@@ -96,6 +96,7 @@ type mewTeleportCfg struct {
 	LaunchHeight   float64 `json:"launch_height"`
 	LaunchDuration float64 `json:"launch_duration"`
 	FreeInAir      bool    `json:"free_in_air"`
+	Knockback      float64 `json:"knockback"` // the marked foe is also pushed this far away from Mew (0 = not)
 }
 
 type mewPhotonCfg struct {
@@ -594,6 +595,9 @@ func (g *Game) teleport(i int, in Input) []Event {
 		return events
 	}
 	if f := &g.P[j]; !g.gatheringBall(f) { // a gathering ultimate past its ring stays put
+		if !f.Held || f.Juggle { // a body some other skill holds (a tornado, a wave) is not pushed
+			g.knockBack(p.X, p.Y, f, tp.Knockback, float64(p.FX), float64(p.FY))
+		}
 		g.launchAir(f, tp.LaunchHeight, tp.LaunchDuration, tp.FreeInAir)
 	}
 	near := g.radius(i) + tp.Radius // not inside the body

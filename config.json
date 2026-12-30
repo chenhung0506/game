@@ -125,7 +125,7 @@
     "radius": 20,
     "fly_high": 20,
     "select_slot": 3,
-    "teleport": { "min_height": 0, "max_height": 100, "distance": 220, "cooldown": 4.5, "balls": 6, "scatter_radius": 120, "min_delay": 0.2, "max_delay": 0.8, "speed": 700, "radius": 10, "hp": 3, "damage": 4, "mass": 20, "launch_height": 50, "launch_duration": 0.4, "free_in_air": true },
+    "teleport": { "min_height": 0, "max_height": 100, "distance": 220, "cooldown": 4.5, "balls": 6, "scatter_radius": 120, "min_delay": 0.2, "max_delay": 0.8, "speed": 700, "radius": 10, "hp": 3, "damage": 4, "mass": 20, "launch_height": 50, "launch_duration": 0.4, "free_in_air": true, "knockback": 60 },
     "photon_geyser": { 
       "min_height": 0, "max_height": 80, "cooldown": 3, "speed": 900, "radius": 10, "hp": 15, "damage": 8, "mass": 20, "mark_duration": 6, "explosion_radius": 100, "explosion_damage": 5, "orbs": 3, "black_orbs": 3, "orb_distance": 150, "warning_radius": 10, "scale": 1 
     },
