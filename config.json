@@ -1073,7 +1073,7 @@
     }
   },
   "ash": {
-    "select_slot": 15,
+    "select_slot": 16,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.4,
     "walk_speed": 150,
@@ -1190,7 +1190,7 @@
     }
   },
   "machamp": {
-    "select_slot": 16,
+    "select_slot": 15,
     "ultimate": { "max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1 },
     "hp_percent": 1.15,
     "walk_speed": 140,
