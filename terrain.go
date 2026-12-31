@@ -5,11 +5,11 @@ import (
 	"math"
 )
 
-// The court's terrain: every round (Reset) lays lava, pools and rocks at random, each placed together with its mirror
+// The court's terrain: every round (Reset) lays lava, pools, grass and rocks at random, each placed together with its mirror
 // image through the middle of the court (a point reflection, so what is top-left also appears bottom-right) and so the
 // two sides get the same ground. Spawn points are kept clear, and lava, pools and rocks each keep clear of their own kind. A pool may run into its own mirror image (the two are then one pool across the middle).
 //
-// Lava and pools are flat ellipses (Terrain, sent with every snapshot): a character standing on them at ground level
+// Grass hides a character from its foes (grass.go). Lava and pools are flat ellipses (Terrain, sent with every snapshot): a character standing on them at ground level
 // burns, or is slowed. Skills fly over them untouched. A rock is a ball (ballRock, in Game.Balls) with no owner, which
 // is why it works like Machamp's stones for everybody and everything: a solid disc, worn down by every skill that wears
 // down projectiles, and gone when its HP is. A rock may stand on lava or in a pool (lava burns bodies, never rocks).
@@ -39,12 +39,14 @@ func (z TerrainZoneCfg) validate(name string) error {
 type TerrainMix struct {
 	Water  bool    `json:"water"`
 	Lava   bool    `json:"lava"`
+	Grass  bool    `json:"grass,omitempty"`
 	Weight float64 `json:"weight"`
 	// LavaCfg, WaterCfg and RockCfg (all optional) set this kind of round's own count, sizes and so on for that ground; a field left out keeps the
 	// value of the top-level lava / water / rock block. Whether lava or water is laid at all is still the two booleans above.
 	LavaCfg  *LavaOverride  `json:"lava_cfg,omitempty"`
 	WaterCfg *WaterOverride `json:"water_cfg,omitempty"`
 	RockCfg  *RockOverride  `json:"rock_cfg,omitempty"`
+	GrassCfg *ZoneOverride  `json:"grass_cfg,omitempty"`
 }
 
 // ZoneOverride is the fields of TerrainZoneCfg a scenario may replace.
@@ -100,6 +102,9 @@ func (t TerrainCfg) resolve(m TerrainMix) TerrainCfg {
 		set(&t.Water.SpawnClear, m.WaterCfg.SpawnClear)
 		set(&t.Water.EdgeSnap, m.WaterCfg.EdgeSnap)
 	}
+	if m.GrassCfg != nil {
+		m.GrassCfg.apply(&t.Grass.TerrainZoneCfg)
+	}
 	if m.RockCfg != nil {
 		set(&t.Rock.Count, m.RockCfg.Count)
 		set(&t.Rock.Radius, m.RockCfg.Radius)
@@ -108,10 +113,10 @@ func (t TerrainCfg) resolve(m TerrainMix) TerrainCfg {
 	return t
 }
 
-// TerrainCfg is the three kinds of ground (config key `terrain`).
+// TerrainCfg is the four kinds of ground (config key `terrain`).
 type TerrainCfg struct {
 	// Mix is which kinds of ground a round has besides the rocks (which are always laid): each round picks one entry, with chance weight / the sum of the weights, and lays
-	// the water and the lava it says (each as often as its own `count`). Empty = every round lays all three.
+	// the water, the lava and the grass it says (each as often as its own `count`). Empty = every round lays all of them.
 	Mix []TerrainMix `json:"mix"`
 	// CenterClear keeps the very middle of the court bare: no lava, pool or rock comes within this distance of the middle point (0 = no such zone).
 	CenterClear float64 `json:"center_clear"`
@@ -131,6 +136,11 @@ type TerrainCfg struct {
 		// EdgeSnap is how near an edge of the court a pool's box has to come to be moved onto that edge (see above); 0 never moves one.
 		EdgeSnap float64 `json:"edge_snap"`
 	} `json:"water"`
+	// Grass hides whoever stands in it at ground level from its foes. A skill used from it shows the user for `reveal_duration` seconds (0 = never).
+	Grass struct {
+		TerrainZoneCfg
+		RevealDuration float64 `json:"reveal_duration"`
+	} `json:"grass"`
 	// Rock is a solid disc of `radius` and `hp` that nothing passes: not characters, not skills. Whatever wears projectiles down wears it down, and
 	// once its HP is gone it breaks and the way is open. `count` rocks are laid, each mirrored.
 	Rock struct {
@@ -175,6 +185,12 @@ func (t TerrainCfg) validateBlocks() error {
 	if err := t.Water.validate("water"); err != nil {
 		return err
 	}
+	if err := t.Grass.validate("grass"); err != nil {
+		return err
+	}
+	if !(t.Grass.RevealDuration >= 0 && t.Grass.RevealDuration <= 60) {
+		return fmt.Errorf("terrain.grass.reveal_duration must be between 0 and 60, got %v", t.Grass.RevealDuration)
+	}
 	if !(t.Water.EdgeSnap >= 0 && t.Water.EdgeSnap <= 1000) {
 		return fmt.Errorf("terrain.water.edge_snap must be between 0 and 1000, got %v", t.Water.EdgeSnap)
 	}
@@ -198,6 +214,8 @@ func defaultTerrain() (t TerrainCfg) {
 	t.Lava.DamagePerSecond = 10
 	t.Water.TerrainZoneCfg = TerrainZoneCfg{MinLength: 250, MaxLength: 400, MinWidth: 200, MaxWidth: 300}
 	t.Water.Slow = 0.4
+	t.Grass.TerrainZoneCfg = TerrainZoneCfg{MinLength: 200, MaxLength: 300, MinWidth: 200, MaxWidth: 300}
+	t.Grass.RevealDuration = 1
 	t.Water.SpawnClear, t.Water.EdgeSnap = terrainClear, waterEdgeSnap
 	t.Rock.Radius, t.Rock.HP = 40, 30
 	return t // no count: a config that says nothing has a bare court
@@ -227,6 +245,7 @@ type Rect struct {
 type Terrain struct {
 	Lava   []Rect      `json:"lava,omitempty"`
 	Water  []Rect      `json:"water,omitempty"`
+	Grass  []Rect      `json:"grass,omitempty"`
 	RockHP int         `json:"rhp,omitempty"`
 	cfg    *TerrainCfg // this round's lava damage and pool slow (the scenario's own, if it has them); nil = the config's
 }
@@ -298,7 +317,7 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 func (g *Game) layTerrain() {
 	g.Terrain = nil
 	tc := g.cfg.Terrain
-	if len(tc.Mix) == 0 && tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
+	if len(tc.Mix) == 0 && tc.Lava.Count+tc.Water.Count+tc.Grass.Count+tc.Rock.Count == 0 {
 		return
 	}
 	if len(tc.Mix) > 0 { // this round's kind of ground (tc is a copy): its own numbers on top, the water and the lava only if the pick has them
@@ -321,11 +340,14 @@ func (g *Game) layTerrain() {
 		if !m.Lava {
 			tc.Lava.Count = 0
 		}
+		if !m.Grass {
+			tc.Grass.Count = 0
+		}
 	}
-	if tc.Lava.Count+tc.Water.Count+tc.Rock.Count == 0 {
+	if tc.Lava.Count+tc.Water.Count+tc.Grass.Count+tc.Rock.Count == 0 {
 		return
 	}
-	var zones, rocks []Rect                                                      // a rock may stand on lava or in a pool; lava and pools do not overlap each other, and rocks do not overlap each other
+	var zones, rocks []Rect                                                      // a rock may stand on any ground; lava, pools and grass do not overlap each other, and rocks do not overlap each other
 	free := func(r Rect, taken []Rect, mayMeetMirror bool, clear float64) bool { // clear of the spawn points and of what is laid of its kind, and (unless it may) of its own mirror image
 		m := g.mirror(r)
 		if !mayMeetMirror && r.overlaps(m) {
@@ -402,6 +424,7 @@ func (g *Game) layTerrain() {
 	}
 	t.Lava = lay(tc.Lava.TerrainZoneCfg, false)
 	t.Water = lay(tc.Water.TerrainZoneCfg, true)
+	t.Grass = lay(tc.Grass.TerrainZoneCfg, false) // last, so a court without grass draws the same from the random source as before
 	g.Terrain = t
 }
 

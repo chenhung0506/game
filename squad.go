@@ -16,7 +16,8 @@ import (
 // again. It is a room of its own beside the duels, so nothing about those changes. The "1v2" is the same room with one person in it:
 // slot 2 stays empty, the computers are slots 1 and 3, and the match starts as soon as the person has chosen.
 type squad struct {
-	id      string // "q" and the number it was opened as (never shown to players)
+	views   [2][]byte // this tick's snapshot for a side that cannot see someone in the grass; nil = the common one (set by step)
+	id      string    // "q" and the number it was opened as (never shown to players)
 	n       int
 	mode    string
 	mu      sync.Mutex
@@ -276,7 +277,20 @@ func (s *squad) loop() {
 			s.mu.Unlock()
 			return
 		}
-		s.broadcast(s.step(time.Now()))
+		msg := s.step(time.Now())
+		for slot, c := range s.c {
+			if c == nil {
+				continue
+			}
+			m := msg
+			if v := s.views[slot%2]; v != nil {
+				m = v
+			}
+			select {
+			case c.send <- m:
+			default:
+			}
+		}
 		s.mu.Unlock()
 	}
 }
@@ -310,7 +324,7 @@ func (s *squad) step(now time.Time) []byte {
 	for i := range mx {
 		mx[i] = s.g.maxHP(i)
 	}
-	msg, _ := json.Marshal(struct {
+	snap := struct {
 		T  string      `json:"t"`
 		P  []Player    `json:"p"`
 		E  []Event     `json:"e,omitempty"`
@@ -325,7 +339,15 @@ func (s *squad) step(now time.Time) []byte {
 		MX []int       `json:"mx"` // each slot's full HP, which the page draws the bars against
 		TR *Terrain    `json:"tr,omitempty"`
 		CN float64     `json:"cn,omitempty"`
-	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Shards, s.g.Rocks, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain, float64(s.wait) / tickRate})
+	}{"s", s.g.P, events, s.g.Balls, s.g.Frost, s.g.Fires, s.g.Shards, s.g.Rocks, s.g.Icicles, s.winner, s.g.Ease, mx, s.g.Terrain, float64(s.wait) / tickRate}
+	msg, _ := json.Marshal(snap)
+	for side := range s.views { // a side that cannot see a foe in the grass gets its own copy
+		s.views[side] = nil
+		if p, hidden := s.g.viewFor(side); hidden {
+			snap.P = p
+			s.views[side], _ = json.Marshal(snap)
+		}
+	}
 	return msg
 }
 

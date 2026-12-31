@@ -143,7 +143,8 @@ const dtBot = 1.0 / tickRate
 // holds the beam the stick rests; a foe that steps aside is followed, so the hits go on.
 func (b *Bot) steerBeam(g *Game, me int) Input {
 	p, fb := &g.P[me], g.cfg.Vulpix.FreezeBeam
-	f := g.P[g.nearestFoe(me)]
+	seen, _ := g.viewFor(g.side(me))
+	f := seen[g.nearestFoe(me)]
 	in := Input{AimX: p.AimX, AimY: p.AimY}
 	var vx, vy float64
 	if n := len(b.hist); n >= 4 {
@@ -207,8 +208,9 @@ func (b *Bot) observe(g *Game, me int) {
 		b.hist = append(b.hist, botSnap{})
 	}
 	s := &b.hist[len(b.hist)-1]
-	s.foe = g.P[g.nearestFoe(me)]
-	s.all = append(s.all[:0], g.P...)
+	seen, _ := g.viewFor(g.side(me)) // a foe in the grass is only where it was last seen
+	s.foe = seen[g.nearestFoe(me)]
+	s.all = append(s.all[:0], seen...)
 	s.balls = append(s.balls[:0], g.Balls...)
 }
 

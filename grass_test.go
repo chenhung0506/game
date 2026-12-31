@@ -1,0 +1,116 @@
+package main
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+// grassDuel is a duel with one patch of grass, slot 0 standing in the middle of it and slot 1 well outside.
+func grassDuel() *Game {
+	g := NewGame(DefaultConfig())
+	g.Terrain = &Terrain{Grass: []Rect{{X: 100, Y: 100, L: 200, W: 200}}}
+	g.P[0].X, g.P[0].Y = 200, 200
+	g.P[1].X, g.P[1].Y = 800, 200
+	return g
+}
+
+func TestGrassHidesFromFoesOnly(t *testing.T) {
+	g := grassDuel()
+	g.P[0].SeenX = 90
+	g.hideInGrass()
+	if !g.P[0].Grass || !g.P[0].Unseen || g.P[1].Grass {
+		t.Fatalf("in the grass: %+v / %+v", g.P[0].Grass, g.P[0].Unseen)
+	}
+	if own, hidden := g.viewFor(0); hidden || own[0].X != 200 {
+		t.Fatal("its own side must see it")
+	}
+	seen, hidden := g.viewFor(1)
+	if !hidden || !seen[0].Gone || seen[0].X != 90 || seen[0].HP != g.P[0].HP || g.P[0].X != 200 {
+		t.Fatalf("the foe must only know where it was last seen: %+v", seen[0])
+	}
+	g.P[1].X = 250 // the foe walks into the same patch
+	g.hideInGrass()
+	if _, hidden := g.viewFor(1); hidden || g.P[0].SeenX != 200 {
+		t.Fatal("a foe in the same patch sees it")
+	}
+}
+
+func TestGrassHidesNobodyInTheAir(t *testing.T) {
+	g := grassDuel()
+	g.P[0].Z = 100
+	g.hideInGrass()
+	if g.P[0].Unseen {
+		t.Fatal("hidden while in the air")
+	}
+}
+
+func TestStepHidesInGrass(t *testing.T) {
+	g := grassDuel()
+	g.Step(1.0 / tickRate)
+	if !g.P[0].Unseen {
+		t.Fatal("Step did not mark it")
+	}
+}
+
+func TestRoomSendsTheFoeItsOwnSnapshot(t *testing.T) {
+	g := grassDuel()
+	r := &room{g: g, winner: -1}
+	msg := r.step(time.Now())
+	if r.views[0] != nil || r.views[1] == nil {
+		t.Fatal("only side 1 has something hidden from it")
+	}
+	for name, c := range map[string]struct {
+		data []byte
+		x    float64
+	}{"common": {msg, 200}, "foe": {r.views[1], g.P[0].SeenX}} {
+		var s struct {
+			P []Player `json:"p"`
+		}
+		if err := json.Unmarshal(c.data, &s); err != nil || s.P[0].X != c.x {
+			t.Fatalf("%s: x = %v, want %v (%v)", name, s.P[0].X, c.x, err)
+		}
+	}
+}
+
+// A skill used from the grass shows its user for reveal_duration seconds; walking does not.
+func TestSkillShowsItsUserForAWhile(t *testing.T) {
+	g := grassDuel()
+	g.P[0].In = Input{DX: 1, AimX: 1}
+	g.Step(1.0 / tickRate)
+	if !g.P[0].Unseen {
+		t.Fatal("walking showed it")
+	}
+	g.P[0].In = Input{Skill: true}
+	g.Step(1.0 / tickRate)
+	g.P[0].In = Input{}
+	shown := 0
+	for ; shown < 3*tickRate && !g.P[0].Unseen; shown++ {
+		g.P[0].X, g.P[0].Y = 200, 200 // the skill may have carried it off
+		g.Step(1.0 / tickRate)
+	}
+	if want := int(g.cfg.Terrain.Grass.RevealDuration * tickRate); shown != want {
+		t.Fatalf("shown for %d ticks, want %d", shown, want)
+	}
+}
+
+// config.json lays grass, mirrored, on both courts.
+func TestConfiguredCourtsGetGrass(t *testing.T) {
+	cfg, err := LoadConfig("config.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range []string{modeWeb, modeMobile} {
+		with := 0
+		for range 200 {
+			g := NewGameFor(cfg, mode)
+			if n := len(g.Terrain.Grass); n == 2 && g.mirror(g.Terrain.Grass[0]) == g.Terrain.Grass[1] {
+				with++
+			}
+		}
+		t.Logf("%s: %d/200 rounds have grass", mode, with)
+		if with < 150 {
+			t.Errorf("%s: grass in only %d/200 rounds", mode, with)
+		}
+	}
+}

@@ -11,7 +11,8 @@ import "math"
 // and lets go as soon as the ring covers it, on every tick, not every botEvery.
 func (b *Bot) steerTomb(g *Game, me int) Input {
 	p, rt := &g.P[me], g.cfg.Golem.RockTomb
-	f := g.P[g.nearestFoe(me)]
+	seen, _ := g.viewFor(g.side(me))
+	f := seen[g.nearestFoe(me)]
 	var vx, vy float64
 	if n := len(b.hist); n >= 4 {
 		old := b.hist[n-4].foe

@@ -42,11 +42,12 @@ type client struct {
 func (c *client) touch() { c.seen.Store(time.Now().UnixNano()) }
 
 type room struct {
-	id      string // the server's own number for it (never shown to players)
-	n       int    // counts the rooms opened, so the longest-waiting one is the lowest
-	mode    string // the view it was opened from
-	full    bool   // the practice room's option: every ultimate is always fully charged (setFull)
-	dummy   bool   // opened for practice: the computer is a dummy that stays; nobody else is let in, and a person may play Ash here
+	views   [2][]byte // this tick's snapshot for a side that cannot see someone in the grass; nil = the common one (set by step)
+	id      string    // the server's own number for it (never shown to players)
+	n       int       // counts the rooms opened, so the longest-waiting one is the lowest
+	mode    string    // the view it was opened from
+	full    bool      // the practice room's option: every ultimate is always fully charged (setFull)
+	dummy   bool      // opened for practice: the computer is a dummy that stays; nobody else is let in, and a person may play Ash here
 	mu      sync.Mutex
 	g       *Game
 	c       [2]*client
@@ -715,7 +716,20 @@ func (r *room) loop() {
 			r.mu.Unlock()
 			return
 		}
-		r.broadcast(r.step(time.Now()))
+		msg := r.step(time.Now())
+		for i, c := range r.c {
+			if c == nil {
+				continue
+			}
+			m := msg
+			if v := r.views[i%2]; v != nil {
+				m = v
+			}
+			select {
+			case c.send <- m:
+			default:
+			}
+		}
 		r.mu.Unlock()
 	}
 }
@@ -762,7 +776,7 @@ func (r *room) step(now time.Time) []byte {
 			tm.Fallen[i] = append([]int{}, r.order[i][:min(r.cur[i], r.teamN())]...)
 		}
 	}
-	msg, _ := json.Marshal(struct {
+	snap := struct {
 		T  string      `json:"t"`
 		P  []Player    `json:"p"`
 		E  []Event     `json:"e,omitempty"`
@@ -777,7 +791,15 @@ func (r *room) step(now time.Time) []byte {
 		EZ [2]int      `json:"ez"`
 		TR *Terrain    `json:"tr,omitempty"`
 		CN float64     `json:"cn,omitempty"` // seconds left of the countdown
-	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Shards, r.g.Rocks, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain, float64(r.wait) / tickRate})
+	}{"s", r.g.P, events, r.g.Balls, r.g.Frost, r.g.Fires, r.g.Shards, r.g.Rocks, r.g.Icicles, r.winner, tm, r.g.Ease, r.g.Terrain, float64(r.wait) / tickRate}
+	msg, _ := json.Marshal(snap)
+	for side := range r.views { // a side that cannot see a foe in the grass gets its own copy
+		r.views[side] = nil
+		if p, hidden := r.g.viewFor(side); hidden {
+			snap.P = p
+			r.views[side], _ = json.Marshal(snap)
+		}
+	}
 	return msg
 }
 

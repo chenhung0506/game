@@ -311,6 +311,14 @@ type Player struct {
 	HopLeft float64 `json:"ot"`
 	HopCD   float64 `json:"ocd"`
 	Hops    int     `json:"hn"`
+	// Grass and what a foe knows of a character standing in it (grass.go). Grass: it stands in a patch; Unseen: no foe can see it;
+	// Gone: this record is what a foe's page is sent in its place; SeenX, SeenY: where it was last seen.
+	Grass   bool    `json:"gr,omitempty"`
+	Unseen  bool    `json:"un,omitempty"`
+	Gone    bool    `json:"gone,omitempty"`
+	SeenX   float64 `json:"-"`
+	SeenY   float64 `json:"-"`
+	RevealT float64 `json:"-"` // seconds a skill it used still shows it
 	// Magikarp's Bubble Beam (bubblebeam.go): seconds of the beam left, how many bubbles it has blown, the full duration, the cooldown.
 	BubbleT    float64 `json:"bbt,omitempty"`
 	BubbleN    int     `json:"-"`
@@ -875,7 +883,7 @@ func (g *Game) Reset() {
 	}
 	for i := range g.P { // the sides face each other across the middle; in a 2v2 each side's pair stands apart along its line
 		x, y, fx := g.spawnAt(i)
-		g.P[i] = Player{Kind: g.P[i].Kind, X: x, Y: y, FX: fx, AimX: float64(fx)}
+		g.P[i] = Player{Kind: g.P[i].Kind, X: x, Y: y, FX: fx, AimX: float64(fx), SeenX: x, SeenY: y}
 		g.P[i].HP = g.maxHP(i) // after the swap: a Gigantamax form of the round before (GmaxT) must not set the maximum
 	}
 	g.Balls, g.Frost, g.Fires, g.Shards, g.Rocks, g.Wells, g.Icicles, g.Casts, g.Bursts, g.Quakes, g.Whirls, g.Stars, g.Sands = nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil
@@ -1213,6 +1221,7 @@ var (
 
 // Step advances the simulation by dt seconds and returns the effects to show.
 func (g *Game) Step(dt float64) []Event {
+	defer g.hideInGrass() // after everything has moved
 	var events []Event
 	var hp0 [maxSlots]int     // everyone's HP as the tick begins, for the ultimate's charge
 	var ch0 [maxSlots]float64 // everyone's charge as the tick begins: an ultimate that starts empties it, which is how its first use is noticed
@@ -1288,6 +1297,9 @@ func (g *Game) Step(dt float64) []Event {
 			in.Skill = false // its bolts are out and it stays where it is: no Volt Tackle either
 		} else if p.Kind == chikorita && (g.giantRooted(i) || (in.Ult && p.Charge >= g.cfg.Chikorita.Ultimate.Max)) { // Giant Vines is on, or starts now: nothing else does
 			in = Input{DX: in.DX, DY: in.DY, AimX: in.AimX, AimY: in.AimY, CastX: in.CastX, CastY: in.CastY, SteerX: in.SteerX, SteerY: in.SteerY, Pad: in.Pad, Ult: in.Ult}
+		}
+		if usesSkill(in) { // after whatever takes the keys away: only a key that reaches the character counts
+			p.RevealT = g.cfg.Terrain.Grass.RevealDuration
 		}
 		for _, t := range []*float64{&p.BoundT, &p.ParalyzeT, &p.SlowT, &p.SilentT, &p.FurT} {
 			if *t > 0 {
