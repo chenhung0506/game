@@ -179,9 +179,14 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		p.GrDX, p.GrDY = unit(dx, dy)
 		p.GrDash, p.GrHits, p.GrXCD = xs.Distance, 0, xs.Cooldown
-		for k := range g.Balls { // every clone already out slashes at the foe nearest to it
+		for k := range g.Balls { // every clone already out slashes at the nearest foe in sight, and with nobody in sight the way the body goes
 			if b := &g.Balls[k]; b.K == ballClone && b.Owner == i && b.HP > 0 {
-				b.DX, b.DY = g.aimFrom(i, b.X, b.Y)
+				b.DX, b.DY = p.GrDX, p.GrDY
+				if foe := g.seenFoeNearTo(i, b.X, b.Y); foe != nil {
+					if x, y := unit(foe.X-b.X, foe.Y-b.Y); x != 0 || y != 0 {
+						b.DX, b.DY = x, y
+					}
+				}
 				b.Left, b.Hits = xs.Distance, 0
 			}
 		}

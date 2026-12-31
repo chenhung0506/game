@@ -296,3 +296,15 @@ func TestGiantBlastBindsWhatItHits(t *testing.T) {
 		t.Fatal("a foe outside the blast was bound")
 	}
 }
+
+func TestCloneSlashDoesNotGoAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(greninja, pichu)
+	g.P[1].X, g.P[1].Y = g.P[0].X, g.P[0].Y+300
+	g.P[1].Unseen = true
+	g.addClone(0, g.P[0].X, g.P[0].Y)
+	g.stepGreninja(0, Input{Skill: true, DY: -1}, 1.0/tickRate)
+	if b := g.Balls[0]; b.DX != 0 || b.DY != -1 {
+		t.Fatal("the clone must dash the stick's way:", b.DX, b.DY)
+	}
+}

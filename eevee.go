@@ -113,7 +113,7 @@ func (g *Game) zapStart(i int) []Event {
 	p := &g.P[i]
 	cb := g.cfg.Eevee.Combo
 	n := p.EvN
-	ux, uy := g.castDir(i, Input{})
+	ux, uy := g.eeveeAim(i)
 	p.EvDX, p.EvDY = ux, uy
 	p.EvSX, p.EvSY = uy, -ux // the left of someone facing (ux, uy), the screen's y pointing down
 	if n%2 == 1 {
@@ -123,13 +123,27 @@ func (g *Game) zapStart(i int) []Event {
 	return []Event{{T: "evhop", S: i, X: p.X, Y: p.Y, DX: p.EvSX, DY: p.EvSY, K: n}}
 }
 
-// leapDir is the way a Quick Attack leap goes: the left stick's direction (the exact one of a joystick, else the key's 8-way one; Step has already put it in AimX/AimY) while the stick is held, otherwise at the nearest foe.
+// eeveeAim is the way Quick Attack, Ram and the Hug go on their own: at the nearest foe in sight. A foe hidden in grass is never aimed at: with nobody in sight
+// it is the way the left stick is held, else the way Eevee faces.
+func (g *Game) eeveeAim(i int) (float64, float64) {
+	p := &g.P[i]
+	if o := g.nearestSeenFoe(i); o != nil {
+		if ux, uy := unit(o.X-p.X, o.Y-p.Y); ux != 0 || uy != 0 {
+			return ux, uy
+		}
+	} else if p.In.DX != 0 || p.In.DY != 0 {
+		return p.AimX, p.AimY
+	}
+	return unit(float64(p.FX), float64(p.FY))
+}
+
+// leapDir is the way a Quick Attack leap goes: the left stick's direction (the exact one of a joystick, else the key's 8-way one; Step has already put it in AimX/AimY) while the stick is held, otherwise eeveeAim.
 func (g *Game) leapDir(i int) (float64, float64) {
 	p := &g.P[i]
 	if p.In.DX != 0 || p.In.DY != 0 {
 		return p.AimX, p.AimY
 	}
-	return g.castDir(i, Input{})
+	return g.eeveeAim(i)
 }
 
 // zapMove moves Eevee through the sidestep or the leap it is in, and hurts what the leap passes.

@@ -419,3 +419,22 @@ func TestEeveeMustAimPounceByHandAtAFoeInTheGrass(t *testing.T) {
 		t.Fatal("the pillars must rise the dragged way:", g.P[0].EvDX, g.P[0].EvDY)
 	}
 }
+
+func TestEeveeDoesNotAimAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(eevee, pichu)
+	g.P[1].X, g.P[1].Y = g.P[0].X, g.P[0].Y+300
+	g.P[1].Unseen = true
+	g.P[0].FX, g.P[0].FY = 1, 0
+	if x, y := g.surfDir(0, Input{}); x != 1 || y != 0 {
+		t.Fatal("ram with no stick must go the way Eevee faces:", x, y)
+	}
+	if x, y := g.leapDir(0); x != 1 || y != 0 {
+		t.Fatal("leap with no stick must go the way Eevee faces:", x, y)
+	}
+	g.P[0].In, g.P[0].AimX, g.P[0].AimY = Input{DY: -1}, 0, -1
+	g.zapStart(0)
+	if g.P[0].EvDY != -1 || g.P[0].EvSY != 0 {
+		t.Fatal("the sidestep must go by the stick:", g.P[0].EvDY, g.P[0].EvSX, g.P[0].EvSY)
+	}
+}
