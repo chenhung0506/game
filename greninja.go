@@ -177,7 +177,7 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 				if x, y := unit(ex-b.X, ey-b.Y); x != 0 || y != 0 {
 					b.DX, b.DY = x, y
 				}
-				if foe := g.seenFoeNearTo(i, b.X, b.Y); foe != nil {
+				if foe := g.seenFoeNearTo(i, b.X, b.Y); foe != nil && !g.manualAim(i) { // under 禁用自動攻擊 a clone slashes at where the body's slash ends, as it does with the foe hidden in grass
 					if x, y := unit(foe.X-b.X, foe.Y-b.Y); x != 0 || y != 0 {
 						b.DX, b.DY = x, y
 					}
@@ -228,7 +228,7 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 		}
 	}
 	// ---- Water Shuriken ----
-	if ax, ay, aimed := g.seenAim(i, in); in.Star && aimed && p.GrStarCD == 0 {
+	if ax, ay, aimed := g.handAim(i, in); in.Star && aimed && p.GrStarCD == 0 {
 		p.GrStarCD = sh.Cooldown
 		for _, at := range g.throwers(i) {
 			ux, uy := ax, ay
@@ -254,7 +254,7 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
 	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
 	// With a spot dragged out every shuriken goes there and bursts there; without one a foe has to be in sight.
-	if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.GrDash == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
+	if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.GrDash == 0 && (dragged(in) || (!g.manualAim(i) && g.nearestSeenFoe(i) != nil)) {
 		p.GrSpotted, p.GrSpotX, p.GrSpotY = dragged(in), 0, 0
 		if p.GrSpotted {
 			p.GrSpotX, p.GrSpotY = g.draggedSpot(i, in, gs.AimRange)

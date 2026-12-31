@@ -556,6 +556,16 @@ func (r *room) setNoUltimate(on bool) bool {
 	return true
 }
 
+// setManualAim turns 禁用自動攻擊 off or on for the room, from the next match; refused while one is on. The dummy
+// room has it too: practising by hand is the point. Must be called with r.mu held.
+func (r *room) setManualAim(on bool) bool {
+	if r.playing() || r.g.cfg.ManualAim == on {
+		return false
+	}
+	r.g.setManualAim(on)
+	return true
+}
+
 // setEase records slot idx's handicap, which counts from the next match. It is refused unless it is a multiple of
 // easeStep up to easeMax, and while a match is on. Must be called with r.mu held.
 func (r *room) setEase(idx, pct int) bool {
@@ -718,7 +728,7 @@ func (r *room) broadcastLobby() {
 			bots[i] = b.kind
 		}
 	}
-	msg, _ := json.Marshal(map[string]any{"t": "lobby", "picks": r.pick, "here": [2]bool{r.present(0), r.present(1)}, "bot": bots, "team": r.team, "size": r.teamN(), "ease": r.ease, "full": r.full, "noult": r.g.cfg.NoUltimate, "scene": r.g.cfg.Scene})
+	msg, _ := json.Marshal(map[string]any{"t": "lobby", "picks": r.pick, "here": [2]bool{r.present(0), r.present(1)}, "bot": bots, "team": r.team, "size": r.teamN(), "ease": r.ease, "full": r.full, "noult": r.g.cfg.NoUltimate, "manual": r.g.cfg.ManualAim, "scene": r.g.cfg.Scene})
 	r.broadcast(msg)
 }
 
@@ -772,6 +782,7 @@ func (r *room) step(now time.Time) []byte {
 		r.wait--
 	} else if r.overAt.IsZero() {
 		for i, b := range r.bot {
+			r.g.bot[i] = b != nil // 禁用自動攻擊 never touches the computer
 			if b != nil {
 				r.g.P[i].In = b.Decide(r.g, i)
 			}
@@ -1016,6 +1027,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 			Ease   *int    `json:"ease"`
 			Full   *bool   `json:"fullcharge"`
 			NoUlt  *bool   `json:"noult"`
+			Manual *bool   `json:"manual"`
 			Scene  *string `json:"scene"`
 			Bot    *int    `json:"bot"`
 			Input
@@ -1024,7 +1036,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 			continue
 		}
 		r.mu.Lock()
-		if m.Pick != nil || m.Team != nil || m.Size != nil || m.Order != nil || m.Repick || m.Ease != nil || m.Bot != nil || m.Full != nil || m.NoUlt != nil || m.Scene != nil {
+		if m.Pick != nil || m.Team != nil || m.Size != nil || m.Order != nil || m.Repick || m.Ease != nil || m.Bot != nil || m.Full != nil || m.NoUlt != nil || m.Manual != nil || m.Scene != nil {
 			switch {
 			case m.Pick != nil:
 				r.choose(idx, *m.Pick)
@@ -1042,6 +1054,8 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 				r.setFull(*m.Full)
 			case m.NoUlt != nil:
 				r.setNoUltimate(*m.NoUlt)
+			case m.Manual != nil:
+				r.setManualAim(*m.Manual)
 			case m.Scene != nil:
 				r.setScene(*m.Scene)
 			default:

@@ -14,6 +14,7 @@ type starCast struct {
 	T     float64 // seconds since it began
 	N     int     // stars called so far
 	Fixed bool    // they all fall on the spot chosen by hand
+	Chase bool    // that spot is only where the first star falls (禁用自動攻擊): the rest hunt the foe
 	X, Y  float64
 }
 
@@ -61,7 +62,7 @@ func (g *Game) stepEeveeGmax(i int, in Input, dt float64) ([]Event, bool) {
 		if p.StarT == 0 {
 			p.StarT = float64(st.Count) * st.Interval
 		}
-		g.Stars = append(g.Stars, starCast{Owner: i, Fixed: p.UltSpotted, X: p.UltSpotX, Y: p.UltSpotY})
+		g.Stars = append(g.Stars, starCast{Owner: i, Fixed: p.UltSpotted, Chase: p.UltChase, X: p.UltSpotX, Y: p.UltSpotY})
 	}
 	if p.StarT > 0 { // calling the stars down: it cannot move
 		rooted = true
@@ -150,7 +151,7 @@ func (g *Game) stepStars(dt float64) []Event {
 			}
 			o := &g.P[c.Owner]
 			x, y := c.X, c.Y
-			if !c.Fixed {
+			if !c.Fixed || (c.Chase && c.N > 1) { // under 禁用自動攻擊 only the first star falls on the spot dragged out
 				x, y, _ = g.homeOn(c.Owner, o.X, o.Y)
 			}
 			dx, dy := 1.0, 0.0

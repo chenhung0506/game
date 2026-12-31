@@ -20,7 +20,7 @@ func (g *Game) startInferno(i int, in InfernoCfg) {
 	b := Ball{K: ballFirebird, Owner: i, X: p.X, Y: p.Y, Z: p.Z, Life: in.SummonDuration, Phase: birdCalled, Ult: true, HP: in.HP}
 	b.DX, b.DY = float64(p.FX), float64(p.FY)
 	if p.UltSpotted {
-		b.Aimed, b.AnchorX, b.AnchorY = true, p.UltSpotX, p.UltSpotY
+		b.Aimed, b.Chase, b.AnchorX, b.AnchorY = true, p.UltChase, p.UltSpotX, p.UltSpotY
 	}
 	g.Balls = append(g.Balls, b)
 }
@@ -64,7 +64,7 @@ func (g *Game) stepFirebird(b *Ball, dt float64) ([]Event, bool) {
 		return []Event{{T: "infpop", X: b.X, Y: b.Y, R: in.ExplosionRadius, K: charizard}}, false
 	}
 	total := math.Hypot(math.Hypot(b.AnchorX-b.X, b.AnchorY-b.Y), b.Z)
-	if total > in.LockDistance && !b.Aimed { // it follows the foe until it is that close
+	if total > in.LockDistance && (!b.Aimed || b.Chase) { // it follows the foe until it is that close (a spot dragged out under 禁用自動攻擊 is only where the dive starts)
 		b.AnchorX, b.AnchorY, _ = g.homeOn(b.Owner, b.X, b.Y)
 		total = math.Hypot(math.Hypot(b.AnchorX-b.X, b.AnchorY-b.Y), b.Z)
 	}

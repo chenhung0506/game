@@ -126,7 +126,7 @@ func (g *Game) stepGyarados(i int, in Input, dt float64) ([]Event, bool) {
 	// The fan goes the way the player chose (the page's tail stick, see Input.CastX) as it was when the cast came in, or at the
 	// opponent when none was chosen, so the warning is exactly what gets hit. Gyarados is rooted while it winds up, and through the tick it hits in.
 	if in.Tail && p.TailCD == 0 && p.TailT == 0 && !p.surfing() && !beamBusy {
-		if dx, dy, ok := g.seenAim(i, in); ok { // a tap with no foe in sight does nothing
+		if dx, dy, ok := g.handAim(i, in); ok { // a tap with no foe in sight does nothing
 			p.TailCD = tw.Cooldown // counted from the press
 			p.TailX, p.TailY = dx, dy
 			p.TailT = tw.ChargeDuration

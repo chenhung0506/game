@@ -25,7 +25,7 @@ func (g *Game) stepWhirlCast(i int, in Input, u Ultimate, dt float64) ([]Event, 
 		if !in.Ult || p.Charge < u.Max || p.Held || p.FrozenT > 0 || p.StunT > 0 || p.surfing() || p.TailT > 0 || p.BeamT > 0 || p.SweepT > 0 || p.RechargeT > 0 {
 			return nil, false
 		}
-		if !dragged(in) && g.nearestSeenFoe(i) == nil { // nothing to open it on: keep the charge
+		if !dragged(in) && (g.manualAim(i) || g.nearestSeenFoe(i) == nil) { // 禁用自動攻擊: a tap casts nothing // nothing to open it on: keep the charge
 			return nil, false
 		}
 		if p.WhirlSpotted = dragged(in); p.WhirlSpotted {

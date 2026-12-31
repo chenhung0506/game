@@ -590,6 +590,11 @@ type Config struct {
 	HPNoUltimate int `json:"hp_no_ultimate"`
 	// NoUltimate is that box, set by a room on its own copy of the config (Game.setNoUltimate), never by the file.
 	NoUltimate bool `json:"-"`
+	// ManualAim is the choice screen's 禁用自動攻擊 box, set by a room on its own copy of the config
+	// (Game.setManualAim), never by the file: a person's aimed skills then have to be dragged out by hand
+	// (a tap casts nothing), and the plain-press blows go along the walking stick's last direction instead
+	// of at the foe. The computer is never affected, and neither are Ash and Machamp. See grass.go.
+	ManualAim bool `json:"-"`
 	// Scene is the ground the room chose on the choice screen (Game.setScene), never by the file: "" the usual one, sceneGrass the grass map.
 	Scene string `json:"-"`
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the

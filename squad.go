@@ -232,6 +232,14 @@ func (s *squad) begin() {
 	}
 }
 
+// setManualAim is the room's setManualAim for a squad. Must be called with s.mu held.
+func (s *squad) setManualAim(on bool) {
+	if s.playing() || s.g.cfg.ManualAim == on {
+		return
+	}
+	s.g.setManualAim(on)
+}
+
 // broadcastLobby tells each person who sits where, what they chose, and which seat is their own. Must be called with s.mu held.
 // setNoUltimate is the room's setNoUltimate for a squad. Must be called with s.mu held.
 func (s *squad) setNoUltimate(on bool) {
@@ -258,7 +266,7 @@ func (s *squad) broadcastLobby() {
 		if c == nil {
 			continue
 		}
-		msg, _ := json.Marshal(map[string]any{"t": "lobby", "squad": true, "solo": s.solo, "bonus": s.bonus, "on": s.playing(), "size": s.size, "you": slot, "picks": s.pick[:2*s.size], "here": here, "noult": s.g.cfg.NoUltimate, "scene": s.g.cfg.Scene})
+		msg, _ := json.Marshal(map[string]any{"t": "lobby", "squad": true, "solo": s.solo, "bonus": s.bonus, "on": s.playing(), "size": s.size, "you": slot, "picks": s.pick[:2*s.size], "here": here, "noult": s.g.cfg.NoUltimate, "manual": s.g.cfg.ManualAim, "scene": s.g.cfg.Scene})
 		select {
 		case c.send <- msg:
 		default:
@@ -314,6 +322,7 @@ func (s *squad) step(now time.Time) []byte {
 		s.wait--
 	} else if s.overAt.IsZero() {
 		for slot, b := range s.bots {
+			s.g.bot[slot] = b != nil // 禁用自動攻擊 never touches the computer
 			if b != nil && s.g.P[slot].HP > 0 {
 				s.g.P[slot].In = b.Decide(s.g, slot)
 			}
@@ -387,6 +396,7 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 			Seat   *int    `json:"seat"`
 			Start  bool    `json:"start"`
 			NoUlt  *bool   `json:"noult"`
+			Manual *bool   `json:"manual"`
 			Scene  *string `json:"scene"`
 			Input
 		}
@@ -394,7 +404,7 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 			continue
 		}
 		s.mu.Lock()
-		if m.Pick != nil || m.Bonus != nil || m.Repick || m.Seat != nil || m.Start || m.NoUlt != nil || m.Scene != nil {
+		if m.Pick != nil || m.Bonus != nil || m.Repick || m.Seat != nil || m.Start || m.NoUlt != nil || m.Manual != nil || m.Scene != nil {
 			switch {
 			case m.Pick != nil:
 				s.choose(c.squadIdx, *m.Pick)
@@ -404,6 +414,8 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 				s.start()
 			case m.NoUlt != nil:
 				s.setNoUltimate(*m.NoUlt)
+			case m.Manual != nil:
+				s.setManualAim(*m.Manual)
 			case m.Scene != nil:
 				s.setScene(*m.Scene)
 			case m.Bonus != nil:

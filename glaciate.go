@@ -46,7 +46,7 @@ func (g *Game) stepGlaciateCast(i int, in Input, u Ultimate, dt float64) ([]Even
 		if !in.Ult || p.Charge < u.Max || p.Held || p.FrozenT > 0 || p.StunT > 0 || p.FrostT > 0 || p.FBeamT > 0 { // not while sliding or casting the beam
 			return nil, false
 		}
-		if !dragged(in) && g.nearestSeenFoe(i) == nil { // a foe hidden in grass has to be aimed at by hand
+		if !dragged(in) && (g.manualAim(i) || g.nearestSeenFoe(i) == nil) { // 禁用自動攻擊: a tap casts nothing // a foe hidden in grass has to be aimed at by hand
 			return nil, false
 		}
 		if p.GlaSpotted = dragged(in); p.GlaSpotted {

@@ -100,6 +100,9 @@ func (g *Game) stun(p *Player, d float64) bool {
 // maxVoltBolts bounds the bolts of one cast, whatever the config says.
 const maxVoltBolts = 40
 
+// setManualAim turns 禁用自動攻擊 off or back on for this game. Only between matches, like setNoUltimate.
+func (g *Game) setManualAim(on bool) { g.cfg.ManualAim = on }
+
 // setNoUltimate turns ultimates off or back on for this game, with the full HP that goes with it (`hp_no_ultimate` or `hp`).
 // Only between matches: the HP already on the field is not rescaled.
 func (g *Game) setNoUltimate(on bool) {
