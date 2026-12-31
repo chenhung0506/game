@@ -139,7 +139,7 @@
     }
   },
   "mew": {
-    "hp_percent": 1,
+    "hp_percent": 1.2,
     "walk_speed": 165,
     "radius": 20,
     "fly_high": 20,
@@ -167,7 +167,7 @@
     "psystrike": {
       "aim_range": 700,
       "ring_duration": 0.8,
-      "duration": 3,
+      "duration": 2.5,
       "count": 40,
       "speed": 500,
       "extra_distance": 150,
@@ -235,7 +235,7 @@
         "rehit_interval": 0.1
       },
       "air": {
-        "cooldown": 3,
+        "cooldown": 2,
         "min_height": 0,
         "max_height": 200,
         "hop_height": 100,
