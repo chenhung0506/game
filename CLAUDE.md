@@ -406,14 +406,14 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 
 ## 草地（`grass.go`，設定 `terrain.grass`、`terrain.mix[].grass`／`grass_cfg`）
 
-和岩漿、水池同一套地形（鏡射成對、橢圓、避開出生點，彼此不重疊；最後才鋪，沒位置就略過）。角色中心站在草上、高度 `groundZ` 內＝`Player.Grass`（快照 `gr`）；同一塊草裡沒有任何活著的敵人（不論高度）＝`Unseen`（`un`），`Step` 結束時算（`hideInGrass`）。
+和岩漿、水池同一套地形（鏡射成對、橢圓、避開出生點，彼此不重疊；最後才鋪，沒位置就略過）。角色中心站在草上、高度 `groundZ` 內＝`Player.Grass`（快照 `gr`）；同一塊草裡、且距離（中心到中心）在 `terrain.grass.sight_distance`（預設 150，0＝永遠看不到）內沒有任何活著的敵人（不論高度）＝`Unseen`（`un`），`Step` 結束時算（`hideInGrass`）。
 **草裡出招現形** `terrain.grass.reveal_duration` 秒（預設 1，0＝不現形）：只要有招式鍵送到角色身上就算（`usesSkill`，按冷卻中的鍵也算），按住就一直現形；被打到不現形。
 **隱身在伺服器做**：看不到的那一方收到自己的一份快照（`g.viewFor(side)`，`room.views`／`squad.views`），該角色只剩 `k`、`hp`、`gmt`、最後被看到的位置與 `gone`；頁面 `fallen()` 把 `gone` 當成不畫。電腦也只看 `viewFor` 的結果。觀戰看得到全部。
 **還沒擋的**：伺服器的自動瞄準（`nearestFoe`、追蹤型招式）仍然照打草裡的人；木樁、被抓住（`Held`）、飛在空中的不會隱身（木木梟、夢幻一直在飛）。測試 `grass_test.go`。
 
 ## 草地地圖（`grassfield.go`）
 
-選角畫面的「地形：一般／草地」（`{"scene":"grass"|""}`，房間層級，比賽中拒絕；`Config.Scene`，網址 `&map=grass`，做法同「不使用絕招」，打木樁與觀戰也能選）。草地地圖：寬 `terrain.cross_width` 的十字水道（四端通到海裡，畫法同靠邊的水池 `buildBays`）把場地切成四塊長方形草地（`Terrain.Box`＝水與草是長方形），沒有岩漿和岩石；兩邊開場在斜對角的草地（`spawnAt`），水裡照一般水池減速、不算草。一塊草地內彼此看得到（同一般草地規則）。電腦到了最後看到的位置沒人會輪流找四塊草地（`Bot.search`）。草的畫面是只畫一次的圖層（`drawGrass` 的 `grassArt`）；開著背景時草一路長到牆外的沙灘上（只是畫面，走不出牆），水道與海灣挖掉，四塊草地各畫一圈虛線標出能走的範圍。
+選角畫面的「地形：一般／草地」（`{"scene":"grass"|""}`，房間層級，比賽中拒絕；`Config.Scene`，網址 `&map=grass`，做法同「不使用絕招」，打木樁與觀戰也能選）。草地地圖：寬 `terrain.cross_width` 的十字水道（四端通到海裡，畫法同靠邊的水池 `buildBays`）把場地切成四塊長方形草地（`Terrain.Box`＝水與草是長方形），沒有岩漿和岩石；兩邊開場在斜對角的草地（`spawnAt`），水裡照一般水池減速、不算草。同一塊草地也要靠近到 `sight_distance` 才看得到（同一般草地規則）。電腦到了最後看到的位置沒人會輪流找四塊草地（`Bot.search`）。草的畫面是只畫一次的圖層（`drawGrass` 的 `grassArt`）；開著背景時草一路長到牆外的沙灘上（只是畫面，走不出牆），水道與海灣挖掉，四塊草地各畫一圈虛線標出能走的範圍。
 
 ## 固態物（冰柱、石頭、場地岩石）被誰磨掉
 

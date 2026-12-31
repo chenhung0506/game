@@ -1,7 +1,7 @@
 package main
 
 // Grass (terrain.grass) hides whoever stands in it: a foe's page is not told where that character is at all, so nothing on
-// the page or in its messages can show it. A foe that walks into the same patch sees it, and so does the owner's own side, and a
+// the page or in its messages can show it. A foe in the same patch sees it only within `sight_distance`, and so does the owner's own side, and a
 // skill used from the grass shows its user to everyone for `reveal_duration` seconds.
 
 // grassAt is the patch of grass the point is in, or -1.
@@ -33,7 +33,7 @@ func (g *Game) hideInGrass() {
 		}
 		p.Grass, p.Unseen = k >= 0, k >= 0
 		for _, j := range g.foes(i) {
-			if f := &g.P[j]; p.Unseen && f.HP > 0 && g.grassAt(f.X, f.Y) == k {
+			if f := &g.P[j]; p.Unseen && f.HP > 0 && g.grassAt(f.X, f.Y) == k && dist(p, f) <= g.cfg.Terrain.Grass.SightDistance {
 				p.Unseen = false
 			}
 		}

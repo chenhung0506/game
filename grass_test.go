@@ -29,7 +29,13 @@ func TestGrassHidesFromFoesOnly(t *testing.T) {
 	if !hidden || !seen[0].Gone || seen[0].X != 90 || seen[0].HP != g.P[0].HP || g.P[0].X != 200 {
 		t.Fatalf("the foe must only know where it was last seen: %+v", seen[0])
 	}
-	g.P[1].X = 250 // the foe walks into the same patch
+	g.cfg.Terrain.Grass.SightDistance = 60
+	g.P[1].X = 280 // the foe walks into the same patch, but not near enough
+	g.hideInGrass()
+	if !g.P[0].Unseen || !g.P[1].Unseen {
+		t.Fatal("seen across the patch from further than sight_distance")
+	}
+	g.P[1].X = 250 // near enough
 	g.hideInGrass()
 	if _, hidden := g.viewFor(1); hidden || g.P[0].SeenX != 200 {
 		t.Fatal("a foe in the same patch sees it")

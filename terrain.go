@@ -140,6 +140,8 @@ type TerrainCfg struct {
 	Grass struct {
 		TerrainZoneCfg
 		RevealDuration float64 `json:"reveal_duration"`
+		// SightDistance is how near (centre to centre) a foe in the same patch has to be to see who stands in it (0 = never).
+		SightDistance float64 `json:"sight_distance"`
 	} `json:"grass"`
 	// CrossWidth is how wide the two arms of water are on the grass map (grassfield.go).
 	CrossWidth float64 `json:"cross_width"`
@@ -193,6 +195,9 @@ func (t TerrainCfg) validateBlocks() error {
 	if !(t.Grass.RevealDuration >= 0 && t.Grass.RevealDuration <= 60) {
 		return fmt.Errorf("terrain.grass.reveal_duration must be between 0 and 60, got %v", t.Grass.RevealDuration)
 	}
+	if !(t.Grass.SightDistance >= 0 && t.Grass.SightDistance <= 5000) {
+		return fmt.Errorf("terrain.grass.sight_distance must be between 0 and 5000, got %v", t.Grass.SightDistance)
+	}
 	if !(t.CrossWidth > 0 && t.CrossWidth <= 600) {
 		return fmt.Errorf("terrain.cross_width must be above 0 and at most 600, got %v", t.CrossWidth)
 	}
@@ -222,6 +227,7 @@ func defaultTerrain() (t TerrainCfg) {
 	t.CrossWidth = 160
 	t.Grass.TerrainZoneCfg = TerrainZoneCfg{MinLength: 200, MaxLength: 300, MinWidth: 200, MaxWidth: 300}
 	t.Grass.RevealDuration = 1
+	t.Grass.SightDistance = 150
 	t.Water.SpawnClear, t.Water.EdgeSnap = terrainClear, waterEdgeSnap
 	t.Rock.Radius, t.Rock.HP = 40, 30
 	return t // no count: a config that says nothing has a bare court
