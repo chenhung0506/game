@@ -126,7 +126,7 @@ let VIEW = [1, 0, 0, 1, 0, 0]; // world -> canvas matrix for ctx.transform
 // Each player picks a character in the lobby; a snapshot's p[i].k says who is who (0 Pichu, 1 Snorlax, 2 Charizard, 3 Chikorita, 4 Vulpix, 5 Rowlet).
 // Everything below that belongs to one character looks that player up with slotOf, instead of assuming a slot.
 const NAMES = ['皮丘', '卡比獸', '噴火龍', '菊草葉', '六尾', '木木梟', '鯉魚王', '小智', '怪力', '梗鬼', '胖丁', '忍蛙', '隆隆岩', '伊步', '皮卡丘', '夢幻'];
-const FORMS = [...NAMES, '紅色暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
+const FORMS = [...NAMES, '暴鯉龍']; // every kind a player can be in: Magikarp becomes the last one (nobody picks it)
 const BLURB = ['伏特攻擊・打雷・電球・千萬伏特（絕招）', '跳躍落地震・破壞死光・急凍拳・睡覺（絕招）', '飛行・噴火・地球上投・極巨化（絕招）', '葉刃連斬・飛葉快刀・藤鞭・瘋狂植物（絕招）', '冰山滑行・冰風暴・急凍光線・冰封世界（絕招）', '空氣斬・箭雨・龍捲風・神鳥猛攻（絕招）', '彈跳', '連環出拳・拔樹・飛膝踢・百萬噸拳擊（絕招）', '上鉤拳・子彈拳・飛膝踢・極巨化（絕招）', '暗影潛行・鬼火・影子球・極巨化（絕招）', '連環巴掌・翻滾飛踢・踩踏・唱歌（絕招）', 'X斬・分身・水手裏劍・巨型水手裏劍（絕招）', '滾動・尖石攻擊・岩石封鎖・岩崩（絕招）', '電光一閃・躍擊・衝撞', '鐵尾連斬・跳躍・旋轉・極巨化（絕招）', '瞬移・光子噴涌・意念頭錘・精神擊破（絕招）'];
 // The badge beside each name on the choice screen: the character's type, by kind; a shape and a colour for each type.
 const TYPES = ['電', '普', '火', '草', '冰', '飛', '水', '格', '格', '鬼', '妖', '忍', '岩', '普', '禁電', '超'];
@@ -159,7 +159,7 @@ const HELP = [
   '你是菊草葉　移動 WASD　空白鍵＝葉刃連斬（朝按住的方向跳一大步，落地不傷人，接著甩動頭上的葉子連斬數下，每一下都朝敵人前進，葉子掃到的人會受傷）　J＝飛葉快刀（在身邊灑出一堆樹葉，各自等一下後朝敵人射出）　K＝藤鞭（朝搖桿方向左右各揮出一條藤鞭在前方會合，被打中的敵人一段時間不能走路也不能用位移技能）　L＝瘋狂植物（絕招，蓄能滿了才能放；一根粗藤蔓從地底追著敵人跑，碰到敵人或時間到就在那裡冒出來，周圍一圈大藤蔓依序衝出地面，各自鎖定敵人朝下拍打，打中的人受傷、變慢，被藤蔓打中好幾次還會被打暈；整個過程無法移動）',
   '你是六尾　移動 WASD　空白鍵＝冰山滑行（踩著冰山快速滑動，停不下來，WASD 控制方向；經過的地面結冰，站在自己的冰上走得更快、敵人踩上去會變慢；冰山撞到敵人或時間到就爆炸）　J＝冰風暴（風暴從身上出發追著敵人跑，定時打擊，每打中幾次就把敵人冰住）　K＝急凍光線（站定不動，WASD 或搖桿改成移動光線落點，光線不傷人，掃過的地面會長出冰柱擋住敵人）　L＝冰封世界（蓄能滿才能放：短暫集氣後，在前方的圓形範圍內不斷從天上砸下冰錐，砸中的敵人受傷並變慢，冰錐會留在場上擋住敵人的走位，可以被打碎）',
   '你是木木梟　移動 WASD　一直飛在空中，只有打得到這個高度的招式才打得到你　空白鍵＝空氣斬（朝按住的方向衝出一道半月形弧線，彎向敵人那一側，沿途朝最近的敵人射出一道道白色的空氣斬擊，打得到貼地的敵人）　J＝箭雨（朝敵人扇形射出一排綠色弓箭，射中的敵人受傷並變慢）　K＝龍捲風（蓄力後在前方放出龍捲風，自動追著敵人跑，捲到就把敵人捲上天旋轉、最後摔下來；龍捲風可以被打壞）　L＝神鳥猛攻（絕招，蓄能滿才能放：先定身集氣，飛上高空、身上的鳥形光芒愈來愈大，然後朝敵人俯衝，撞擊地面爆炸，把敵人打上天、在空中動彈不得）',
-  '你是鯉魚王　移動 WASD　空白鍵＝彈跳（跳到半空並在最高點停一會兒再落下，打不到那麼高的招式都打不到你，落地不傷人；每落地一次算一次，累計彈跳 5 次就會進化成紅色暴鯉龍）　J＝泡沫光線（朝敵人一口氣吹出一串泡泡，碰到敵人就受傷；沒碰到的泡泡飛一段後會減速、往上飄一點再破掉，破掉時把附近的敵人推開；泡泡有血量，可以被敵人的招式打掉）',
+  '你是鯉魚王　移動 WASD　空白鍵＝彈跳（跳到半空並在最高點停一會兒再落下，打不到那麼高的招式都打不到你，落地不傷人；每落地一次算一次，累計彈跳 5 次就會進化成暴鯉龍）　J＝泡沫光線（朝敵人一口氣吹出一串泡泡，碰到敵人就受傷；沒碰到的泡泡飛一段後會減速、往上飄一點再破掉，破掉時把附近的敵人推開；泡泡有血量，可以被敵人的招式打掉）',
   '你是真新鎮小智　移動 WASD　空白鍵＝連環出拳（只能在地上用，按一下就連續揮出好幾拳：每一拳都朝你按住的方向滑一小段，沒按方向就朝敵人，每拳都有黑白色的拳頭；一輪裡有幾拳看你已經成功打中敵人幾輪了：還沒打中過 2 拳、打中 1 輪後 3 拳、2 輪後 4 拳、3 輪後 5 拳、4 輪後 6 拳，而且第 6 拳打完會馬上接著施放爆裂拳（先朝方向鍵滑一步，再定身蓄力，朝敵人揮出拳頭，拳頭周圍的空中和地面接連出現爆炸，炸中的敵人被炸上天，被炸中越多次飛越高），爆裂拳打出去之後累計打中的輪數才歸零；整輪沒打中不算，累計的輪數也不會隨時間消失；一輪打完才能再按，要等冷卻；腳下的小圓點顯示累計了幾輪）　J＝拔樹（朝按住的方向跳一大步，落地後從地面拔起一棵大樹，高舉一會兒後朝敵人所在位置砸下，地上會先畫出樹幹加樹冠的範圍給對手看）　K＝飛膝踢（朝按住的方向滑一步，接著朝敵人飛身踢過去，踢中的敵人受傷、被踢飛並被打暈）　L＝百萬噸拳擊（絕招，蓄能滿了才能放；天色會變暗。朝按住的方向先跳一步，落地後定身蓄力一下（蓄力時拳會一直追著敵人，推搖桿就改朝搖桿的方向），蓄力後半段畫面會閃爍，朝敵人的方向帶著拳頭一起往前衝出去，打中的敵人受傷、被擊暈並被打飛）',
   '你是怪力　移動 WASD　空白鍵＝上鉤拳（朝按住的方向滑一步，接著朝敵人衝過去給他一記上鉤拳，打中的敵人受傷、不會被推開，而是被打飛到空中動彈不得）　J＝子彈拳（一直朝敵人衝過去，前方不斷出現一堆拳頭打人，拳頭有血量，會被其他招式打掉）　K＝飛膝踢（直接朝敵人飛身踢過去，踢中的敵人受傷、被踢飛並被打暈）　L＝極巨化（絕招，蓄能滿了才能放：變成又大又壯的極巨化怪力一段時間，血量、速度和招式的數值都換成極巨化的；這段時間空白鍵變成爆裂拳（先朝方向鍵滑一步，再定身蓄力，朝敵人揮出拳頭，拳頭周圍的空中和地面接連出現黑白爆炸，炸中的敵人被炸上天，被炸中越多次飛越高）、K 變成閃電拳：定身蓄力，朝敵人揮出巨大的拳頭，打中的同時一道巨大的閃電從天而降）',
   '你是梗鬼　移動 WASD　空白鍵＝暗影潛行（潛進地面快速移動一陣子，這時一般招式打不到你，地上會有一大片黑影標出你的位置，碰到黑影的敵人不能出招，潛行中也不能用其他招）　J＝鬼火（朝四面八方放出一圈紫色鬼火，飛出去之後會飛回你身上，你一直走它們就一直追）　K＝影子球（按住 K 或小按鈕選方向，放開才發射；輕點就朝敵人；定身蓄力一下後，球筆直飛出去，碰到敵人、牆或被打爆就爆炸，會把範圍內的敵人往中心吸過去一陣子，並向外炸出一圈不會回頭的紫色火焰；球有血量，敵人的招式和飛行物可以提早打爆它）　L＝極巨化（絕招，蓄能滿了才能用；變成又大又厚的極巨化梗鬼一陣子：空白鍵＝舔舌（定身蓄力一下，舌頭朝敵人伸出去，碰到的敵人受傷、被擊暈、被拉回你身邊，再被你啃一口並再次擊暈；沒碰到舌頭就縮回來）　K＝吞噬（以自己為中心把範圍內的敵人拉過來，更近的範圍內的敵人還不能出招，拉人和沈默的時間各自計算）　J＝鬼火（只朝正前方扇形噴出）；鬼火、潛行與影子球在變身期間換成這三招）',
@@ -169,7 +169,7 @@ const HELP = [
   '你是伊步　移動 WASD　空白鍵＝電光一閃（連按四下）　J＝躍擊　K＝衝撞　L＝極巨化（蓄能滿）：空白鍵＝極巨熱情擁抱、J＝高速星星、K＝潑沙',
   '你是皮卡丘　移動 WASD　空白鍵＝鐵尾連斬（一下一下按：在地上四下——前滾翻斜斬兩下、後空翻由下往上把人挑得微微浮起、前空翻兩圈由上往下劈飛；在空中五下——後空翻兩圈把打到的人拉到和你一樣高、斜斬兩下、後空翻把人打得更高、前空翻兩圈劈下去；連段沒斷之前你和被打中的人都不會掉下來，打空也可以繼續按，直到五下打完）　J＝跳躍（跳起來之後按空白鍵就是空中連段）　K＝旋轉（在地上像陀螺一樣轉，尾巴繞著身體，可以邊轉邊走，把碰到的人和有血量的招式打飛；在空中是先再往上跳一段、然後一邊前滾翻五圈一邊往下掉（可以用方向鍵移動），落地把尾巴重重砸在地上，範圍內的人暈眩）　L＝極巨化（蓄能滿了才能放：變大、血量增加；空白鍵換成衝刺——朝按下時的方向一直滾、可以用方向鍵轉彎、撞牆和石頭會反彈；J 跳躍換成連續彈跳五次、用方向鍵移動、每次落地把周圍的人打飛；K 旋轉只能在地上用）',
   '你是夢幻　移動 WASD　空白鍵＝瞬移（朝 WASD 按住的方向瞬移一段距離；有敵人被你的光子噴涌標記時，改瞬到那個敵人身旁，把它打飛到空中（在空中仍能移動與出招），並召喚黑球攻擊它；每次瞬移也會把地上的黑球朝敵人射出）　J＝光子噴涌（按住拖曳或按住 J 用 WASD 瞄準，放開射出；直接點一下朝看得到的敵人射，敵人躲在草裡時只能自己瞄準。射出又快又小的粉紅光球，打中的敵人被標記幾秒並爆炸，炸出的粉紅球與黑球掉在周圍地上）　K＝意念頭錘（瞄準方式同上。先向前放出粉紅波浪，打中的敵人浮在空中；有打中才接第二段：飛上高空、包在粉紅球裡俯衝，再沿波浪方向衝撞，把敵人帶走、最後撞飛；沒打中就到此為止；沿路留下粉紅球，只要撞飛到人，地上所有粉紅球都會朝那個敵人的方向直直飛出（不追蹤，可以閃開））　L＝精神擊破（絕招，蓄能滿才能放：舉起外黑內粉的巨大球體，粉紅球與黑球沿彎度不一的弧線飛向敵人，球體邊射邊縮小；引導中可以移動、不能用別招；沒打中的球落在地上，之後和平常的球一樣由意念頭錘或瞬移再射出去）',
-  '你是紅色暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
+  '你是暴鯉龍　移動 WASD　空白鍵＝衝浪（召喚一道海浪、站在浪上朝 WASD 按住的方向衝出去（沒按就朝敵人），撞到的敵人被捲進浪裡一起帶走，浪停下來才摔到地上）　J＝破壞死光（和卡比獸一樣）　K＝擺尾（朝 WASD 按住的方向掃出一個扇形，被掃到的敵人被擊退並擊暈，暈的時候不能動也不能出招）　L＝暴雨漩渦（要蓄能滿：天空變暗下起雨，直接朝最近的敵人召喚一個圓形漩渦（盡量把敵人放在正中心，太遠就到最遠距離），漩渦持續傷害並把範圍內的敵人往中心吸，幾秒後中心噴出巨大水柱，把敵人沖到空中，衝擊與墜落都會受傷）',
 ];
 const ghosts = []; // dash afterimages
 const SLOTS = 6; // a 3v3 has six characters: the state kept for each is made for all of them
@@ -3288,11 +3288,11 @@ function artMagikarp(c, x, y, t, pose) {
   c.restore();
 }
 
-// Gyarados, the red one, in three views drawn after the game's own pictures of it: coral-pink with thick black outlines, a thick body made of rings with a cream belly and
-// gold spots, white-pink fan fins, a dark red crest of three bars, and a tall open mouth with cream lips. Front: the face and chest hide the coil (no tail shows). Side: facing
+// Gyarados, blue, in three views drawn after the game's own pictures of it: blue with thick black outlines, a thick body made of rings with a cream belly and
+// gold spots, white fan fins, a grey-green crest of three bars, and a tall open mouth with cream lips. Front: the face and chest hide the coil (no tail shows). Side: facing
 // right, the neck runs back along the top and the body coils under it, the tail hanging down at the left. 45 degrees: the head turned towards you, the coil behind it. A
 // left-facing one is the right-facing drawing mirrored. During a tail whip the body is drawn without its tail (pose.whip).
-const GY = { R: '#e8666a', RL: '#f58f8a', RD: '#c24550', CRIM: '#a8202e', OUT: '#150709', CREAM: '#f2e3a6', SPOT: '#e3cf5e', FIN: '#fbe9e4', MOUTH: '#7a1022', TONGUE: '#f08a96' };
+const GY = { R: '#3a97e2', RL: '#7cc7f7', RD: '#2169b2', CREST: '#7f9c86', OUT: '#08111c', CREAM: '#f2e3a6', SPOT: '#e6bb48', FIN: '#f2fbff', EYE: '#e0372c', MOUTH: '#7a1022', TONGUE: '#f4806a' };
 
 // A smooth curve through pts (Catmull-Rom), n samples between each pair, each with its unit tangent.
 function gyCurve(pts, n) {
@@ -3309,7 +3309,7 @@ function gyCurve(pts, n) {
   });
 }
 
-// A fan fin at (x, y) pointing along angle a, `len` long: a pink base with white rays and scallops between them, a black outline.
+// A fan fin at (x, y) pointing along angle a, `len` long: a white base with blue rays and scallops between them, a black outline.
 function gyFin(c, x, y, a, len, n = 4, spread = 0.9) {
   c.save(); c.translate(x, y); c.rotate(a); c.lineJoin = 'round';
   c.beginPath(); c.moveTo(0, 0);
@@ -3324,12 +3324,12 @@ function gyFin(c, x, y, a, len, n = 4, spread = 0.9) {
   c.stroke(); ov(c, 0, 0, len * 0.16, len * 0.16, GY.R, 0, null); c.restore();
 }
 
-// The small ragged fin on the end of the tail: a narrow root, four short lobes spread out like a torn fan, red with white streaks. It points along angle a, about 10*k long.
-function gyTailFin(c, x, y, a, k) {
+// The small ragged fin on the end of the tail: a narrow root, four short lobes spread out like a torn fan, blue with white streaks. It points along angle a, about 10*k long.
+function gyTailFin(c, x, y, a, k, line = 1.4) {
   c.save(); c.translate(x, y); c.rotate(a); c.scale(k, k); c.lineJoin = 'round';
   const P = [[-1, -2.4], [3, -4.4], [6, -6.4], [9.6, -5.2], [8, -2.6], [11.4, -1.4], [8, 0.6], [11, 3.4], [7, 3.8], [8.6, 7.2], [3.4, 5.2], [-1, 2.4]];
   c.beginPath(); P.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath();
-  c.fillStyle = GY.R; c.fill(); c.strokeStyle = GY.OUT; c.lineWidth = 1.4; c.stroke();
+  c.fillStyle = GY.R; c.fill(); c.strokeStyle = GY.OUT; c.lineWidth = line; c.stroke();
   c.strokeStyle = GY.FIN; c.lineWidth = 1.2; c.lineCap = 'round'; c.beginPath();
   for (const [ex, ey] of [[8.6, -5], [10, -1.4], [9.6, 3.2], [7.4, 6]]) { c.moveTo(2, ey * 0.3); c.lineTo(ex, ey); }
   c.stroke(); c.restore();
@@ -3338,11 +3338,11 @@ function gyTailFin(c, x, y, a, k) {
 // A bar with a black edge (the crest) from (x0, y0) to (x1, y1).
 function gyBar(c, x0, y0, x1, y1, w) {
   c.save(); c.lineCap = 'round';
-  for (const [col, extra] of [[GY.OUT, 1.8], [GY.CRIM, 0]]) { c.strokeStyle = col; c.lineWidth = w + extra; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
+  for (const [col, extra] of [[GY.OUT, 1.8], [GY.CREST, 0]]) { c.strokeStyle = col; c.lineWidth = w + extra; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); }
   c.restore();
 }
 
-// A thin pink whisker from (x0, y0) along a bezier to (x1, y1) with a hook in the end.
+// A thin blue whisker from (x0, y0) along a bezier to (x1, y1) with a hook in the end.
 function gyWhisk(c, x0, y0, cx, cy, x1, y1, w = 2.2) {
   c.save(); c.lineCap = 'round';
   for (const [col, extra] of [[GY.OUT, 1.8], [GY.R, 0]]) { c.strokeStyle = col; c.lineWidth = w + extra; c.beginPath(); c.moveTo(x0, y0); c.quadraticCurveTo(cx, cy, x1, y1); c.stroke(); }
@@ -3369,13 +3369,14 @@ function gyBody(c, S, o) {
       c.beginPath(); c.moveTo(a.x + nx(a) * bs * wa * off, a.y + ny(a) * bs * wa * off); c.lineTo(b.x + nx(b) * bs * wb * off, b.y + ny(b) * bs * wb * off); c.stroke();
     }
   };
-  pass(GY.OUT, 3, 1, 0); pass(GY.R, 0, 1, 0);
-  pass(GY.RL, 0, 0.18, -0.2); // the light on the back
+  pass(GY.OUT, o.edge || 3, 1, 0); pass(o.fill || GY.R, 0, 1, 0); // o.fill / o.lit: a gradient in place of the body's colours; o.edge: how much wider than the body the outline is
+  pass(o.lit || GY.RL, 0, 0.18, -0.2); // the light on the back
   if (!o.noBelly) pass(GY.CREAM, 0, o.bw, o.bo); // the belly
   const ring = 3;
-  for (let i = 2; i < N - 1; i += ring) { // the rings of the body: a dark line across, a gold spot between
+  const at = o.rings || Array.from({ length: Math.ceil((N - 3) / ring) }, (_, q) => 2 + q * ring); // o.rings: only these
+  for (const i of at) { // the rings of the body: a dark line across, a gold spot between
     const s = S[i], wi = w(i), m = S[Math.min(N - 1, i + 1)];
-    c.strokeStyle = 'rgba(21,7,9,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(s.x - nx(s) * wi * 0.5, s.y - ny(s) * wi * 0.5); c.lineTo(s.x + nx(s) * wi * 0.5, s.y + ny(s) * wi * 0.5); c.stroke();
+    c.strokeStyle = 'rgba(8,17,28,.8)'; c.lineWidth = 1; c.beginPath(); c.moveTo(s.x - nx(s) * wi * 0.5, s.y - ny(s) * wi * 0.5); c.lineTo(s.x + nx(s) * wi * 0.5, s.y + ny(s) * wi * 0.5); c.stroke();
     if (!o.noBelly) ov(c, m.x + nx(m) * bs * wi * (o.bo - o.bw * 0.35), m.y + ny(m) * bs * wi * (o.bo - o.bw * 0.35), wi * 0.1, wi * 0.14, GY.SPOT, Math.atan2(m.ty, m.tx), null);
   }
   c.restore();
@@ -3401,7 +3402,18 @@ function artGyarados(c, x, y, t, pose) {
   c.restore();
 }
 
-// The head and chest from the front, the way the game's picture has them: a round head with a three-bar crest, white slit eyes, fan fins at the cheeks, a tall open mouth with
+// An angry eye: a slanted white wedge with a red iris under a heavy dark brow. `pts` are its corners, the first two the brow edge; (ix, iy) is the iris.
+function gyEye(c, pts, ix, iy) {
+  poly(c, pts, '#fff', null);
+  c.save(); c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.clip();
+  ov(c, ix, iy, 1.9, 2.2, GY.EYE, 0, null); ov(c, ix, iy, 0.6, 1.3, GY.OUT, 0, null); ov(c, ix - 0.7, iy - 0.8, 0.45, 0.45, '#fff', 0, null);
+  c.restore();
+  c.strokeStyle = GY.OUT; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.lineWidth = 0.8; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.stroke();
+  c.lineWidth = 1.7; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); c.lineTo(pts[1][0], pts[1][1]); c.stroke(); // the brow
+}
+
+// The head and chest from the front, the way the game's picture has them: a round head with a three-bar crest, red eyes under heavy brows, fan fins at the cheeks, a tall open mouth with
 // cream lips and a pink tongue, a whisker down each side of it and the short cream chest underneath. Nothing of the coil shows behind them.
 function gyFrontView(c, sway) {
   c.scale(1.2, 1.2); c.translate(0, 1);
@@ -3415,7 +3427,7 @@ function gyFrontView(c, sway) {
   ov(c, 0, -17, 5.5, 3.6, GY.RL, 0, null);
   c.strokeStyle = GY.RD; c.lineWidth = 0.8; c.beginPath(); c.moveTo(-6, -14); c.lineTo(6, -14); c.moveTo(0, -22); c.lineTo(0, -8); c.stroke(); // the seams on the dome
   gyBar(c, 0, -5, 0, -25, 1.5); gyBar(c, 0, -5, -12, -20, 1.4); gyBar(c, 0, -5, 12.5, -20.5, 1.4); // the crest: a bar up the middle and one out to each side
-  for (const s of [-1, 1]) { ov(c, s * 4.8, -7.5, 1.2, 2.4, '#fff', s * 0.4); ov(c, s * 4.8, -7, 0.55, 1.2, GY.OUT, s * 0.4, null); } // the eyes
+  for (const s of [-1, 1]) gyEye(c, [[s * 9.8, -11], [s * 2, -5.8], [s * 2.8, -5], [s * 8.8, -4.8]], s * 6, -6.4); // the eyes, pointed at the nose end
   // the mouth
   c.save(); c.beginPath(); c.roundRect(-5.4, -3, 10.8, 14, 3); c.fillStyle = GY.MOUTH; c.fill(); c.strokeStyle = GY.OUT; c.lineWidth = 2.6; c.stroke(); c.strokeStyle = GY.CREAM; c.lineWidth = 1.3; c.stroke(); c.restore();
   ov(c, 0, 6.2, 3.1, 5, GY.TONGUE, 0, null);
@@ -3439,24 +3451,63 @@ function gySideHead(c, x, y, sway) {
   poly(c, [[13.4, 0.6], [16, 0.6], [14.6, 5]], '#fff', null); // the upper fang
   c.strokeStyle = GY.CREAM; c.lineWidth = 1.3; c.lineCap = 'round'; c.beginPath(); c.moveTo(4.2, 0.6); c.lineTo(16.8, 0.6); c.moveTo(2.2, 3.7); c.lineTo(14, 10); c.moveTo(4.2, 0.6); c.lineTo(2.2, 3.7); c.stroke(); // the yellow lips, upper and lower, joined at the corner of the mouth
   gyFin(c, -6, -1, -2.6, 21.6, 3, 0.6); gyFin(c, 0, 3, -Math.PI, 19.2, 3, 0.6); // the big fin on the cheek, laid back along the neck over the face's back, and a small one below it
-  ov(c, 3.4, -3.6, 1.9, 1.4, '#fff', -0.3); ov(c, 3.9, -3.6, 0.8, 0.8, GY.OUT, 0, null); // the eye
+  gyEye(c, [[-0.6, -7.6], [10.4, -3.4], [9.8, -2.7], [1.4, -1]], 4.4, -3.5); // the eye, pointed at the nose end
   gyWhisk(c, 8, 12, 4 + sway * 2, 22, 0, 18, 2.2);
   c.restore();
 }
 
-// From behind: the back of the round head with the crest bars over it, the cheek fins out to the sides, and the red back running down under it in rings with a fan on either
-// side of each ring, the tail curling out at the bottom. No face and no belly show.
+// One wave of the body seen from behind: the rounded top of the loop, `w` wide, from `y` down `h`, casting a shade on the wave behind it; gold where the belly turns
+// under at its sides, the rings across it and a fan fin standing on its crest.
+function gyHump(c, x, y, w, h, fin, foot = w * 0.55) { // foot: how wide each side of its lower end is
+  const path = (dy, grow) => {
+    const r = w / 2 + grow;
+    c.beginPath(); c.moveTo(x - foot / 2 - grow, y + h + dy);
+    c.bezierCurveTo(x - r * 1.05, y + h * 0.85 + dy, x - r * 1.15, y - grow + dy, x, y - grow + dy);
+    c.bezierCurveTo(x + r * 1.15, y - grow + dy, x + r * 1.05, y + h * 0.85 + dy, x + foot / 2 + grow, y + h + dy);
+    c.quadraticCurveTo(x, y + h * 1.12 + dy, x - foot / 2 - grow, y + h + dy); c.closePath();
+  };
+  path(0, 0); c.fillStyle = GY.R; c.fill();
+  c.save(); path(0, 0); c.clip();
+  const dive = c.createLinearGradient(0, y + h * 0.35, 0, y + h * 1.1); dive.addColorStop(0, 'rgba(33,105,178,0)'); dive.addColorStop(1, GY.RD);
+  c.fillStyle = dive; c.fillRect(x - w, y - 4, w * 2, h * 1.4);
+  for (const s of [-1, 1]) { ov(c, x + s * w * 0.46, y + h * 0.66, w * 0.14, h * 0.32, GY.CREAM, s * 0.3, null); ov(c, x + s * w * 0.43, y + h * 0.6, w * 0.06, h * 0.13, GY.SPOT, s * 0.3, null); }
+  ov(c, x, y + h * 0.3, w * 0.26, h * 0.2, GY.RL, 0, null); // the light on the crest
+  c.strokeStyle = 'rgba(8,17,28,.8)'; c.lineWidth = 0.9; c.beginPath();
+  for (const f of [0.52, 0.8]) { c.moveTo(x - w * 0.6, y + h * (f + 0.1)); c.quadraticCurveTo(x, y + h * (f - 0.18), x + w * 0.6, y + h * (f + 0.1)); }
+  c.stroke(); c.restore();
+  path(0, 0); c.strokeStyle = GY.OUT; c.lineWidth = 0.7; c.stroke();
+  if (fin) gyFin(c, x, y + h * 0.36, -Math.PI / 2, fin, 4, 0.75);
+}
+
+// From behind: the head farthest (highest), one wave of the back below it, and the tail sticking straight up in front of the back, nearer than it, with its
+// fin standing. No face shows.
 function gyBackView(c, sway, keep, tail) {
-  const S = gyCurve([[0, -6], [0, 8], [1, 19], [-1, 27]].map(([px, py], i) => [px + sway * 0.5 * (i % 2 ? 1 : -1), py]), 8);
-  if (tail) gyFin(c, 4, 29, 0.9, 14, 4, 0.85);
-  gyBody(c, S, { w0: 19, w1: 15, belly: 1, bo: 0, bw: 0, noBelly: true, keep: Math.max(keep, 0.9), tail: false });
-  for (const y of [8, 17, 26]) gyFin(c, 0, y, -Math.PI / 2, 16, 5, 0.9); // the fans down the middle of the back, the nearest (lowest) over the one above it
-  for (const s of [-1, 1]) gyFin(c, s * 11, -5, s > 0 ? 0.3 : Math.PI - 0.3, 10, 4, 0.85); // the cheek fins
-  ov(c, 0, -13, 11, 12, GY.R);
-  ov(c, 0, -2, 11.5, 8, GY.R, 0, null);
-  ov(c, 0, -18, 6, 3.4, GY.RL, 0, null);
-  c.strokeStyle = GY.RD; c.lineWidth = 0.9; c.beginPath(); c.moveTo(0, -24); c.lineTo(0, -4); c.moveTo(-8, -12); c.lineTo(8, -12); c.stroke(); // the seams on the back of the head
-  gyBar(c, 0, -5, 0, -26, 1.5); gyBar(c, 0, -5, -12, -21, 1.4); gyBar(c, 0, -5, 12.5, -21, 1.4);
+  c.translate(0, -3);
+  for (const s of [-1, 1]) gyWhisk(c, s * 9, -3, s * (17 + sway * s), 1, s * 17, 11, 2.4);
+  for (const s of [-1, 1]) gyFin(c, s * 11, -8, s > 0 ? 0.15 : Math.PI - 0.15, 12, 4, 0.85); // the cheek fins
+  ov(c, 0, -15, 11, 12, GY.R);
+  ov(c, 0, -20, 6, 3.4, GY.RL, 0, null);
+  gyBar(c, 0, -8, 0, -28, 1.5); gyBar(c, 0, -8, -12, -23, 1.4); gyBar(c, 0, -8, 12.5, -23, 1.4);
+  gyHump(c, sway * 0.8, -15, 22, 33, tail && keep >= 1 ? 0 : 15, 18.4); // the back, as wide at its foot as the tail at its widest; the raised tail takes its fin's place
+  if (tail && keep >= 1) { // over the back; the end swings a little
+    const S = gyCurve([[0, 18], [sway * 0.4, 13], [sway, 7]], 10), E = S[S.length - 1];
+    gyTailFin(c, E.x, E.y + 1, Math.atan2(E.ty, E.tx), 1.6, 0.6);
+    const deep = (top) => { const g = c.createLinearGradient(0, 27, 0, 20); g.addColorStop(0, '#0a2a4d'); g.addColorStop(0.45, GY.RD); g.addColorStop(1, top); return g; }; // darker at the very bottom
+    const A = S[0], yb = A.y + 6, rings = [3, 9]; // the tail's blue is cut off at yb, the plates bulge round below it; the rings run on across the plates
+    c.save(); c.beginPath(); c.rect(-40, -40, 80, 40 + yb); c.clip();
+    gyBody(c, S, { w0: 17, w1: 7, fill: deep(GY.R), lit: deep(GY.RL), edge: 1.4, noBelly: true, tail: false, rings });
+    c.restore();
+    // the cream plates of the front view's chest: a trapezium from the tail's tip down to yb and a round end below, the tail's lower edge
+    const plates = () => {
+      c.beginPath(); c.moveTo(E.x - 1.6, E.y - 2.5); c.quadraticCurveTo(E.x, E.y - 4.5, E.x + 1.6, E.y - 2.5);
+      c.lineTo(A.x + 6.4, yb); c.quadraticCurveTo(A.x, yb + 4, A.x - 6.4, yb); c.closePath();
+    };
+    plates(); c.fillStyle = GY.CREAM; c.fill();
+    c.save(); plates(); c.clip(); c.strokeStyle = 'rgba(8,17,28,.8)'; c.lineWidth = 1; c.beginPath();
+    for (const i of rings) { const p = S[i]; c.moveTo(p.x - p.ty * 10, p.y + p.tx * 10); c.lineTo(p.x + p.ty * 10, p.y - p.tx * 10); }
+    c.stroke(); c.restore();
+    plates(); c.strokeStyle = GY.OUT; c.lineWidth = 0.7; c.stroke();
+  }
 }
 
 // A tail along a cubic bezier given as [x0,y0, x1,y1, x2,y2, x3,y3], w0 wide at its root and w1 at its tip.
@@ -6002,11 +6053,11 @@ function drawSurfSplash(f) {
   ctx.restore();
 }
 
-// Gyarados's tail whip: the tail itself, a thick red limb that narrows to a fin, lashes across the fan from one edge to
+// Gyarados's tail whip: the tail itself, a thick blue limb that narrows to a fin, lashes across the fan from one edge to
 // the other (cocked back a little first, then fast and slowing), bent behind its tip the way a whip is, with a smear
 // of the sweep behind it. It pivots on Gyarados's middle; the body is drawn without its own tail meanwhile.
 const TAIL_SWING = 0.3; // seconds the tail takes to lash across
-// The tail itself, a thick red limb that narrows to a fan fin: from the pivot (x, y) out to `L`, pointing at angle `tip`, its
+// The tail itself, a thick blue limb that narrows to a fan fin: from the pivot (x, y) out to `L`, pointing at angle `tip`, its
 // middle bent towards angle `mid` the way a whip trails behind its tip. Returns where the fin is (and which way it points).
 function drawTailLimb(x, y, L, tip, mid, alpha) {
   const thick = Math.max(8, radius[16] * 0.5);
@@ -6015,22 +6066,22 @@ function drawTailLimb(x, y, L, tip, mid, alpha) {
     return [(1 - t) * (1 - t) * x + 2 * (1 - t) * t * c1[0] + t * t * p2[0], (1 - t) * (1 - t) * y + 2 * (1 - t) * t * c1[1] + t * t * p2[1]];
   };
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  // the tail: sampled along its curve, drawn fat to thin, dark outline under red, with a pale belly line
+  // the tail: sampled along its curve, drawn fat to thin, dark outline under blue, with a pale belly line
   const N = 16, pts = []; for (let i = 0; i <= N; i++) pts.push(pt(i / N));
   const w = (i) => thick * (1 - 0.7 * i / N);
   ctx.globalAlpha = alpha;
-  for (const [col, extra] of [['#5c1014', 5], ['#d22a2a', 0]]) {
+  for (const [col, extra] of [['#0b2745', 5], ['#3a97e2', 0]]) {
     for (let i = 0; i < N; i++) { ctx.strokeStyle = col; ctx.lineWidth = w(i + 0.5) + extra; ctx.beginPath(); ctx.moveTo(pts[i][0], pts[i][1]); ctx.lineTo(pts[i + 1][0], pts[i + 1][1]); ctx.stroke(); }
   }
   ctx.strokeStyle = '#f3e3ba'; ctx.lineWidth = Math.max(2, thick * 0.22); ctx.beginPath(); // the pale underside
   pts.slice(0, N - 2).forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke();
   const [tx, ty] = pts[N], [px, py] = pts[N - 2], ta = Math.atan2(ty - py, tx - px), fin = thick * 1.5; // the fin at its tip
   ctx.save(); ctx.translate(tx, ty); ctx.rotate(ta);
-  ctx.fillStyle = '#9a1c22'; ctx.strokeStyle = '#5c1014'; ctx.lineWidth = 3;
+  ctx.fillStyle = '#2169b2'; ctx.strokeStyle = '#0b2745'; ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(-fin * 0.15, 0); // a fan of rays with a scallop between each
   for (let q = 0; q <= 4; q++) { const ang = -1 + q * 0.5; ctx.lineTo(Math.cos(ang) * fin * 1.05, Math.sin(ang) * fin * 1.05); if (q < 4) ctx.lineTo(Math.cos(ang + 0.25) * fin * 0.65, Math.sin(ang + 0.25) * fin * 0.65); }
   ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = '#f0c23a'; ctx.lineWidth = 2.5; ctx.beginPath(); // gold ribs along the rays
+  ctx.strokeStyle = '#f2fbff'; ctx.lineWidth = 2.5; ctx.beginPath(); // white ribs along the rays
   for (let q = 0; q <= 4; q++) { const ang = -1 + q * 0.5; ctx.moveTo(fin * 0.1, 0); ctx.lineTo(Math.cos(ang) * fin * 0.95, Math.sin(ang) * fin * 0.95); }
   ctx.stroke();
   ctx.restore();

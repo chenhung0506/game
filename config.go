@@ -1090,7 +1090,7 @@ type Config struct {
 			AimRange        float64      `json:"aim_range"`      // how far the circle placed by hand (as Thunder's is) reaches
 		} `json:"brave_bird"`
 	} `json:"rowlet"`
-	// Magikarp evolves into Gyarados (the red one): each hop it lands from counts, and the `evolve_hops`-th landing
+	// Magikarp evolves into Gyarados (the blue one): each hop it lands from counts, and the `evolve_hops`-th landing
 	// evolves it, keeping the share of its HP it has left. The two have their own HP, speed and size.
 	Magikarp struct {
 		MaxHP      int     `json:"-"`           // derived: top-level `hp` × `hp_percent`
