@@ -349,3 +349,21 @@ func TestAshAndMachampDoNotPlayOnTheGrassField(t *testing.T) {
 		t.Fatal("Ash stays out of the usual ground")
 	}
 }
+
+func TestBigSkillsAreSpottedByHandOnAHiddenFoe(t *testing.T) {
+	for _, kind := range []int{chikorita, rowlet, mew} {
+		g := duel(DefaultConfig(), kind, snorlax)
+		u, _ := g.cfg.ultimateOf(kind)
+		g.P[0].Charge = u.Max
+		g.P[1].Unseen = true
+		press(g, 0, Input{Ult: true})
+		if g.P[0].Charge != u.Max {
+			t.Fatal("cast with no aim at a hidden foe:", kind)
+		}
+		g.P[1].Unseen = true
+		press(g, 0, Input{Ult: true, CastY: 0.5})
+		if p := g.P[0]; p.Charge != 0 || !p.UltSpotted || math.Abs(p.UltSpotY-g.clampY(p.Y+0.5*700)) > 1 {
+			t.Fatal("not placed where dragged:", kind, p.Charge, p.UltSpotted, p.UltSpotY, p.Y)
+		}
+	}
+}

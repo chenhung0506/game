@@ -128,6 +128,28 @@ func (g *Game) seenOrStick(i int, in Input) (float64, float64) {
 	return unit(float64(p.FX), float64(p.FY))
 }
 
+// spotCast reads how a skill placed like Thunder was cast: a circle dragged out puts it there (Player.UltSpot); a tap
+// needs a foe in sight, and hunts it. It says whether the cast goes ahead.
+func (g *Game) spotCast(i int, in Input, reach float64) bool {
+	p := &g.P[i]
+	if p.UltSpotted = dragged(in); p.UltSpotted {
+		p.UltSpotX, p.UltSpotY = g.draggedSpot(i, in, reach)
+		return true
+	}
+	return g.nearestSeenFoe(i) != nil
+}
+
+// homeOn is what something of owner's at (x, y) heads for when it hunts: the nearest foe in sight, else where the nearest
+// was last seen.
+func (g *Game) homeOn(owner int, x, y float64) (float64, float64, *Player) {
+	f := g.seenFoeNearTo(owner, x, y)
+	if f == nil {
+		f = g.foeNearTo(owner, x, y)
+	}
+	fx, fy := seenSpot(f)
+	return fx, fy, f
+}
+
 // dragged is whether a direction was aimed by hand.
 func dragged(in Input) bool { return in.CastX != 0 || in.CastY != 0 }
 

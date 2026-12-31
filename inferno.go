@@ -19,6 +19,9 @@ func (g *Game) startInferno(i int, in InfernoCfg) {
 	p.InfT, p.FlyCD, p.BreathT = in.SummonDuration, in.Cooldown, 0
 	b := Ball{K: ballFirebird, Owner: i, X: p.X, Y: p.Y, Z: p.Z, Life: in.SummonDuration, Phase: birdCalled, Ult: true, HP: in.HP}
 	b.DX, b.DY = float64(p.FX), float64(p.FY)
+	if p.UltSpotted {
+		b.Aimed, b.AnchorX, b.AnchorY = true, p.UltSpotX, p.UltSpotY
+	}
 	g.Balls = append(g.Balls, b)
 }
 
@@ -51,8 +54,9 @@ func (g *Game) stepFirebird(b *Ball, dt float64) ([]Event, bool) {
 			return nil, true
 		}
 		b.Life, b.Phase, b.Z = 0, birdDiving, in.SkyHeight
-		foe := &g.P[g.nearestFoe(b.Owner)]
-		b.AnchorX, b.AnchorY = foe.X, foe.Y
+		if !b.Aimed {
+			b.AnchorX, b.AnchorY, _ = g.homeOn(b.Owner, b.X, b.Y)
+		}
 		return nil, true
 	}
 	if b.HP <= 0 { // shot down on the way: it bursts where it is, in the air (the foes near it are hurt and the ground under it burns, but nothing is thrown up)
@@ -60,9 +64,8 @@ func (g *Game) stepFirebird(b *Ball, dt float64) ([]Event, bool) {
 		return []Event{{T: "infpop", X: b.X, Y: b.Y, R: in.ExplosionRadius, K: charizard}}, false
 	}
 	total := math.Hypot(math.Hypot(b.AnchorX-b.X, b.AnchorY-b.Y), b.Z)
-	if total > in.LockDistance { // it follows the foe until it is that close
-		foe := &g.P[g.nearestFoe(b.Owner)]
-		b.AnchorX, b.AnchorY = foe.X, foe.Y
+	if total > in.LockDistance && !b.Aimed { // it follows the foe until it is that close
+		b.AnchorX, b.AnchorY, _ = g.homeOn(b.Owner, b.X, b.Y)
 		total = math.Hypot(math.Hypot(b.AnchorX-b.X, b.AnchorY-b.Y), b.Z)
 	}
 	if dx, dy := b.AnchorX-b.X, b.AnchorY-b.Y; math.Hypot(dx, dy) > 1e-6 {

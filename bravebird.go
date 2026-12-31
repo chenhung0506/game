@@ -18,6 +18,9 @@ func (g *Game) stepBraveBird(i int, in Input, u Ultimate, dt float64) ([]Event, 
 		if !in.Ult || p.Charge < u.Max || p.Held || p.FrozenT > 0 || p.StunT > 0 || p.DriftT > 0 || p.TwistT > 0 || p.TwistRecT > 0 {
 			return nil, false
 		}
+		if !g.spotCast(i, in, bb.AimRange) { // a foe hidden in grass has to be aimed at by hand
+			return nil, false
+		}
 		p.Charge, p.ArrowT = 0, 0
 		if p.UltT = bb.RingDuration + bb.ChargeDuration; p.UltT == 0 {
 			return nil, g.startDive(i)
@@ -36,9 +39,12 @@ func (g *Game) stepBraveBird(i int, in Input, u Ultimate, dt float64) ([]Event, 
 // startDive points Rowlet at where the nearest foe stands now and starts the fall. It says it is rooted (it is still the tick of the cast).
 func (g *Game) startDive(i int) bool {
 	p, bb := &g.P[i], g.cfg.Rowlet.BraveBird
-	foe := &g.P[g.nearestFoe(i)]
+	tx, ty, _ := g.homeOn(i, p.X, p.Y)
+	if p.UltSpotted {
+		tx, ty = p.UltSpotX, p.UltSpotY
+	}
 	p.Z = math.Max(p.Z, bb.SkyHeight)
-	p.BirdDive, p.BirdTX, p.BirdTY = true, foe.X, foe.Y
+	p.BirdDive, p.BirdTX, p.BirdTY = true, tx, ty
 	return true
 }
 
@@ -48,9 +54,8 @@ func (g *Game) diveBird(i int, dt float64) ([]Event, bool) {
 	defer g.ultimateDamage()()
 	p, bb := &g.P[i], g.cfg.Rowlet.BraveBird
 	total := math.Hypot(math.Hypot(p.BirdTX-p.X, p.BirdTY-p.Y), p.Z)
-	if total > bb.LockDistance {
-		foe := &g.P[g.nearestFoe(i)]
-		p.BirdTX, p.BirdTY = foe.X, foe.Y
+	if total > bb.LockDistance && !p.UltSpotted {
+		p.BirdTX, p.BirdTY, _ = g.homeOn(i, p.X, p.Y)
 		total = math.Hypot(math.Hypot(p.BirdTX-p.X, p.BirdTY-p.Y), p.Z)
 	}
 	if step := bb.DiveSpeed * dt; step < total-1e-9 {

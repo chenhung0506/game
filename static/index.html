@@ -1002,12 +1002,15 @@ const CAST_PULSE = 120; // ms
 const aimKey = (k) => k === 12 ? 'j' : 'k'; // Golem's aimed skill (Rock Slide) is J; every other character's is K
 // Thunder (Pichu's J) is aimed too, but at a spot: the drag (or WASD while J is held) moves a circle, 0..1 of its range; not moved, it goes at a foe in sight.
 // More aimed skills, by character and key (beside AIMED's).
-const MORE_AIMED = { 1: { j: 'beam' }, 16: { j: 'beam', l: 'ult' }, 2: { j: 'fire', k: 'toss' }, 6: { j: 'fire' }, 3: { j: 'razor' }, 4: { j: 'storm', l: 'ult' }, 5: { j: 'arrow', k: 'twister' }, 11: { k: 'star', l: 'ult' }, 13: { j: 'pounce' }, 15: { j: 'photon', k: 'zen' } };
+const MORE_AIMED = { 1: { j: 'beam' }, 16: { j: 'beam', l: 'ult' }, 2: { ' ': 'skill', j: 'fire', k: 'toss' }, 6: { j: 'fire' }, 3: { j: 'razor', l: 'ult' }, 4: { j: 'storm', l: 'ult' }, 5: { j: 'arrow', k: 'twister', l: 'ult' }, 11: { k: 'star', l: 'ult' }, 13: { j: 'pounce' }, 15: { j: 'photon', k: 'zen', l: 'ult' } };
 // Buttons that are aimed only in one form are a plain press in the other: the Gigantamax Eevee's J (the Swift Stars), and
 // Charizard's K until it is the Meteor Shower (Gigantamax).
 // Nobody on the other side is in sight (they are hidden in grass): the Volt Tackle, the balls and the vines then have to be aimed by hand.
 const noneSeen = () => !!snap && [...snap.p.keys()].every((j) => sideOf(j) === sideOf(you) || fallen(j) || snap.p[j].hp <= 0);
-const needsSpot = (name) => name === 'ball' || name === 'vine' || name === 'sball' || (name === 'skill' && padKind === 0);
+const gmaxNow = () => !!snap && snap.p[you].gmt > 0;
+const needsSpot = (name) => name === 'ball' || name === 'vine' || name === 'sball' || (name === 'skill' && padKind === 0) || spotOnlyHidden(name);
+// The skills placed with a circle only since the grass: Giant Vines, Brave Bird, Psystrike, the Infernal Burst and the Swift Stars.
+const spotOnlyHidden = (name) => (name === 'ult' && [3, 5, 15].includes(padKind)) || (name === 'skill' && padKind === 2 && gmaxNow()) || (name === 'pounce' && padKind === 13 && gmaxNow());
 let needSpotUntil = 0; // until when 『請指定攻擊位置』 shows (ms)
 function drawNeedSpot(d) {
   upright(d.x, d.y, () => { // read level on a phone too
@@ -1015,15 +1018,15 @@ function drawNeedSpot(d) {
     ctx.strokeText('請指定攻擊位置', 0, 68); ctx.fillText('請指定攻擊位置', 0, 68);
   });
 }
-const plainNow = (name) => !!snap && ((name === 'skill' && padKind === 0 && !noneSeen()) || (name === 'pounce' && snap.p[you].k === 13 && snap.p[you].gmt > 0) || (name === 'toss' && !(snap.p[you].gmt > 0)));
-const AIM_NAMES = { beam: '死光', slide: '尖石攻擊（指定落點）', toss: '流星雨（極巨化）', ult: '巨型水手裏劍（指定落點）', pounce: '躍擊', razor: '飛葉', storm: '冰風暴', arrow: '箭雨', twister: '龍捲風', star: '水手裏劍' };
+const plainNow = (name) => !!snap && ((name === 'skill' && padKind === 0 && !noneSeen()) || (name === 'skill' && padKind === 2 && !(snap.p[you].gmt > 0)) || (name === 'toss' && !(snap.p[you].gmt > 0)));
+const AIM_NAMES = { skill: '極巨地獄滅焰（指定落點）', beam: '死光', slide: '尖石攻擊（指定落點）', toss: '流星雨（極巨化）', ult: '巨型水手裏劍（指定落點）', pounce: '躍擊、高速星星（指定落點）', razor: '飛葉', storm: '冰風暴', arrow: '箭雨', twister: '龍捲風', star: '水手裏劍' };
 function aimHelp(k) { // the line under the help of a character whose skills are aimed by hand
-  const names = [...(k === 12 ? ['slide'] : []), ...(k === 16 ? ['tail'] : []), ...Object.values(MORE_AIMED[k] || {})].map((n) => (n === 'fire' ? (k === 6 ? '泡沫光線' : '噴火') : n === 'ult' && k === 4 ? '冰封世界（指定落點）' : n === 'ult' && k === 16 ? '暴雨漩渦（指定落點）' : n === 'tail' ? '擺尾' : AIM_NAMES[n])).filter(Boolean);
+  const names = [...(k === 12 ? ['slide'] : []), ...(k === 16 ? ['tail'] : []), ...Object.values(MORE_AIMED[k] || {})].map((n) => (n === 'fire' ? (k === 6 ? '泡沫光線' : '噴火') : n === 'ult' && k === 4 ? '冰封世界（指定落點）' : n === 'ult' && k === 16 ? '暴雨漩渦（指定落點）' : n === 'ult' && k === 3 ? '瘋狂植物（指定落點）' : n === 'ult' && k === 5 ? '神鳥猛攻（指定落點）' : n === 'ult' && k === 15 ? '精神擊破（指定落點）' : n === 'tail' ? '擺尾' : AIM_NAMES[n])).filter(Boolean);
   return names.length ? `　${names.join('、')}可以瞄準：按住拖曳（電腦版按住按鍵用 WASD）選方向，放開施放；直接點一下朝看得到的敵人，敵人躲在草裡時只能自己瞄準。${k === 4 || k === 5 ? '冰風暴與龍捲風看得到敵人時會追過去，看不到就照選定的方向前進。' : ''}` : '';
 }
 const isAimed = (k, name) => AIMED[k] === name || Object.values(MORE_AIMED[k] || {}).includes(name);
 const aimedBy = (k, key) => (MORE_AIMED[k] && MORE_AIMED[k][key] ? MORE_AIMED[k][key] : k === 0 && key === 'j' ? 'thunder' : key === aimKey(k) ? AIMED[k] : undefined);
-const spotAim = (name) => name === 'thunder' || name === 'ult' || name === 'slide'; // aimed at a spot: Thunder, the Rock Slide, the Frozen World and the giant shuriken
+const spotAim = (name) => name === 'thunder' || name === 'ult' || name === 'slide' || (name === 'skill' && padKind === 2) || (name === 'pounce' && padKind === 13 && gmaxNow()); // aimed at a spot: Thunder, the Rock Slide, the Frozen World and the giant shuriken
 function moveSpot(dt) { // the keyboard's circle: WASD walks it out, the full range in 0.6 s
   if (!aiming || !aiming.kbd || !spotAim(aiming.name)) return;
   const v = kbdAim(), px = aiming.x * (aiming.share || 0) + v.x * dt / 0.6, py = aiming.y * (aiming.share || 0) + v.y * dt / 0.6, n = Math.hypot(px, py);
@@ -1122,9 +1125,9 @@ const PAD = [
   { main: ['伏特攻擊', 'skill'], small: [['打雷', 'thunder', true], ['電球', 'ball', true]], ult: ['千萬伏特', 'ult'] }, // Pichu
   { main: ['跳躍', 'skill'], small: [['死光', 'beam', true], ['冰拳', 'punch']], ult: ['睡覺', 'ult'] }, // Snorlax: Z puts it to sleep, healing it; // Snorlax
   { main: ['飛行', 'skill'], small: [['噴火', 'fire', true], ['上投', 'toss', true]], ult: ['極巨化', 'ult'] }, // Charizard: Z turns it into the Gigantamax Charizard; the three skills keep their names and buttons
-  { main: ['葉刃', 'skill'], small: [['飛葉', 'razor', true], ['藤鞭', 'vine', true]], ult: ['瘋狂植物', 'ult'] }, // Chikorita
+  { main: ['葉刃', 'skill'], small: [['飛葉', 'razor', true], ['藤鞭', 'vine', true]], ult: ['瘋狂植物', 'ult', true] }, // Chikorita
   { main: ['冰山', 'skill'], small: [['冰風暴', 'storm', true], ['冰光線', 'freeze', 'steer']], ult: ['冰封世界', 'ult', true] }, // Vulpix
-  { main: ['空氣斬', 'skill'], small: [['箭雨', 'arrow', true], ['龍捲風', 'twister', true]], ult: ['神鳥猛攻', 'ult'] }, // Rowlet
+  { main: ['空氣斬', 'skill'], small: [['箭雨', 'arrow', true], ['龍捲風', 'twister', true]], ult: ['神鳥猛攻', 'ult', true] }, // Rowlet
   { main: ['彈跳', 'skill'], small: [['泡沫光線', 'fire', true]] }, // Magikarp: the Bubble Beam is the small button (J)
   { main: ['連環拳', 'skill'], small: [['拔樹', 'tree'], ['飛膝踢', 'comet']], ult: ['百萬噸', 'ult'] }, // Ash: the chain of punches is the main skill (sent as Skill, personsInput on the server sorts out what it is), the tree and the Comet Punch the small ones, the Megaton Punch the ultimate
   { main: ['上鉤拳', 'skill'], small: [['子彈拳', 'comet'], ['飛膝踢', 'rock']], ult: ['極巨化', 'ult'] }, // Machamp: Z turns it into the Gigantamax Machamp; the Uppercut is the main skill, the High Jump Kick (the page sends K as `rock`, the server turns it into the kick) a small one; the Rock Tomb is not used
@@ -1134,7 +1137,7 @@ const PAD = [
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
   { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce', true], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']], ult: ['極巨化', 'ult'] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
-  { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon', true], ['意念頭錘', 'zen', true]], ult: ['精神擊破', 'ult'] }, // Mew: Teleport, Photon Geyser and Zen Headbutt (both aimed by dragging); Z is Psystrike
+  { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon', true], ['意念頭錘', 'zen', true]], ult: ['精神擊破', 'ult', true] }, // Mew: Teleport, Photon Geyser and Zen Headbutt (both aimed by dragging); Z is Psystrike
   { main: ['衝浪', 'skill'], small: [['死光', 'beam', true], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult', true] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
 ];
 function buildPad() {
@@ -1210,7 +1213,7 @@ function buildPad() {
   };
   const mcx = EDGE + MAIN / 2, mcy = BOTTOM + MAIN / 2; // centre of the main button, from the right / bottom edges
   const [mainLabel, mainKey] = PAD[padKind].main;
-  const main = el('btn'); place(main, MAIN, mcx, mcy); main.style.fontSize = '20px'; hold(main, mainLabel, mainKey, padKind === 0); // the Volt Tackle is dragged when no foe is in sight
+  const main = el('btn'); place(main, MAIN, mcx, mcy); main.style.fontSize = '20px'; hold(main, mainLabel, mainKey, padKind === 0 || padKind === 2); // the Volt Tackle is dragged when no foe is in sight
   const R = MAIN / 2 + SMALL / 2 + 8, withUlt = PAD[padKind].ult && ultCfg[padKind] > 0;
   // slot angles: round the upper-left of the main button; the third sits farther out. With an ultimate the three are one arc, 42 degrees
   // apart (just clear of each other), from the left of the main button up to its top: J, K, then Z.
@@ -4485,12 +4488,21 @@ function drawTelegraph() {
   else if (aiming && aiming.name === 'ult' && snap.p[you].k === 16) drawSpotAim(snap.p[you], disp[you], whirlCfg.dist, whirlCfg.radius, ['5,40,80', '60,160,220', '#135a86'], !(snap.p[you].uc >= ultCfg[16]));
   else if (aiming && aiming.name === 'slide' && snap.p[you].k === 12) drawSpotAim(snap.p[you], disp[you], golemCfg.srange, golemCfg.sslam, ['70,45,20', '190,140,90', '#7a5230'], snap.p[you].rscd > 0);
   else if (aiming && needsSpot(aiming.name) && !aiming.x && !aiming.y && noneSeen()) drawNeedSpot(disp[you]);
+  else if (aiming && spotOnlyHidden(aiming.name)) drawHandSpot(snap.p[you], disp[you]);
   else if (aiming && aiming.name === 'skill' && snap.p[you].k === 0) drawAimFan(snap.p[you], disp[you]);
   else if (aiming && isAimed(snap.p[you].k, aiming.name) && !(snap.p[you].k === 9 && snap.p[you].gmt > 0)) drawAimFan(snap.p[you], disp[you]); // the Gigantamax Gengar's K is the Devour, a plain press
 }
 // The fan of an aimed skill the player is choosing, drawn for them only (the opponent's page never gets it; it is not sent) until the cast, when the
 // real warning takes over. Without a direction it points at the opponent, which is where a tap would send it.
 // Where Thunder would land: the circle dragged out (inside its range), else on a foe in sight; hidden foes have to be aimed at.
+// The circle of the five skills that can be placed like Thunder: the range is how far it goes, the circle where it lands.
+function drawHandSpot(p, d) {
+  const k = p.k, ult = aiming.name === 'ult';
+  const [c, cols, dim] = k === 3 ? [gvCfg, ['20,70,20', '110,190,80', '#3f7d2a'], 0] : k === 5 ? [bbCfg, ['90,50,0', '255,170,60', '#b46a10'], 0]
+    : k === 15 ? [mewCfg, ['90,0,70', '255,110,200', '#a81e7e'], 0] : k === 2 ? [cgmaxCfg, ['110,20,0', '255,120,30', '#b03a00'], p.fcd > 0]
+    : [egmaxCfg, ['110,80,0', '255,220,80', '#a67c00'], p.stcd > 0];
+  drawSpotAim(p, d, c.aim, c.aimr, cols, ult ? !(p.uc >= ultCfg[k]) : dim);
+}
 function drawThunderAim(p, d) { drawSpotAim(p, d, thunderCfg.range, thunderCfg.radius, ['120,80,0', '255,215,60', '#b07d00'], p.tcd > 0); }
 // Aiming at a spot: the reach round the caster and the circle where it will land (dragged, else on a foe in sight). cols: the reach, the fill, the rim.
 function drawSpotAim(p, d, range, radius, cols, dim) {

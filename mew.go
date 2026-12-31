@@ -34,6 +34,7 @@ const (
 )
 
 type mewPsystrikeCfg struct {
+	AimRange      float64 `json:"aim_range"`      // how far the circle placed by hand (as Thunder's is) reaches
 	RingDuration  float64 `json:"ring_duration"`  // gathering before the ball is up: a stun, a freeze or a catch still breaks it
 	Duration      float64 `json:"duration"`       // the orbs leave evenly over this many seconds, and the ball shrinks away
 	Count         int     `json:"count"`          // how many orbs; each is one of mew.orb's (radius, hp, mass, damage, duration)
@@ -164,7 +165,7 @@ func (g *Game) stepPsystrike(i int, in Input, u Ultimate, dt float64) ([]Event, 
 		events = append(events, Event{T: "mwstorm", S: i, X: p.X, Y: p.Y})
 	}
 	if p.PsStormT <= 0 {
-		if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.ZenPhase == 0 && p.PhT == 0 && !p.surfing() && !p.airborne() && !p.JpFly && !p.Held {
+		if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.ZenPhase == 0 && p.PhT == 0 && !p.surfing() && !p.airborne() && !p.JpFly && !p.Held && g.spotCast(i, in, ps.AimRange) {
 			p.Charge = 0
 			if p.UltT = ps.RingDuration; p.UltT == 0 {
 				start()
@@ -193,8 +194,10 @@ func (g *Game) stepPsystrike(i int, in Input, u Ultimate, dt float64) ([]Event, 
 // stormOrb is the n-th orb of a Psystrike. Its colour is drawn from what is left of the cast (count/2 black in all), its bend and side at random.
 func (g *Game) stormOrb(i, n int) Ball {
 	p, ps := &g.P[i], g.cfg.Mew.Psystrike
-	f := &g.P[g.nearestFoe(i)]
-	x, y := f.X, f.Y
+	x, y, _ := g.homeOn(i, p.X, p.Y)
+	if p.UltSpotted {
+		x, y = p.UltSpotX, p.UltSpotY
+	}
 	if math.Hypot(x-p.X, y-p.Y) < 2 { // on top of each other: a tiny arc the way Mew faces
 		x, y = p.X+2*float64(p.FX), p.Y
 	}

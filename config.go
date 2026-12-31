@@ -384,6 +384,7 @@ type SeismicTossCfg struct {
 // a disc of `fire_radius` for `fire_duration` seconds, `fire_damage` at once and every `fire_interval` seconds to whoever stands in it no higher than `fire_max_height`.
 // `bird_scale` only changes how big the bird is drawn. `cooldown` counts from the cast. The bird has `hp`: it is shot down (and nothing bursts) when that is worn away.
 type InfernoCfg struct {
+	AimRange float64 `json:"aim_range"` // how far the circle placed by hand (as Thunder's is) reaches
 	Reach
 	SummonDuration  float64 `json:"summon_duration"`
 	SkyHeight       float64 `json:"sky_height"`
@@ -554,6 +555,7 @@ type sandCfg struct {
 // shows where it will land for `fall_duration` seconds (it comes in at 45 degrees from Eevee's side of the foe, like Glaciate's meteor); where it lands, the foes within `radius`
 // (plus their bodies, at a height inside min_height..max_height) take `damage`. `scale` only makes the picture bigger.
 type starsCfg struct {
+	AimRange float64 `json:"aim_range"` // how far the circle placed by hand (as Thunder's is) reaches
 	Reach
 	Cooldown float64 `json:"cooldown"` // counted from the press
 	// ChannelingDuration is the seconds Eevee stays rooted from the press (the channel bar counts it down); the stars fall all the same. 0 = until the last star has been called (count x interval).
@@ -869,6 +871,7 @@ type Config struct {
 			RingScale          float64 `json:"ring_scale"`    // looks only: the size of the rings that close in on a vine as it stands up (the Thousand Volt's ring_duration look)
 			Linger             float64 `json:"linger"`
 			ShowWarning        bool    `json:"show_warning"` // false: the shape each vine will hit is not drawn on the ground (the rings, the vine rising and the hit are; the bot still reads where it will hit)
+			AimRange           float64 `json:"aim_range"`    // how far the circle placed by hand (as Thunder's is) reaches
 		} `json:"giant_vines"`
 	} `json:"chikorita"`
 	Vulpix struct {
@@ -1084,6 +1087,7 @@ type Config struct {
 			SkyDark         float64      `json:"sky_dark"`       // looks only: how dark the overcast half of the flicker is (0..1) while the bird is gathered and dives
 			FlashEvery      float64      `json:"flash_every"`    // looks only: how many frames the sky stays overcast, then bright (0 = no flicker, just overcast)
 			FlashAlpha      float64      `json:"flash_alpha"`    // looks only: how bright the bright half is (0..1)
+			AimRange        float64      `json:"aim_range"`      // how far the circle placed by hand (as Thunder's is) reaches
 		} `json:"brave_bird"`
 	} `json:"rowlet"`
 	// Magikarp evolves into Gyarados (the red one): each hop it lands from counts, and the `evolve_hops`-th landing
@@ -1827,6 +1831,8 @@ func DefaultConfig() Config {
 	cg.FireBreath.Radius, cg.FireBreath.Damage, cg.FireBreath.HP, cg.FireBreath.Quantity = 28, 6, 12, 30
 	c.setSelectSlots()
 	c.setHPPercents() // the defaults above are written as HP (of a shared 100), so the percents follow from them
+	c.Chikorita.GiantVines.AimRange, c.Rowlet.BraveBird.AimRange, c.Mew.Psystrike.AimRange = 700, 700, 700
+	c.Charizard.Gigantamax.Inferno.AimRange, c.Eevee.Gigantamax.Stars.AimRange = 700, 700
 	return c
 }
 
@@ -2636,6 +2642,11 @@ func (c Config) validateSkills() error {
 		{"eevee.gigantamax.ring_duration", c.Eevee.Gigantamax.RingDuration},
 		{"vulpix.glaciate.ring_duration", c.Vulpix.Glaciate.RingDuration},
 		{"vulpix.glaciate.distance", c.Vulpix.Glaciate.Distance},
+		{"chikorita.giant_vines.aim_range", c.Chikorita.GiantVines.AimRange},
+		{"rowlet.brave_bird.aim_range", c.Rowlet.BraveBird.AimRange},
+		{"mew.psystrike.aim_range", c.Mew.Psystrike.AimRange},
+		{"charizard.gigantamax.inferno.aim_range", c.Charizard.Gigantamax.Inferno.AimRange},
+		{"eevee.gigantamax.stars.aim_range", c.Eevee.Gigantamax.Stars.AimRange},
 		{"vulpix.glaciate.icicle.damage", float64(c.Vulpix.Glaciate.Icicle.Damage)},
 		{"vulpix.glaciate.meteor.fall_duration", c.Vulpix.Glaciate.Meteor.FallDuration},
 		{"vulpix.glaciate.meteor.damage", float64(c.Vulpix.Glaciate.Meteor.Damage)},

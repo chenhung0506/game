@@ -77,6 +77,9 @@ func (g *Game) stepGiantCast(i int, in Input, u Ultimate, dt float64) ([]Event, 
 	if out || !in.Ult || p.Charge < u.Max || p.LeafPhase != leafNone || p.vineBusy() || p.Z != 0 || p.Held {
 		return nil, g.giantRooted(i)
 	}
+	if !g.spotCast(i, in, g.cfg.Chikorita.GiantVines.AimRange) { // a foe hidden in grass has to be aimed at by hand
+		return nil, false
+	}
 	p.Charge = 0
 	if rd := g.cfg.Chikorita.GiantVines.RingDuration; rd > 0 {
 		p.UltT = rd
@@ -88,7 +91,11 @@ func (g *Game) stepGiantCast(i int, in Input, u Ultimate, dt float64) ([]Event, 
 // sendGiantHead sends the thick vine out under the ground, toward the nearest foe.
 func (g *Game) sendGiantHead(i int) []Event {
 	p := &g.P[i]
-	dx, dy := unit(g.foeNearTo(i, p.X, p.Y).X-p.X, g.foeNearTo(i, p.X, p.Y).Y-p.Y)
+	tx, ty, _ := g.homeOn(i, p.X, p.Y)
+	if p.UltSpotted {
+		tx, ty = p.UltSpotX, p.UltSpotY
+	}
+	dx, dy := unit(tx-p.X, ty-p.Y)
 	if dx == 0 && dy == 0 {
 		dx, dy = float64(p.FX), float64(p.FY)
 		dx, dy = unit(dx, dy)
@@ -97,7 +104,7 @@ func (g *Game) sendGiantHead(i int) []Event {
 	if p.GvRootT = gv.ChannelingDuration; p.GvRootT == 0 { // no channeling_duration: the bar counts the longest the whole thing can take
 		p.GvRootT = gv.TerminalTime + gv.SpreadTime + float64(max(gv.Count-1, 0))*gv.Interval + gv.ChargeDuration + gv.SwingDuration
 	}
-	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime})
+	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime, Aimed: p.UltSpotted, AnchorX: tx, AnchorY: ty})
 	return []Event{{T: "gvcast", X: p.X, Y: p.Y, K: p.Kind}}
 }
 
@@ -105,8 +112,11 @@ func (g *Game) sendGiantHead(i int) []Event {
 // or where it is when its time is up; then the vines are born (the second result) and the head is gone.
 func (g *Game) stepGiantHead(b *Ball, dt float64) (alive bool, born []Ball, events []Event) {
 	gv := g.cfg.Chikorita.GiantVines
-	foe := g.foeNearTo(b.Owner, b.X, b.Y)
-	dx, dy := foe.X-b.X, foe.Y-b.Y
+	tx, ty, foe := g.homeOn(b.Owner, b.X, b.Y)
+	if b.Aimed { // to the spot chosen, whoever is where
+		tx, ty = b.AnchorX, b.AnchorY
+	}
+	dx, dy := tx-b.X, ty-b.Y
 	d := math.Hypot(dx, dy)
 	if d > 1e-9 {
 		step := math.Min(d, gv.FollowSpeed*dt)
@@ -114,8 +124,9 @@ func (g *Game) stepGiantHead(b *Ball, dt float64) (alive bool, born []Ball, even
 		b.X, b.Y = b.X+b.DX*step, b.Y+b.DY*step
 	}
 	cx, cy := b.X, b.Y
-	touched := gv.Reach.hits(foe) && math.Hypot(foe.X-b.X, foe.Y-b.Y) <= gv.HeadRadius+g.radius(g.slotOf(foe))
-	if b.Life -= dt; !touched && b.Life > 1e-9 {
+	touched := !b.Aimed && gv.Reach.hits(foe) && math.Hypot(foe.X-b.X, foe.Y-b.Y) <= gv.HeadRadius+g.radius(g.slotOf(foe))
+	arrived := (b.Aimed || foe.Unseen) && math.Hypot(tx-b.X, ty-b.Y) < 1e-9 // at the spot, or where the hidden foe was last seen
+	if b.Life -= dt; !touched && !arrived && b.Life > 1e-9 {
 		return true, nil, nil
 	}
 	if touched {
@@ -129,6 +140,7 @@ func (g *Game) stepGiantHead(b *Ball, dt float64) (alive bool, born []Ball, even
 		wait := gv.SpreadTime + float64(turn[n])*gv.Interval // the first has the spread time to get to its place, each later one a little longer
 		born = append(born, Ball{
 			K: ballGiantVine, Owner: b.Owner, Side: b.Side, Strikes: strikes, Idx: n, Phase: vineWait, Delay: wait, Life: wait, // Life is the whole wait, for the page to spread it out at the right speed
+			AnchorX: cx, AnchorY: cy,
 			X: math.Min(math.Max(cx+math.Cos(a)*gv.RingRadius, 0), g.court.Length),
 			Y: math.Min(math.Max(cy+math.Sin(a)*gv.RingRadius, 0), g.court.Width),
 		})
@@ -154,8 +166,11 @@ func (g *Game) stepGiantVine(b *Ball, dt float64) (alive bool, events []Event) {
 		}
 		switch b.Phase {
 		case vineWait:
-			foe := g.foeNearTo(b.Owner, b.X, b.Y)
-			if ux, uy := unit(foe.X-b.X, foe.Y-b.Y); ux != 0 || uy != 0 {
+			tx, ty := b.AnchorX, b.AnchorY // with nobody in sight, in toward the middle of the ring
+			if f := g.seenFoeNearTo(b.Owner, b.X, b.Y); f != nil {
+				tx, ty = f.X, f.Y
+			}
+			if ux, uy := unit(tx-b.X, ty-b.Y); ux != 0 || uy != 0 {
 				b.DX, b.DY = ux, uy
 			} else {
 				b.DX = 1

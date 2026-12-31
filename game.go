@@ -219,6 +219,8 @@ type Player struct {
 	GlaSpotX, GlaSpotY      float64 `json:"-"`
 	WhirlSpotted            bool    `json:"-"` // the Rain Whirlpool likewise
 	WhirlSpotX, WhirlSpotY  float64 `json:"-"`
+	UltSpotted              bool    `json:"-"` // Giant Vines, Brave Bird, Psystrike, Infernal Burst: placed by hand (see spotCast)
+	UltSpotX, UltSpotY      float64 `json:"-"`
 	RockSpotX, RockSpotY    float64 `json:"-"`
 	SprayDX, SprayDY        float64 `json:"-"` // the way the breath or the bubbles go (see sprayDir)
 	SprayFixed              bool    `json:"-"` // that way was aimed by hand, so it stays
@@ -2477,7 +2479,9 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 	rise := cz.Fly.Height / flyRiseTime
 	if p.gigantamax() { // the Gigantamax Charizard does not fly: the main button calls the bird of fire
 		if in.Skill && p.FlyCD == 0 && p.InfT == 0 && p.Z == 0 && p.TossPhase == tossNone && !stunned {
-			g.startInferno(i, cz.Inferno)
+			if g.spotCast(i, in, cz.Inferno.AimRange) {
+				g.startInferno(i, cz.Inferno)
+			}
 		}
 	} else if in.Skill && p.FlyT == 0 && p.FlyCD == 0 && p.Z == 0 && p.TossPhase == tossNone && !stunned {
 		p.FlyT = cz.Fly.Duration

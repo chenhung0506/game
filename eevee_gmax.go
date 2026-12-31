@@ -13,6 +13,8 @@ type starCast struct {
 	Owner int
 	T     float64 // seconds since it began
 	N     int     // stars called so far
+	Fixed bool    // they all fall on the spot chosen by hand
+	X, Y  float64
 }
 
 // stepEeveeGmax runs the Gigantamax Eevee's skills; it says whether Eevee is rooted (calling up or riding the hug, or Ram).
@@ -54,12 +56,12 @@ func (g *Game) stepEeveeGmax(i int, in Input, dt float64) ([]Event, bool) {
 		}
 	}
 
-	if st := gm.Stars; in.Pounce && p.StarCD == 0 && len(g.Stars) < maxStarCasts {
+	if st := gm.Stars; in.Pounce && p.StarCD == 0 && len(g.Stars) < maxStarCasts && g.spotCast(i, in, st.AimRange) {
 		p.StarCD, p.StarT = st.Cooldown, st.ChannelingDuration
 		if p.StarT == 0 {
 			p.StarT = float64(st.Count) * st.Interval
 		}
-		g.Stars = append(g.Stars, starCast{Owner: i})
+		g.Stars = append(g.Stars, starCast{Owner: i, Fixed: p.UltSpotted, X: p.UltSpotX, Y: p.UltSpotY})
 	}
 	if p.StarT > 0 { // calling the stars down: it cannot move
 		rooted = true
@@ -146,12 +148,16 @@ func (g *Game) stepStars(dt float64) []Event {
 			if len(g.foes(c.Owner)) == 0 || len(g.Icicles) >= maxIcicles {
 				continue
 			}
-			foe, o := &g.P[g.nearestFoe(c.Owner)], &g.P[c.Owner]
-			dx, dy := 1.0, 0.0
-			if d := math.Hypot(o.X-foe.X, o.Y-foe.Y); d > 1e-6 {
-				dx, dy = (o.X-foe.X)/d, (o.Y-foe.Y)/d // it comes in from Eevee's side
+			o := &g.P[c.Owner]
+			x, y := c.X, c.Y
+			if !c.Fixed {
+				x, y, _ = g.homeOn(c.Owner, o.X, o.Y)
 			}
-			g.Icicles = append(g.Icicles, icicle{Owner: c.Owner, X: foe.X, Y: foe.Y, T: st.FallDuration, St: true, DX: dx, DY: dy})
+			dx, dy := 1.0, 0.0
+			if d := math.Hypot(o.X-x, o.Y-y); d > 1e-6 {
+				dx, dy = (o.X-x)/d, (o.Y-y)/d // it comes in from Eevee's side
+			}
+			g.Icicles = append(g.Icicles, icicle{Owner: c.Owner, X: x, Y: y, T: st.FallDuration, St: true, DX: dx, DY: dy})
 		}
 		if c.N < st.Count {
 			kept = append(kept, c)
