@@ -561,3 +561,19 @@ func TestPhotonGeyserGathersBeforeItLeaves(t *testing.T) {
 		}
 	}
 }
+
+func TestMewMustAimByHandAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(mew, pichu)
+	g.P[1].Unseen = true
+	if _, _, ok := g.seenAim(0, Input{}); ok {
+		t.Fatal("aimed at a foe it cannot see")
+	}
+	if dx, dy, ok := g.seenAim(0, Input{CastX: 0, CastY: 2}); !ok || dx != 0 || dy != 1 {
+		t.Fatalf("the dragged way: %v %v %v", dx, dy, ok)
+	}
+	g.stepMew(0, Input{Photon: true, Headbutt: true}, 1.0/tickRate)
+	if g.P[0].PhCD != 0 || g.P[0].WaveCD != 0 {
+		t.Fatal("a tap with nobody in sight used a skill")
+	}
+}

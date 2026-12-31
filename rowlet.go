@@ -47,12 +47,16 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 		p.Z = math.Min(p.Z+rw.FlyHigh/flyRiseTime*dt, rw.FlyHigh)
 	}
 	twisting := p.TwistT > 0 || p.TwistRecT > 0
-	release := func() { // the tornado appears in front of Rowlet, along its aim
+	release := func() { // the tornado appears in front of Rowlet, along its aim: the dragged one, else the stick's
 		off := g.radius(i) + tn.Radius
+		ux, uy, hx, hy := p.AimX, p.AimY, p.TwistDX, p.TwistDY
+		if p.TwistFixed {
+			ux, uy = hx, hy
+		}
 		g.Balls = append(g.Balls, Ball{
-			K: ballTornado, Owner: i, HP: tn.HP, Left: tn.Distance, Life: tn.Duration,
-			X: math.Min(math.Max(p.X+p.AimX*off, 0), g.court.Length),
-			Y: math.Min(math.Max(p.Y+p.AimY*off, 0), g.court.Width),
+			K: ballTornado, Owner: i, HP: tn.HP, Left: tn.Distance, Life: tn.Duration, DX: hx, DY: hy,
+			X: math.Min(math.Max(p.X+ux*off, 0), g.court.Length),
+			Y: math.Min(math.Max(p.Y+uy*off, 0), g.court.Width),
 		})
 		p.TwistRecT = tn.RechargeDuration
 	}
@@ -72,7 +76,9 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Tornado: charge, then let it go ----
-	if in.Twister && !twisting && p.DriftT == 0 && p.TwistCD == 0 {
+	ax, ay, aimed := g.seenAim(i, in)
+	if in.Twister && aimed && !twisting && p.DriftT == 0 && p.TwistCD == 0 {
+		p.TwistDX, p.TwistDY, p.TwistFixed = ax, ay, dragged(in)
 		p.TwistT, p.TwistCD = tn.ChargeDuration, tn.Cooldown
 		if p.TwistT == 0 {
 			release()
@@ -80,16 +86,17 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Arrows: aim for charge_duration (free to walk and drift), then the volley leaves ----
-	fire := func() {
-		dx, dy := other.X-p.X, other.Y-p.Y
-		if math.Hypot(dx, dy) < 1e-9 { // standing on the opponent: no direction, so use the facing
-			dx, dy = float64(p.FX), float64(p.FY)
+	fire := func() { // the way aimed by hand, else at the nearest foe in sight now (hidden meanwhile: the way it was)
+		ux0, uy0 := p.ArrowDX, p.ArrowDY
+		if !p.ArrowFixed {
+			if x, y, ok := g.seenAim(i, Input{}); ok {
+				ux0, uy0 = x, y
+			}
 		}
-		n := math.Hypot(dx, dy)
 		off := g.radius(i) + ar.Radius + 1 // each starts just clear of the body
 		for k := 0; k < ar.Count; k++ {
 			a := (float64(k) - float64(ar.Count-1)/2) * ar.Angle * math.Pi / 180
-			ux, uy := rotate(dx/n, dy/n, a)
+			ux, uy := rotate(ux0, uy0, a)
 			g.Balls = append(g.Balls, Ball{
 				K: ballArrow, Owner: i, HP: ar.HP, DX: ux, DY: uy,
 				X: math.Min(math.Max(p.X+ux*off, 0), g.court.Length),
@@ -97,7 +104,8 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 			})
 		}
 	}
-	if in.Arrow && p.ArrowCD == 0 && p.ArrowT == 0 && !twisting {
+	if in.Arrow && aimed && p.ArrowCD == 0 && p.ArrowT == 0 && !twisting {
+		p.ArrowDX, p.ArrowDY, p.ArrowFixed = ax, ay, dragged(in)
 		p.ArrowCD, p.ArrowT = ar.Cooldown, ar.ChargeDuration
 		if p.ArrowT == 0 {
 			fire()

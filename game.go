@@ -270,12 +270,17 @@ type Player struct {
 	FrostCD float64 `json:"ycd"`
 	Rode    bool    `json:"-"` // it slid this tick (so the walking code leaves it alone, including on the tick the ride ends in)
 	// Ice Storm: strikes still to come (0 = no storm), seconds to the next one, where the storm is, hits so far this cast.
-	StormLeft int     `json:"wn"`
-	StormIn   float64 `json:"-"`
-	StormX    float64 `json:"wx"`
-	StormY    float64 `json:"wy"`
-	StormHits int     `json:"-"`
-	StormCD   float64 `json:"wcd"`
+	StormLeft        int     `json:"wn"`
+	StormIn          float64 `json:"-"`
+	StormX           float64 `json:"wx"`
+	StormY           float64 `json:"wy"`
+	StormHits        int     `json:"-"`
+	StormDX, StormDY float64 `json:"-"` // the way the Ice Storm runs while it has no foe in sight to chase
+	TwistDX, TwistDY float64 `json:"-"` // the way the charging tornado will be sent
+	TwistFixed       bool    `json:"-"` // that way was aimed by hand, so it is also where it appears
+	ArrowDX, ArrowDY float64 `json:"-"` // the way the arrows being aimed will leave
+	ArrowFixed       bool    `json:"-"` // that way was aimed by hand, so it stays
+	StormCD          float64 `json:"wcd"`
 	// Freeze Beam: seconds of control left (0 = no beam), where the beam ends on the ground, the cooldown.
 	FBeamT  float64 `json:"zt"`
 	FBeamX  float64 `json:"zx"`
@@ -390,13 +395,15 @@ type Player struct {
 	EvFinX     float64 `json:"-"`
 	EvFinY     float64 `json:"-"`
 	// Mew (mew.go): the cooldowns of Teleport and Photon Geyser, the main key as of last tick, whether a Zen Headbutt ride is on and the time to its next orb.
-	MwCD   float64 `json:"mwcd,omitempty"`
-	PhCD   float64 `json:"phcd,omitempty"`
-	PhT    float64 `json:"-"` // seconds left gathering Photon Geyser (rooted); the page reads it off the cast bar
-	MwHeld bool    `json:"-"`
-	MwRide bool    `json:"mwr,omitempty"`
-	MwRun  float64 `json:"-"` // how far the ride has run (it paces the orbs)
-	MwFx   int     `json:"-"` // how many of the ride's kick bursts (start, middle) have fired; the throw at the end is the third
+	MwCD       float64 `json:"mwcd,omitempty"`
+	PhCD       float64 `json:"phcd,omitempty"`
+	PhT        float64 `json:"-"` // seconds left gathering Photon Geyser (rooted); the page reads it off the cast bar
+	PhDX, PhDY float64 `json:"-"` // the way the gathering ball will go
+	PhFixed    bool    `json:"-"` // that way was aimed by hand, so it stays
+	MwHeld     bool    `json:"-"`
+	MwRide     bool    `json:"mwr,omitempty"`
+	MwRun      float64 `json:"-"` // how far the ride has run (it paces the orbs)
+	MwFx       int     `json:"-"` // how many of the ride's kick bursts (start, middle) have fired; the throw at the end is the third
 	// Zen Headbutt before its charge (stepZen): the phase (0 = none), its seconds left, where the wave was cast from and how far its front is, the foes it caught
 	// (a bit per slot) and the two ends of the dive.
 	ZenPhase       int     `json:"zph,omitempty"`
@@ -679,6 +686,7 @@ type Ball struct {
 	DX        float64         `json:"dx,omitempty"` // unit direction
 	DY        float64         `json:"dy,omitempty"`
 	Delay     float64         `json:"dl,omitempty"`  // leaf: seconds before it shoots; giant vine: seconds before it comes out (the page spreads the earth out to its place by this, not by its own clock)
+	Aimed     bool            `json:"-"`             // leaf: thrown the way it was aimed by hand (DX, DY), not at a foe
 	Wait      bool            `json:"w,omitempty"`   // leaf: still hanging around Chikorita
 	Black     bool            `json:"blk,omitempty"` // a Mew orb that is a black ball: Mew's next Teleport sends it off
 	Arc       *orbPath        `json:"-"`             // a Mew orb on Psystrike's half circle (never changed once thrown)
@@ -2029,11 +2037,18 @@ func (g *Game) stepBalls(dt float64) []Event {
 			}
 			sp := g.spinOf(&b)
 			// It chases the nearest foe without overshooting, for `distance` of travel or `duration` seconds (a still one only waits).
-			if dx, dy := g.foeNearTo(b.Owner, b.X, b.Y).X-b.X, g.foeNearTo(b.Owner, b.X, b.Y).Y-b.Y; math.Hypot(dx, dy) > 1e-9 && !b.Still {
-				d := math.Hypot(dx, dy)
-				step := math.Min(math.Min(tn.Speed*dt, b.Left), d)
-				b.X += dx / d * step
-				b.Y += dy / d * step
+			// With nobody in sight it runs on the way it was sent (or last went).
+			if foe := g.seenFoeNearTo(b.Owner, b.X, b.Y); !b.Still && foe != nil {
+				if d := math.Hypot(foe.X-b.X, foe.Y-b.Y); d > 1e-9 {
+					b.DX, b.DY = (foe.X-b.X)/d, (foe.Y-b.Y)/d
+					step := math.Min(math.Min(tn.Speed*dt, b.Left), d)
+					b.X += b.DX * step
+					b.Y += b.DY * step
+					b.Left -= step
+				}
+			} else if !b.Still {
+				step := math.Min(tn.Speed*dt, b.Left)
+				b.X, b.Y = g.clampX(b.X+b.DX*step), g.clampY(b.Y+b.DY*step)
 				b.Left -= step
 			}
 			b.Life -= dt
@@ -2189,8 +2204,17 @@ func (g *Game) stepBalls(dt float64) []Event {
 			if b.HP > 0 {
 				if b.Wait { // hanging around Chikorita until its delay is up, then it picks its target
 					if b.Delay -= dt; b.Delay <= 1e-9 {
-						foe := g.foeNearTo(b.Owner, b.X, b.Y)
-						dx, dy := foe.X-b.X, foe.Y-b.Y
+						if b.Aimed {
+							b.Wait = false
+							kept = append(kept, b)
+							continue
+						}
+						foe := g.seenFoeNearTo(b.Owner, b.X, b.Y)
+						if foe == nil {
+							foe = g.foeNearTo(b.Owner, b.X, b.Y)
+						}
+						fx, fy := seenSpot(foe)
+						dx, dy := fx-b.X, fy-b.Y
 						if n := math.Hypot(dx, dy); n > 1e-9 {
 							b.DX, b.DY, b.Wait = dx/n, dy/n, false
 						} else {
@@ -2636,7 +2660,7 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 	}
 
 	// ---- Razor Leaf: the leaves are scattered at once and wait for their own delay ----
-	if in.Razor && ready && p.RazorCD == 0 {
+	if ax, ay, aimed := g.seenAim(i, in); in.Razor && aimed && ready && p.RazorCD == 0 {
 		p.RazorCD = rl.Cooldown
 		near := g.radius(i) + rl.Radius // not inside the body
 		for n := 0; n < rl.Count; n++ {
@@ -2644,6 +2668,7 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 			d := near + g.rng.Float64()*math.Max(rl.ScatterRadius-near, 0)
 			g.Balls = append(g.Balls, Ball{
 				K: ballLeaf, Owner: i, Wait: true, HP: rl.LeafHP,
+				DX: ax, DY: ay, Aimed: dragged(in),
 				X:     math.Min(math.Max(p.X+math.Cos(a)*d, 0), g.court.Length),
 				Y:     math.Min(math.Max(p.Y+math.Sin(a)*d, 0), g.court.Width),
 				Delay: rl.MinDelay + g.rng.Float64()*(rl.MaxDelay-rl.MinDelay),

@@ -228,10 +228,15 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 		}
 	}
 	// ---- Water Shuriken ----
-	if in.Star && p.GrStarCD == 0 {
+	if ax, ay, aimed := g.seenAim(i, in); in.Star && aimed && p.GrStarCD == 0 {
 		p.GrStarCD = sh.Cooldown
 		for _, at := range g.throwers(i) {
-			ux, uy := g.aimFrom(i, at.X, at.Y)
+			ux, uy := ax, ay
+			if foe := g.seenFoeNearTo(i, at.X, at.Y); !dragged(in) && foe != nil {
+				if x, y := unit(foe.X-at.X, foe.Y-at.Y); x != 0 || y != 0 {
+					ux, uy = x, y
+				}
+			}
 			for k := 0; k < sh.Count; k++ {
 				a := (float64(k) - float64(sh.Count-1)/2) * sh.Angle * math.Pi / 180
 				vx, vy := rotate(ux, uy, a)

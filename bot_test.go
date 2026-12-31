@@ -654,7 +654,7 @@ func liveConfig(t *testing.T) Config {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cfg.Terrain.Lava.Count, cfg.Terrain.Water.Count, cfg.Terrain.Rock.Count = 0, 0, 0
+	cfg.Terrain.Lava.Count, cfg.Terrain.Water.Count, cfg.Terrain.Rock.Count, cfg.Terrain.Grass.Count = 0, 0, 0, 0
 	cfg.Terrain.Mix = nil // scripted scenes reason about bare ground; the random court has its own tests
 	return cfg
 }

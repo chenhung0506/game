@@ -24,7 +24,7 @@ const (
 // beam hurts nobody, and an ice pillar rises wherever its end passes (not on top of another of Vulpix's).
 func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 	var events []Event
-	p, other := &g.P[i], &g.P[g.nearestFoe(i)] // other: the foe its storm follows
+	p := &g.P[i]
 	fs, is, fb := g.cfg.Vulpix.FrostField, g.cfg.Vulpix.IceStorm, g.cfg.Vulpix.FreezeBeam
 	for _, cd := range []*float64{&p.FrostCD, &p.StormCD, &p.FBeamCD, &p.FBeamIn} {
 		if *cd > 0 {
@@ -86,16 +86,22 @@ func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 	}
 
 	// ---- Ice Storm ----
-	if in.Storm && p.StormLeft == 0 && p.StormCD == 0 {
+	if ax, ay, aimed := g.seenAim(i, in); in.Storm && aimed && p.StormLeft == 0 && p.StormCD == 0 {
+		p.StormDX, p.StormDY = ax, ay
 		p.StormLeft, p.StormIn, p.StormHits, p.StormCD = is.Strikes, is.Interval, 0, is.Cooldown
 		p.StormX, p.StormY = p.X, p.Y
 	}
 	if p.StormLeft > 0 {
-		dx, dy := other.X-p.StormX, other.Y-p.StormY
-		if d := math.Hypot(dx, dy); d > 0 { // chase, without overshooting
-			step := math.Min(d, is.FollowSpeed*dt)
-			p.StormX += dx / d * step
-			p.StormY += dy / d * step
+		if foe := g.nearestSeenFoe(i); foe != nil { // chase, without overshooting
+			if d := math.Hypot(foe.X-p.StormX, foe.Y-p.StormY); d > 0 {
+				p.StormDX, p.StormDY = (foe.X-p.StormX)/d, (foe.Y-p.StormY)/d
+				step := math.Min(d, is.FollowSpeed*dt)
+				p.StormX += p.StormDX * step
+				p.StormY += p.StormDY * step
+			}
+		} else { // nobody in sight: on the way it was sent (or last went)
+			p.StormX = g.clampX(p.StormX + p.StormDX*is.FollowSpeed*dt)
+			p.StormY = g.clampY(p.StormY + p.StormDY*is.FollowSpeed*dt)
 		}
 		p.StormIn -= dt
 		for p.StormLeft > 0 && p.StormIn < 1e-9 { // a loop so a tiny interval cannot lose strikes

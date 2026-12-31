@@ -284,20 +284,18 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		return events, true
 	}
-	if ph := g.cfg.Mew.Photon; in.Photon && p.PhCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
+	ax, ay, aimed := g.seenAim(i, in)
+	if ph := g.cfg.Mew.Photon; in.Photon && aimed && p.PhCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
+		p.PhDX, p.PhDY, p.PhFixed = ax, ay, in.CastX != 0 || in.CastY != 0
 		p.PhCD, p.PhT = ph.Cooldown, ph.ChargeTime
 		if p.PhT > 0 {
 			return events, true
 		}
 		events = append(events, g.shootPhoton(i))
 	}
-	if in.Headbutt && p.ZenPhase == 0 && !p.surfing() && p.WaveCD == 0 && free {
+	if in.Headbutt && aimed && p.ZenPhase == 0 && !p.surfing() && p.WaveCD == 0 && free {
 		p.WaveCD, p.ZenPhase, p.ZenT = hb.Cooldown, zenSummon, hb.SummonDuration
-		// Always at the nearest foe: the stick is ignored.
-		o := &g.P[g.nearestFoe(i)]
-		if p.SurfX, p.SurfY = unit(o.X-p.X, o.Y-p.Y); p.SurfX == 0 && p.SurfY == 0 {
-			p.SurfX = float64(p.FX)
-		}
+		p.SurfX, p.SurfY = ax, ay
 		p.ZenX, p.ZenY, p.ZenCaught = p.X, p.Y, 0
 	}
 
@@ -531,13 +529,15 @@ func (g *Game) zenLanding(i int) (float64, float64) {
 	return math.Min(math.Max(p.ZenX+p.SurfX*a, 0), g.court.Length), math.Min(math.Max(p.ZenY+p.SurfY*a, 0), g.court.Width)
 }
 
-// shootPhoton lets go of the Photon Geyser ball. It always flies at the nearest foe, as that foe stands now: the stick and any aimed direction are ignored.
+// shootPhoton lets go of the Photon Geyser ball: the way it was aimed by hand, else at the nearest foe in sight as it stands
+// now (hidden meanwhile: the way it was when the gathering began).
 func (g *Game) shootPhoton(i int) Event {
 	p, ph := &g.P[i], g.cfg.Mew.Photon
-	o := &g.P[g.nearestFoe(i)]
-	ux, uy := unit(o.X-p.X, o.Y-p.Y)
-	if ux == 0 && uy == 0 {
-		ux, uy = unit(float64(p.FX), float64(p.FY))
+	ux, uy := p.PhDX, p.PhDY
+	if !p.PhFixed {
+		if x, y, ok := g.seenAim(i, Input{}); ok {
+			ux, uy = x, y
+		}
 	}
 	r := g.radius(i) + ph.Radius
 	g.Balls = append(g.Balls, Ball{K: ballPhoton, Owner: i, HP: ph.HP, DX: ux, DY: uy,

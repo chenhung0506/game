@@ -24,6 +24,20 @@ func usesSkill(in Input) bool {
 	return in != Input{}
 }
 
+// hovering is Mew or Rowlet at the height they always float at (or below): grass hides them like someone on the ground.
+func (g *Game) hovering(p *Player) bool {
+	var high float64
+	switch p.Kind {
+	case mew:
+		high = g.cfg.Mew.FlyHigh
+	case rowlet:
+		high = g.cfg.Rowlet.FlyHigh
+	default:
+		return false
+	}
+	return p.Z >= 0 && p.Z <= high+1e-6
+}
+
 // showTheHit shows whoever lost HP to an attack this tick (hp0: everyone's HP as it began) for hit_reveal_duration. hpAdj
 // takes out what no foe did: a change of form, the ground.
 func (g *Game) showTheHit(hp0 [maxSlots]int) {
@@ -40,7 +54,7 @@ func (g *Game) hideInGrass() {
 	for i := range g.P {
 		p := &g.P[i]
 		k := -1
-		if p.HP > 0 && !p.Held && groundReach.hits(p) {
+		if p.HP > 0 && !p.Held && (groundReach.hits(p) || g.hovering(p)) {
 			k = g.grassAt(p.X, p.Y)
 		}
 		p.Grass, p.Unseen = k >= 0, k >= 0
@@ -83,6 +97,44 @@ func (g *Game) thunderAim(i int, in Input) (x, y float64, fixed, ok bool) {
 		return f.X, f.Y, false, true
 	}
 	return 0, 0, false, false
+}
+
+// seenAim is the way a skill aimed by hand goes: the way dragged out (CastX, CastY), else at the nearest foe in sight. ok is
+// false with neither: a foe hidden in grass has to be aimed at by hand. The stick is ignored.
+func (g *Game) seenAim(i int, in Input) (dx, dy float64, ok bool) {
+	if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 && !math.IsInf(n, 0) {
+		return in.CastX / n, in.CastY / n, true
+	}
+	p, o := &g.P[i], g.nearestSeenFoe(i)
+	if o == nil {
+		return 0, 0, false
+	}
+	if dx, dy = unit(o.X-p.X, o.Y-p.Y); dx == 0 && dy == 0 {
+		dx, dy = unit(float64(p.FX), float64(p.FY))
+	}
+	return dx, dy, true
+}
+
+// dragged is whether a direction was aimed by hand.
+func dragged(in Input) bool { return in.CastX != 0 || in.CastY != 0 }
+
+// seenSpot is where f is as its foes know it: where it stands, or where it was last seen while the grass hides it.
+func seenSpot(f *Player) (float64, float64) {
+	if f.Unseen {
+		return f.SeenX, f.SeenY
+	}
+	return f.X, f.Y
+}
+
+// seenFoeNearTo is the closest standing foe of `owner` to (x, y) that is not hidden in grass, or nil.
+func (g *Game) seenFoeNearTo(owner int, x, y float64) *Player {
+	var best *Player
+	for _, j := range g.foes(owner) {
+		if f := &g.P[j]; f.HP > 0 && !f.Unseen && (best == nil || math.Hypot(f.X-x, f.Y-y) < math.Hypot(best.X-x, best.Y-y)) {
+			best = f
+		}
+	}
+	return best
 }
 
 // viewFor is the characters as `side` (0 or 1) knows them, and whether that differs from the truth: a foe hidden in grass

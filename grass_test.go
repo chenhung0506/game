@@ -85,6 +85,23 @@ func TestBeingHitShowsIt(t *testing.T) {
 	}
 }
 
+func TestGrassHidesTheFloaters(t *testing.T) {
+	for _, k := range []int{mew, rowlet} {
+		g := grassDuel()
+		g.P[0].Kind = k
+		g.P[0].Z = map[int]float64{mew: g.cfg.Mew.FlyHigh, rowlet: g.cfg.Rowlet.FlyHigh}[k]
+		g.hideInGrass()
+		if !g.P[0].Unseen {
+			t.Fatal("floating at its usual height and still in sight:", k)
+		}
+		g.P[0].Z = 100
+		g.hideInGrass()
+		if g.P[0].Unseen {
+			t.Fatal("hidden high in the air:", k)
+		}
+	}
+}
+
 func TestStepHidesInGrass(t *testing.T) {
 	g := grassDuel()
 	g.Step(1.0 / tickRate)
@@ -162,5 +179,38 @@ func TestConfiguredCourtsGetGrass(t *testing.T) {
 		if with < 150 {
 			t.Errorf("%s: grass in only %d/200 rounds", mode, with)
 		}
+	}
+}
+
+func TestAimedSkillsAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(vulpix, pichu)
+	g.P[1].Unseen = true
+	x, y := g.P[0].X, g.P[0].Y
+	g.stepVulpix(0, Input{Storm: true}, 1.0/tickRate)
+	if g.P[0].StormCD != 0 {
+		t.Fatal("a tap with nobody in sight cast the storm")
+	}
+	g.stepVulpix(0, Input{Storm: true, CastY: 1}, 1.0/tickRate)
+	if g.P[0].StormCD == 0 || g.P[0].StormX != x || g.P[0].StormY <= y {
+		t.Fatal("the storm must go the dragged way:", g.P[0].StormX, g.P[0].StormY)
+	}
+	g.P[1].Unseen = false // it shows itself: the storm turns to chase it
+	at := dist(&Player{X: g.P[0].StormX, Y: g.P[0].StormY}, &g.P[1])
+	g.stepVulpix(0, Input{}, 1.0/tickRate)
+	if dist(&Player{X: g.P[0].StormX, Y: g.P[0].StormY}, &g.P[1]) >= at {
+		t.Fatal("the storm did not turn to the foe in sight")
+	}
+}
+
+func TestTornadoRunsOnUntilTheFoeShows(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(rowlet, pichu)
+	g.P[1].Unseen = true
+	x, y := g.P[0].X, g.P[0].Y
+	g.Balls = []Ball{{K: ballTornado, Owner: 0, HP: 10, Left: 500, Life: 5, DY: 1, X: x, Y: y}}
+	g.stepBalls(1.0 / tickRate)
+	if g.Balls[0].X != x || g.Balls[0].Y <= y {
+		t.Fatal("it must run the way it was sent:", g.Balls[0].X, g.Balls[0].Y)
 	}
 }
