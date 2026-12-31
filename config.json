@@ -1258,7 +1258,7 @@
     },
     "comet_punch": {
       "min_height": 0,
-      "max_height": 75,
+      "max_height": 70,
       "radius": 25,
       "hp": 16,
       "damage": 1,
@@ -1267,7 +1267,7 @@
       "ball_knockback": 100,
       "knockback": 10,
       "duration": 2,
-      "quantity": 85,
+      "quantity": 75,
       "random_offset_angle": 40,
       "distance": 390,
       "scatter_min_distance": 0,
