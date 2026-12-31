@@ -68,6 +68,23 @@ func (b *Bot) reset() {
 
 // Decide is the bot's keys for the coming tick in slot me. It must be called once every tick.
 func (b *Bot) Decide(g *Game, me int) Input {
+	in := b.decide(g, me)
+	if in.Skill && !dragged(in) { // a person aims these with the stick or by dragging; the computer says where
+		switch g.P[me].Kind {
+		case pichu: // the way it pushes the stick is the way of the Volt Tackle, at a hidden foe too
+			in.CastX, in.CastY = float64(in.DX), float64(in.DY)
+		case gyarados: // the Surf no longer turns to the foe on its own
+			if in.DX == 0 && in.DY == 0 {
+				if dx, dy, ok := g.seenAim(me, Input{}); ok {
+					in.CastX, in.CastY = dx, dy
+				}
+			}
+		}
+	}
+	return in
+}
+
+func (b *Bot) decide(g *Game, me int) Input {
 	b.observe(g, me)
 	b.ticks++
 	if b.kind == vulpix && g.P[me].FBeamT > 0 {

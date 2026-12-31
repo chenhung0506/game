@@ -140,7 +140,7 @@ func (g *Game) stepPikachu(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		c := p.cut(pk.Combo)
 		p.TcQ = false
-		p.TcX, p.TcY = g.castDir(i, in)
+		p.TcX, p.TcY = g.seenOrStick(i, in)
 		p.TcT = c.Duration[p.TcN]
 		p.StepLeft, p.StepDX, p.StepDY = c.StepDistance[p.TcN], p.TcX, p.TcY
 		p.StepV = p.StepLeft / p.TcT

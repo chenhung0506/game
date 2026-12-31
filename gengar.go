@@ -72,7 +72,7 @@ func (g *Game) castGhostFire(i int, in Input) {
 
 // stepGengar runs Gengar's three skills. It says whether Gengar is rooted (charging a Shadow Ball).
 func (g *Game) stepGengar(i int, in Input, dt float64) ([]Event, bool) {
-	p, other := &g.P[i], &g.P[g.nearestFoe(i)] // other: the foe it aims at
+	p := &g.P[i]
 	gs := g.cfg.Gengar
 	ss, sb := gs.ShadowSneak, gs.ShadowBall
 	for _, cd := range []*float64{&p.SneakCD, &p.GFireCD, &p.SBallCD, &p.LickCD, &p.DevourCD} {
@@ -91,9 +91,10 @@ func (g *Game) stepGengar(i int, in Input, dt float64) ([]Event, bool) {
 	if p.SBallT > 0 {
 		if p.SBallLock { // the aim chosen at the cast, whatever the stick says meanwhile
 			p.AimX, p.AimY = p.SBallDX, p.SBallDY
-		} else if dx, dy := other.X-p.X, other.Y-p.Y; math.Hypot(dx, dy) > 1e-9 { // on top of it there is no direction: the aim stays
-			n := math.Hypot(dx, dy)
-			p.AimX, p.AimY = dx/n, dy/n
+		} else if f := g.nearestSeenFoe(i); f != nil { // it turns after a foe in sight; one that hid leaves the aim where it was
+			if dx, dy := unit(f.X-p.X, f.Y-p.Y); dx != 0 || dy != 0 {
+				p.AimX, p.AimY = dx, dy
+			}
 		}
 		if p.SBallT -= dt; p.SBallT < 1e-9 {
 			p.SBallT = 0
@@ -128,14 +129,13 @@ func (g *Game) stepGengar(i int, in Input, dt float64) ([]Event, bool) {
 	g.castGhostFire(i, in)
 
 	// ---- Shadow Ball ----
-	if in.SBall && p.SBallCD == 0 {
+	if in.SBall && p.SBallCD == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
 		p.SBallCD, p.SBallT, p.SBallLock = sb.Cooldown, sb.ChargeTime, false
 		if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 && !math.IsInf(n, 0) { // an aim was chosen at the cast
 			p.SBallDX, p.SBallDY, p.SBallLock = in.CastX/n, in.CastY/n, true
 			p.AimX, p.AimY = p.SBallDX, p.SBallDY
-		} else if dx, dy := other.X-p.X, other.Y-p.Y; math.Hypot(dx, dy) > 1e-9 {
-			n := math.Hypot(dx, dy)
-			p.AimX, p.AimY = dx/n, dy/n
+		} else if dx, dy, ok := g.seenAim(i, Input{}); ok {
+			p.AimX, p.AimY = dx, dy
 		}
 		if p.SBallT == 0 { // no charge: it leaves at once
 			g.launchShadowBall(i)

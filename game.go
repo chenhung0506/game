@@ -1250,7 +1250,7 @@ func (g *Game) Step(dt float64) []Event {
 		hp0[i], ch0[i] = g.P[i].HP, g.P[i].Charge
 	}
 	for i := range g.P {
-		p, other := &g.P[i], &g.P[g.nearestFoe(i)] // other: the foe the aimed skills turn to; the damage is dealt to every foe in reach (g.foes)
+		p := &g.P[i]
 		if len(g.P) > 2 && p.HP <= 0 {
 			continue // a fallen character of a 2v2 stays out of the fight
 		}
@@ -1357,11 +1357,13 @@ func (g *Game) Step(dt float64) []Event {
 				p.VoltLeft, p.VoltT, p.DashCD = 0, 0, vt.Cooldown
 			}
 		}
-		if p.Kind == pichu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
+		if p.Kind == pichu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
 			dx, dy := float64(in.DX), float64(in.DY)
-			if dx == 0 && dy == 0 {
-				// No stick: lock onto the nearest foe; standing on it (no direction), the facing.
-				foe := &g.P[g.nearestFoe(i)]
+			if dragged(in) { // aimed by hand, the only way at a foe hidden in grass
+				dx, dy = in.CastX, in.CastY
+			} else if dx == 0 && dy == 0 {
+				// No stick: lock onto the nearest foe in sight; standing on it (no direction), the facing.
+				foe := g.nearestSeenFoe(i)
 				if dx, dy = foe.X-p.X, foe.Y-p.Y; math.Hypot(dx, dy) < 1e-9 {
 					dx, dy = float64(p.FX), float64(p.FY)
 				}
@@ -1598,7 +1600,7 @@ func (g *Game) Step(dt float64) []Event {
 					p.BallCD = 0
 				}
 			}
-			if in.Ball && p.BallT == 0 && p.ThunderLeft == 0 && p.BallCD == 0 {
+			if in.Ball && p.BallT == 0 && p.ThunderLeft == 0 && p.BallCD == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
 				p.BallT, p.BallCD = bc.ChargeTime, bc.Cooldown
 				if p.VoltTailT > 0 {
 					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
@@ -1613,9 +1615,10 @@ func (g *Game) Step(dt float64) []Event {
 				casting = true  // rooted through the tick of the throw, free from the next
 				if p.BallLock { // the aim chosen at the cast, whatever the stick says meanwhile
 					p.AimX, p.AimY = p.BallDX, p.BallDY
-				} else if dx, dy := other.X-p.X, other.Y-p.Y; math.Hypot(dx, dy) > 1e-9 { // on top of it there is no direction: the aim stays
-					n := math.Hypot(dx, dy)
-					p.AimX, p.AimY = dx/n, dy/n
+				} else if f := g.nearestSeenFoe(i); f != nil { // it turns after a foe in sight; one that hid leaves the aim where it was
+					if dx, dy := unit(f.X-p.X, f.Y-p.Y); dx != 0 || dy != 0 {
+						p.AimX, p.AimY = dx, dy
+					}
 				}
 				if p.BallT -= dt; p.BallT < 1e-9 {
 					p.BallT = 0
@@ -2686,9 +2689,9 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 	}
 
 	// ---- Vine Whip: two vines swing in from either side of the aim and meet on it ----
-	if in.Vine && ready && p.VineCD == 0 {
+	if vx, vy, seen := g.seenAim(i, in); in.Vine && seen && ready && p.VineCD == 0 {
 		p.VineChargeT, p.VineHit, p.VineCD = vw.ChargeDuration, false, vw.Cooldown
-		p.VineX, p.VineY = g.castDir(i, in) // the way the player chose when it was cast (see Input.CastX), or at the opponent
+		p.VineX, p.VineY = vx, vy // the way the player chose when it was cast (see Input.CastX), or at the foe in sight
 		if p.VineChargeT == 0 {
 			p.VineT, p.VineA = vw.SweepDuration, vw.SweepAngle
 		}

@@ -115,6 +115,19 @@ func (g *Game) seenAim(i int, in Input) (dx, dy float64, ok bool) {
 	return dx, dy, true
 }
 
+// seenOrStick is the way a blow that needs no aiming goes: the way dragged out (a computer's), else at the nearest foe in sight,
+// else (the foe hidden in grass) the way the walking stick points or last pointed.
+func (g *Game) seenOrStick(i int, in Input) (float64, float64) {
+	if dx, dy, ok := g.seenAim(i, in); ok {
+		return dx, dy
+	}
+	p := &g.P[i]
+	if dx, dy := unit(p.AimX, p.AimY); dx != 0 || dy != 0 {
+		return dx, dy
+	}
+	return unit(float64(p.FX), float64(p.FY))
+}
+
 // dragged is whether a direction was aimed by hand.
 func dragged(in Input) bool { return in.CastX != 0 || in.CastY != 0 }
 

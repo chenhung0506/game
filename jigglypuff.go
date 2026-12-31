@@ -131,7 +131,7 @@ func (g *Game) stepJigglypuff(i int, in Input, dt float64) ([]Event, bool) {
 				p.SlapChain, p.SlapAir, p.SlapN, p.SlapWin = true, p.Z > 0 || p.JpFly, 0, jp.Combo.UseWindow
 			}
 			p.SlapQ = false
-			p.SlapX, p.SlapY = g.castDir(i, in)
+			p.SlapX, p.SlapY = g.seenOrStick(i, in)
 			p.SlapT = p.comboDuration(jp, p.SlapN)
 			if p.SlapN == 0 && !p.SlapAir && jp.Combo.Ground.LungeDistance > 0 { // the first blow: it closes in while the hand comes down
 				p.StepLeft, p.StepDX, p.StepDY = jp.Combo.Ground.LungeDistance, p.SlapX, p.SlapY

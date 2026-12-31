@@ -69,7 +69,11 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		n := math.Hypot(dx, dy)
 		p.DriftX, p.DriftY, p.DriftS = dx/n, dy/n, 1
-		if p.DriftX*(other.Y-p.Y)-p.DriftY*(other.X-p.X) < 0 {
+		f := g.nearestSeenFoe(i)
+		if f == nil {
+			f = other
+		}
+		if fx, fy := seenSpot(f); p.DriftX*(fy-p.Y)-p.DriftY*(fx-p.X) < 0 {
 			p.DriftS = -1 // the opponent is on the other side: curve that way
 		}
 		p.DriftT, p.DriftCD, p.SlashN = dr.Duration, dr.Cooldown, 0
@@ -154,14 +158,11 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 	return events, rooted
 }
 
-// throwSlash sends one air slash from where Rowlet is, straight at the nearest foe as it stands now (along the way it faces when they
-// are on the same spot).
+// throwSlash sends one air slash from where Rowlet is, straight at the nearest foe in sight as it stands now; with none in
+// sight, the way the walking stick points.
 func (g *Game) throwSlash(i int) {
-	p, foe, sl := &g.P[i], &g.P[g.nearestFoe(i)], g.cfg.Rowlet.Tailwind.Slash
-	ux, uy := unit(foe.X-p.X, foe.Y-p.Y)
-	if ux == 0 && uy == 0 {
-		ux, uy = unit(float64(p.FX), float64(p.FY))
-	}
+	p, sl := &g.P[i], g.cfg.Rowlet.Tailwind.Slash
+	ux, uy := g.seenOrStick(i, Input{})
 	off := g.radius(i) + sl.Radius + 1 // starts just clear of the body
 	g.Balls = append(g.Balls, Ball{
 		K: ballSlash, Owner: i, HP: sl.HP, DX: ux, DY: uy,

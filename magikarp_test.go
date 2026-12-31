@@ -260,12 +260,13 @@ func TestSurfCallsUpAWaveRootedThenRidesItItsDistanceTheWayHeld(t *testing.T) {
 	}
 }
 
-func TestSurfGoesAtTheNearestFoeWhenNothingIsHeld(t *testing.T) {
+func TestSurfGoesTheWayItFacesWhenNothingIsHeld(t *testing.T) {
 	g := gya(DefaultConfig(), snorlax)
 	g.P[0].X, g.P[0].Y, g.P[1].X, g.P[1].Y = 300, 300, 600, 700
+	g.P[0].FX, g.P[0].FY = 0, -1
 	press(g, 0, Input{Skill: true})
-	if math.Abs(g.P[0].SurfX-0.6) > 1e-9 || math.Abs(g.P[0].SurfY-0.8) > 1e-9 {
-		t.Fatalf("dir (%v,%v), want (0.6,0.8): at the foe", g.P[0].SurfX, g.P[0].SurfY)
+	if g.P[0].SurfX != 0 || g.P[0].SurfY != -1 {
+		t.Fatalf("dir (%v,%v), want (0,-1): the way it faces, not at the foe", g.P[0].SurfX, g.P[0].SurfY)
 	}
 }
 

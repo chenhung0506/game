@@ -164,8 +164,8 @@ func (g *Game) whip(i int) []Event {
 	return []Event{{T: "tail", X: p.X, Y: p.Y, R: tw.Length, DX: ux, DY: uy}}
 }
 
-// surfDir is the way slot i's Surf wave runs: the way held, else at the nearest foe (else the way it faces). Eevee, whose Ram and Hug ride it, never aims at a foe
-// hidden in grass (eeveeAim).
+// surfDir is the way slot i's Surf wave runs: the way held, else the way it faces: it does not turn to a foe on its own (CastX, CastY
+// is a computer's aim). Eevee, whose Ram and Hug ride it too, goes at a foe in sight (eeveeAim).
 func (g *Game) surfDir(i int, in Input) (float64, float64) {
 	if in.DX != 0 || in.DY != 0 {
 		return unit(float64(in.DX), float64(in.DY))
@@ -173,7 +173,10 @@ func (g *Game) surfDir(i int, in Input) (float64, float64) {
 	if g.P[i].Kind == eevee {
 		return g.eeveeAim(i)
 	}
-	return g.castDir(i, Input{})
+	if dragged(in) {
+		return g.castDir(i, in)
+	}
+	return unit(float64(g.P[i].FX), float64(g.P[i].FY))
 }
 
 // surf moves slot i's Gyarados `step` along its wave and sweeps up the foes the wave's front runs into on the way.

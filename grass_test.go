@@ -290,3 +290,37 @@ func TestBeamTailAndWhirlpoolAimedByHand(t *testing.T) {
 		t.Fatal("the beam did not go the way dragged:", p.BeamX, p.BeamY)
 	}
 }
+
+func TestSkillsAtAHiddenFoeNeedAnAimOrGoWithTheStick(t *testing.T) {
+	g := duel(DefaultConfig(), pichu, snorlax)
+	g.P[1].Unseen = true
+	press(g, 0, Input{Skill: true, DX: -1})
+	g.P[1].Unseen = true
+	press(g, 0, Input{Ball: true})
+	if p := g.P[0]; p.DashT != 0 || p.BallT != 0 || p.BallCD != 0 {
+		t.Fatal("cast with no aim at a hidden foe:", p.DashT, p.BallT, p.BallCD)
+	}
+	g.P[1].Unseen = true
+	press(g, 0, Input{Skill: true, CastX: -1})
+	if p := g.P[0]; p.DashT == 0 || p.DashX >= 0 {
+		t.Fatal("the dragged Volt Tackle did not go that way:", p.DashT, p.DashX)
+	}
+	for _, c := range [][2]int{{chikorita, 0}, {gengar, 1}} {
+		g = duel(DefaultConfig(), c[0], snorlax)
+		g.P[1].Unseen = true
+		press(g, 0, Input{Vine: c[1] == 0, SBall: c[1] == 1})
+		if p := g.P[0]; p.VineCD != 0 || p.SBallCD != 0 {
+			t.Fatal("cast with no aim at a hidden foe:", c[0])
+		}
+	}
+	g = duel(DefaultConfig(), jigglypuff, snorlax)
+	g.P[1].Unseen, g.P[0].AimX, g.P[0].AimY = true, 0, -1
+	if x, y := g.seenOrStick(0, Input{}); x != 0 || y != -1 {
+		t.Fatal("a blow at a hidden foe should go with the stick:", x, y)
+	}
+	g = gya(DefaultConfig(), snorlax)
+	g.P[0].FX, g.P[0].FY = 0, 1
+	if x, y := g.surfDir(0, Input{}); x != 0 || y != 1 {
+		t.Fatal("the Surf turned to the foe on its own:", x, y)
+	}
+}
