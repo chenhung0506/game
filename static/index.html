@@ -223,7 +223,7 @@ let mewCfg = { shade: 10, photon: 10, pscale: 1, pwarn: 10, orb: 12, w: 120, d: 
 let eeveeCfg = { hop: 0.1, dur: [0.3, 0.3, 0.3, 0.3], leap: [250, 250, 250, 250], slam: 100, flame: 90, ramw: 180, ramd: 800, ramsum: 0.6, pts: 0.25, pdive: 0.25, cflames: 10, pcharge: 0.4, pdist: 150, pspace: 160, prad: 70 }; // Eevee's, from 'hi'
 let waveCfg = { width: 160, speed: 500, distance: 600, summon: 0.4 }, tailCfg = { angle: 90, length: 180, stun: 1.2, charge: 0.5 }, evolveHops = 5; // Gyarados's, from 'hi'
 let whirlCfg = { ring: 0.8, dist: 350, radius: 260, dur: 4, geyser: 120, height: 220, linger: 2, dark: 0.45, gscale: 1 }; // the Rain Whirlpool's, from 'hi'
-let gnCfg = { clone: 12, clonehp: 30, xscale: 1, xdist: 320, wscale: 1, wradius: 12, gscale: 1, gradius: 40, gblast: 150, split: 220 }; // Greninja's numbers, from 'hi'
+let gnCfg = { wcount: 3, wangle: 12, clone: 12, clonehp: 30, xscale: 1, xdist: 320, wscale: 1, wradius: 12, gscale: 1, gradius: 40, gblast: 150, split: 220 }; // Greninja's numbers, from 'hi'
 let singCfg = { charge: 0, scale: 1, radius: 16, marks: 3, sleep: 3, ring: 160 }; // Jigglypuff's Sing, from 'hi'
 let abpCfg = null; // Ash's Burst Punch, from 'hi' (bpCfg is the Gigantamax Machamp's)
 const bpOf = (k) => (k === 7 && abpCfg) || bpCfg;
@@ -970,8 +970,9 @@ const CAST_PULSE = 120; // ms
 const aimKey = (k) => k === 12 ? 'j' : 'k'; // Golem's aimed skill (Rock Slide) is J; every other character's is K
 // Thunder (Pichu's J) is aimed too, but at a spot: the drag (or WASD while J is held) moves a circle, 0..1 of its range; not moved, it goes at a foe in sight.
 // More aimed skills, by character and key (beside AIMED's).
-const MORE_AIMED = { 3: { j: 'razor' }, 4: { j: 'storm' }, 5: { j: 'arrow', k: 'twister' }, 11: { k: 'star' }, 15: { j: 'photon', k: 'zen' } };
-const AIM_NAMES = { razor: '飛葉', storm: '冰風暴', arrow: '箭雨', twister: '龍捲風', star: '水手裏劍' };
+const MORE_AIMED = { 3: { j: 'razor' }, 4: { j: 'storm' }, 5: { j: 'arrow', k: 'twister' }, 11: { k: 'star' }, 13: { j: 'pounce' }, 15: { j: 'photon', k: 'zen' } };
+const hugging = () => snap && snap.p[you].k === 13 && snap.p[you].gmt > 0; // the Gigantamax Eevee's J is the Swift Stars: not aimed
+const AIM_NAMES = { pounce: '躍擊', razor: '飛葉', storm: '冰風暴', arrow: '箭雨', twister: '龍捲風', star: '水手裏劍' };
 function aimHelp(k) { // the line under the help of a character whose skills are aimed by hand
   const names = Object.values(MORE_AIMED[k] || {}).map((n) => AIM_NAMES[n]).filter(Boolean);
   return names.length ? `　${names.join('、')}可以瞄準：按住拖曳（電腦版按住按鍵用 WASD）選方向，放開施放；直接點一下朝看得到的敵人，敵人躲在草裡時只能自己瞄準。${k === 4 || k === 5 ? '冰風暴與龍捲風看得到敵人時會追過去，看不到就照選定的方向前進。' : ''}` : '';
@@ -1032,7 +1033,7 @@ addEventListener('keydown', (e) => {
   if (WATCH) return;
   const n = e.key.toLowerCase();
   const name = aimedBy(padKind, n);
-  if (!e.repeat && name) beginAim({ name, key: n, x: 0, y: 0, kbd: true, still: name === 'ball' });
+  if (!e.repeat && name && !(name === 'pounce' && hugging())) beginAim({ name, key: n, x: 0, y: 0, kbd: true, still: name === 'ball' });
   keys.add(n); sendInput();
 });
 addEventListener('keyup', (e) => { const n = e.key.toLowerCase(); keys.delete(n); if (aiming && aiming.kbd && n === aiming.key) endAim(true); sendInput(); });
@@ -1085,7 +1086,7 @@ const PAD = [
   { main: ['連環巴掌', 'skill'], small: [['翻滾飛踢', 'roll'], ['踩踏', 'jump']], ult: ['唱歌', 'ult'] }, // Jigglypuff: the main button is the chain of blows (ground: five hand blows, in the air: stomps), the small one the roll kick
   { main: ['X斬', 'skill'], small: [['分身', 'clone'], ['水手裏劍', 'star', true]], ult: ['巨型水手裏劍', 'ult'] }, // Greninja
   { main: ['滾動', 'skill'], small: [['尖石攻擊', 'slide', true], ['岩石封鎖', 'rock', 'steer']], ult: ['岩崩', 'ult'] }, // Golem: the Roll is the main button, the Rock Slide (尖石攻擊, aimed with its own button, like the balls) J, the Rock Tomb K; Z is Rockfall (岩崩)
-  { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce'], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
+  { main: ['電光一閃', 'skill'], small: [['躍擊', 'pounce', true], ['衝撞', 'ram']], ult: ['極巨化', 'ult'] }, // Eevee: the Quick Attack chain (four presses), Pounce, Ram
   { main: ['鐵尾', 'skill'], small: [['跳躍', 'jump'], ['旋轉', 'spin']], ult: ['極巨化', 'ult'] }, // Pikachu: the main button is the tail chain (four cuts on the ground, five in the air), J jumps
   { main: ['瞬移', 'skill'], small: [['光子噴涌', 'photon', true], ['意念頭錘', 'zen', true]], ult: ['精神擊破', 'ult'] }, // Mew: Teleport, Photon Geyser and Zen Headbutt (both aimed by dragging); Z is Psystrike
   { main: ['衝浪', 'skill'], small: [['死光', 'beam'], ['擺尾', 'tail', true]], ult: ['暴雨漩渦', 'ult'] }, // Gyarados: Z is the Rain Whirlpool; a third entry marks a skill that is aimed with its own button
@@ -1150,9 +1151,9 @@ function buildPad() {
         const pull = Math.min(len, MAXR);
         dot.style.transform = len ? `translate(${vx / len * pull}px, ${vy / len * pull}px)` : '';
       };
-      b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (id !== null) return; id = e.pointerId; b.setPointerCapture(id); o = { x: e.clientX, y: e.clientY }; beginAim({ name, x: 0, y: 0 }); b.classList.add('on', 'aim'); drag(e); });
+      b.addEventListener('pointerdown', (e) => { e.preventDefault(); if (id !== null) return; id = e.pointerId; b.setPointerCapture(id); if (name === 'pounce' && hugging()) { touch[name] = true; sendInput(); return; } o = { x: e.clientX, y: e.clientY }; beginAim({ name, x: 0, y: 0 }); b.classList.add('on', 'aim'); drag(e); });
       b.addEventListener('pointermove', (e) => { if (e.pointerId === id) drag(e); });
-      const end = (doCast) => (e) => { if (e.pointerId !== id) return; id = null; b.classList.remove('on', 'aim'); dot.style.transform = ''; endAim(doCast); };
+      const end = (doCast) => (e) => { if (e.pointerId !== id) return; id = null; b.classList.remove('on', 'aim'); dot.style.transform = ''; if (name === 'pounce' && hugging()) { touch[name] = false; sendInput(); return; } endAim(doCast); };
       b.addEventListener('pointerup', end(true));
       for (const t of ['pointercancel', 'lostpointercapture']) b.addEventListener(t, end(false));
       return;
@@ -4456,10 +4457,20 @@ function drawThunderAim(p, d) {
 }
 function drawAimFan(p, d) {
   const o = disp[foeOf(you)], n = Math.hypot(aiming.x, aiming.y), w = n ? toWorld(aiming.x / n, aiming.y / n) : { x: o.x - d.x, y: o.y - d.y };
-  const straight = { razor: '90,200,80', arrow: '40,120,60', twister: '120,170,120', storm: '90,170,230', star: '60,120,230' }[aiming.name];
+  const straight = { pounce: '70,170,240', razor: '90,200,80', arrow: '40,120,60', twister: '120,170,120', storm: '90,170,230', star: '60,120,230' }[aiming.name];
   if ((straight || aiming.name === 'photon' || aiming.name === 'zen') && !n && (fallen(foeOf(you)) || snap.p[foeOf(you)].hp <= 0)) { // no one in sight: a tap does nothing
     ctx.save(); ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = '#000'; ctx.fillStyle = '#fff';
     ctx.strokeText('拖曳瞄準', d.x, d.y + 44); ctx.fillText('拖曳瞄準', d.x, d.y + 44); ctx.restore(); return;
+  }
+  if (aiming.name === 'pounce') { // the three circles the pillars will rise in, as the warning marks them
+    const len = Math.hypot(w.x, w.y) || 1;
+    ctx.save(); ctx.globalAlpha = p.pocd > 0 ? 0.4 : 1; drawPillarSpots(d.x, d.y, w.x / len, w.y / len, 0.5); ctx.restore(); return;
+  }
+  if (aiming.name === 'arrow' || aiming.name === 'star') { // the lanes of the volley, as its warning draws them
+    const arrow = aiming.name === 'arrow';
+    ctx.save(); ctx.globalAlpha = (arrow ? p.acd : p.gwcd) > 0 ? 0.4 : 1;
+    drawFanLanes(d.x, d.y, Math.atan2(w.y, w.x), arrow ? arrowCfg.count : gnCfg.wcount, arrow ? arrowCfg.angle : gnCfg.wangle, 0.5, ...(arrow ? ARROW_LANE : STAR_LANE));
+    ctx.restore(); return;
   }
   if (straight) { // an arrow the way it goes
     ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(Math.atan2(w.y, w.x)); ctx.lineCap = 'round';
@@ -5557,9 +5568,13 @@ function drawRamWarning(p, d) {
 function drawPounceWarning(si, p, d) {
   if (!(p.poc > 0) || d.x === null) return;
   const ux = p.evx || 0, uy = p.evy || 0, k = 1 - p.poc / Math.max(eeveeCfg.pcharge, 1e-6); // the way was fixed when the gathering began
+  drawPillarSpots(d.x, d.y, ux, uy, k);
+}
+// The three circles of Pounce's pillars, from (x0, y0) along (ux, uy); k (0..1) deepens them.
+function drawPillarSpots(x0, y0, ux, uy, k) {
   ctx.save();
   for (let n = 0; n < 3; n++) {
-    const r = eeveeCfg.pdist + n * eeveeCfg.pspace, x = d.x + ux * r, y = d.y + uy * r;
+    const r = eeveeCfg.pdist + n * eeveeCfg.pspace, x = x0 + ux * r, y = y0 + uy * r;
     ctx.fillStyle = `rgba(70,170,240,${0.12 + 0.14 * k})`; ctx.beginPath(); ctx.arc(x, y, eeveeCfg.prad, 0, 7); ctx.fill();
     ctx.setLineDash([8, 6]); ctx.strokeStyle = 'rgba(20,100,185,0.8)'; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
   }
@@ -8877,22 +8892,30 @@ function drawArrow(b) {
   }
 }
 
-// While Rowlet aims, one dashed line per arrow shows where the volley will go: it follows the opponent, and
-// brightens as the shot gets near.
+// A warning lane per thing thrown, fanned `angle` degrees apart about `base`: a dark underlay, then the bright line, so it
+// shows on sand. k (0..1) thickens and brightens it.
+function drawFanLanes(x, y, base, count, angle, k, dark, bright) {
+  ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -performance.now() / 20;
+  for (const [col, w] of [[`rgba(${dark},${0.45 + 0.4 * k})`, 5 + 2 * k], [`rgba(${bright},${0.7 + 0.3 * k})`, 2.5 + 2 * k]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = w;
+    for (let n = 0; n < count; n++) {
+      const a = base + (n - (count - 1) / 2) * angle * Math.PI / 180;
+      ctx.beginPath(); ctx.moveTo(x + Math.cos(a) * 30, y + Math.sin(a) * 30); ctx.lineTo(x + Math.cos(a) * 800, y + Math.sin(a) * 800); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+const ARROW_LANE = ['10,60,20', '60,200,70'], STAR_LANE = ['10,30,80', '70,150,255'];
+
+// While Rowlet aims, one dashed line per arrow shows where the volley will go, brightening as the shot gets near: the way
+// it was aimed by hand, else after the opponent (hidden in the grass: the way it was when the aiming began).
 function drawArrowAims() {
   for (const si of slotsOf(5)) {
     const p = snap.p[si];
     if (!(p.at > 0)) continue;
-    const d = disp[si], o = disp[foeOf(si)], k = 1 - p.at / Math.max(arrowCfg.charge, 1e-6), base = Math.atan2(o.y - d.y, o.x - d.x);
-    ctx.save(); ctx.lineCap = 'round'; ctx.setLineDash([14, 10]); ctx.lineDashOffset = -performance.now() / 20;
-    for (const [col, w] of [[`rgba(10,60,20,${0.45 + 0.4 * k})`, 5 + 2 * k], [`rgba(60,200,70,${0.7 + 0.3 * k})`, 2.5 + 2 * k]]) { // a dark underlay, then the bright line, so it shows on sand
-      ctx.strokeStyle = col; ctx.lineWidth = w;
-      for (let n = 0; n < arrowCfg.count; n++) {
-        const a = base + (n - (arrowCfg.count - 1) / 2) * arrowCfg.angle * Math.PI / 180;
-        ctx.beginPath(); ctx.moveTo(d.x + Math.cos(a) * 30, d.y + Math.sin(a) * 30); ctx.lineTo(d.x + Math.cos(a) * 800, d.y + Math.sin(a) * 800); ctx.stroke();
-      }
-    }
-    ctx.restore();
+    const d = disp[si], f = foeOf(si), o = disp[f], k = 1 - p.at / Math.max(arrowCfg.charge, 1e-6);
+    const base = p.afx || snap.p[f].gone ? Math.atan2(p.ady || 0, p.adx || 0) : Math.atan2(o.y - d.y, o.x - d.x);
+    drawFanLanes(d.x, d.y, base, arrowCfg.count, arrowCfg.angle, k, ...ARROW_LANE);
   }
 }
 

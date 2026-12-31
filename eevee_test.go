@@ -405,3 +405,17 @@ func TestPounceAndRamDoNotThrowUpAFoeGatheringItsBall(t *testing.T) {
 		}
 	}
 }
+
+func TestEeveeMustAimPounceByHandAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(eevee, pichu)
+	g.P[1].Unseen = true
+	g.stepEevee(0, Input{Pounce: true}, 1.0/tickRate)
+	if g.P[0].PoCD != 0 {
+		t.Fatal("a tap with nobody in sight pounced")
+	}
+	g.stepEevee(0, Input{Pounce: true, CastY: 1}, 1.0/tickRate)
+	if g.P[0].PoCD == 0 || g.P[0].EvDX != 0 || g.P[0].EvDY != 1 {
+		t.Fatal("the pillars must rise the dragged way:", g.P[0].EvDX, g.P[0].EvDY)
+	}
+}

@@ -207,7 +207,8 @@ func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 		p.PoChargeT = 0
 		events = append(events, g.pounceStart(i)...)
 	} else if p.PoLeft == 0 {
-		if !in.Pounce || p.PoCD > 0 || p.EvPhase != 0 || p.surfing() || p.Z != 0 {
+		ax, ay, aimed := g.seenAim(i, in) // aimed by hand, else at a foe in sight
+		if !in.Pounce || !aimed || p.PoCD > 0 || p.EvPhase != 0 || p.surfing() || p.Z != 0 {
 			return events
 		}
 		if po.ChargeDuration > 0 {
@@ -215,9 +216,10 @@ func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 				p.endZap(0)
 			}
 			p.EvQ, p.PoChargeT, p.PoCD = false, po.ChargeDuration, po.Cooldown
-			g.aimPounce(i)
+			g.aimPounce(i, ax, ay)
 			return events
 		}
+		g.aimPounce(i, ax, ay)
 		events = append(events, g.pounceStart(i)...)
 	}
 	if p.PoSmashed && p.PoPause > 0 { // after the slap it hangs where it is
@@ -286,9 +288,6 @@ func (g *Game) pounceStart(i int) []Event {
 		p.endZap(0)
 	}
 	p.EvQ = false
-	if po.ChargeDuration <= 0 { // (with a charge the way and the spot were fixed when it began)
-		g.aimPounce(i)
-	}
 	ux, uy := p.EvDX, p.EvDY
 	back := 2 * g.radius(i)
 	if j := g.nearestFoe(i); j >= 0 {
@@ -308,16 +307,10 @@ func (g *Game) pounceStart(i int) []Event {
 	return nil
 }
 
-// aimPounce fixes where Pounce's pillars will rise: along the way to the nearest foe (else the way Eevee faces) from where Eevee stands now. With a charge this is done when the
-// charge begins, so neither the foe moving nor anything else shifts the pillars while it gathers (and the page can mark them).
-func (g *Game) aimPounce(i int) {
+// aimPounce fixes where Pounce's pillars will rise: along (ux, uy) from where Eevee stands now. With a charge this is done when the charge begins, so neither the foe
+// moving nor anything else shifts the pillars while it gathers (and the page can mark them).
+func (g *Game) aimPounce(i int, ux, uy float64) {
 	p := &g.P[i]
-	ux, uy := g.castDir(i, Input{})
-	if j := g.nearestFoe(i); j >= 0 {
-		if f := &g.P[j]; math.Hypot(f.X-p.X, f.Y-p.Y) > 1e-9 {
-			ux, uy = unit(f.X-p.X, f.Y-p.Y)
-		}
-	}
 	p.EvDX, p.EvDY, p.PoX0, p.PoY0 = ux, uy, p.X, p.Y
 }
 

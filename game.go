@@ -275,11 +275,12 @@ type Player struct {
 	StormX           float64 `json:"wx"`
 	StormY           float64 `json:"wy"`
 	StormHits        int     `json:"-"`
-	StormDX, StormDY float64 `json:"-"` // the way the Ice Storm runs while it has no foe in sight to chase
-	TwistDX, TwistDY float64 `json:"-"` // the way the charging tornado will be sent
-	TwistFixed       bool    `json:"-"` // that way was aimed by hand, so it is also where it appears
-	ArrowDX, ArrowDY float64 `json:"-"` // the way the arrows being aimed will leave
-	ArrowFixed       bool    `json:"-"` // that way was aimed by hand, so it stays
+	StormDX, StormDY float64 `json:"-"`             // the way the Ice Storm runs while it has no foe in sight to chase
+	TwistDX, TwistDY float64 `json:"-"`             // the way the charging tornado will be sent
+	TwistFixed       bool    `json:"-"`             // that way was aimed by hand, so it is also where it appears
+	ArrowDX          float64 `json:"adx,omitempty"` // the way the arrows being aimed will leave: the page draws the warning along it
+	ArrowDY          float64 `json:"ady,omitempty"`
+	ArrowFixed       bool    `json:"afx,omitempty"` // that way was aimed by hand, so it stays
 	StormCD          float64 `json:"wcd"`
 	// Freeze Beam: seconds of control left (0 = no beam), where the beam ends on the ground, the cooldown.
 	FBeamT  float64 `json:"zt"`
