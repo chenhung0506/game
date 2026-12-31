@@ -8,18 +8,25 @@
   "ring_interrupt_loss": 0.2,
   "terrain": {
     "mix": [
-      { "water": true, "lava": true, "grass": true, "weight": 35,
+      { 
+        "water": true, "lava": true, "grass": false, "weight": 35,
         "lava_cfg": { "count": 1, "min_length": 80, "max_length": 160, "min_width": 140, "max_width": 240, "damage_per_second": 15 },
         "water_cfg": { "count": 1, "min_length": 140, "max_length": 220, "min_width": 350, "max_width": 470, "slow": 0.4 },
-        "rock_cfg": { "count": 3, "radius": 50, "hp": 30 } },
-      { "water": true, "lava": false, "grass": true, "weight": 25,
+        "rock_cfg": { "count": 3, "radius": 50, "hp": 30 } 
+      },
+      { 
+        "water": true, "lava": false, "grass": true, "weight": 25,
         "water_cfg": { "count": 2, "min_length": 140, "max_length": 220, "min_width": 350, "max_width": 470, "slow": 0.4 },
-        "rock_cfg": { "count": 3, "radius": 50, "hp": 30 } },
-      { "water": false, "lava": true, "grass": true, "weight": 40,
+        "rock_cfg": { "count": 3, "radius": 50, "hp": 30 } 
+      },
+      { 
+        "water": false, "lava": true, "grass": true, "weight": 40,
         "lava_cfg": { "count": 2, "min_length": 80, "max_length": 160, "min_width": 140, "max_width": 240, "damage_per_second": 15 },
-        "rock_cfg": { "count": 3, "radius": 50, "hp": 30 } }
+        "rock_cfg": { "count": 3, "radius": 50, "hp": 30 } 
+      }
     ],
     "center_clear": 30,
+    "cross_width": 160,
     "grass": {
       "count": 1,
       "min_length": 160,

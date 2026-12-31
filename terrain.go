@@ -141,6 +141,8 @@ type TerrainCfg struct {
 		TerrainZoneCfg
 		RevealDuration float64 `json:"reveal_duration"`
 	} `json:"grass"`
+	// CrossWidth is how wide the two arms of water are on the grass map (grassfield.go).
+	CrossWidth float64 `json:"cross_width"`
 	// Rock is a solid disc of `radius` and `hp` that nothing passes: not characters, not skills. Whatever wears projectiles down wears it down, and
 	// once its HP is gone it breaks and the way is open. `count` rocks are laid, each mirrored.
 	Rock struct {
@@ -191,6 +193,9 @@ func (t TerrainCfg) validateBlocks() error {
 	if !(t.Grass.RevealDuration >= 0 && t.Grass.RevealDuration <= 60) {
 		return fmt.Errorf("terrain.grass.reveal_duration must be between 0 and 60, got %v", t.Grass.RevealDuration)
 	}
+	if !(t.CrossWidth > 0 && t.CrossWidth <= 600) {
+		return fmt.Errorf("terrain.cross_width must be above 0 and at most 600, got %v", t.CrossWidth)
+	}
 	if !(t.Water.EdgeSnap >= 0 && t.Water.EdgeSnap <= 1000) {
 		return fmt.Errorf("terrain.water.edge_snap must be between 0 and 1000, got %v", t.Water.EdgeSnap)
 	}
@@ -214,6 +219,7 @@ func defaultTerrain() (t TerrainCfg) {
 	t.Lava.DamagePerSecond = 10
 	t.Water.TerrainZoneCfg = TerrainZoneCfg{MinLength: 250, MaxLength: 400, MinWidth: 200, MaxWidth: 300}
 	t.Water.Slow = 0.4
+	t.CrossWidth = 160
 	t.Grass.TerrainZoneCfg = TerrainZoneCfg{MinLength: 200, MaxLength: 300, MinWidth: 200, MaxWidth: 300}
 	t.Grass.RevealDuration = 1
 	t.Water.SpawnClear, t.Water.EdgeSnap = terrainClear, waterEdgeSnap
@@ -246,6 +252,7 @@ type Terrain struct {
 	Lava   []Rect      `json:"lava,omitempty"`
 	Water  []Rect      `json:"water,omitempty"`
 	Grass  []Rect      `json:"grass,omitempty"`
+	Box    bool        `json:"box,omitempty"` // water and grass are rectangles (the grass map, grassfield.go)
 	RockHP int         `json:"rhp,omitempty"`
 	cfg    *TerrainCfg // this round's lava damage and pool slow (the scenario's own, if it has them); nil = the config's
 }
@@ -303,11 +310,15 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 	if g.side(i) == 1 {
 		x, fx = c.Length/2+spawnHalfGap, -1
 	}
+	spread := 1.0
+	if g.cfg.Scene == sceneGrass { // the middle is water: each side starts in a field of its own, diagonally across
+		y, spread = c.Width*float64(1+2*g.side(i))/4, 0.5
+	}
 	switch len(g.P) {
 	case 4:
-		y += float64(2*(i/2)-1) * c.Width / 6
+		y += float64(2*(i/2)-1) * spread * c.Width / 6
 	case 6:
-		y += float64(i/2-1) * c.Width / 4
+		y += float64(i/2-1) * spread * c.Width / 4
 	}
 	return x, y, fx
 }
@@ -316,6 +327,10 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 // without terrain plays exactly as before.
 func (g *Game) layTerrain() {
 	g.Terrain = nil
+	if g.cfg.Scene == sceneGrass {
+		g.layGrassField()
+		return
+	}
 	tc := g.cfg.Terrain
 	if len(tc.Mix) == 0 && tc.Lava.Count+tc.Water.Count+tc.Grass.Count+tc.Rock.Count == 0 {
 		return
@@ -452,7 +467,7 @@ func (g *Game) stepTerrain(dt float64) {
 
 // waterFactor is how fast slot i walks where it stands in a pool, compared with usual.
 func (g *Game) waterFactor(i int) float64 {
-	if p := &g.P[i]; g.Terrain != nil && groundReach.hits(p) && anyHas(g.Terrain.Water, p.X, p.Y) {
+	if p := &g.P[i]; g.Terrain != nil && groundReach.hits(p) && g.Terrain.wet(p.X, p.Y) {
 		return 1 - g.terrainCfg().Water.Slow
 	}
 	return 1

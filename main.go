@@ -688,7 +688,7 @@ func (r *room) broadcastLobby() {
 			bots[i] = b.kind
 		}
 	}
-	msg, _ := json.Marshal(map[string]any{"t": "lobby", "picks": r.pick, "here": [2]bool{r.present(0), r.present(1)}, "bot": bots, "team": r.team, "size": r.teamN(), "ease": r.ease, "full": r.full, "noult": r.g.cfg.NoUltimate})
+	msg, _ := json.Marshal(map[string]any{"t": "lobby", "picks": r.pick, "here": [2]bool{r.present(0), r.present(1)}, "bot": bots, "team": r.team, "size": r.teamN(), "ease": r.ease, "full": r.full, "noult": r.g.cfg.NoUltimate, "scene": r.g.cfg.Scene})
 	r.broadcast(msg)
 }
 
@@ -976,22 +976,23 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 		// The other messages from the page are the lobby's: the character choice {"pick":2}, the match type
 		// {"team":true}, the team's order {"order":[2,0,3,1]} and {"repick":true} after a result, the handicap {"ease":30}; the rest is held keys.
 		var m struct {
-			Pick   *int  `json:"pick"`
-			Team   *bool `json:"team"`
-			Size   *int  `json:"size"`
-			Order  []int `json:"order"`
-			Repick bool  `json:"repick"`
-			Ease   *int  `json:"ease"`
-			Full   *bool `json:"fullcharge"`
-			NoUlt  *bool `json:"noult"`
-			Bot    *int  `json:"bot"`
+			Pick   *int    `json:"pick"`
+			Team   *bool   `json:"team"`
+			Size   *int    `json:"size"`
+			Order  []int   `json:"order"`
+			Repick bool    `json:"repick"`
+			Ease   *int    `json:"ease"`
+			Full   *bool   `json:"fullcharge"`
+			NoUlt  *bool   `json:"noult"`
+			Scene  *string `json:"scene"`
+			Bot    *int    `json:"bot"`
 			Input
 		}
 		if json.Unmarshal(data, &m) != nil {
 			continue
 		}
 		r.mu.Lock()
-		if m.Pick != nil || m.Team != nil || m.Size != nil || m.Order != nil || m.Repick || m.Ease != nil || m.Bot != nil || m.Full != nil || m.NoUlt != nil {
+		if m.Pick != nil || m.Team != nil || m.Size != nil || m.Order != nil || m.Repick || m.Ease != nil || m.Bot != nil || m.Full != nil || m.NoUlt != nil || m.Scene != nil {
 			switch {
 			case m.Pick != nil:
 				r.choose(idx, *m.Pick)
@@ -1009,6 +1010,10 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 				r.setFull(*m.Full)
 			case m.NoUlt != nil:
 				r.setNoUltimate(*m.NoUlt)
+			case m.Scene != nil:
+				if !r.playing() {
+					r.g.setScene(*m.Scene)
+				}
 			default:
 				r.repick()
 			}

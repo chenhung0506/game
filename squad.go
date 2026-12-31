@@ -246,7 +246,7 @@ func (s *squad) broadcastLobby() {
 		if c == nil {
 			continue
 		}
-		msg, _ := json.Marshal(map[string]any{"t": "lobby", "squad": true, "solo": s.solo, "bonus": s.bonus, "on": s.playing(), "size": s.size, "you": slot, "picks": s.pick[:2*s.size], "here": here, "noult": s.g.cfg.NoUltimate})
+		msg, _ := json.Marshal(map[string]any{"t": "lobby", "squad": true, "solo": s.solo, "bonus": s.bonus, "on": s.playing(), "size": s.size, "you": slot, "picks": s.pick[:2*s.size], "here": here, "noult": s.g.cfg.NoUltimate, "scene": s.g.cfg.Scene})
 		select {
 		case c.send <- msg:
 		default:
@@ -368,19 +368,20 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 		}
 		c.touch()
 		var m struct {
-			Pick   *int  `json:"pick"`
-			Bonus  *int  `json:"bonus"`
-			Repick bool  `json:"repick"`
-			Seat   *int  `json:"seat"`
-			Start  bool  `json:"start"`
-			NoUlt  *bool `json:"noult"`
+			Pick   *int    `json:"pick"`
+			Bonus  *int    `json:"bonus"`
+			Repick bool    `json:"repick"`
+			Seat   *int    `json:"seat"`
+			Start  bool    `json:"start"`
+			NoUlt  *bool   `json:"noult"`
+			Scene  *string `json:"scene"`
 			Input
 		}
 		if json.Unmarshal(data, &m) != nil {
 			continue
 		}
 		s.mu.Lock()
-		if m.Pick != nil || m.Bonus != nil || m.Repick || m.Seat != nil || m.Start || m.NoUlt != nil {
+		if m.Pick != nil || m.Bonus != nil || m.Repick || m.Seat != nil || m.Start || m.NoUlt != nil || m.Scene != nil {
 			switch {
 			case m.Pick != nil:
 				s.choose(c.squadIdx, *m.Pick)
@@ -390,6 +391,10 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 				s.start()
 			case m.NoUlt != nil:
 				s.setNoUltimate(*m.NoUlt)
+			case m.Scene != nil:
+				if !s.playing() {
+					s.g.setScene(*m.Scene)
+				}
 			case m.Bonus != nil:
 				s.setBonus(*m.Bonus)
 			default:

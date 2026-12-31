@@ -60,7 +60,7 @@ func (a *arena) start(k0, k1 int) bool {
 
 // lobby is what an idle arena tells the page: nothing is on, choose two characters. Must be called with a.mu held.
 func (a *arena) lobby() []byte {
-	msg, _ := json.Marshal(map[string]any{"t": "lobby", "watch": true, "on": a.on, "picks": [2]int{-1, -1}, "here": [2]bool{true, true}, "watchers": len(a.viewers), "noult": a.g.cfg.NoUltimate})
+	msg, _ := json.Marshal(map[string]any{"t": "lobby", "watch": true, "on": a.on, "picks": [2]int{-1, -1}, "here": [2]bool{true, true}, "watchers": len(a.viewers), "noult": a.g.cfg.NoUltimate, "scene": a.g.cfg.Scene})
 	return msg
 }
 
@@ -184,15 +184,24 @@ func (h *hub) serveWatch(c *client, conn *websocket.Conn) {
 		}
 		c.touch()
 		var m struct {
-			Watch []int `json:"watch"`
-			NoUlt *bool `json:"noult"`
+			Watch []int   `json:"watch"`
+			NoUlt *bool   `json:"noult"`
+			Scene *string `json:"scene"`
 		}
-		if json.Unmarshal(data, &m) != nil || (len(m.Watch) != 2 && m.NoUlt == nil) {
+		if json.Unmarshal(data, &m) != nil || (len(m.Watch) != 2 && m.NoUlt == nil && m.Scene == nil) {
 			continue
 		}
 		a.mu.Lock()
 		if m.NoUlt != nil {
 			a.setNoUltimate(*m.NoUlt)
+			a.mu.Unlock()
+			continue
+		}
+		if m.Scene != nil {
+			if !a.on {
+				a.g.setScene(*m.Scene)
+				a.broadcast(a.lobby())
+			}
 			a.mu.Unlock()
 			continue
 		}

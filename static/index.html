@@ -83,7 +83,7 @@
   #easebox { margin: 0 0 12px; text-align: center; line-height: 1.6; display: none; }
   #easebox input { width: 220px; vertical-align: middle; }
   #easemsg { font-size: 12px; opacity: .75; }
-  #playgroups, #playmodes, #modes, #teambar, #tools, #botpick { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
+  #playgroups, #playmodes, #scenebox, #modes, #teambar, #tools, #botpick { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 12px; }
   #botpick { display: none; }
   #seats { display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(420px, 100%); margin: 0 0 14px; }
   #seats b { text-align: center; }
@@ -109,7 +109,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label class="opt"><span class="ico">⚡</span><span class="txt">絕招無需續能</span><input type="checkbox" id="fullcharge"></label></div><div id="noultbox"><label class="opt"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2z" fill="#f0b429" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><g class="slash"><path d="M4 4l16 16" stroke="#14161c" stroke-width="5.5" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#ef5b6b" stroke-width="2.6" stroke-linecap="round"/></g></svg><span class="txt">不使用絕招</span><input type="checkbox" id="noult"></label></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label class="opt"><span class="ico">⚡</span><span class="txt">絕招無需續能</span><input type="checkbox" id="fullcharge"></label></div><div id="noultbox"><label class="opt"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2z" fill="#f0b429" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><g class="slash"><path d="M4 4l16 16" stroke="#14161c" stroke-width="5.5" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#ef5b6b" stroke-width="2.6" stroke-linecap="round"/></g></svg><span class="txt">不使用絕招</span><input type="checkbox" id="noult"></label></div><div id="scenebox"><span>地形</span><button data-scene="">一般</button><button data-scene="grass">草地</button></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -321,6 +321,8 @@ ws.onmessage = (e) => {
     if (PLAY === 'dummy' && !!m.full !== fullWant) send({ fullcharge: fullWant }); // the practice room starts without it: say what the box says
     if (noUltPush) { noUltPush = false; if (noUltWant && !m.noult) send({ noult: true }); } // a room of one's own starts with ultimates: say what the address says, once
     noUltEl.checked = !!m.noult; // the room's, whoever set it
+    if (scenePush) { scenePush = false; if (sceneWant && m.scene !== sceneWant) send({ scene: sceneWant }); } // the same for the ground
+    showScene(m.scene || '');
     if (m.watch) { myOrder = []; picks = [-1, -1]; here = [true, true]; snap = null; waiting = false; padKind = -1; showPick(); return; } // idle: choose two
     if (m.on || (!m.squad && m.picks[0] >= 0 && m.picks[1] >= 0 && m.here[0] && m.here[1])) return; // a match is on: a refused pick changes nothing
     if (m.squad) { teamSeats = m.size; if (m.you !== you) { you = m.you; setView(); } } // the seat may have changed
@@ -656,6 +658,15 @@ noUltEl.onchange = () => {
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   send({ noult: noUltEl.checked });
 };
+// The ground: the usual one, or the grass map. The room's, kept in the address like the box above.
+const sceneWant = new URLSearchParams(location.search).get('map') === 'grass' ? 'grass' : '';
+let scenePush = PLAY === 'computer' || PLAY === 'vs2' || PLAY === 'dummy';
+const showScene = (v) => document.querySelectorAll('#scenebox button').forEach((b) => b.classList.toggle('on', b.dataset.scene === v));
+document.querySelectorAll('#scenebox button').forEach((b) => { b.onclick = () => {
+  const q = new URLSearchParams(location.search); if (b.dataset.scene) q.set('map', b.dataset.scene); else q.delete('map');
+  history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
+  send({ scene: b.dataset.scene });
+}; });
 let fullWant = new URLSearchParams(location.search).get('full') !== '0'; // the practice option: ultimates always full, on unless switched off (kept in the address so a reload remembers it)
 const fullEl = document.getElementById('fullcharge');
 fullEl.checked = fullWant;
@@ -9500,7 +9511,8 @@ function drawIsland() {
 const BAY_RUN = 150, BAY_CURVE = 120, BAY_FLARE = 150; // the bay's water reaches BAY_RUN past the wall (the beach is COAST wide and the shore wobbles out a little more) and fades into the sea; its edges bend out to BAY_FLARE wider than the pool by BAY_CURVE, so they open wide as they meet the shore
 const POOL_COLOR = '#4fc2d2';
 let bayArt = null, bayKey = '';
-const poolEdges = (r) => { // the walls its middle is on
+const poolEdges = (r) => { // the walls its middle is on; for an arm of the grass map's cross, the walls it reaches
+  if (snap && snap.tr && snap.tr.box) return { west: r.x <= 0.5, east: r.x + r.l >= arena.w - 0.5, north: r.y <= 0.5, south: r.y + r.w >= arena.h - 0.5 };
   const cx = r.x + r.l / 2, cy = r.y + r.w / 2;
   return { west: cx <= 0.5, east: cx >= arena.w - 0.5, north: cy <= 0.5, south: cy >= arena.h - 0.5 };
 };
@@ -9514,44 +9526,117 @@ function drawTerrain() {
     const pad = seaPad();
     ctx.drawImage(bayArt, -pad, -pad, arena.w + 2 * pad, arena.h + 2 * pad);
   }
-  const pools = tr.water || [];
+  const pools = tr.box ? [] : tr.water || [];
+  if (tr.box) drawCross(tr.water, t);
   for (const r of pools) drawPool(r, t, 0, pools); // the beach round every pool first, then the water, so a pool that runs into another (its mirror image) is one water
   for (const r of pools) drawPool(r, t, 1, pools);
   for (const r of tr.lava || []) drawLava(r, t);
-  for (const r of tr.grass || []) drawGrass(r);
+  if (tr.grass) drawGrass(tr);
 }
-// A patch of grass (terrain.grass): a dark green ellipse of tufts. The tufts are placed from the patch's own numbers, so they stay put.
-function drawGrass(r) {
-  const cx = r.x + r.l / 2, cy = r.y + r.w / 2, rx = r.l / 2, ry = r.w / 2;
+// The cross of water of the grass map: a sand bank round both arms, then the water over it, so that they meet as one.
+function drawCross(arms, t) {
+  if (bgOn) for (const r of arms) drawBayRipples(r, t); // out in the bays, where the arms run on into the sea
   ctx.save();
-  ctx.fillStyle = '#4f8f3a'; ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, 7); ctx.fill();
-  ctx.strokeStyle = '#2f6326'; ctx.lineWidth = 3; ctx.stroke();
-  const n = Math.min(220, Math.round(rx * ry / 110));
-  for (let k = 0; k < n; k++) { // spread evenly by the golden angle
-    const a = k * 2.39996, d = Math.sqrt((k + 0.5) / n) * 0.96;
-    tuft(cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, 14 + (k % 5) * 2, k % 3 ? '#6fb04a' : '#8cc85c');
+  ctx.beginPath(); ctx.rect(0, 0, arena.w, arena.h); ctx.clip(); // the banks are drawn past the walls and cut off there, so no line closes a mouth
+  arms = arms.map((r) => { const e = poolEdges(r), x = r.x - (e.west ? 30 : 0), y = r.y - (e.north ? 30 : 0); return { x, y, l: r.x + r.l + (e.east ? 30 : 0) - x, w: r.y + r.w + (e.south ? 30 : 0) - y }; });
+  ctx.strokeStyle = '#d9c08a'; ctx.lineWidth = 22; for (const r of arms) ctx.strokeRect(r.x, r.y, r.l, r.w);
+  ctx.strokeStyle = '#f4f8f4'; ctx.lineWidth = 8; for (const r of arms) ctx.strokeRect(r.x, r.y, r.l, r.w);
+  ctx.fillStyle = POOL_COLOR; for (const r of arms) ctx.fillRect(r.x, r.y, r.l, r.w);
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+  for (const r of arms) {
+    const n = Math.round(r.l * r.w / 6000);
+    for (let k = 0; k < n; k++) { // ripples, placed from their own number and drifting
+      const x = r.x + 16 + ((k * 0.618 + 0.1) % 1) * (r.l - 32) + Math.sin(t + k) * 5, y = r.y + 10 + ((k * 0.414) % 1) * (r.w - 20);
+      ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.quadraticCurveTo(x, y - 3, x + 9, y); ctx.stroke();
+    }
   }
   ctx.restore();
 }
-function tuft(x, y, h, colour) {
-  upright(x, y, () => {
-    ctx.fillStyle = colour; ctx.beginPath();
-    ctx.moveTo(-h * 0.45, 0); ctx.lineTo(-h * 0.5, -h * 0.75); ctx.lineTo(-h * 0.12, -h * 0.25); ctx.lineTo(0, -h); ctx.lineTo(h * 0.12, -h * 0.25); ctx.lineTo(h * 0.5, -h * 0.75); ctx.lineTo(h * 0.45, 0);
-    ctx.closePath(); ctx.fill();
-  });
+// Grass (terrain.grass): clumps of long silver grass (芒草) over the bare sand. Hundreds of clumps do not move, so they are painted once on a layer
+// of their own (again only when the ground, the court or the way the page is turned changes) and the layer is drawn each frame.
+let grassArt = null, grassKey = '';
+function drawGrass(tr) {
+  const pad = tr.box ? 150 : 70, S = 0.75, beach = !!tr.box && bgOn; // on the grass map the grass runs on over the beach, past the walls
+  const key = JSON.stringify(tr.grass) + !!tr.box + beach + arena.w + 'x' + arena.h + ' ' + ROT;
+  if (grassKey !== key) {
+    grassKey = key;
+    grassArt = document.createElement('canvas'); grassArt.width = Math.ceil((arena.w + 2 * pad) * S); grassArt.height = Math.ceil((arena.h + 2 * pad) * S);
+    const c = grassArt.getContext('2d'); c.scale(S, S); c.translate(pad, pad);
+    const at = [];
+    for (const r of tr.grass) {
+      if (tr.box) { // a field: rows a step apart, each clump a little off its place
+        const step = 28, nx = Math.max(1, Math.round(r.l / step)), ny = Math.max(1, Math.round(r.w / step));
+        for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+          const k = i * 31 + j * 17, x = r.x + (i + 0.5) * r.l / nx + (k * 7) % 13 - 6, y = r.y + (j + 0.5) * r.w / ny + (k * 11) % 15 - 7;
+          // no grass over the water: a clump near the edge it grows towards is shorter (ux, uy is "up" on the screen, in the court)
+          const ux = -Math.sin(ROT), uy = -Math.cos(ROT), across = Math.abs(ux) > Math.abs(uy), edge = across ? (ux > 0 ? r.x + r.l : r.x) : (uy > 0 ? r.y + r.w : r.y);
+          const wall = edge < 1 || edge > (across ? arena.w : arena.h) - 1, room = wall ? Infinity : Math.abs(edge - (across ? x : y)); // at a wall there is no water, only more grass
+          at.push([x, y, k, Math.max(10, Math.min(34 + (k * 7) % 17, room / 1.45))]);
+        }
+      } else { // a round patch: spread evenly by the golden angle
+        const cx = r.x + r.l / 2, cy = r.y + r.w / 2, n = Math.min(180, Math.round(r.l * r.w / 540));
+        for (let k = 0; k < n; k++) { const a = k * 2.39996, d = Math.sqrt((k + 0.5) / n) * 0.94; at.push([cx + Math.cos(a) * r.l / 2 * d, cy + Math.sin(a) * r.w / 2 * d, k]); }
+      }
+    }
+    if (beach) { // and the beach round the court, up to the shore, leaving the water's mouths open
+      tracePath(c, coastline(COAST, 34));
+      const mouths = tr.water.flatMap(bayWalls);
+      const wet = (x, y) => mouths.some(([, cx, cy, ang, half]) => { // in a bay: out past its wall, between its edges, which flare as they near the shore
+        const u = (x - cx) * Math.cos(ang) + (y - cy) * Math.sin(ang), v = (y - cy) * Math.cos(ang) - (x - cx) * Math.sin(ang), k = Math.min(1, u / BAY_CURVE);
+        return u > -1 && Math.abs(v) < half + BAY_FLARE * k * k + 8;
+      });
+      for (let i = 0, x = -COAST - 30; x < arena.w + COAST + 30; x += 28, i++) for (let j = 0, y = -COAST - 30; y < arena.h + COAST + 30; y += 28, j++) {
+        const k = i * 31 + j * 17, px = x + (k * 7) % 13 - 6, py = y + (k * 11) % 15 - 7;
+        if (px >= 0 && px <= arena.w && py >= 0 && py <= arena.h) continue; // inside the walls: the fields
+        if (c.isPointInPath((px + pad) * S, (py + pad) * S) && !wet(px, py)) at.push([px, py, k, 30 + (k * 7) % 15]);
+      }
+    }
+    const down = ([x, y]) => x * Math.sin(ROT) + y * Math.cos(ROT);
+    at.sort((p, q) => down(p) - down(q)); // the nearer clumps over the farther ones
+    for (const [x, y, k, h] of at) reeds(c, x, y, h || 34 + (k * 7) % 17, k);
+    if (tr.box) { // no grass over the water: what leans into an arm or a bay is wiped off the layer
+      c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';
+      for (const r of tr.water) c.fillRect(r.x, r.y, r.l, r.w);
+      for (const [, cx, cy, ang, half] of tr.water.flatMap(bayWalls)) { c.save(); c.translate(cx, cy); c.rotate(ang); bayShape(c, half); c.fill(); c.restore(); }
+    }
+  }
+  ctx.drawImage(grassArt, -pad, -pad, arena.w + 2 * pad, arena.h + 2 * pad);
+  if (beach) { // the walls, which the grass on both sides would hide
+    ctx.save(); ctx.strokeStyle = 'rgba(90,60,20,0.75)'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]);
+    for (const r of tr.grass) ctx.strokeRect(r.x, r.y, r.l, r.w);
+    ctx.restore();
+  }
+}
+// One clump of silver grass rooted at (x, y): long thin leaves bending out from the root, and on some clumps a pale feathery head.
+function reeds(c, x, y, h, seed) {
+  c.save(); c.translate(x, y); c.rotate(-ROT); // upright
+  c.lineCap = 'round';
+  for (let j = 0; j < 5; j++) {
+    const lean = (j - 2) * 0.22 + ((seed * 13 + j * 7) % 9 - 4) * 0.035, len = h * (1 - Math.abs(j - 2) * 0.12);
+    c.strokeStyle = ['#6f8426', '#93a232', '#b7bd45'][(seed + j) % 3]; c.lineWidth = 2.4;
+    c.beginPath(); c.moveTo(j - 2, 0); c.quadraticCurveTo(lean * len * 0.25, -len * 0.75, lean * len, -len * (1 - Math.abs(lean) * 0.35)); c.stroke();
+  }
+  if (seed % 3 !== 2) { // two clumps in three have a head: a stalk taller than the leaves, its plume drooping to one side
+    const side = seed % 2 ? 1 : -1, top = h * 1.3;
+    c.strokeStyle = '#a59a62'; c.lineWidth = 1.6; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(0, -top * 0.7, side * 4, -top); c.stroke();
+    c.beginPath();
+    for (let j = 0; j < 6; j++) { c.moveTo(side * 4, -top); c.quadraticCurveTo(side * (9 + j * 2), -top - 9 + j * 3, side * (11 + j * 2.5), -top + 2 + j * 4); }
+    c.strokeStyle = '#8a7446'; c.lineWidth = 4; c.stroke(); // an edge, so the pale plume shows on the sand
+    c.strokeStyle = '#fffaea'; c.lineWidth = 2.4; c.stroke();
+  }
+  c.restore();
 }
 // Blades in front of whoever stands in the grass (a foe in sight of it is in the same patch), and a word on your own side's when no foe can see them.
 function drawInGrass(q, i) {
   if (!q.gr || fallen(i) || disp[i].x === null) return;
   const d = disp[i], R = bodyR(q);
-  upright(d.x, d.y, () => {
-    ctx.globalAlpha = 0.85;
-    ctx.rotate(ROT); // tuft turns itself upright
-    for (let k = -3; k <= 3; k++) {
-      const [ox, oy] = [k * R * 0.34, R * (0.75 - 0.05 * (k & 1))];
-      tuft(ox * Math.cos(ROT) - oy * Math.sin(ROT), ox * Math.sin(ROT) + oy * Math.cos(ROT), R * 0.9, k & 1 ? '#6fb04a' : '#3f7d30');
-    }
-  });
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+  for (let k = -2; k <= 2; k++) { // a row of clumps across the lower body, on the side nearer the camera
+    const [ox, oy] = [k * R * 0.5, R * (0.8 - 0.08 * (k & 1))], [wx, wy] = [ox * Math.cos(ROT) - oy * Math.sin(ROT), ox * Math.sin(ROT) + oy * Math.cos(ROT)];
+    reeds(ctx, d.x + wx, d.y + wy, R * 1.25, k + 4);
+  }
+  ctx.restore();
   if (q.un) upright(d.x, d.y, () => { ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = '#1f4a18'; ctx.strokeText('隱身中', 0, R + 24); ctx.fillStyle = '#eaffd8'; ctx.fillText('隱身中', 0, R + 24); });
 }
 // The bays, painted once on a layer the size of the sea. Each is a channel from the pool's mouth on the wall out into the shallows; its edges bend wide as they come to the shore, in round corners.

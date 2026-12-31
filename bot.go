@@ -39,16 +39,17 @@ type botSnap struct {
 }
 
 type Bot struct {
-	kind    int
-	rng     *rand.Rand
-	hist    []botSnap // the last botReact+1 ticks, newest last
-	ticks   int
-	held    Input   // the stick and aim, kept between decisions
-	strafe  float64 // +1 / -1: which way it circles
-	strafeT float64 // seconds before it may change its mind
-	comboT  float64 // Snorlax: seconds left to follow a landing with the punch
-	voltT   float64 // Pichu: seconds left to follow a finished Volt Tackle chain with Thunder or an Electro Ball
-	wasAir  bool
+	searched int // how many places it has looked for a foe lost in the grass (search)
+	kind     int
+	rng      *rand.Rand
+	hist     []botSnap // the last botReact+1 ticks, newest last
+	ticks    int
+	held     Input   // the stick and aim, kept between decisions
+	strafe   float64 // +1 / -1: which way it circles
+	strafeT  float64 // seconds before it may change its mind
+	comboT   float64 // Snorlax: seconds left to follow a landing with the punch
+	voltT    float64 // Pichu: seconds left to follow a finished Volt Tackle chain with Thunder or an Electro Ball
+	wasAir   bool
 
 	// Vulpix walling the foe in (steerBeam): how far round the inner ring this cast has gone, the angle it was at
 	// (ringOn says it has one) and the beam time left, which tells a new cast from the one going on.
@@ -199,6 +200,30 @@ func (b *Bot) steerBeam(g *Game, me int) Input {
 	return in
 }
 
+// search moves a foe it has lost in the grass on in the bot's own picture: first where it was last seen, then, finding nobody
+// there, the middle of one patch of grass after another, so that it does not stand waiting at an empty spot.
+func (b *Bot) search(g *Game, me int, seen []Player) {
+	f := &seen[g.nearestFoe(me)] // a copy whenever it is gone (viewFor), so it may be changed
+	if !f.Gone || g.Terrain == nil || len(g.Terrain.Grass) == 0 {
+		b.searched = 0
+		return
+	}
+	at := func() (float64, float64) {
+		if b.searched == 0 {
+			return f.SeenX, f.SeenY
+		}
+		r := g.Terrain.Grass[(b.searched-1)%len(g.Terrain.Grass)]
+		return r.X + r.L/2, r.Y + r.W/2
+	}
+	if x, y := at(); math.Hypot(x-g.P[me].X, y-g.P[me].Y) < botSearched {
+		b.searched++
+	}
+	f.X, f.Y = at()
+}
+
+// botSearched is how near a spot the bot comes before it has looked there.
+const botSearched = 120.0
+
 func (b *Bot) observe(g *Game, me int) {
 	if len(b.hist) == botReact+1 {
 		s := b.hist[0] // its balls buffer is reused for the newest tick
@@ -209,6 +234,7 @@ func (b *Bot) observe(g *Game, me int) {
 	}
 	s := &b.hist[len(b.hist)-1]
 	seen, _ := g.viewFor(g.side(me)) // a foe in the grass is only where it was last seen
+	b.search(g, me, seen)
 	s.foe = seen[g.nearestFoe(me)]
 	s.all = append(s.all[:0], seen...)
 	s.balls = append(s.balls[:0], g.Balls...)

@@ -588,6 +588,8 @@ type Config struct {
 	HPNoUltimate int `json:"hp_no_ultimate"`
 	// NoUltimate is that box, set by a room on its own copy of the config (Game.setNoUltimate), never by the file.
 	NoUltimate bool `json:"-"`
+	// Scene is the ground the room chose on the choice screen (Game.setScene), never by the file: "" the usual one, sceneGrass the grass map.
+	Scene string `json:"-"`
 	// RingInterruptLoss is the share of its full ultimate charge a character loses when its gathering is broken during `ring_duration` (a stun, a freeze, a catch or a throw into the air before the
 	// ring is done; Pichu, Ash, Snorlax, Vulpix, Rowlet): it gets back (1 - loss) x max, and its ultimate counts as unused again. 0.2 = it keeps 80%. 1 (the default) = all of it is lost, for good.
 	RingInterruptLoss float64 `json:"ring_interrupt_loss"`

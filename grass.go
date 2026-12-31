@@ -8,7 +8,7 @@ package main
 func (g *Game) grassAt(x, y float64) int {
 	if g.Terrain != nil {
 		for k, r := range g.Terrain.Grass {
-			if r.has(x, y) {
+			if g.Terrain.covers(r, x, y) {
 				return k
 			}
 		}
