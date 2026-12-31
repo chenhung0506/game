@@ -46,11 +46,12 @@ type shower struct {
 	Along, Across []float64
 }
 
-// startShower begins the wind-up of slot i's Meteor Shower. It always aims at the nearest foe, whatever is held.
-func (g *Game) startShower(i int) {
+// startShower begins the wind-up of slot i's Meteor Shower along (dx, dy): the way aimed by hand, else at the foe in sight
+// (seenAim). The stick is ignored.
+func (g *Game) startShower(i int, dx, dy float64) {
 	p := &g.P[i]
 	ms := g.cfg.Charizard.Gigantamax.MeteorShower
-	p.MetX, p.MetY = g.castDir(i, Input{})
+	p.MetX, p.MetY = dx, dy
 	p.MetT, p.TossCD = ms.ChargeDuration, ms.Cooldown // TossCD: it is on the toss's button
 	if p.MetT == 0 {
 		g.callShower(i)

@@ -214,10 +214,15 @@ type Player struct {
 	MetOff   float64 `json:"-"`
 	MetAlong float64 `json:"-"`
 	// Fire Breath: seconds of breathing left, and how many of the config's quantity have left the mouth.
-	BreathT    float64 `json:"ht"`
-	BreathN    int     `json:"-"`
-	BreathCD   float64 `json:"hcd"` // counted from the moment the breath starts
-	BreathLeft float64 `json:"-"`   // the full duration, to tell how far along the breath is
+	BreathT                 float64 `json:"ht"`
+	GlaSpotted, RockSpotted bool    `json:"-"` // Frozen World / Rock Slide goes to a spot dragged out by hand, not at a foe
+	GlaSpotX, GlaSpotY      float64 `json:"-"`
+	RockSpotX, RockSpotY    float64 `json:"-"`
+	SprayDX, SprayDY        float64 `json:"-"` // the way the breath or the bubbles go (see sprayDir)
+	SprayFixed              bool    `json:"-"` // that way was aimed by hand, so it stays
+	BreathN                 int     `json:"-"`
+	BreathCD                float64 `json:"hcd"` // counted from the moment the breath starts
+	BreathLeft              float64 `json:"-"`   // the full duration, to tell how far along the breath is
 	// Seismic Toss: TossPhase is tossNone, tossDash (running at the target), tossRise (carrying it up) or tossFall.
 	TossAir bool `json:"-"` // the toss began in flight
 	// Greninja: the X Slash run (distance left, its unit direction, whether it has hit) and the three cooldowns.
@@ -228,6 +233,9 @@ type Player struct {
 	GrXCD     float64 `json:"gxcd"`
 	GrSplitCD float64 `json:"gscd"`
 	GrStarCD  float64 `json:"gwcd"`
+	GrSpotted bool    `json:"gsp,omitempty"` // the giant shuriken being gathered goes to a spot dragged out by hand (GrSpotX, GrSpotY)
+	GrSpotX   float64 `json:"gsx,omitempty"`
+	GrSpotY   float64 `json:"gsy,omitempty"`
 	SlashN    int     `json:"-"` // Rowlet: air slashes thrown in the drift that is running
 	TossFoe   int     `json:"-"` // the slot it has caught plus one, while it is carrying it up and down (0: not recorded, the nearest foe)
 	TossPhase int     `json:"gp"`
@@ -1967,8 +1975,14 @@ func (g *Game) stepBalls(dt float64) []Event {
 			boom := b.HP <= 0 // shot down where it is
 			if !boom {
 				x0, y0 := b.X, b.Y
-				b.X += b.DX * gs.Speed * dt
-				b.Y += b.DY * gs.Speed * dt
+				step := gs.Speed * dt
+				if b.Aimed { // thrown at a spot: it goes that far and bursts
+					step = math.Min(step, b.Left)
+					b.Left -= step
+					boom = b.Left <= 1e-9
+				}
+				b.X += b.DX * step
+				b.Y += b.DY * step
 				if b.X <= 0 || b.X >= g.court.Length || b.Y <= 0 || b.Y >= g.court.Width {
 					b.X = math.Min(math.Max(b.X, 0), g.court.Length)
 					b.Y = math.Min(math.Max(b.Y, 0), g.court.Width)
@@ -2439,7 +2453,7 @@ func (g *Game) fistShove(fist, ball *Ball) float64 {
 // carries it up `high` and slams it down, where it takes `damage`.
 func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 	var events []Event
-	p, other := &g.P[i], &g.P[g.nearestFoe(i)]
+	p := &g.P[i]
 	cz := g.charizardP(p) // the Gigantamax Charizard has its own numbers
 	if p.gigantamax() {
 		defer g.ultimateDamage()() // everything it does while it is Gigantamax is its ultimate's
@@ -2484,7 +2498,8 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 
 	// ---- Fire Breath ----
 	fb := cz.FireBreath
-	if in.Fire && p.BreathT == 0 && p.BreathCD == 0 && p.TossPhase == tossNone && !stunned {
+	if ax, ay, aimed := g.seenAim(i, in); in.Fire && aimed && p.BreathT == 0 && p.BreathCD == 0 && p.TossPhase == tossNone && !stunned {
+		p.SprayDX, p.SprayDY, p.SprayFixed = ax, ay, dragged(in)
 		p.BreathT, p.BreathLeft, p.BreathN, p.BreathCD = fb.Duration, fb.Duration, 0, fb.Cooldown
 	}
 	if p.BreathT > 0 {
@@ -2496,14 +2511,8 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 			due = int(float64(fb.Quantity)*(1-p.BreathT/p.BreathLeft) + 1e-9)
 		}
 		for ; p.BreathN < due; p.BreathN++ {
-			dx, dy := other.X-p.X, other.Y-p.Y
-			n := math.Hypot(dx, dy)
-			if n < 1e-9 { // standing on the opponent: no direction, so use the facing
-				dx, dy = float64(p.FX), float64(p.FY)
-				n = math.Hypot(dx, dy)
-			}
 			a := (g.rng.Float64()*2 - 1) * fb.RandomOffsetAngle * math.Pi / 180
-			ux, uy := dx/n, dy/n
+			ux, uy := g.sprayDir(i, &p.SprayDX, &p.SprayDY, p.SprayFixed)
 			ux, uy = ux*math.Cos(a)-uy*math.Sin(a), ux*math.Sin(a)+uy*math.Cos(a)
 			off := g.radius(i) + fb.Radius + 1 // starts just clear of Charizard's body
 			g.Balls = append(g.Balls, Ball{K: ballFire, Owner: i, Left: fb.Length, X: p.X + ux*off, Y: p.Y + uy*off, DX: ux, DY: uy, HP: fb.HP, Ult: p.gigantamax()})
@@ -2514,8 +2523,8 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 	ts := cz.SeismicToss
 	g.stepShowerWindup(i, dt)
 	if p.gigantamax() { // Meteor Shower takes the Seismic Toss's button
-		if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 && p.MetT == 0 && p.Z == 0 {
-			g.startShower(i)
+		if ax, ay, aimed := g.seenAim(i, in); in.Toss && aimed && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 && p.MetT == 0 && p.Z == 0 {
+			g.startShower(i, ax, ay)
 		}
 	} else if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 {
 		// It may start in the air: the flight ends there and the run goes on at that height; the flight cooldown

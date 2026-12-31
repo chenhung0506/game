@@ -441,7 +441,10 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Rock Slide: the boulder spins over its head for charge_time, then goes at the foe (as far as the range lets it) ----
-	if in.Slide && p.SlideCD == 0 {
+	if in.Slide && p.SlideCD == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) { // a foe hidden in grass has to be aimed at by hand
+		if p.RockSpotted = dragged(in); p.RockSpotted {
+			p.RockSpotX, p.RockSpotY = g.draggedSpot(i, in, rs.Speed*rs.Duration)
+		}
 		p.SlideCD, p.SlideChargeT = rs.Cooldown, rs.ChargeTime
 		if p.SlideChargeT == 0 {
 			g.throwRock(i)
@@ -450,13 +453,24 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 	return events, false
 }
 
-// throwRock lobs the Golem's boulder at the nearest foe: on it, or as near as the range (speed x duration) lets it get.
+// throwRock lobs the Golem's boulder at the spot dragged out, else at the nearest foe in sight (hidden while it was spinning:
+// where it was last seen): on it, or as near as the range (speed x duration) lets it get.
 func (g *Game) throwRock(i int) {
 	p, rs := &g.P[i], g.cfg.Golem.RockSlide
-	other := &g.P[g.nearestFoe(i)]
-	ux, uy := g.castDir(i, Input{})
-	d := math.Min(math.Hypot(other.X-p.X, other.Y-p.Y), rs.Speed*rs.Duration)
-	tx, ty := math.Min(math.Max(p.X+ux*d, 0), g.court.Length), math.Min(math.Max(p.Y+uy*d, 0), g.court.Width)
+	ax, ay := p.RockSpotX, p.RockSpotY
+	if !p.RockSpotted {
+		other := g.nearestSeenFoe(i)
+		if other == nil {
+			other = &g.P[g.nearestFoe(i)]
+		}
+		ax, ay = seenSpot(other)
+	}
+	ux, uy := unit(ax-p.X, ay-p.Y)
+	if ux == 0 && uy == 0 {
+		ux, uy = unit(float64(p.FX), float64(p.FY))
+	}
+	d := math.Min(math.Hypot(ax-p.X, ay-p.Y), rs.Speed*rs.Duration)
+	tx, ty := g.clampX(p.X+ux*d), g.clampY(p.Y+uy*d)
 	g.Rocks = append(g.Rocks, rockBall{Owner: i, X: p.X, Y: p.Y, X0: p.X, Y0: p.Y, TX: tx, TY: ty})
 }
 

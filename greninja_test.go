@@ -308,3 +308,25 @@ func TestCloneSlashDoesNotGoAtAFoeInTheGrass(t *testing.T) {
 		t.Fatal("the clone must dash the stick's way:", b.DX, b.DY)
 	}
 }
+
+func TestGiantShurikenGoesToTheDraggedSpot(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(greninja, pichu)
+	g.P[1].X, g.P[1].Y = g.P[0].X+600, g.P[0].Y
+	g.P[1].Unseen = true
+	u := g.cfg.Greninja.Ultimate
+	g.P[0].Charge = u.Max
+	g.stepGreninjaUltimate(0, Input{Ult: true}, u, 1.0/tickRate)
+	if g.P[0].Charge != u.Max {
+		t.Fatal("a tap with nobody in sight spent the charge")
+	}
+	g.addClone(0, g.P[0].X+100, g.P[0].Y)
+	g.stepGreninjaUltimate(0, Input{Ult: true, CastY: 0.5}, u, 1.0/tickRate)
+	wx, wy := g.P[0].X, g.P[0].Y+0.5*g.cfg.Greninja.GiantShuriken.AimRange
+	g.throwGiants(0)
+	for _, b := range g.Balls {
+		if b.K == ballGiantStar && (math.Abs(b.X+b.DX*b.Left-wx) > 1e-6 || math.Abs(b.Y+b.DY*b.Left-g.clampY(wy)) > 1e-6) {
+			t.Fatal("not headed for the spot:", b.X, b.Y, b.DX, b.DY, b.Left)
+		}
+	}
+}

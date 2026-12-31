@@ -137,6 +137,24 @@ func (g *Game) seenFoeNearTo(owner int, x, y float64) *Player {
 	return best
 }
 
+// sprayDir is the way one shot of a spray (Fire Breath, Bubble Beam) goes: the way aimed by hand, else at the nearest foe in
+// sight; with that foe hidden meanwhile, the way of the shot before. (dx, dy) holds that way between shots.
+func (g *Game) sprayDir(i int, dx, dy *float64, fixed bool) (float64, float64) {
+	if !fixed {
+		if x, y, ok := g.seenAim(i, Input{}); ok {
+			*dx, *dy = x, y
+		}
+	}
+	return *dx, *dy
+}
+
+// draggedSpot is the spot dragged out from slot i (CastX, CastY: the direction, its length 0..1 the share of `reach`).
+func (g *Game) draggedSpot(i int, in Input, reach float64) (float64, float64) {
+	p := &g.P[i]
+	k := reach / math.Max(math.Hypot(in.CastX, in.CastY), 1)
+	return g.clampX(p.X + in.CastX*k), g.clampY(p.Y + in.CastY*k)
+}
+
 // viewFor is the characters as `side` (0 or 1) knows them, and whether that differs from the truth: a foe hidden in grass
 // is only its kind, its HP and the place it was last seen.
 func (g *Game) viewFor(side int) ([]Player, bool) {

@@ -1715,6 +1715,7 @@ func DefaultConfig() Config {
 	gn.GiantShuriken.Speed, gn.GiantShuriken.Radius, gn.GiantShuriken.HP, gn.GiantShuriken.Mass = 420, 40, 20, 80
 	gn.GiantShuriken.ContactDamage, gn.GiantShuriken.CloneContactDamage, gn.GiantShuriken.ExplosionRadius, gn.GiantShuriken.ExplosionDamage, gn.GiantShuriken.CloneExplosionDamage = 10, 10, 150, 25, 25
 	gn.GiantShuriken.LaunchHeight, gn.GiantShuriken.LaunchDuration, gn.GiantShuriken.Scale = 120, 1.2, 1
+	gn.GiantShuriken.AimRange = 700
 	gn.GiantShuriken.Bind = 1.2
 	jp := &c.Jigglypuff
 	jp.Gravity, jp.SelfGravity = 1500, 1500
@@ -2171,6 +2172,7 @@ func (c Config) validateSkills() error {
 		{"jigglypuff.ultimate.max", c.Jigglypuff.Ultimate.Max, 0},
 		{"golem.ultimate.max", c.Golem.Ultimate.Max, 0},
 		{"greninja.ultimate.max", c.Greninja.Ultimate.Max, 0},
+		{"greninja.giant_shuriken.aim_range", c.Greninja.GiantShuriken.AimRange, 0},
 		{"snorlax.sleep.sleep_duration", c.Snorlax.Sleep.SleepDuration, 0},
 		{"vulpix.glaciate.channeling_duration", c.Vulpix.Glaciate.ChannelingDuration, 0},
 		{"vulpix.glaciate.duration", c.Vulpix.Glaciate.Duration, 0},

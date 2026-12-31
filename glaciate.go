@@ -46,6 +46,12 @@ func (g *Game) stepGlaciateCast(i int, in Input, u Ultimate, dt float64) ([]Even
 		if !in.Ult || p.Charge < u.Max || p.Held || p.FrozenT > 0 || p.StunT > 0 || p.FrostT > 0 || p.FBeamT > 0 { // not while sliding or casting the beam
 			return nil, false
 		}
+		if !dragged(in) && g.nearestSeenFoe(i) == nil { // a foe hidden in grass has to be aimed at by hand
+			return nil, false
+		}
+		if p.GlaSpotted = dragged(in); p.GlaSpotted {
+			p.GlaSpotX, p.GlaSpotY = g.draggedSpot(i, in, gl.Distance)
+		}
 		p.Charge = 0
 		if p.UltT = gl.RingDuration; p.UltT == 0 {
 			p.GlaRootT = gl.ChannelingDuration
@@ -65,14 +71,21 @@ func (g *Game) startGlaciate(i int) []Event {
 	p, gl := &g.P[i], g.cfg.Vulpix.Glaciate
 	ux, uy, d := p.AimX, p.AimY, gl.Distance
 	if foes := g.foes(i); len(foes) > 0 {
-		foe := &g.P[g.nearestFoe(i)]
-		if dx, dy := foe.X-p.X, foe.Y-p.Y; math.Hypot(dx, dy) > 1e-6 {
+		foe := g.nearestSeenFoe(i)
+		if foe == nil { // it hid while this was gathering: where it was last seen
+			foe = &g.P[g.nearestFoe(i)]
+		}
+		fx, fy := seenSpot(foe)
+		if dx, dy := fx-p.X, fy-p.Y; math.Hypot(dx, dy) > 1e-6 {
 			ux, uy = dx/math.Hypot(dx, dy), dy/math.Hypot(dx, dy)
 			d = math.Min(math.Hypot(dx, dy), gl.Distance) // on the foe if it is near enough, else as far toward it as `distance` allows
 		}
 	}
 	x := math.Min(math.Max(p.X+ux*d, 0), g.court.Length)
 	y := math.Min(math.Max(p.Y+uy*d, 0), g.court.Width)
+	if p.GlaSpotted { // the spot dragged out by hand
+		x, y = p.GlaSpotX, p.GlaSpotY
+	}
 	g.Casts = append(g.Casts, glaciateCast{Owner: i, X: x, Y: y})
 	return []Event{{T: "glacast", X: x, Y: y, R: gl.Radius, S: i}}
 }

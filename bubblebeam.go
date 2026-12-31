@@ -23,7 +23,8 @@ func (g *Game) stepBubbleBeam(i int, in Input, dt float64) []Event {
 			p.BubbleCD = 0
 		}
 	}
-	if in.Fire && p.BubbleT == 0 && p.BubbleCD == 0 && p.HopLeft == 0 && !p.Held {
+	if ax, ay, aimed := g.seenAim(i, in); in.Fire && aimed && p.BubbleT == 0 && p.BubbleCD == 0 && p.HopLeft == 0 && !p.Held {
+		p.SprayDX, p.SprayDY, p.SprayFixed = ax, ay, dragged(in)
 		p.BubbleT, p.BubbleLeft, p.BubbleN, p.BubbleCD = bb.Duration, bb.Duration, 0, bb.Cooldown
 	}
 	if p.BubbleT == 0 {
@@ -36,16 +37,9 @@ func (g *Game) stepBubbleBeam(i int, in Input, dt float64) []Event {
 	if p.BubbleT > 0 {
 		due = int(float64(bb.Quantity)*(1-p.BubbleT/p.BubbleLeft) + 1e-9)
 	}
-	other := &g.P[g.nearestFoe(i)]
 	for ; p.BubbleN < due; p.BubbleN++ {
-		dx, dy := other.X-p.X, other.Y-p.Y
-		n := math.Hypot(dx, dy)
-		if n < 1e-9 { // standing on the foe: no direction, so use the facing
-			dx, dy = float64(p.FX), float64(p.FY)
-			n = math.Hypot(dx, dy)
-		}
 		a := (g.rng.Float64()*2 - 1) * bb.RandomOffsetAngle * math.Pi / 180
-		ux, uy := dx/n, dy/n
+		ux, uy := g.sprayDir(i, &p.SprayDX, &p.SprayDY, p.SprayFixed)
 		ux, uy = ux*math.Cos(a)-uy*math.Sin(a), ux*math.Sin(a)+uy*math.Cos(a)
 		off := g.radius(i) + bb.Radius + 1 // starts just clear of the body
 		g.Balls = append(g.Balls, Ball{K: ballBubble, Owner: i, Left: bb.FlyLength, X: p.X + ux*off, Y: p.Y + uy*off, DX: ux, DY: uy, HP: bb.HP})

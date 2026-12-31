@@ -476,9 +476,22 @@ func (g *Game) stepTerrain(dt float64) {
 	}
 }
 
+// swimSpeed is how much faster Magikarp and Gyarados move over a pool.
+const swimSpeed = 1.4
+
 // waterFactor is how fast slot i walks where it stands in a pool, compared with usual.
 func (g *Game) waterFactor(i int) float64 {
-	if p := &g.P[i]; g.Terrain != nil && groundReach.hits(p) && g.Terrain.wet(p.X, p.Y) {
+	if g.Terrain == nil {
+		return 1
+	}
+	p := &g.P[i]
+	if p.Kind == magikarp || p.Kind == gyarados { // water is theirs: faster over a pool, at any height
+		if g.Terrain.wet(p.X, p.Y) {
+			return swimSpeed
+		}
+		return 1
+	}
+	if groundReach.hits(p) && g.Terrain.wet(p.X, p.Y) {
 		return 1 - g.terrainCfg().Water.Slow
 	}
 	return 1

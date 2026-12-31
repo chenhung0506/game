@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"math"
 	"testing"
 	"time"
 )
@@ -212,5 +213,58 @@ func TestTornadoRunsOnUntilTheFoeShows(t *testing.T) {
 	g.stepBalls(1.0 / tickRate)
 	if g.Balls[0].X != x || g.Balls[0].Y <= y {
 		t.Fatal("it must run the way it was sent:", g.Balls[0].X, g.Balls[0].Y)
+	}
+}
+
+func TestSpraysMustBeAimedByHandAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(charizard, magikarp)
+	g.P[0].Unseen, g.P[1].Unseen = true, true
+	g.stepCharizard(0, Input{Fire: true}, 1.0/tickRate)
+	g.stepBubbleBeam(1, Input{Fire: true}, 1.0/tickRate)
+	if g.P[0].BreathCD != 0 || g.P[1].BubbleCD != 0 {
+		t.Fatal("a tap with nobody in sight cast a spray")
+	}
+	g.stepCharizard(0, Input{Fire: true, CastY: 1}, 1.0/tickRate)
+	g.stepBubbleBeam(1, Input{Fire: true, CastY: -1}, 1.0/tickRate)
+	if g.P[0].SprayDY != 1 || g.P[1].SprayDY != -1 {
+		t.Fatal("the dragged way:", g.P[0].SprayDY, g.P[1].SprayDY)
+	}
+}
+
+func TestTheFishAreFasterOverWater(t *testing.T) {
+	g := grassDuel()
+	g.Terrain = &Terrain{Water: []Rect{{X: 100, Y: 100, L: 200, W: 200}}}
+	for kind, want := range map[int]float64{magikarp: swimSpeed, gyarados: swimSpeed} {
+		g.P[0].Kind, g.P[0].Z = kind, 100
+		if got := g.waterFactor(0); got != want {
+			t.Fatal(kind, got)
+		}
+	}
+}
+
+func TestSpotSkillsAtAFoeInTheGrass(t *testing.T) {
+	g := NewGame(DefaultConfig())
+	g.SetKinds(golem, vulpix)
+	g.P[0].Unseen, g.P[1].Unseen = true, true
+	g.stepGolem(0, Input{Slide: true}, 1.0/tickRate)
+	u := g.cfg.Vulpix.Ultimate
+	g.P[1].Charge = u.Max
+	g.stepGlaciateCast(1, Input{Ult: true}, u, 1.0/tickRate)
+	if g.P[0].SlideCD != 0 || g.P[1].Charge != u.Max {
+		t.Fatal("a tap with nobody in sight cast a spot skill")
+	}
+	x, y := g.P[1].X, g.P[1].Y
+	g.stepGlaciateCast(1, Input{Ult: true, CastY: 0.5}, u, 1.0/tickRate)
+	g.startGlaciate(1)
+	c := g.Casts[len(g.Casts)-1]
+	if c.X != x || math.Abs(c.Y-g.clampY(y+0.5*g.cfg.Vulpix.Glaciate.Distance)) > 1e-6 {
+		t.Fatal("the area is not on the dragged spot:", c.X, c.Y)
+	}
+	g.stepGolem(0, Input{Slide: true, CastY: 0.3}, 1.0/tickRate)
+	g.throwRock(0)
+	rs := g.cfg.Golem.RockSlide
+	if r := g.Rocks[len(g.Rocks)-1]; r.TX != g.P[0].X || math.Abs(r.TY-g.clampY(g.P[0].Y+0.3*rs.Speed*rs.Duration)) > 1e-6 {
+		t.Fatal("the boulder is not headed for the spot:", r.TX, r.TY)
 	}
 }

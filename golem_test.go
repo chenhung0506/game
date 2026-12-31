@@ -768,14 +768,14 @@ func TestRockSlideShardsHurtNobodyBeforeTheArmDelayThenRepeatedly(t *testing.T) 
 	}
 }
 
-func TestRockSlideAlwaysLandsOnTheFoeOrAsNearAsItsRangeAllowsWhateverTheStickSays(t *testing.T) {
+func TestATappedRockSlideLandsOnTheFoeOrAsNearAsItsRangeAllows(t *testing.T) {
 	cfg := DefaultConfig()
 	reach := cfg.Golem.RockSlide.Speed * cfg.Golem.RockSlide.Duration
 	for _, c := range []struct{ foeDist, want float64 }{{reach / 2, reach / 2}, {reach * 3, reach}} {
 		g := gol(cfg, snorlax)
 		g.P[0].X, g.P[0].Y = 300, 250
 		g.P[1].X, g.P[1].Y = 300+c.foeDist, 250
-		gpress(g, Input{Slide: true, CastX: 0, CastY: -3, DY: -1})
+		gpress(g, Input{Slide: true, DY: -1}) // a tap: walking another way changes nothing
 		if b := g.Rocks[0]; math.Abs(b.TX-(300+c.want)) > 1e-6 || math.Abs(b.TY-250) > 1e-6 {
 			t.Fatalf("foe %v away: lands at %v,%v, want %v,250", c.foeDist, b.TX, b.TY, 300+c.want)
 		}

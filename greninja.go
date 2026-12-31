@@ -60,6 +60,7 @@ type greninjaCfg struct {
 		Reach
 		RingDuration         float64 `json:"ring_duration"`   // seconds it stands with a hand raised, gathering (rooted); a stun, a freeze or a catch breaks it and the charge goes (see ring_interrupt_loss)
 		ChargeDuration       float64 `json:"charge_duration"` // then seconds more with the shuriken spinning faster and faster; nothing breaks this part. The shurikens are thrown when it ends
+		AimRange             float64 `json:"aim_range"`       // how far from the body the spot dragged out by hand can be
 		Speed                float64 `json:"speed"`
 		Radius               float64 `json:"radius"`
 		HP                   int     `json:"hp"`
@@ -142,16 +143,6 @@ func (g *Game) throwers(i int) []thrower {
 	return out
 }
 
-// aimFrom is the unit vector from (x, y) to the nearest foe of slot i (along the way i faces when it stands right on it).
-func (g *Game) aimFrom(i int, x, y float64) (float64, float64) {
-	foe := &g.P[g.nearestFoe(i)]
-	ux, uy := unit(foe.X-x, foe.Y-y)
-	if ux == 0 && uy == 0 {
-		ux, uy = unit(float64(g.P[i].FX), float64(g.P[i].FY))
-	}
-	return ux, uy
-}
-
 func (g *Game) clampX(x float64) float64 { return math.Min(math.Max(x, 0), g.court.Length) }
 func (g *Game) clampY(y float64) float64 { return math.Min(math.Max(y, 0), g.court.Width) }
 
@@ -179,9 +170,13 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		p.GrDX, p.GrDY = unit(dx, dy)
 		p.GrDash, p.GrHits, p.GrXCD = xs.Distance, 0, xs.Cooldown
-		for k := range g.Balls { // every clone already out slashes at the nearest foe in sight, and with nobody in sight the way the body goes
+		ex, ey := g.clampX(p.X+p.GrDX*xs.Distance), g.clampY(p.Y+p.GrDY*xs.Distance) // where the body's slash is headed
+		for k := range g.Balls {                                                     // every clone already out slashes at the nearest foe in sight, and with nobody in sight at where the body is headed, as if the foe stood there
 			if b := &g.Balls[k]; b.K == ballClone && b.Owner == i && b.HP > 0 {
 				b.DX, b.DY = p.GrDX, p.GrDY
+				if x, y := unit(ex-b.X, ey-b.Y); x != 0 || y != 0 {
+					b.DX, b.DY = x, y
+				}
 				if foe := g.seenFoeNearTo(i, b.X, b.Y); foe != nil {
 					if x, y := unit(foe.X-b.X, foe.Y-b.Y); x != 0 || y != 0 {
 						b.DX, b.DY = x, y
@@ -258,7 +253,12 @@ func (g *Game) stepGreninja(i int, in Input, dt float64) ([]Event, bool) {
 // `charge_duration`, rooted, Player.UltT); when that is over the body and every clone throw one. It says whether Greninja is rooted.
 func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate, dt float64) ([]Event, bool) {
 	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
-	if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.GrDash == 0 {
+	// With a spot dragged out every shuriken goes there and bursts there; without one a foe has to be in sight.
+	if p.UltT == 0 && in.Ult && p.Charge >= u.Max && p.GrDash == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
+		p.GrSpotted, p.GrSpotX, p.GrSpotY = dragged(in), 0, 0
+		if p.GrSpotted {
+			p.GrSpotX, p.GrSpotY = g.draggedSpot(i, in, gs.AimRange)
+		}
 		p.Charge, p.UltT = 0, gs.RingDuration+gs.ChargeDuration
 		if p.UltT == 0 {
 			return g.throwGiants(i), false
@@ -277,8 +277,20 @@ func (g *Game) stepGreninjaUltimate(i int, in Input, u Ultimate, dt float64) ([]
 func (g *Game) throwGiants(i int) []Event {
 	p, gs := &g.P[i], g.cfg.Greninja.GiantShuriken
 	for _, at := range g.throwers(i) {
-		ux, uy := g.aimFrom(i, at.X, at.Y)
-		g.Balls = append(g.Balls, Ball{K: ballGiantStar, Owner: i, HP: gs.HP, DX: ux, DY: uy, X: at.X, Y: at.Y, Clone: at.Clone})
+		b := Ball{K: ballGiantStar, Owner: i, HP: gs.HP, X: at.X, Y: at.Y, Clone: at.Clone}
+		if p.GrSpotted {
+			b.DX, b.DY = unit(p.GrSpotX-at.X, p.GrSpotY-at.Y)
+			b.Aimed, b.Left = true, math.Hypot(p.GrSpotX-at.X, p.GrSpotY-at.Y)
+		} else if foe := g.seenFoeNearTo(i, at.X, at.Y); foe != nil {
+			b.DX, b.DY = unit(foe.X-at.X, foe.Y-at.Y)
+		} else { // it hid while this was gathering: at where it was last seen
+			fx, fy := seenSpot(g.foeNearTo(i, at.X, at.Y))
+			b.DX, b.DY = unit(fx-at.X, fy-at.Y)
+		}
+		if b.DX == 0 && b.DY == 0 {
+			b.DX, b.DY = unit(float64(p.FX), float64(p.FY))
+		}
+		g.Balls = append(g.Balls, b)
 	}
 	return []Event{{T: "gult", X: p.X, Y: p.Y}}
 }
