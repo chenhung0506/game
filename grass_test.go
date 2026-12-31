@@ -294,16 +294,16 @@ func TestBeamTailAndWhirlpoolAimedByHand(t *testing.T) {
 func TestSkillsAtAHiddenFoeNeedAnAimOrGoWithTheStick(t *testing.T) {
 	g := duel(DefaultConfig(), pichu, snorlax)
 	g.P[1].Unseen = true
-	press(g, 0, Input{Skill: true, DX: -1})
-	g.P[1].Unseen = true
 	press(g, 0, Input{Ball: true})
-	if p := g.P[0]; p.DashT != 0 || p.BallT != 0 || p.BallCD != 0 {
-		t.Fatal("cast with no aim at a hidden foe:", p.DashT, p.BallT, p.BallCD)
+	if p := g.P[0]; p.BallT != 0 || p.BallCD != 0 {
+		t.Fatal("cast with no aim at a hidden foe:", p.BallT, p.BallCD)
 	}
+	// The Volt Tackle needs no aim chosen by hand, like Pikachu's Iron Tail: with nobody in sight a plain
+	// press dashes along the walking (left) stick, and dragging the button (CastX/CastY) does not turn it.
 	g.P[1].Unseen = true
-	press(g, 0, Input{Skill: true, CastX: -1})
-	if p := g.P[0]; p.DashT == 0 || p.DashX >= 0 {
-		t.Fatal("the dragged Volt Tackle did not go that way:", p.DashT, p.DashX)
+	press(g, 0, Input{Skill: true, DX: -1, CastX: 1})
+	if p := g.P[0]; p.DashT == 0 || p.DashX != -1 || p.DashY != 0 {
+		t.Fatal("the Volt Tackle at a hidden foe should go along the left stick, not the drag:", p.DashT, p.DashX, p.DashY)
 	}
 	for _, c := range [][2]int{{chikorita, 0}, {gengar, 1}} {
 		g = duel(DefaultConfig(), c[0], snorlax)

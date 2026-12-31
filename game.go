@@ -151,7 +151,7 @@ type Player struct {
 	VoltT        float64      `json:"vw"`  // seconds left to spend them before the cooldown starts anyway
 	VoltHit      bool         `json:"-"`   // this dash has already struck
 	VoltTailT    float64      `json:"vtt"` // Volt Tackle tail slap: seconds of the step-and-slap after the dash left
-	VoltTailX    float64      `json:"vtx"` // unit direction of that step: the stick direction held as the dash ended, else toward the nearest foe
+	VoltTailX    float64      `json:"vtx"` // unit direction of that step: the dash direction, carried on
 	VoltTailY    float64      `json:"vty"`
 	VoltTailHits map[int]bool `json:"-"`  // foes this tail slap (tail or its silver slash) has already struck: one tail_damage each
 	ParalyzeT    float64      `json:"pz"` // seconds of paralysis recovery left: walking slowed, skills normal
@@ -1352,27 +1352,24 @@ func (g *Game) Step(dt float64) []Event {
 			p.DashCD = math.Max(0, p.DashCD-dt)
 		}
 
-		// Pichu's skill, Volt Tackle: dash toward the held direction (or where it faces). A chain of max_uses
-		// starts with the first press; the cooldown starts when the last one is spent or use_window runs out.
+		// Pichu's skill, Volt Tackle: a plain press, like Pikachu's Iron Tail. Dragging the button (the right
+		// stick, CastX/CastY) never aims it. The walking (left) stick pushed is the dash direction (so it can
+		// still dash sideways out of a threat); with that stick let go it locks onto the nearest foe in sight,
+		// and with no foe in sight (hidden in grass) it goes the way the left stick last pointed. A chain of
+		// max_uses starts with the first press; the cooldown starts when the last one is spent or use_window
+		// runs out.
 		vt := g.cfg.Pichu.VoltTackle
 		if p.VoltLeft > 0 {
 			if p.VoltT -= dt; p.VoltT < 1e-9 {
 				p.VoltLeft, p.VoltT, p.DashCD = 0, 0, vt.Cooldown
 			}
 		}
-		if p.Kind == pichu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
-			dx, dy := float64(in.DX), float64(in.DY)
-			if dragged(in) { // aimed by hand, the only way at a foe hidden in grass
-				dx, dy = in.CastX, in.CastY
-			} else if dx == 0 && dy == 0 {
-				// No stick: lock onto the nearest foe in sight; standing on it (no direction), the facing.
-				foe := g.nearestSeenFoe(i)
-				if dx, dy = foe.X-p.X, foe.Y-p.Y; math.Hypot(dx, dy) < 1e-9 {
-					dx, dy = float64(p.FX), float64(p.FY)
-				}
+		if p.Kind == pichu && in.Skill && p.DashT == 0 && p.VoltTailT == 0 && (p.VoltLeft > 0 || p.DashCD == 0) && p.ThunderLeft == 0 && p.BallT == 0 {
+			if in.AimX != 0 || in.AimY != 0 || in.DX != 0 || in.DY != 0 {
+				p.DashX, p.DashY = p.AimX, p.AimY // the left stick's exact direction, put there above (the 8-way keys if there is no joystick)
+			} else {
+				p.DashX, p.DashY = g.seenOrStick(i, Input{}) // no stick: the nearest foe in sight, else the last stick direction
 			}
-			n := math.Hypot(dx, dy)
-			p.DashX, p.DashY = dx/n, dy/n
 			p.DashT, p.VoltHit, p.AtkID = vt.Duration, false, g.newAttack()
 			if p.VoltLeft == 0 {
 				p.VoltLeft, p.VoltT = vt.MaxUses, vt.UseWindow
@@ -1658,7 +1655,7 @@ func (g *Game) Step(dt float64) []Event {
 				}
 			}
 		} else if p.VoltTailT > 0 {
-			// The tail slap after a Volt Tackle dash: Pichu hops tail_step_distance toward the foe over
+			// The tail slap after a Volt Tackle dash: Pichu hops tail_step_distance along the dash over
 			// tail_duration (steering locked, like the dash), turning as it goes so the tail swings round;
 			// its height is a parabola peaking at tail_jump_height, landing as the tail comes down.
 			// A foe within radius + its body along the step takes tail_damage once.
