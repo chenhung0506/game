@@ -785,6 +785,7 @@ const (
 const maxSlots = 6
 
 type Game struct {
+	mode     string        // the view the court was laid out for
 	atkSeq   int           // the last number newAttack gave
 	inShards bool          // stepShards is running: its shards hurt no shard
 	ultNow   bool          // the damage being dealt is an ultimate's (ultimateDamage)
@@ -883,7 +884,7 @@ func NewGameFor(cfg Config, mode string) *Game { return NewTeamGame(cfg, mode, 2
 
 // NewTeamGame opens a game of n characters (2 for a duel, 4 for a 2v2, 6 for a 3v3), the first two being the duel's.
 func NewTeamGame(cfg Config, mode string, n int) *Game {
-	g := &Game{cfg: cfg, court: cfg.courtFor(mode), rng: rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 1)), P: make([]Player, n)}
+	g := &Game{cfg: cfg, court: cfg.courtFor(mode), mode: mode, rng: rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 1)), P: make([]Player, n)}
 	for i := range g.P {
 		g.P[i].Kind = []int{pichu, snorlax}[i%2]
 	}

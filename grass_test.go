@@ -235,7 +235,7 @@ func TestSpraysMustBeAimedByHandAtAFoeInTheGrass(t *testing.T) {
 func TestTheFishAreFasterOverWater(t *testing.T) {
 	g := grassDuel()
 	g.Terrain = &Terrain{Water: []Rect{{X: 100, Y: 100, L: 200, W: 200}}}
-	for kind, want := range map[int]float64{magikarp: swimSpeed, gyarados: swimSpeed} {
+	for kind, want := range map[int]float64{magikarp: 1.8, gyarados: 1.5} {
 		g.P[0].Kind, g.P[0].Z = kind, 100
 		if got := g.waterFactor(0); got != want {
 			t.Fatal(kind, got)
@@ -364,6 +364,51 @@ func TestBigSkillsAreSpottedByHandOnAHiddenFoe(t *testing.T) {
 		press(g, 0, Input{Ult: true, CastY: 0.5})
 		if p := g.P[0]; p.Charge != 0 || !p.UltSpotted || math.Abs(p.UltSpotY-g.clampY(p.Y+0.5*700)) > 1 {
 			t.Fatal("not placed where dragged:", kind, p.Charge, p.UltSpotted, p.UltSpotY, p.Y)
+		}
+	}
+}
+
+func TestTheFieldsAreRoundedOffWhereTheArmsCross(t *testing.T) {
+	cfg := DefaultConfig()
+	cfg.Scene = sceneGrass
+	g := NewGame(cfg)
+	g.layGrassField()
+	tr := g.Terrain
+	v, h := tr.Water[0], tr.Water[1]
+	// just inside the sharp corner of the top left field: water now; further along its edges: still grass
+	x, y := v.X-5, h.Y-5
+	if !tr.wet(x, y) || g.grassAt(x, y) >= 0 {
+		t.Fatalf("the corner: wet %v, grass %d", tr.wet(x, y), g.grassAt(x, y))
+	}
+	for _, p := range [][2]float64{{v.X - tr.Round - 5, h.Y - 5}, {v.X - 5, h.Y - tr.Round - 5}, {v.X - 40, h.Y - 40}} {
+		if tr.wet(p[0], p[1]) || g.grassAt(p[0], p[1]) < 0 {
+			t.Fatalf("at %v: wet %v, grass %d", p, tr.wet(p[0], p[1]), g.grassAt(p[0], p[1]))
+		}
+	}
+}
+
+func TestOneRiverSplitsTheGrassInTwoAsTheScreenShowsIt(t *testing.T) {
+	for _, mode := range []string{modeWeb, "mobile"} {
+		for _, scene := range []string{sceneGrass2, sceneGrass3} {
+			g := NewGameFor(DefaultConfig(), mode)
+			g.setScene(scene)
+			g.Reset()
+			tr := g.Terrain
+			if len(tr.Water) != 1 || len(tr.Grass) != 2 || tr.Round != 0 {
+				t.Fatalf("%s %s: %+v", mode, scene, tr)
+			}
+			// level on the screen is along the court's length on a web page, and across it on a phone
+			alongLength := tr.Water[0].L == g.court.Length
+			if want := (scene == sceneGrass2) == (mode == modeWeb); alongLength != want {
+				t.Fatalf("%s %s: the river runs along the length: %v", mode, scene, alongLength)
+			}
+			a, b := g.grassAt(g.P[0].X, g.P[0].Y), g.grassAt(g.P[1].X, g.P[1].Y)
+			if a < 0 || b < 0 || a == b {
+				t.Fatalf("%s %s: the sides start in fields %d and %d", mode, scene, a, b)
+			}
+			if !g.bans(ash) {
+				t.Fatalf("%s: Ash is not ruled out", scene)
+			}
 		}
 	}
 }

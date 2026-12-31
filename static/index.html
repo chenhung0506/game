@@ -109,7 +109,7 @@
 <div id="bar"></div>
 <button id="reconnect">連線中斷　重新連線</button>
 <div id="rooms"><h2>選擇房間</h2><div id="roomlist"></div><button id="newroom">開新房間</button><div class="hint">灰色表示對方可能已斷線；沒有人等待時會自動開房</div></div>
-<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label class="opt"><span class="ico">⚡</span><span class="txt">絕招無需續能</span><input type="checkbox" id="fullcharge"></label></div><div id="noultbox"><label class="opt"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2z" fill="#f0b429" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><g class="slash"><path d="M4 4l16 16" stroke="#14161c" stroke-width="5.5" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#ef5b6b" stroke-width="2.6" stroke-linecap="round"/></g></svg><span class="txt">不使用絕招</span><input type="checkbox" id="noult"></label></div><div id="scenebox"><span>地形</span><button data-scene="">一般</button><button data-scene="grass">草地</button></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
+<div id="pick"><h2>選擇你的寶可夢</h2><div id="playgroups"><button data-group="solo">單機模式</button><button data-group="online">連線模式</button></div><div id="playmodes"><button data-play="computer" data-group="solo">1 vs 1</button><button data-play="vs2" data-group="solo">1 vs 2</button><button data-play="dummy" data-group="solo">打木樁</button><button data-play="watch" data-group="solo">電腦 vs 電腦</button><button data-play="player" data-group="online">1v1</button><button data-play="squad" data-group="online">2v2</button><button data-play="squad3" data-group="online">3v3</button></div><div id="fullbox"><label class="opt"><span class="ico">⚡</span><span class="txt">絕招無需續能</span><input type="checkbox" id="fullcharge"></label></div><div id="noultbox"><label class="opt"><svg class="ico" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2z" fill="#f0b429" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round"/><g class="slash"><path d="M4 4l16 16" stroke="#14161c" stroke-width="5.5" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#ef5b6b" stroke-width="2.6" stroke-linecap="round"/></g></svg><span class="txt">不使用絕招</span><input type="checkbox" id="noult"></label></div><div id="scenebox"><span>地形</span><button data-scene="">一般</button><button data-scene="grass">草地</button><button data-scene="grass2">草地2</button><button data-scene="grass3">草地3</button></div><div id="modes"><button id="n1">1 隻</button><button id="n3">3 隻</button><button id="n6">6 隻</button></div><div id="tools"><button id="botMain">單機對戰</button><button id="botOff">改和真人對戰</button><button id="easeBtn">放水 0%</button></div><div id="seats"></div><div id="botpick"></div><div id="easebox"><label><span id="easelabel">放水</span> <b id="easeval">0%</b>　<input id="ease" type="range" min="0" max="90" step="10" value="0"></label><div id="easemsg"></div></div><div id="cards"></div><div id="teambar"><button id="tClear">清除順序</button><button id="tOk">確認出場順序</button></div><div id="pickmsg"></div></div>
 <button id="repick">重選角色</button><button id="exitdummy">退出木樁</button>
 <canvas id="c" width="2000" height="1000"></canvas>
 <div id="bar2" style="padding:8px 16px;opacity:.7"></div>
@@ -577,7 +577,7 @@ function turnCard(card, k, secret) {
   clearTimeout(card.timer);
   card.timer = setTimeout(() => { faceCard(card, k, card.turning); card.turning = undefined; }, 200); // the faces swap while the card is edge on
 }
-const banned = (k) => scene === 'grass' && (k === 7 || k === 8); // Ash and Machamp do not play on the grass field (the server refuses them)
+const banned = (k) => scene.startsWith('grass') && (k === 7 || k === 8); // Ash and Machamp do not play on the grass field (the server refuses them)
 function showPick() {
   GameAudio.scene('pick');
   const me = you; // my place in the lobby's lists
@@ -689,10 +689,10 @@ noUltEl.onchange = () => {
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));
   send({ noult: noUltEl.checked });
 };
-// The ground: the usual one, or the grass map. The room's, kept in the address like the box above.
-const sceneWant = new URLSearchParams(location.search).get('map') === 'grass' ? 'grass' : '';
+// The ground: the usual one, or a grass map (the cross, a river level across the screen, or an upright one). The room's, kept in the address like the box above.
+const sceneWant = ['grass', 'grass2', 'grass3'].find((s) => s === new URLSearchParams(location.search).get('map')) || '';
 let scenePush = PLAY === 'computer' || PLAY === 'vs2' || PLAY === 'dummy';
-let scene = ''; // the ground the server has: 'grass' or ''
+let scene = ''; // the ground the server has: 'grass', 'grass2', 'grass3' or ''
 const showScene = (v) => { scene = v; document.querySelectorAll('#scenebox button').forEach((b) => b.classList.toggle('on', b.dataset.scene === v)); };
 document.querySelectorAll('#scenebox button').forEach((b) => { b.onclick = () => {
   const q = new URLSearchParams(location.search); if (b.dataset.scene) q.set('map', b.dataset.scene); else q.delete('map');
@@ -9685,21 +9685,39 @@ function drawTerrain() {
     ctx.drawImage(bayArt, -pad, -pad, arena.w + 2 * pad, arena.h + 2 * pad);
   }
   const pools = tr.box ? [] : tr.water || [];
-  if (tr.box) drawCross(tr.water, t);
+  if (tr.box) drawCross(tr, t);
   for (const r of pools) drawPool(r, t, 0, pools); // the beach round every pool first, then the water, so a pool that runs into another (its mirror image) is one water
   for (const r of pools) drawPool(r, t, 1, pools);
   for (const r of tr.lava || []) drawLava(r, t);
   if (tr.grass) drawGrass(tr);
 }
+// The corners rounded off the grass map's fields where the arms cross: the path from one edge of a corner round to the other,
+// closed through the sharp corner when filling.
+function crossCorner(c, tr, sx, sy, closed) {
+  const [v, h] = tr.water, x = sx < 0 ? v.x : v.x + v.l, y = sy < 0 ? h.y : h.y + h.w, R = tr.round;
+  c.beginPath(); c.moveTo(x, y + sy * R); c.arcTo(x, y, x + sx * R, y, R); c.lineTo(x + sx * R, y);
+  if (closed) { c.lineTo(x, y); c.closePath(); }
+}
+const CORNERS = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+const inCorner = (tr, x, y) => { // grassfield.go cornered
+  const [v, h] = tr.water, R = tr.round, dx = Math.max(v.x - x, x - v.x - v.l), dy = Math.max(h.y - y, y - h.y - h.w);
+  return dx > 0 && dy > 0 && dx < R && dy < R && Math.hypot(R - dx, R - dy) > R;
+};
 // The cross of water of the grass map: a sand bank round both arms, then the water over it, so that they meet as one.
-function drawCross(arms, t) {
+function drawCross(tr, t) {
+  let arms = tr.water;
+  const corners = tr.round ? CORNERS : [];
   if (bgOn) for (const r of arms) drawBayRipples(r, t); // out in the bays, where the arms run on into the sea
   ctx.save();
   ctx.beginPath(); ctx.rect(0, 0, arena.w, arena.h); ctx.clip(); // the banks are drawn past the walls and cut off there, so no line closes a mouth
   arms = arms.map((r) => { const e = poolEdges(r), x = r.x - (e.west ? 30 : 0), y = r.y - (e.north ? 30 : 0); return { x, y, l: r.x + r.l + (e.east ? 30 : 0) - x, w: r.y + r.w + (e.south ? 30 : 0) - y }; });
-  ctx.strokeStyle = '#d9c08a'; ctx.lineWidth = 22; for (const r of arms) ctx.strokeRect(r.x, r.y, r.l, r.w);
-  ctx.strokeStyle = '#f4f8f4'; ctx.lineWidth = 8; for (const r of arms) ctx.strokeRect(r.x, r.y, r.l, r.w);
+  for (const [color, width] of [['#d9c08a', 22], ['#f4f8f4', 8]]) {
+    ctx.strokeStyle = color; ctx.lineWidth = width;
+    for (const r of arms) ctx.strokeRect(r.x, r.y, r.l, r.w);
+    for (const [sx, sy] of corners) { crossCorner(ctx, tr, sx, sy); ctx.stroke(); }
+  }
   ctx.fillStyle = POOL_COLOR; for (const r of arms) ctx.fillRect(r.x, r.y, r.l, r.w);
+  for (const [sx, sy] of corners) { crossCorner(ctx, tr, sx, sy, true); ctx.fill(); }
   ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
   for (const r of arms) {
     const n = Math.round(r.l * r.w / 6000);
@@ -9715,7 +9733,7 @@ function drawCross(arms, t) {
 let grassArt = null, grassKey = '';
 function drawGrass(tr) {
   const pad = tr.box ? 150 : 70, S = 0.75, beach = !!tr.box && bgOn; // on the grass map the grass runs on over the beach, past the walls
-  const key = JSON.stringify(tr.grass) + !!tr.box + beach + arena.w + 'x' + arena.h + ' ' + ROT;
+  const key = JSON.stringify(tr.grass) + tr.round + !!tr.box + beach + arena.w + 'x' + arena.h + ' ' + ROT;
   if (grassKey !== key) {
     grassKey = key;
     grassArt = document.createElement('canvas'); grassArt.width = Math.ceil((arena.w + 2 * pad) * S); grassArt.height = Math.ceil((arena.h + 2 * pad) * S);
@@ -9729,6 +9747,7 @@ function drawGrass(tr) {
           // no grass over the water: a clump near the edge it grows towards is shorter (ux, uy is "up" on the screen, in the court)
           const ux = -Math.sin(ROT), uy = -Math.cos(ROT), across = Math.abs(ux) > Math.abs(uy), edge = across ? (ux > 0 ? r.x + r.l : r.x) : (uy > 0 ? r.y + r.w : r.y);
           const wall = edge < 1 || edge > (across ? arena.w : arena.h) - 1, room = wall ? Infinity : Math.abs(edge - (across ? x : y)); // at a wall there is no water, only more grass
+          if (tr.round && inCorner(tr, x, y)) continue;
           at.push([x, y, k, Math.max(10, Math.min(34 + (k * 7) % 17, room / 1.45))]);
         }
       } else { // a round patch: spread evenly by the golden angle
@@ -9755,13 +9774,19 @@ function drawGrass(tr) {
     if (tr.box) { // no grass over the water: what leans into an arm or a bay is wiped off the layer
       c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000';
       for (const r of tr.water) c.fillRect(r.x, r.y, r.l, r.w);
+      if (tr.round) for (const [sx, sy] of CORNERS) { crossCorner(c, tr, sx, sy, true); c.fill(); }
       for (const [, cx, cy, ang, half] of tr.water.flatMap(bayWalls)) { c.save(); c.translate(cx, cy); c.rotate(ang); bayShape(c, half); c.fill(); c.restore(); }
     }
   }
   ctx.drawImage(grassArt, -pad, -pad, arena.w + 2 * pad, arena.h + 2 * pad);
   if (beach) { // the walls, which the grass on both sides would hide
     ctx.save(); ctx.strokeStyle = 'rgba(90,60,20,0.75)'; ctx.lineWidth = 4; ctx.setLineDash([18, 12]);
-    for (const r of tr.grass) ctx.strokeRect(r.x, r.y, r.l, r.w);
+    const [v, h] = tr.water, R = tr.round || 0;
+    for (const r of tr.grass) { // only the corner at the crossing is round: top left, top right, bottom right, bottom left
+      if (!R) { ctx.strokeRect(r.x, r.y, r.l, r.w); continue; } // one river: no crossing
+      const left = r.x < v.x, top = r.y < h.y;
+      ctx.beginPath(); ctx.roundRect(r.x, r.y, r.l, r.w, [!left && !top ? R : 0, left && !top ? R : 0, left && top ? R : 0, !left && top ? R : 0]); ctx.stroke();
+    }
     ctx.restore();
   }
 }

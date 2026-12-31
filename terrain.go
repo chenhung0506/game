@@ -146,6 +146,8 @@ type TerrainCfg struct {
 	} `json:"grass"`
 	// CrossWidth is how wide the two arms of water are on the grass map (grassfield.go).
 	CrossWidth float64 `json:"cross_width"`
+	// CrossRound is the radius the four fields are rounded off with where the arms cross (0 = sharp corners).
+	CrossRound float64 `json:"cross_round"`
 	// Rock is a solid disc of `radius` and `hp` that nothing passes: not characters, not skills. Whatever wears projectiles down wears it down, and
 	// once its HP is gone it breaks and the way is open. `count` rocks are laid, each mirrored.
 	Rock struct {
@@ -202,6 +204,9 @@ func (t TerrainCfg) validateBlocks() error {
 	if !(t.Grass.SightDistance >= 0 && t.Grass.SightDistance <= 5000) {
 		return fmt.Errorf("terrain.grass.sight_distance must be between 0 and 5000, got %v", t.Grass.SightDistance)
 	}
+	if !(t.CrossRound >= 0 && t.CrossRound <= 300) {
+		return fmt.Errorf("terrain.cross_round must be from 0 to 300, got %v", t.CrossRound)
+	}
 	if !(t.CrossWidth > 0 && t.CrossWidth <= 600) {
 		return fmt.Errorf("terrain.cross_width must be above 0 and at most 600, got %v", t.CrossWidth)
 	}
@@ -229,6 +234,7 @@ func defaultTerrain() (t TerrainCfg) {
 	t.Water.TerrainZoneCfg = TerrainZoneCfg{MinLength: 250, MaxLength: 400, MinWidth: 200, MaxWidth: 300}
 	t.Water.Slow = 0.4
 	t.CrossWidth = 160
+	t.CrossRound = 80
 	t.Grass.TerrainZoneCfg = TerrainZoneCfg{MinLength: 200, MaxLength: 300, MinWidth: 200, MaxWidth: 300}
 	t.Grass.RevealDuration = 1
 	t.Grass.HitRevealDuration = 1
@@ -263,7 +269,8 @@ type Terrain struct {
 	Lava   []Rect      `json:"lava,omitempty"`
 	Water  []Rect      `json:"water,omitempty"`
 	Grass  []Rect      `json:"grass,omitempty"`
-	Box    bool        `json:"box,omitempty"` // water and grass are rectangles (the grass map, grassfield.go)
+	Box    bool        `json:"box,omitempty"`   // water and grass are rectangles (the grass map, grassfield.go)
+	Round  float64     `json:"round,omitempty"` // how far the fields' corners at the crossing are rounded off
 	RockHP int         `json:"rhp,omitempty"`
 	cfg    *TerrainCfg // this round's lava damage and pool slow (the scenario's own, if it has them); nil = the config's
 }
@@ -322,7 +329,7 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 		x, fx = c.Length/2+spawnHalfGap, -1
 	}
 	spread := 1.0
-	if g.cfg.Scene == sceneGrass { // the middle is water: each side starts in a field of its own, diagonally across
+	if isGrassScene(g.cfg.Scene) && !g.riverBetween() { // the middle is water: each side starts in a field of its own, diagonally across
 		y, spread = c.Width*float64(1+2*g.side(i))/4, 0.5
 	}
 	switch len(g.P) {
@@ -338,7 +345,7 @@ func (g *Game) spawnAt(i int) (x, y float64, fx int) {
 // without terrain plays exactly as before.
 func (g *Game) layTerrain() {
 	g.Terrain = nil
-	if g.cfg.Scene == sceneGrass {
+	if isGrassScene(g.cfg.Scene) {
 		g.layGrassField()
 		return
 	}
@@ -476,9 +483,6 @@ func (g *Game) stepTerrain(dt float64) {
 	}
 }
 
-// swimSpeed is how much faster Magikarp and Gyarados move over a pool.
-const swimSpeed = 1.4
-
 // waterFactor is how fast slot i walks where it stands in a pool, compared with usual.
 func (g *Game) waterFactor(i int) float64 {
 	if g.Terrain == nil {
@@ -487,7 +491,10 @@ func (g *Game) waterFactor(i int) float64 {
 	p := &g.P[i]
 	if p.Kind == magikarp || p.Kind == gyarados { // water is theirs: faster over a pool, at any height
 		if g.Terrain.wet(p.X, p.Y) {
-			return swimSpeed
+			if p.Kind == gyarados {
+				return g.cfg.Gyarados.WaterSpeed
+			}
+			return g.cfg.Magikarp.WaterSpeed
 		}
 		return 1
 	}

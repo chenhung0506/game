@@ -1097,6 +1097,8 @@ type Config struct {
 		HPPercent  float64 `json:"hp_percent"`  // this character\'s share of the top-level `hp`, in percent
 		SelectSlot int     `json:"select_slot"` // where this character sits on the character-choice screen: 1 = first (left to right, top to bottom); the 14 characters must use 1..14 once each
 		WalkSpeed  float64 `json:"walk_speed"`
+		// WaterSpeed is how many times its usual speed it moves at over a pool or river.
+		WaterSpeed float64 `json:"water_speed"`
 		Radius     float64 `json:"radius"`
 		EvolveHops int     `json:"evolve_hops"`
 		// Jump (the main button, its only skill): it goes up `height` and comes down in `duration` seconds in all, hanging at
@@ -1117,7 +1119,9 @@ type Config struct {
 		MaxHP     int     `json:"-"`          // derived: top-level `hp` × `hp_percent`
 		HPPercent float64 `json:"hp_percent"` // this character\'s share of the top-level `hp`, in percent
 		WalkSpeed float64 `json:"walk_speed"`
-		Radius    float64 `json:"radius"`
+		// WaterSpeed is how many times its usual speed it moves at over a pool or river.
+		WaterSpeed float64 `json:"water_speed"`
+		Radius     float64 `json:"radius"`
 		// Surf (the main button; the block is still called "wave"): Gyarados calls up a wave for `summon_duration`
 		// seconds, rooted, then rides it `distance` straight on at `speed`, the way held when it was pressed (else at
 		// the nearest foe). The wave is `width` across. A foe its front reaches, at a height inside
@@ -1637,6 +1641,7 @@ func DefaultConfig() Config {
 	bb.Tornado = StillTornado{Reach: Reach{MinHeight: 0, MaxHeight: 1000}, HP: 40, Radius: 90, Scale: 1, Duration: 4, SpinInterval: 0.5, SpinDamage: 4, LandingDamage: 20, LiftHeight: 300, SpinDuration: 3}
 
 	c.Magikarp.MaxHP, c.Magikarp.WalkSpeed, c.Magikarp.Radius, c.Magikarp.EvolveHops = 70, 150, 10, 5
+	c.Magikarp.WaterSpeed, c.Gyarados.WaterSpeed = 1.8, 1.5
 	c.Magikarp.Jump.Height, c.Magikarp.Jump.Duration, c.Magikarp.Jump.HighestPointDuration, c.Magikarp.Jump.Cooldown = 200, 2, 1, 3
 	c.Magikarp.Jump.AirSpeedFirstHalf, c.Magikarp.Jump.AirSpeedSecondHalf = 200, 100
 	mbb := &c.Magikarp.BubbleBeam
@@ -2139,6 +2144,7 @@ func (c Config) validateSkills() error {
 		{"rowlet.radius", c.Rowlet.Radius, 0},
 		{"magikarp.max_hp", float64(c.Magikarp.MaxHP), 0},
 		{"magikarp.walk_speed", c.Magikarp.WalkSpeed, 0},
+		{"magikarp.water_speed", c.Magikarp.WaterSpeed, 0},
 		{"magikarp.radius", c.Magikarp.Radius, 0},
 		{"magikarp.evolve_hops", float64(c.Magikarp.EvolveHops), 0},
 		{"magikarp.jump.height", c.Magikarp.Jump.Height, 0},
@@ -2201,6 +2207,7 @@ func (c Config) validateSkills() error {
 		{"chikorita.giant_vines.trunk_scale", c.Chikorita.GiantVines.TrunkScale, 0},
 		{"gyarados.max_hp", float64(c.Gyarados.MaxHP), 0},
 		{"gyarados.walk_speed", c.Gyarados.WalkSpeed, 0},
+		{"gyarados.water_speed", c.Gyarados.WaterSpeed, 0},
 		{"gyarados.radius", c.Gyarados.Radius, 0},
 		{"gyarados.wave.speed", c.Gyarados.Wave.Speed, 0},
 		{"gyarados.wave.distance", c.Gyarados.Wave.Distance, 0},

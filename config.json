@@ -26,6 +26,7 @@
       }
     ],
     "center_clear": 30,
+    "cross_round": 80,
     "cross_width": 160,
     "grass": {
       "count": 1,
@@ -1000,6 +1001,7 @@
     "select_slot": 10,
     "hp_percent": 1.35,
     "walk_speed": 95,
+    "water_speed": 1.8,
     "radius": 10,
     "evolve_hops": 3,
     "jump": {
@@ -1033,6 +1035,7 @@
     "ultimate": { "max": 100, "gain_taken": 0.5, "gain_dealt": 0.8, "gain_ultimate_dealt": 0.5, "gain_per_second": 1.2 },
     "hp_percent": 1.6,
     "walk_speed": 130,
+    "water_speed": 1.5,
     "radius": 75,
     "wave": {
       "min_height": 0,
