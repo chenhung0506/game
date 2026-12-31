@@ -270,7 +270,9 @@ func (s *squad) broadcast(msg []byte) {
 func (s *squad) loop() {
 	t := time.NewTicker(time.Second / tickRate)
 	defer t.Stop()
+	var p pace
 	for range t.C {
+		start := time.Now()
 		s.mu.Lock()
 		if !s.playing() {
 			s.running = false
@@ -286,12 +288,10 @@ func (s *squad) loop() {
 			if v := s.views[slot%2]; v != nil {
 				m = v
 			}
-			select {
-			case c.send <- m:
-			default:
-			}
+			c.push(m)
 		}
 		s.mu.Unlock()
+		p.tick(start, s.id)
 	}
 }
 
@@ -364,6 +364,7 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 	for {
 		_, data, err := conn.ReadMessage()
 		if err != nil {
+			c.readErr = err
 			return
 		}
 		c.touch()

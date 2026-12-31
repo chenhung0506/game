@@ -56,6 +56,9 @@ fi
 remote="set -e
 cd ~/game
 git pull --ff-only
+# recreating the container discards its log (who dropped and why): keep the last 5 MB of it
+mkdir -p ~/game-logs
+{ cat ~/game-logs/game.log 2>/dev/null; docker logs game 2>&1; } | tail -c 5000000 > ~/game-logs/game.tmp && mv ~/game-logs/game.tmp ~/game-logs/game.log || true
 cd ~/reverse-proxy/docker
 $COMPOSE up -d --build --force-recreate game
 sleep 4

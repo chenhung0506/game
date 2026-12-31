@@ -59,6 +59,9 @@ jobs:
           cd ~/game
           git pull --ff-only
           test \"\$(git rev-parse HEAD)\" = '$SHA' || { echo 'server is not at the commit being deployed' >&2; exit 1; }
+          # recreating the container discards its log (who dropped and why): keep the last 5 MB of it
+          mkdir -p ~/game-logs
+          { cat ~/game-logs/game.log 2>/dev/null; docker logs game 2>&1; } | tail -c 5000000 > ~/game-logs/game.tmp && mv ~/game-logs/game.tmp ~/game-logs/game.log || true
           cd ~/reverse-proxy/docker
           /usr/local/bin/docker-compose up -d --build --force-recreate game
           sleep 4

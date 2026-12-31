@@ -35,6 +35,12 @@ type client struct {
 	send chan []byte
 	seen atomic.Int64 // unix nanoseconds of the last pong or message from the page
 
+	sid      string                 // the page's own id for this socket, to join its report with the server's lines (netlog.go)
+	drops    atomic.Int64           // snapshots thrown away because the page was not draining them
+	lastSnap atomic.Int64           // unix nanoseconds of the last snapshot, to tell a drop in a match from one in the lobby
+	writeErr atomic.Pointer[string] // why the writer gave up, if it did
+	readErr  error                  // why the reader stopped; owned by the handler's goroutine
+
 	squad    *squad // set when this connection plays in a team room (see squad.go): which one, and the seat (game slot) it sits in
 	squadIdx int
 }
@@ -709,7 +715,9 @@ func (r *room) broadcast(msg []byte) {
 func (r *room) loop() {
 	t := time.NewTicker(time.Second / tickRate)
 	defer t.Stop()
+	var p pace
 	for range t.C {
+		start := time.Now()
 		r.mu.Lock()
 		if !r.playing() {
 			r.running = false
@@ -725,12 +733,10 @@ func (r *room) loop() {
 			if v := r.views[i%2]; v != nil {
 				m = v
 			}
-			select {
-			case c.send <- m:
-			default:
-			}
+			c.push(m)
 		}
 		r.mu.Unlock()
+		p.tick(start, r.id)
 	}
 }
 
@@ -934,6 +940,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 	}
 	c := &client{conn: conn, send: make(chan []byte, 8)}
 	c.touch()
+	defer c.logOpen(req)()
 	go c.writePump()
 	conn.SetReadLimit(512)
 	conn.SetReadDeadline(time.Now().Add(pongWait))
@@ -970,6 +977,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 	for {
 		_, data, err := conn.ReadMessage()
 		if err != nil {
+			c.readErr = err
 			return
 		}
 		c.touch()
@@ -1074,12 +1082,14 @@ func (c *client) writePump() {
 				return
 			}
 			c.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-			if c.conn.WriteMessage(websocket.TextMessage, msg) != nil {
+			if err := c.conn.WriteMessage(websocket.TextMessage, msg); err != nil {
+				c.failed(err)
 				return
 			}
 		case <-ping.C:
 			c.conn.SetWriteDeadline(time.Now().Add(5 * time.Second))
-			if c.conn.WriteMessage(websocket.PingMessage, nil) != nil {
+			if err := c.conn.WriteMessage(websocket.PingMessage, nil); err != nil {
+				c.failed(err)
 				return
 			}
 		}
@@ -1090,6 +1100,7 @@ func newMux(cfg Config) *http.ServeMux {
 	h := newHub(cfg)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/ws", h.serveWS)
+	mux.HandleFunc("/clientlog", clientLog(&reportLimit{}))
 	mux.HandleFunc("/health", func(w http.ResponseWriter, _ *http.Request) { w.Write([]byte("ok")) })
 	static := http.FileServer(http.Dir("static"))
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {

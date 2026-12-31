@@ -154,6 +154,14 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 - 改了欄位名稱要同步改 `config_test.go` 裡的 JSON 字串，舊名稱現在會被當成錯誤。
 - 沒有熱更新：改完要重新部署（下一節）。
 
+## 斷線紀錄（`netlog.go`）
+
+- 伺服器每條 WebSocket 記 `ws open`（`sid`、IP、玩法、UA）與 `ws close`（`reason`、`after` 連了多久、`quiet` 多久沒回應、`fighting` 是否在對戰、`dropped` 因頁面收太慢丟掉的畫面數）。
+- 頁面斷線時 POST `/clientlog`（`ws client` 那行，用 `sid` 對起來）：`code`、`since_msg`、`msg_gap`（近 30 秒畫面最長間隔）、`frame_gap`（手機繪圖最長間隔）、`hidden`／`hidden_ms`／`hidden_ago`（切到背景）、`online`、`net`。沒網路時存在 localStorage，恢復後或下次開頁補送。上限每分鐘 60 筆、每筆 1 KB。
+- 迴圈卡頓記 `slow tick`（`gap` ≥150ms 或單格運算 ≥25ms，最多 5 秒一行）。
+- 查詢：`ssh linode-server 'cat ~/game-logs/game.log <(docker logs game 2>&1) | grep -E "ws |slow tick"'`（`deploy.sh` 與 GitHub Actions 重建容器前把舊 log 併到 `~/game-logs/game.log`，保留 5 MB）。
+- 判讀：`no pong for 10s`＋`hidden_ms` 大＝手機切背景或鎖屏；`1006`／`no pong` 且沒切背景、`online:false` 或 `msg_gap` 大＝手機網路；`dropped` 大＝頻寬不足；`slow tick` 同時出現＝伺服器。
+
 ## 部署
 
 ```bash

@@ -77,17 +77,16 @@ func (a *arena) setNoUltimate(on bool) {
 // broadcast must be called with a.mu held. A viewer whose buffer is full misses this snapshot; the next supersedes it.
 func (a *arena) broadcast(msg []byte) {
 	for c := range a.viewers {
-		select {
-		case c.send <- msg:
-		default:
-		}
+		c.push(msg)
 	}
 }
 
 func (a *arena) loop() {
 	t := time.NewTicker(time.Second / tickRate)
 	defer t.Stop()
+	var p pace
 	for range t.C {
+		start := time.Now()
 		a.mu.Lock()
 		if !a.on || len(a.viewers) == 0 { // nobody is looking, or it is over: run nothing
 			a.on, a.running = false, false
@@ -101,6 +100,7 @@ func (a *arena) loop() {
 			a.broadcast(a.lobby())
 		}
 		a.mu.Unlock()
+		p.tick(start, "watch")
 	}
 }
 
@@ -180,6 +180,7 @@ func (h *hub) serveWatch(c *client, conn *websocket.Conn) {
 	for {
 		_, data, err := conn.ReadMessage()
 		if err != nil {
+			c.readErr = err
 			return
 		}
 		c.touch()
