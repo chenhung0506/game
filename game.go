@@ -217,6 +217,8 @@ type Player struct {
 	BreathT                 float64 `json:"ht"`
 	GlaSpotted, RockSpotted bool    `json:"-"` // Frozen World / Rock Slide goes to a spot dragged out by hand, not at a foe
 	GlaSpotX, GlaSpotY      float64 `json:"-"`
+	WhirlSpotted            bool    `json:"-"` // the Rain Whirlpool likewise
+	WhirlSpotX, WhirlSpotY  float64 `json:"-"`
 	RockSpotX, RockSpotY    float64 `json:"-"`
 	SprayDX, SprayDY        float64 `json:"-"` // the way the breath or the bubbles go (see sprayDir)
 	SprayFixed              bool    `json:"-"` // that way was aimed by hand, so it stays
@@ -1398,15 +1400,12 @@ func (g *Game) Step(dt float64) []Event {
 			}
 			punchBusy := p.PunchT > 0 || p.PunchLeft > 0 || p.PunchRecover > 0
 			if p.BeamT == 0 && p.SweepT == 0 && p.RechargeT == 0 && p.BeamCD == 0 && in.Beam && p.Z == 0 && !punchBusy && p.TailT == 0 && !p.surfing() {
-				dx, dy := other.X-p.X, other.Y-p.Y
-				n := math.Hypot(dx, dy)
-				if n < 1e-9 { // standing on the opponent: there is no direction, so use the facing
-					dx, dy = float64(p.FX), float64(p.FY)
-					n = math.Hypot(dx, dy)
+				// the way dragged out, else at the foe in sight; a tap with none in sight does nothing
+				if dx, dy, ok := g.seenAim(i, in); ok {
+					p.BeamX, p.BeamY = dx, dy
+					p.BeamT = hb.ChargeDuration
+					p.BeamCD = hb.Cooldown
 				}
-				p.BeamX, p.BeamY = dx/n, dy/n
-				p.BeamT = hb.ChargeDuration
-				p.BeamCD = hb.Cooldown
 			}
 			if p.BeamT > 0 {
 				if p.BeamT -= dt; p.BeamT < 1e-9 { // charged: the beam starts at +angle

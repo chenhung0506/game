@@ -25,6 +25,12 @@ func (g *Game) stepWhirlCast(i int, in Input, u Ultimate, dt float64) ([]Event, 
 		if !in.Ult || p.Charge < u.Max || p.Held || p.FrozenT > 0 || p.StunT > 0 || p.surfing() || p.TailT > 0 || p.BeamT > 0 || p.SweepT > 0 || p.RechargeT > 0 {
 			return nil, false
 		}
+		if !dragged(in) && g.nearestSeenFoe(i) == nil { // nothing to open it on: keep the charge
+			return nil, false
+		}
+		if p.WhirlSpotted = dragged(in); p.WhirlSpotted {
+			p.WhirlSpotX, p.WhirlSpotY = g.draggedSpot(i, in, wp.Distance)
+		}
 		p.Charge = 0
 		// the rain begins now and lasts through the gathering, the whirlpool and the geyser, and `rain_linger` after it
 		rain := Event{T: "whirlrain", X: p.X, Y: p.Y, S: i, L: wp.RingDuration + wp.Duration + wp.RainLinger}
@@ -47,14 +53,21 @@ func (g *Game) openWhirl(i int) []Event {
 	ux, uy := unit(float64(p.FX), float64(p.FY))
 	d := wp.Distance
 	if foes := g.foes(i); len(foes) > 0 {
-		foe := &g.P[g.nearestFoe(i)]
-		if dx, dy := foe.X-p.X, foe.Y-p.Y; math.Hypot(dx, dy) > 1e-6 {
+		foe := g.nearestSeenFoe(i)
+		if foe == nil { // it hid while this was gathering: where it was last seen
+			foe = &g.P[g.nearestFoe(i)]
+		}
+		fx, fy := seenSpot(foe)
+		if dx, dy := fx-p.X, fy-p.Y; math.Hypot(dx, dy) > 1e-6 {
 			ux, uy = dx/math.Hypot(dx, dy), dy/math.Hypot(dx, dy)
 			d = math.Min(math.Hypot(dx, dy), wp.Distance)
 		}
 	}
 	x := math.Min(math.Max(p.X+ux*d, 0), g.court.Length)
 	y := math.Min(math.Max(p.Y+uy*d, 0), g.court.Width)
+	if p.WhirlSpotted { // the spot dragged out by hand
+		x, y = p.WhirlSpotX, p.WhirlSpotY
+	}
 	if len(g.Whirls) >= maxWhirls {
 		g.Whirls = g.Whirls[1:]
 	}

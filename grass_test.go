@@ -268,3 +268,25 @@ func TestSpotSkillsAtAFoeInTheGrass(t *testing.T) {
 		t.Fatal("the boulder is not headed for the spot:", r.TX, r.TY)
 	}
 }
+
+func TestBeamTailAndWhirlpoolAimedByHand(t *testing.T) {
+	g := gya(DefaultConfig(), snorlax)
+	g.P[1].Unseen = true
+	u := g.cfg.Gyarados.Ultimate
+	g.P[0].Charge = u.Max
+	press(g, 0, Input{Beam: true, Tail: true, Ult: true})
+	if p := g.P[0]; p.BeamCD != 0 || p.TailCD != 0 || p.Charge != u.Max {
+		t.Fatal("a tap with nobody in sight cast:", p.BeamCD, p.TailCD, p.Charge)
+	}
+	g.stepWhirlCast(0, Input{Ult: true, CastY: 0.5}, u, 1.0/tickRate)
+	g.openWhirl(0)
+	w := g.Whirls[0]
+	if w.X != g.P[0].X || math.Abs(w.Y-g.clampY(g.P[0].Y+0.5*g.cfg.Gyarados.Whirlpool.Distance)) > 1e-6 {
+		t.Fatal("the whirlpool is not on the dragged spot:", w.X, w.Y)
+	}
+	g = gya(DefaultConfig(), snorlax)
+	press(g, 0, Input{Beam: true, CastY: -1})
+	if p := g.P[0]; p.BeamX != 0 || p.BeamY != -1 || p.BeamCD == 0 {
+		t.Fatal("the beam did not go the way dragged:", p.BeamX, p.BeamY)
+	}
+}

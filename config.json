@@ -605,7 +605,7 @@
       "hp_percent": 2,
       "walk_speed": 200,
       "radius": 55,
-      "duration": 10,
+      "duration": 12,
       "inferno": {
         "min_height": 0,
         "max_height": 300,
@@ -634,8 +634,8 @@
         "random_offset_angle": 9, "length": 650
       },
       "meteor_shower": {
-        "min_height": 0, "max_height": 100, "charge_duration": 0.8, "distance": 800, "width": 250,
-        "duration": 1.4, "fall_duration": 0.45, "count": 25, "radius": 80, "damage": 2, "cooldown": 7, "scale": 1.6
+        "min_height": 0, "max_height": 100, "charge_duration": 0.8, "distance": 860, "width": 280,
+        "duration": 1.4, "fall_duration": 0.45, "count": 28, "radius": 80, "damage": 2, "cooldown": 8, "scale": 1.6
       }
     }
   },
@@ -758,7 +758,7 @@
       "speed": 140,
       "radius": 60,
       "duration": 8,
-      "distance": 800,
+      "distance": 1000,
       "charge_duration": 1,
       "recharge_duration": 0.5,
       "spin_interval": 0.5,
