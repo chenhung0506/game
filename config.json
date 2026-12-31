@@ -34,6 +34,7 @@
       "min_width": 200,
       "max_width": 300,
       "reveal_duration": 1,
+      "hit_reveal_duration": 1,
       "sight_distance": 150
     },
     "water": { "spawn_clear": 20, "edge_snap": 20 }

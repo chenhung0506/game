@@ -139,7 +139,8 @@ type TerrainCfg struct {
 	// Grass hides whoever stands in it at ground level from its foes. A skill used from it shows the user for `reveal_duration` seconds (0 = never).
 	Grass struct {
 		TerrainZoneCfg
-		RevealDuration float64 `json:"reveal_duration"`
+		RevealDuration    float64 `json:"reveal_duration"`
+		HitRevealDuration float64 `json:"hit_reveal_duration"` // seconds being hit shows the one hit; 0: it stays hidden
 		// SightDistance is how near (centre to centre) a foe in the same patch has to be to see who stands in it (0 = never).
 		SightDistance float64 `json:"sight_distance"`
 	} `json:"grass"`
@@ -192,6 +193,9 @@ func (t TerrainCfg) validateBlocks() error {
 	if err := t.Grass.validate("grass"); err != nil {
 		return err
 	}
+	if !(t.Grass.HitRevealDuration >= 0 && t.Grass.HitRevealDuration <= 60) {
+		return fmt.Errorf("terrain.grass.hit_reveal_duration must be between 0 and 60, got %v", t.Grass.HitRevealDuration)
+	}
 	if !(t.Grass.RevealDuration >= 0 && t.Grass.RevealDuration <= 60) {
 		return fmt.Errorf("terrain.grass.reveal_duration must be between 0 and 60, got %v", t.Grass.RevealDuration)
 	}
@@ -227,6 +231,7 @@ func defaultTerrain() (t TerrainCfg) {
 	t.CrossWidth = 160
 	t.Grass.TerrainZoneCfg = TerrainZoneCfg{MinLength: 200, MaxLength: 300, MinWidth: 200, MaxWidth: 300}
 	t.Grass.RevealDuration = 1
+	t.Grass.HitRevealDuration = 1
 	t.Grass.SightDistance = 150
 	t.Water.SpawnClear, t.Water.EdgeSnap = terrainClear, waterEdgeSnap
 	t.Rock.Radius, t.Rock.HP = 40, 30

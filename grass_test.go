@@ -61,6 +61,30 @@ func TestGrassHidesTheDummy(t *testing.T) {
 	}
 }
 
+func TestBeingHitShowsIt(t *testing.T) {
+	g := grassDuel()
+	g.cfg.Terrain.Grass.HitRevealDuration = 0.5
+	hp0 := [maxSlots]int{g.P[0].HP, g.P[1].HP}
+	g.P[0].HP -= 10
+	g.showTheHit(hp0)
+	g.hideInGrass()
+	if g.P[0].Unseen {
+		t.Fatal("hit and still hidden")
+	}
+	for range tickRate {
+		g.hideInGrass()
+	}
+	if !g.P[0].Unseen {
+		t.Fatal("still shown after hit_reveal_duration")
+	}
+	g.hpAdj[0] = -10 // lost to the ground or a change of form: nobody's hit
+	hp0[0] = g.P[0].HP + 10
+	g.showTheHit(hp0)
+	if g.P[0].RevealT > 1e-9 {
+		t.Fatal("shown without being hit")
+	}
+}
+
 func TestStepHidesInGrass(t *testing.T) {
 	g := grassDuel()
 	g.Step(1.0 / tickRate)

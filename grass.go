@@ -24,6 +24,16 @@ func usesSkill(in Input) bool {
 	return in != Input{}
 }
 
+// showTheHit shows whoever lost HP to an attack this tick (hp0: everyone's HP as it began) for hit_reveal_duration. hpAdj
+// takes out what no foe did: a change of form, the ground.
+func (g *Game) showTheHit(hp0 [maxSlots]int) {
+	for i := range g.P {
+		if p := &g.P[i]; hp0[i]+g.hpAdj[i] > p.HP {
+			p.RevealT = math.Max(p.RevealT, g.cfg.Terrain.Grass.HitRevealDuration)
+		}
+	}
+}
+
 // hideInGrass marks who stands in grass (at ground level) and who of them no foe can see, and remembers where each
 // character was last seen.
 func (g *Game) hideInGrass() {

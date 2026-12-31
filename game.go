@@ -1802,6 +1802,7 @@ func (g *Game) Step(dt float64) []Event {
 			g.UltUsed[i] = true
 		}
 	}
+	g.showTheHit(hp0) // before gainCharge, which clears hpAdj
 	g.gainCharge(hp0, dt)
 	g.stepBars()
 	return events
