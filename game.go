@@ -177,7 +177,9 @@ type Player struct {
 	ThunderIn   float64 `json:"ti"` // seconds until the next bolt
 	ShadowX     float64 `json:"sx"`
 	ShadowY     float64 `json:"sy"`
-	ThunderCD   float64 `json:"tcd"` // counted from the moment the cast starts
+	// ThunderFixed: the cast was put on a spot by hand, so the shadow stays there.
+	ThunderFixed bool    `json:"-"`
+	ThunderCD    float64 `json:"tcd"` // counted from the moment the cast starts
 
 	// Ice Punch (Snorlax): charge time left, dash distance left (> 0 while dashing), recovery time left.
 	PunchT       float64 `json:"ut"`
@@ -1532,22 +1534,24 @@ func (g *Game) Step(dt float64) []Event {
 					p.ThunderCD = 0
 				}
 			}
-			if in.Thunder && p.ThunderLeft == 0 && p.ThunderCD == 0 && p.BallT == 0 {
+			if x, y, fixed, ok := g.thunderAim(i, in); in.Thunder && ok && p.ThunderLeft == 0 && p.ThunderCD == 0 && p.BallT == 0 {
 				p.ThunderLeft, p.ThunderIn = th.Strikes, th.Delay
 				p.ThunderCD = th.Cooldown
 				if p.VoltTailT > 0 {
 					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
 				}
-				p.DashT, p.VoltTailT = 0, 0             // a dash in progress (or begun this tick) stops: casting roots Pichu at once
-				p.ShadowX, p.ShadowY = other.X, other.Y // appears right where the opponent stands
+				p.DashT, p.VoltTailT = 0, 0 // a dash in progress (or begun this tick) stops: casting roots Pichu at once
+				p.ShadowX, p.ShadowY, p.ThunderFixed = x, y, fixed
 			}
 			casting = p.ThunderLeft > 0 // rooted through the tick of the last bolt, free from the next
 			if p.ThunderLeft > 0 {
-				dx, dy := other.X-p.ShadowX, other.Y-p.ShadowY
-				if d := math.Hypot(dx, dy); d > 0 { // chase, without overshooting
-					step := math.Min(d, th.FollowSpeed*dt)
-					p.ShadowX += dx / d * step
-					p.ShadowY += dy / d * step
+				if foe := g.nearestSeenFoe(i); foe != nil && !p.ThunderFixed { // chase, without overshooting; a foe lost in the grass is not chased
+					dx, dy := foe.X-p.ShadowX, foe.Y-p.ShadowY
+					if d := math.Hypot(dx, dy); d > 0 {
+						step := math.Min(d, th.FollowSpeed*dt)
+						p.ShadowX += dx / d * step
+						p.ShadowY += dy / d * step
+					}
 				}
 				p.ThunderIn -= dt
 				for p.ThunderLeft > 0 && p.ThunderIn < 1e-9 { // a loop so a tiny interval cannot lose bolts

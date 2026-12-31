@@ -647,6 +647,7 @@ type Config struct {
 			Interval    float64 `json:"interval"`     // between bolts
 			FollowSpeed float64 `json:"follow_speed"` // how fast the shadow chases the target; 0 = it stays put
 			Cooldown    float64 `json:"cooldown"`     // before the next cast; counted from the start of this one
+			AimRange    float64 `json:"aim_range"`    // how far from Pichu a dragged-out Thunder can be put
 		} `json:"thunder"`
 		// Electro Ball: Pichu charges, then throws a ball straight at the opponent (the aim follows it). It explodes when it touches
 		// the opponent, when it reaches a wall, or when its HP runs out (the opponent's skills hit it).
@@ -1411,6 +1412,7 @@ func DefaultConfig() Config {
 	c.Pichu.Thunder.Interval = 0.5
 	c.Pichu.Thunder.FollowSpeed = 120
 	c.Pichu.Thunder.Cooldown = 4
+	c.Pichu.Thunder.AimRange = 400
 	c.Pichu.ElectroBall.ChargeTime = 0.5
 	c.Pichu.ElectroBall.Speed = 400
 	c.Pichu.ElectroBall.Radius = 14
@@ -2378,6 +2380,7 @@ func (c Config) validateSkills() error {
 		{"pichu.thunder.interval", c.Pichu.Thunder.Interval},
 		{"pichu.thunder.cooldown", c.Pichu.Thunder.Cooldown},
 		{"pichu.thunder.follow_speed", c.Pichu.Thunder.FollowSpeed},
+		{"pichu.thunder.aim_range", c.Pichu.Thunder.AimRange},
 		{"pichu.electro_ball.contact_damage", float64(c.Pichu.ElectroBall.ContactDamage)},
 		{"pichu.electro_ball.knockback", c.Pichu.ElectroBall.Knockback},
 		{"pichu.electro_ball.cooldown", c.Pichu.ElectroBall.Cooldown},

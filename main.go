@@ -903,7 +903,7 @@ func hiMessage(cfg Config, mode string, court CourtSize, idx int) []byte {
 		"ball":    map[string]float64{"radius": cfg.Pichu.ElectroBall.Radius, "hp": float64(cfg.Pichu.ElectroBall.HP), "charge": cfg.Pichu.ElectroBall.ChargeTime, "scale": cfg.Pichu.ElectroBall.Scale},
 		"beam":    map[string]float64{"len": hb.Length, "w": hb.Width, "charge": hb.ChargeDuration, "angle": hb.SweepAngle},
 		"gbeam":   map[string]float64{"len": gb.Length, "w": gb.Width, "charge": gb.ChargeDuration, "angle": gb.SweepAngle}, // Gyarados's own
-		"thunder": map[string]float64{"radius": th.Radius, "delay": th.Delay, "interval": th.Interval, "strikes": float64(th.Strikes)},
+		"thunder": map[string]float64{"radius": th.Radius, "delay": th.Delay, "interval": th.Interval, "strikes": float64(th.Strikes), "range": th.AimRange},
 		"fire":    map[string]float64{"length": fb.Length, "radius": fb.Radius, "hp": float64(fb.HP)},
 		"bubble":  map[string]float64{"radius": cfg.Magikarp.BubbleBeam.Radius, "hp": float64(cfg.Magikarp.BubbleBeam.HP), "slow": cfg.Magikarp.BubbleBeam.SlowDuration, "rise": cfg.Magikarp.BubbleBeam.RiseHeight, "pop": cfg.Magikarp.BubbleBeam.ExplosionRadius},
 		"toss":    map[string]float64{"radius": ts.Radius, "high": ts.High},

@@ -72,6 +72,7 @@
       "tail_slash_range": 40
     },
     "thunder": {
+      "aim_range": 400,
       "min_height": 0,
       "max_height": 200,
       "delay": 1.2,

@@ -1,5 +1,7 @@
 package main
 
+import "math"
+
 // Grass (terrain.grass) hides whoever stands in it: a foe's page is not told where that character is at all, so nothing on
 // the page or in its messages can show it. A foe in the same patch sees it only within `sight_distance`, and so does the owner's own side, and a
 // skill used from the grass shows its user to everyone for `reveal_duration` seconds.
@@ -45,6 +47,32 @@ func (g *Game) hideInGrass() {
 			p.SeenX, p.SeenY = p.X, p.Y
 		}
 	}
+}
+
+// nearestSeenFoe is the closest standing foe of slot i that is not hidden in grass, or nil.
+func (g *Game) nearestSeenFoe(i int) *Player {
+	var best *Player
+	for _, j := range g.foes(i) {
+		if f := &g.P[j]; f.HP > 0 && !f.Unseen && (best == nil || dist(&g.P[i], f) < dist(&g.P[i], best)) {
+			best = f
+		}
+	}
+	return best
+}
+
+// thunderAim is where slot i's Thunder would land. With a spot dragged out (CastX, CastY: the direction, its length 0..1 the
+// share of `aim_range`) it stays there; without one it is on the nearest foe in sight, which it then follows. ok is false with
+// neither: a foe hidden in grass has to be aimed at by hand.
+func (g *Game) thunderAim(i int, in Input) (x, y float64, fixed, ok bool) {
+	p := &g.P[i]
+	if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 {
+		k := g.cfg.Pichu.Thunder.AimRange / math.Max(n, 1)
+		return math.Max(0, math.Min(g.court.Length, p.X+in.CastX*k)), math.Max(0, math.Min(g.court.Width, p.Y+in.CastY*k)), true, true
+	}
+	if f := g.nearestSeenFoe(i); f != nil {
+		return f.X, f.Y, false, true
+	}
+	return 0, 0, false, false
 }
 
 // viewFor is the characters as `side` (0 or 1) knows them, and whether that differs from the truth: a foe hidden in grass
