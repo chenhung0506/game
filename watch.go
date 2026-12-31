@@ -42,7 +42,7 @@ func watchable(kind int) bool { return slices.Contains(botKinds, kind) }
 
 // start begins a match of the two characters, unless one is on already or a character is not one the computer plays. Must be called with a.mu held.
 func (a *arena) start(k0, k1 int) bool {
-	if a.on || !watchable(k0) || !watchable(k1) {
+	if a.on || !watchable(k0) || !watchable(k1) || a.g.bans(k0) || a.g.bans(k1) {
 		return false
 	}
 	a.g.P[0].Kind, a.g.P[1].Kind = k0, k1

@@ -1,6 +1,9 @@
 package main
 
-import "math"
+import (
+	"math"
+	"math/rand/v2"
+)
 
 // The "grass" map (the choice screen's ground, as against the usual one): pools in the shape of a cross cut the court into four
 // fields of grass, and there is no lava and no rock. A room sets it on its own copy of the config, as it does NoUltimate.
@@ -13,6 +16,20 @@ func (g *Game) setScene(scene string) {
 		scene = ""
 	}
 	g.cfg.Scene = scene
+}
+
+// bans is whether the ground chosen rules a character out: Ash and Machamp do not play on the grass field.
+func (g *Game) bans(kind int) bool {
+	return g.cfg.Scene == sceneGrass && (kind == ash || kind == machamp)
+}
+
+// botKind is a random character for a computer on this ground.
+func (g *Game) botKind() int {
+	for {
+		if k := botKinds[rand.IntN(len(botKinds))]; !g.bans(k) {
+			return k
+		}
+	}
 }
 
 // layGrassField lays the cross of water and the four fields of grass between its arms.

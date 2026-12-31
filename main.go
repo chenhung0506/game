@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"log"
 	"math"
-	"math/rand/v2"
 	"net/http"
 	"os"
 	"sort"
@@ -355,7 +354,7 @@ func (h *hub) seatFor(c *client, mode string, menu bool, play string) (r *room, 
 			r.dummy = true
 			r.bot[1-idx], r.pick[1-idx] = newBot(dummy, uint64(time.Now().UnixNano())), dummy
 		} else {
-			kind := botKinds[rand.IntN(len(botKinds))]
+			kind := r.g.botKind()
 			r.bot[1-idx], r.pick[1-idx] = newBot(kind, uint64(time.Now().UnixNano())), kind
 		}
 		return r, idx, true
@@ -452,7 +451,7 @@ func (r *room) setBot(idx, kind int) bool {
 		r.bot[o], r.pick[o], r.botPicked[o] = nil, -1, false
 		return true
 	}
-	if !botCanPlay(kind) {
+	if !botCanPlay(kind) || r.g.bans(kind) {
 		return false
 	}
 	r.bot[o], r.pick[o], r.ease[o], r.botPicked[o] = newBot(kind, uint64(time.Now().UnixNano())), kind, 0, true
@@ -461,7 +460,7 @@ func (r *room) setBot(idx, kind int) bool {
 }
 
 // canPick is whether a person may play this character: Gyarados and the dummy are only forms.
-func (r *room) canPick(kind int) bool { return kind >= 0 && kind < kinds }
+func (r *room) canPick(kind int) bool { return kind >= 0 && kind < kinds && !r.g.bans(kind) }
 
 // choose records slot idx's pick and starts the match once both players have one. It reports whether the
 // pick was taken: an unknown character is refused, and so is any pick while a match is on. Both players may play the same one. Must be called with r.mu held.
@@ -587,8 +586,33 @@ func (r *room) drawBots() {
 	}
 	for i, b := range r.bot {
 		if b != nil && !r.botPicked[i] {
-			kind := botKinds[rand.IntN(len(botKinds))]
+			kind := r.g.botKind()
 			r.bot[i] = newBot(kind, uint64(time.Now().UnixNano()))
+		}
+	}
+}
+
+// setScene changes the ground between matches. A character the new ground rules out is let go of: the pick and the team
+// order of a person are cleared, and a computer that was playing it takes another. Must be called with r.mu held.
+func (r *room) setScene(scene string) {
+	if r.playing() {
+		return
+	}
+	r.g.setScene(scene)
+	for i := range r.pick {
+		if b := r.bot[i]; b != nil && r.g.bans(b.kind) {
+			kind := r.g.botKind()
+			r.bot[i], r.pick[i], r.botPicked[i] = newBot(kind, uint64(time.Now().UnixNano())), kind, false
+			continue
+		}
+		banned := r.g.bans(r.pick[i])
+		if r.team && r.pick[i] >= 0 {
+			for _, k := range r.order[i][:r.teamN()] {
+				banned = banned || r.g.bans(k)
+			}
+		}
+		if banned {
+			r.pick[i] = -1
 		}
 	}
 }
@@ -1019,9 +1043,7 @@ func (h *hub) serveWS(w http.ResponseWriter, req *http.Request) {
 			case m.NoUlt != nil:
 				r.setNoUltimate(*m.NoUlt)
 			case m.Scene != nil:
-				if !r.playing() {
-					r.g.setScene(*m.Scene)
-				}
+				r.setScene(*m.Scene)
 			default:
 				r.repick()
 			}

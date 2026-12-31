@@ -2,7 +2,6 @@ package main
 
 import (
 	"encoding/json"
-	"math/rand/v2"
 	"strconv"
 	"sync"
 	"time"
@@ -148,7 +147,7 @@ func (s *squad) move(c *client, slot int) bool {
 
 // choose records the pick of the person in slot; a 1v2 starts at once. Must be called with s.mu held.
 func (s *squad) choose(slot, kind int) bool {
-	if s.playing() || kind < 0 || kind >= kinds {
+	if s.playing() || kind < 0 || kind >= kinds || s.g.bans(kind) {
 		return false
 	}
 	s.pick[slot] = kind
@@ -156,6 +155,19 @@ func (s *squad) choose(slot, kind int) bool {
 		s.begin()
 	}
 	return true
+}
+
+// setScene changes the ground between matches, letting go of a pick the new ground rules out. Must be called with s.mu held.
+func (s *squad) setScene(scene string) {
+	if s.playing() {
+		return
+	}
+	s.g.setScene(scene)
+	for slot, k := range s.pick {
+		if s.g.bans(k) {
+			s.pick[slot] = -1
+		}
+	}
 }
 
 // start is the button of a team room: it is refused until everyone in the room has chosen. Must be called with s.mu held.
@@ -206,7 +218,7 @@ func (s *squad) begin() {
 		case s.solo && slot == 2:
 			s.g.P[slot].Kind = pichu // the empty slot never fights, but it needs a kind that exists
 		default:
-			s.bots[slot] = newBot(botKinds[rand.IntN(len(botKinds))], uint64(time.Now().UnixNano())+uint64(slot))
+			s.bots[slot] = newBot(s.g.botKind(), uint64(time.Now().UnixNano())+uint64(slot))
 			s.g.P[slot].Kind = s.bots[slot].kind
 		}
 	}
@@ -393,9 +405,7 @@ func (h *hub) serveSquad(c *client, conn *websocket.Conn) {
 			case m.NoUlt != nil:
 				s.setNoUltimate(*m.NoUlt)
 			case m.Scene != nil:
-				if !s.playing() {
-					s.g.setScene(*m.Scene)
-				}
+				s.setScene(*m.Scene)
 			case m.Bonus != nil:
 				s.setBonus(*m.Bonus)
 			default:

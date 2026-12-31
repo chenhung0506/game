@@ -577,13 +577,16 @@ function turnCard(card, k, secret) {
   clearTimeout(card.timer);
   card.timer = setTimeout(() => { faceCard(card, k, card.turning); card.turning = undefined; }, 200); // the faces swap while the card is edge on
 }
+const banned = (k) => scene === 'grass' && (k === 7 || k === 8); // Ash and Machamp do not play on the grass field (the server refuses them)
 function showPick() {
   GameAudio.scene('pick');
   const me = you; // my place in the lobby's lists
+  if (myOrder.some(banned)) { myOrder = myOrder.filter((k) => !banned(k)); sentOrder = ''; }
   document.getElementById('pick').style.display = 'flex';
   cardEls.forEach((card, k) => {
     const { el, ord } = card, n = myOrder.indexOf(k), mine = teamMode || WATCH ? n >= 0 : picks[me] === k;
     el.classList.toggle('mine', mine);
+    el.style.display = banned(k) ? 'none' : '';
     if (k === MYSTERY) turnCard(card, k, !mine && !unveiling);
     ord.style.display = (teamMode || WATCH) && n >= 0 ? 'block' : 'none';
     ord.textContent = n + 1;
@@ -607,6 +610,7 @@ function showPick() {
   document.getElementById('teambar').style.display = teamMode ? 'flex' : 'none';
   for (const n of [1, 3, TEAM_BIG]) document.getElementById('n' + n).classList.toggle('on', n === (teamMode ? teamSize : 1));
   const vsComputer = bots[1 - me] >= 0, personHere = here[1 - me] && !vsComputer; // a computer can stand in for the opponent when no person is there
+  for (const b of document.querySelectorAll('#botpick button[data-k]')) b.style.display = banned(Number(b.dataset.k)) ? 'none' : '';
   const canBot = !(teamMode || personHere) && PLAY === 'computer'; // only against the computer: a person's room has no computer list, the dummy stays // the computer can only stand in where no person is, and not in a team match; the dummy stays
   if (!canBot) botOpen = false;
   const botMain = document.getElementById('botMain');
@@ -648,7 +652,7 @@ function showPick() {
     return;
   }
   if (!here[1 - me]) lines.push('等待對手加入… 有人上線就會自動配對（來了就直接開打）<br>（電腦橫式版：在網址後面加上 ?landscape）<br>等不到人？按上面的「單機」先和電腦對戰，有人來就會換成真人');
-  else if (mine < 0 && theirs >= 0) lines.push(vsComputer ? (theirs === DUMMY ? '對手是木樁（血量很高，不會動也不會還手），換你選；這裡可以選小智' : `電腦玩${NAMES[theirs]}，換你選`) : `對手選了${NAMES[theirs]}，換你選（可以選一樣的）`);
+  else if (mine < 0 && theirs >= 0) lines.push(vsComputer ? (theirs === DUMMY ? '對手是木樁（血量很高，不會動也不會還手），換你選' + (banned(7) ? '' : '；這裡可以選小智') : `電腦玩${NAMES[theirs]}，換你選`) : `對手選了${NAMES[theirs]}，換你選（可以選一樣的）`);
   else if (mine >= 0 && theirs < 0) lines.push('對手選擇中…');
   if (mine >= 0) lines.push(`你選了${NAMES[mine]}（對手還沒選好以前，可以重選；兩人可以選同一隻）`);
   else if (here[1 - me] && theirs < 0) lines.push('點一隻寶可夢開始');
@@ -688,7 +692,8 @@ noUltEl.onchange = () => {
 // The ground: the usual one, or the grass map. The room's, kept in the address like the box above.
 const sceneWant = new URLSearchParams(location.search).get('map') === 'grass' ? 'grass' : '';
 let scenePush = PLAY === 'computer' || PLAY === 'vs2' || PLAY === 'dummy';
-const showScene = (v) => document.querySelectorAll('#scenebox button').forEach((b) => b.classList.toggle('on', b.dataset.scene === v));
+let scene = ''; // the ground the server has: 'grass' or ''
+const showScene = (v) => { scene = v; document.querySelectorAll('#scenebox button').forEach((b) => b.classList.toggle('on', b.dataset.scene === v)); };
 document.querySelectorAll('#scenebox button').forEach((b) => { b.onclick = () => {
   const q = new URLSearchParams(location.search); if (b.dataset.scene) q.set('map', b.dataset.scene); else q.delete('map');
   history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : ''));

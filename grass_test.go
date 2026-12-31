@@ -324,3 +324,28 @@ func TestSkillsAtAHiddenFoeNeedAnAimOrGoWithTheStick(t *testing.T) {
 		t.Fatal("the Surf turned to the foe on its own:", x, y)
 	}
 }
+
+func TestAshAndMachampDoNotPlayOnTheGrassField(t *testing.T) {
+	cfg := DefaultConfig()
+	r := &room{g: NewGame(cfg)}
+	r.pick = [2]int{ash, -1}
+	r.bot[1], r.pick[1] = newBot(machamp, 1), machamp
+	r.c[0] = &client{}
+	r.pick[1] = -1 // nothing on yet
+	r.setScene(sceneGrass)
+	if r.pick[0] != -1 || r.g.bans(r.bot[1].kind) || r.pick[1] != r.bot[1].kind {
+		t.Fatal("still held on the grass:", r.pick, r.bot[1].kind)
+	}
+	if r.canPick(ash) || r.canPick(machamp) || !r.canPick(pichu) {
+		t.Fatal("canPick on the grass field")
+	}
+	for n := 0; n < 200; n++ {
+		if r.g.bans(r.g.botKind()) {
+			t.Fatal("a computer drew a character the ground rules out")
+		}
+	}
+	r.setScene("")
+	if !r.canPick(ash) {
+		t.Fatal("Ash stays out of the usual ground")
+	}
+}
