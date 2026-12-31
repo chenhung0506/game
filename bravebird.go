@@ -54,7 +54,7 @@ func (g *Game) diveBird(i int, dt float64) ([]Event, bool) {
 	defer g.ultimateDamage()()
 	p, bb := &g.P[i], g.cfg.Rowlet.BraveBird
 	total := math.Hypot(math.Hypot(p.BirdTX-p.X, p.BirdTY-p.Y), p.Z)
-	if total > bb.LockDistance && !p.UltSpotted {
+	if total > bb.LockDistance && (!p.UltSpotted || p.UltChase) { // a spot dragged out under 禁用自動攻擊 is only where the dive starts
 		p.BirdTX, p.BirdTY, _ = g.homeOn(i, p.X, p.Y)
 		total = math.Hypot(math.Hypot(p.BirdTX-p.X, p.BirdTY-p.Y), p.Z)
 	}

@@ -23,7 +23,7 @@ func (g *Game) stepBubbleBeam(i int, in Input, dt float64) []Event {
 			p.BubbleCD = 0
 		}
 	}
-	if ax, ay, aimed := g.seenAim(i, in); in.Fire && aimed && p.BubbleT == 0 && p.BubbleCD == 0 && p.HopLeft == 0 && !p.Held {
+	if ax, ay, aimed := g.handAim(i, in); in.Fire && aimed && p.BubbleT == 0 && p.BubbleCD == 0 && p.HopLeft == 0 && !p.Held {
 		p.SprayDX, p.SprayDY, p.SprayFixed = ax, ay, dragged(in)
 		p.BubbleT, p.BubbleLeft, p.BubbleN, p.BubbleCD = bb.Duration, bb.Duration, 0, bb.Cooldown
 	}

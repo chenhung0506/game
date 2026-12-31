@@ -220,6 +220,7 @@ type Player struct {
 	WhirlSpotted            bool    `json:"-"` // the Rain Whirlpool likewise
 	WhirlSpotX, WhirlSpotY  float64 `json:"-"`
 	UltSpotted              bool    `json:"-"` // Giant Vines, Brave Bird, Psystrike, Infernal Burst: placed by hand (see spotCast)
+	UltChase                bool    `json:"-"` // that spot was only where it starts (禁用自動攻擊): from there it hunts the foe as a tap cast would
 	UltSpotX, UltSpotY      float64 `json:"-"`
 	RockSpotX, RockSpotY    float64 `json:"-"`
 	SprayDX, SprayDY        float64 `json:"-"` // the way the breath or the bubbles go (see sprayDir)
@@ -700,6 +701,7 @@ type Ball struct {
 	DY        float64         `json:"dy,omitempty"`
 	Delay     float64         `json:"dl,omitempty"`  // leaf: seconds before it shoots; giant vine: seconds before it comes out (the page spreads the earth out to its place by this, not by its own clock)
 	Aimed     bool            `json:"-"`             // leaf: thrown the way it was aimed by hand (DX, DY), not at a foe
+	Chase     bool            `json:"-"`             // giant vine head, bird of fire: aimed at a spot by hand (Aimed), but only as its start: it then hunts the foe (禁用自動攻擊)
 	Wait      bool            `json:"w,omitempty"`   // leaf: still hanging around Chikorita
 	Black     bool            `json:"blk,omitempty"` // a Mew orb that is a black ball: Mew's next Teleport sends it off
 	Arc       *orbPath        `json:"-"`             // a Mew orb on Psystrike's half circle (never changed once thrown)
@@ -785,13 +787,14 @@ const (
 const maxSlots = 6
 
 type Game struct {
-	mode     string        // the view the court was laid out for
-	atkSeq   int           // the last number newAttack gave
-	inShards bool          // stepShards is running: its shards hurt no shard
-	ultNow   bool          // the damage being dealt is an ultimate's (ultimateDamage)
-	ultLost  [maxSlots]int // per slot, the HP it lost this tick to ultimates
-	hpAdj    [maxSlots]int // per slot, the HP this tick's change of form added or took away (rescaleHP)
-	gmaxCfg  *BrawlerCfg   // Machamp's numbers as the Gigantamax Machamp, built when first needed (brawlerP)
+	mode     string         // the view the court was laid out for
+	bot      [maxSlots]bool // the slots a computer plays (the rooms set it every tick): 禁用自動攻擊 (Config.ManualAim) never touches them
+	atkSeq   int            // the last number newAttack gave
+	inShards bool           // stepShards is running: its shards hurt no shard
+	ultNow   bool           // the damage being dealt is an ultimate's (ultimateDamage)
+	ultLost  [maxSlots]int  // per slot, the HP it lost this tick to ultimates
+	hpAdj    [maxSlots]int  // per slot, the HP this tick's change of form added or took away (rescaleHP)
+	gmaxCfg  *BrawlerCfg    // Machamp's numbers as the Gigantamax Machamp, built when first needed (brawlerP)
 	cfg      Config
 	court    CourtSize
 	P        []Player // slots 0 and 1 are the duel; in a 2v2 slots 2 and 3 join them, so a slot's side is its number mod 2
@@ -1403,7 +1406,7 @@ func (g *Game) Step(dt float64) []Event {
 			punchBusy := p.PunchT > 0 || p.PunchLeft > 0 || p.PunchRecover > 0
 			if p.BeamT == 0 && p.SweepT == 0 && p.RechargeT == 0 && p.BeamCD == 0 && in.Beam && p.Z == 0 && !punchBusy && p.TailT == 0 && !p.surfing() {
 				// the way dragged out, else at the foe in sight; a tap with none in sight does nothing
-				if dx, dy, ok := g.seenAim(i, in); ok {
+				if dx, dy, ok := g.handAim(i, in); ok {
 					p.BeamX, p.BeamY = dx, dy
 					p.BeamT = hb.ChargeDuration
 					p.BeamCD = hb.Cooldown
@@ -1600,7 +1603,7 @@ func (g *Game) Step(dt float64) []Event {
 					p.BallCD = 0
 				}
 			}
-			if in.Ball && p.BallT == 0 && p.ThunderLeft == 0 && p.BallCD == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
+			if in.Ball && p.BallT == 0 && p.ThunderLeft == 0 && p.BallCD == 0 && (dragged(in) || (!g.manualAim(i) && g.nearestSeenFoe(i) != nil)) {
 				p.BallT, p.BallCD = bc.ChargeTime, bc.Cooldown
 				if p.VoltTailT > 0 {
 					p.Z = 0 // the Iron Tail hop stops: it drops back to the ground
@@ -2502,7 +2505,7 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 
 	// ---- Fire Breath ----
 	fb := cz.FireBreath
-	if ax, ay, aimed := g.seenAim(i, in); in.Fire && aimed && p.BreathT == 0 && p.BreathCD == 0 && p.TossPhase == tossNone && !stunned {
+	if ax, ay, aimed := g.handAim(i, in); in.Fire && aimed && p.BreathT == 0 && p.BreathCD == 0 && p.TossPhase == tossNone && !stunned {
 		p.SprayDX, p.SprayDY, p.SprayFixed = ax, ay, dragged(in)
 		p.BreathT, p.BreathLeft, p.BreathN, p.BreathCD = fb.Duration, fb.Duration, 0, fb.Cooldown
 	}
@@ -2527,7 +2530,7 @@ func (g *Game) stepCharizard(i int, in Input, dt float64) []Event {
 	ts := cz.SeismicToss
 	g.stepShowerWindup(i, dt)
 	if p.gigantamax() { // Meteor Shower takes the Seismic Toss's button
-		if ax, ay, aimed := g.seenAim(i, in); in.Toss && aimed && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 && p.MetT == 0 && p.Z == 0 {
+		if ax, ay, aimed := g.handAim(i, in); in.Toss && aimed && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 && p.MetT == 0 && p.Z == 0 {
 			g.startShower(i, ax, ay)
 		}
 	} else if in.Toss && p.TossPhase == tossNone && p.TossCD == 0 && !stunned && p.InfT == 0 {
@@ -2674,7 +2677,7 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 	}
 
 	// ---- Razor Leaf: the leaves are scattered at once and wait for their own delay ----
-	if ax, ay, aimed := g.seenAim(i, in); in.Razor && aimed && ready && p.RazorCD == 0 {
+	if ax, ay, aimed := g.handAim(i, in); in.Razor && aimed && ready && p.RazorCD == 0 {
 		p.RazorCD = rl.Cooldown
 		near := g.radius(i) + rl.Radius // not inside the body
 		for n := 0; n < rl.Count; n++ {
@@ -2691,7 +2694,7 @@ func (g *Game) stepChikoritaVines(i int, in Input, dt float64) []Event {
 	}
 
 	// ---- Vine Whip: two vines swing in from either side of the aim and meet on it ----
-	if vx, vy, seen := g.seenAim(i, in); in.Vine && seen && ready && p.VineCD == 0 {
+	if vx, vy, seen := g.handAim(i, in); in.Vine && seen && ready && p.VineCD == 0 {
 		p.VineChargeT, p.VineHit, p.VineCD = vw.ChargeDuration, false, vw.Cooldown
 		p.VineX, p.VineY = vx, vy // the way the player chose when it was cast (see Input.CastX), or at the foe in sight
 		if p.VineChargeT == 0 {

@@ -104,7 +104,7 @@ func (g *Game) sendGiantHead(i int) []Event {
 	if p.GvRootT = gv.ChannelingDuration; p.GvRootT == 0 { // no channeling_duration: the bar counts the longest the whole thing can take
 		p.GvRootT = gv.TerminalTime + gv.SpreadTime + float64(max(gv.Count-1, 0))*gv.Interval + gv.ChargeDuration + gv.SwingDuration
 	}
-	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime, Aimed: p.UltSpotted, AnchorX: tx, AnchorY: ty})
+	g.Balls = append(g.Balls, Ball{K: ballGiantHead, Owner: i, Side: i + 1, X: p.X, Y: p.Y, DX: dx, DY: dy, Life: g.cfg.Chikorita.GiantVines.TerminalTime, Aimed: p.UltSpotted, Chase: p.UltChase, AnchorX: tx, AnchorY: ty})
 	return []Event{{T: "gvcast", X: p.X, Y: p.Y, K: p.Kind}}
 }
 
@@ -113,7 +113,7 @@ func (g *Game) sendGiantHead(i int) []Event {
 func (g *Game) stepGiantHead(b *Ball, dt float64) (alive bool, born []Ball, events []Event) {
 	gv := g.cfg.Chikorita.GiantVines
 	tx, ty, foe := g.homeOn(b.Owner, b.X, b.Y)
-	if b.Aimed { // to the spot chosen, whoever is where
+	if b.Aimed && !b.Chase { // to the spot chosen, whoever is where (under 禁用自動攻擊 the spot is only where it starts, and it hunts from there)
 		tx, ty = b.AnchorX, b.AnchorY
 	}
 	dx, dy := tx-b.X, ty-b.Y
@@ -124,8 +124,8 @@ func (g *Game) stepGiantHead(b *Ball, dt float64) (alive bool, born []Ball, even
 		b.X, b.Y = b.X+b.DX*step, b.Y+b.DY*step
 	}
 	cx, cy := b.X, b.Y
-	touched := !b.Aimed && gv.Reach.hits(foe) && math.Hypot(foe.X-b.X, foe.Y-b.Y) <= gv.HeadRadius+g.radius(g.slotOf(foe))
-	arrived := (b.Aimed || foe.Unseen) && math.Hypot(tx-b.X, ty-b.Y) < 1e-9 // at the spot, or where the hidden foe was last seen
+	touched := (!b.Aimed || b.Chase) && gv.Reach.hits(foe) && math.Hypot(foe.X-b.X, foe.Y-b.Y) <= gv.HeadRadius+g.radius(g.slotOf(foe))
+	arrived := ((b.Aimed && !b.Chase) || foe.Unseen) && math.Hypot(tx-b.X, ty-b.Y) < 1e-9 // at the spot, or where the hidden foe was last seen
 	if b.Life -= dt; !touched && !arrived && b.Life > 1e-9 {
 		return true, nil, nil
 	}

@@ -124,9 +124,16 @@ func (g *Game) zapStart(i int) []Event {
 }
 
 // eeveeAim is the way Quick Attack, Ram and the Hug go on their own: at the nearest foe in sight. A foe hidden in grass is never aimed at: with nobody in sight
-// it is the way the left stick is held, else the way Eevee faces.
+// it is the way the left stick is held, else the way Eevee faces. Under 禁用自動攻擊 it is always the walking stick's last
+// direction (else the way Eevee faces), never at the foe.
 func (g *Game) eeveeAim(i int) (float64, float64) {
 	p := &g.P[i]
+	if g.manualAim(i) {
+		if ux, uy := unit(p.AimX, p.AimY); ux != 0 || uy != 0 {
+			return ux, uy
+		}
+		return unit(float64(p.FX), float64(p.FY))
+	}
 	if o := g.nearestSeenFoe(i); o != nil {
 		if ux, uy := unit(o.X-p.X, o.Y-p.Y); ux != 0 || uy != 0 {
 			return ux, uy
@@ -221,7 +228,7 @@ func (g *Game) stepPounce(i int, in Input, dt float64) []Event {
 		p.PoChargeT = 0
 		events = append(events, g.pounceStart(i)...)
 	} else if p.PoLeft == 0 {
-		ax, ay, aimed := g.seenAim(i, in) // aimed by hand, else at a foe in sight
+		ax, ay, aimed := g.handAim(i, in) // aimed by hand, else at a foe in sight
 		if !in.Pounce || !aimed || p.PoCD > 0 || p.EvPhase != 0 || p.surfing() || p.Z != 0 {
 			return events
 		}

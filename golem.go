@@ -441,7 +441,7 @@ func (g *Game) stepGolem(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Rock Slide: the boulder spins over its head for charge_time, then goes at the foe (as far as the range lets it) ----
-	if in.Slide && p.SlideCD == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) { // a foe hidden in grass has to be aimed at by hand
+	if in.Slide && p.SlideCD == 0 && (dragged(in) || (!g.manualAim(i) && g.nearestSeenFoe(i) != nil)) { // a foe hidden in grass has to be aimed at by hand
 		if p.RockSpotted = dragged(in); p.RockSpotted {
 			p.RockSpotX, p.RockSpotY = g.draggedSpot(i, in, rs.Speed*rs.Duration)
 		}

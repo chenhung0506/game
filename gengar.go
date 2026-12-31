@@ -129,7 +129,7 @@ func (g *Game) stepGengar(i int, in Input, dt float64) ([]Event, bool) {
 	g.castGhostFire(i, in)
 
 	// ---- Shadow Ball ----
-	if in.SBall && p.SBallCD == 0 && (dragged(in) || g.nearestSeenFoe(i) != nil) {
+	if in.SBall && p.SBallCD == 0 && (dragged(in) || (!g.manualAim(i) && g.nearestSeenFoe(i) != nil)) {
 		p.SBallCD, p.SBallT, p.SBallLock = sb.Cooldown, sb.ChargeTime, false
 		if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 && !math.IsInf(n, 0) { // an aim was chosen at the cast
 			p.SBallDX, p.SBallDY, p.SBallLock = in.CastX/n, in.CastY/n, true

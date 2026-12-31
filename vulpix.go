@@ -86,7 +86,7 @@ func (g *Game) stepVulpix(i int, in Input, dt float64) []Event {
 	}
 
 	// ---- Ice Storm ----
-	if ax, ay, aimed := g.seenAim(i, in); in.Storm && aimed && p.StormLeft == 0 && p.StormCD == 0 {
+	if ax, ay, aimed := g.handAim(i, in); in.Storm && aimed && p.StormLeft == 0 && p.StormCD == 0 {
 		p.StormDX, p.StormDY = ax, ay
 		p.StormLeft, p.StormIn, p.StormHits, p.StormCD = is.Strikes, is.Interval, 0, is.Cooldown
 		p.StormX, p.StormY = p.X, p.Y

@@ -60,7 +60,7 @@ func (a *arena) start(k0, k1 int) bool {
 
 // lobby is what an idle arena tells the page: nothing is on, choose two characters. Must be called with a.mu held.
 func (a *arena) lobby() []byte {
-	msg, _ := json.Marshal(map[string]any{"t": "lobby", "watch": true, "on": a.on, "picks": [2]int{-1, -1}, "here": [2]bool{true, true}, "watchers": len(a.viewers), "noult": a.g.cfg.NoUltimate, "scene": a.g.cfg.Scene})
+	msg, _ := json.Marshal(map[string]any{"t": "lobby", "watch": true, "on": a.on, "picks": [2]int{-1, -1}, "here": [2]bool{true, true}, "watchers": len(a.viewers), "noult": a.g.cfg.NoUltimate, "manual": a.g.cfg.ManualAim, "scene": a.g.cfg.Scene})
 	return msg
 }
 
@@ -71,6 +71,17 @@ func (a *arena) setNoUltimate(on bool) {
 	}
 	a.g.setNoUltimate(on)
 	a.broadcast(hiMessage(a.g.cfg, modeWeb, a.g.court, 0))
+	a.broadcast(a.lobby())
+}
+
+// setManualAim turns 禁用自動攻擊 off or on for the arena, only while it is idle, and tells every viewer. It changes
+// nothing here (both sides are the computer, which the option never touches); the box just shows the room's setting.
+// Must be called with a.mu held.
+func (a *arena) setManualAim(on bool) {
+	if a.on || a.g.cfg.ManualAim == on {
+		return
+	}
+	a.g.setManualAim(on)
 	a.broadcast(a.lobby())
 }
 
@@ -111,6 +122,7 @@ func (a *arena) step(now time.Time) (msg []byte, over bool) {
 		a.wait--
 	} else if a.overAt.IsZero() {
 		for i, b := range a.bots {
+			a.g.bot[i] = true // 禁用自動攻擊 never touches the computer
 			a.g.P[i].In = b.Decide(a.g, i)
 		}
 		events = a.g.Step(1.0 / tickRate)
@@ -185,16 +197,22 @@ func (h *hub) serveWatch(c *client, conn *websocket.Conn) {
 		}
 		c.touch()
 		var m struct {
-			Watch []int   `json:"watch"`
-			NoUlt *bool   `json:"noult"`
-			Scene *string `json:"scene"`
+			Watch  []int   `json:"watch"`
+			NoUlt  *bool   `json:"noult"`
+			Manual *bool   `json:"manual"`
+			Scene  *string `json:"scene"`
 		}
-		if json.Unmarshal(data, &m) != nil || (len(m.Watch) != 2 && m.NoUlt == nil && m.Scene == nil) {
+		if json.Unmarshal(data, &m) != nil || (len(m.Watch) != 2 && m.NoUlt == nil && m.Manual == nil && m.Scene == nil) {
 			continue
 		}
 		a.mu.Lock()
 		if m.NoUlt != nil {
 			a.setNoUltimate(*m.NoUlt)
+			a.mu.Unlock()
+			continue
+		}
+		if m.Manual != nil {
+			a.setManualAim(*m.Manual)
 			a.mu.Unlock()
 			continue
 		}

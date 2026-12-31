@@ -84,14 +84,36 @@ func (g *Game) nearestSeenFoe(i int) *Player {
 	return best
 }
 
+// manualAim is whether slot i plays under the room's 禁用自動攻擊 box: a person (never the computer), and never
+// Ash or Machamp, who are not part of the option. While it is on, an aimed skill has to be dragged out by hand
+// (handAim, spotCast, thunderAim: a tap casts nothing, and the page says 『請指定攻擊位置』 instead), a skill that
+// then hunts keeps hunting from where the drag put it, and a plain-press blow goes along the walking stick's last
+// direction (seenOrStick, eeveeAim) instead of at the foe. Skills the option does not name keep aiming themselves.
+func (g *Game) manualAim(i int) bool {
+	return g.cfg.ManualAim && !g.bot[i] && g.P[i].Kind != ash && g.P[i].Kind != machamp
+}
+
+// handAim is seenAim for a skill 禁用自動攻擊 covers: with the box on, only a direction dragged out by hand counts,
+// so a tap casts nothing. With the box off it is seenAim exactly.
+func (g *Game) handAim(i int, in Input) (dx, dy float64, ok bool) {
+	if g.manualAim(i) && !dragged(in) {
+		return 0, 0, false
+	}
+	return g.seenAim(i, in)
+}
+
 // thunderAim is where slot i's Thunder would land. With a spot dragged out (CastX, CastY: the direction, its length 0..1 the
 // share of `aim_range`) it stays there; without one it is on the nearest foe in sight, which it then follows. ok is false with
-// neither: a foe hidden in grass has to be aimed at by hand.
+// neither: a foe hidden in grass has to be aimed at by hand. Under 禁用自動攻擊 a tap casts nothing, and a spot dragged
+// out is only where the shadow starts: from there it follows the foe as a tap cast would.
 func (g *Game) thunderAim(i int, in Input) (x, y float64, fixed, ok bool) {
 	p := &g.P[i]
 	if n := math.Hypot(in.CastX, in.CastY); n > 1e-9 {
 		k := g.cfg.Pichu.Thunder.AimRange / math.Max(n, 1)
-		return math.Max(0, math.Min(g.court.Length, p.X+in.CastX*k)), math.Max(0, math.Min(g.court.Width, p.Y+in.CastY*k)), true, true
+		return math.Max(0, math.Min(g.court.Length, p.X+in.CastX*k)), math.Max(0, math.Min(g.court.Width, p.Y+in.CastY*k)), !g.manualAim(i), true
+	}
+	if g.manualAim(i) {
+		return 0, 0, false, false
 	}
 	if f := g.nearestSeenFoe(i); f != nil {
 		return f.X, f.Y, false, true
@@ -116,10 +138,13 @@ func (g *Game) seenAim(i int, in Input) (dx, dy float64, ok bool) {
 }
 
 // seenOrStick is the way a blow that needs no aiming goes: the way dragged out (a computer's), else at the nearest foe in sight,
-// else (the foe hidden in grass) the way the walking stick points or last pointed.
+// else (the foe hidden in grass) the way the walking stick points or last pointed. Under 禁用自動攻擊 it is always that
+// last one: the walking stick's last direction, never at the foe and never the way a button was dragged.
 func (g *Game) seenOrStick(i int, in Input) (float64, float64) {
-	if dx, dy, ok := g.seenAim(i, in); ok {
-		return dx, dy
+	if !g.manualAim(i) {
+		if dx, dy, ok := g.seenAim(i, in); ok {
+			return dx, dy
+		}
 	}
 	p := &g.P[i]
 	if dx, dy := unit(p.AimX, p.AimY); dx != 0 || dy != 0 {
@@ -129,14 +154,17 @@ func (g *Game) seenOrStick(i int, in Input) (float64, float64) {
 }
 
 // spotCast reads how a skill placed like Thunder was cast: a circle dragged out puts it there (Player.UltSpot); a tap
-// needs a foe in sight, and hunts it. It says whether the cast goes ahead.
+// needs a foe in sight, and hunts it. It says whether the cast goes ahead. Under 禁用自動攻擊 a tap casts nothing, and
+// a spot dragged out is only where it starts (Player.UltChase): from there it hunts the foe as a tap cast would.
 func (g *Game) spotCast(i int, in Input, reach float64) bool {
 	p := &g.P[i]
+	p.UltChase = false
 	if p.UltSpotted = dragged(in); p.UltSpotted {
 		p.UltSpotX, p.UltSpotY = g.draggedSpot(i, in, reach)
+		p.UltChase = g.manualAim(i)
 		return true
 	}
-	return g.nearestSeenFoe(i) != nil
+	return !g.manualAim(i) && g.nearestSeenFoe(i) != nil
 }
 
 // homeOn is what something of owner's at (x, y) heads for when it hunts: the nearest foe in sight, else where the nearest

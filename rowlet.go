@@ -80,7 +80,7 @@ func (g *Game) stepRowlet(i int, in Input, dt float64) ([]Event, bool) {
 	}
 
 	// ---- Tornado: charge, then let it go ----
-	ax, ay, aimed := g.seenAim(i, in)
+	ax, ay, aimed := g.handAim(i, in)
 	if in.Twister && aimed && !twisting && p.DriftT == 0 && p.TwistCD == 0 {
 		p.TwistDX, p.TwistDY, p.TwistFixed = ax, ay, dragged(in)
 		p.TwistT, p.TwistCD = tn.ChargeDuration, tn.Cooldown

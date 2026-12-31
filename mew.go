@@ -195,7 +195,7 @@ func (g *Game) stepPsystrike(i int, in Input, u Ultimate, dt float64) ([]Event, 
 func (g *Game) stormOrb(i, n int) Ball {
 	p, ps := &g.P[i], g.cfg.Mew.Psystrike
 	x, y, _ := g.homeOn(i, p.X, p.Y)
-	if p.UltSpotted {
+	if p.UltSpotted && !(p.UltChase && n > 0) { // under 禁用自動攻擊 only the first orb goes to the spot dragged out; the rest hunt
 		x, y = p.UltSpotX, p.UltSpotY
 	}
 	if math.Hypot(x-p.X, y-p.Y) < 2 { // on top of each other: a tiny arc the way Mew faces
@@ -287,7 +287,7 @@ func (g *Game) stepMew(i int, in Input, dt float64) ([]Event, bool) {
 		}
 		return events, true
 	}
-	ax, ay, aimed := g.seenAim(i, in)
+	ax, ay, aimed := g.handAim(i, in)
 	if ph := g.cfg.Mew.Photon; in.Photon && aimed && p.PhCD == 0 && p.ZenPhase == 0 && !p.surfing() && free {
 		p.PhDX, p.PhDY, p.PhFixed = ax, ay, in.CastX != 0 || in.CastY != 0
 		p.PhCD, p.PhT = ph.Cooldown, ph.ChargeTime
