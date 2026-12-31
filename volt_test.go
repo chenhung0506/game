@@ -571,3 +571,40 @@ func TestVoltTackleKnocksBackAlongDashAndTailKeepsDirection(t *testing.T) {
 		t.Fatalf("tail %v heading (%v, %v), want the dash's (1, 0)", p.VoltTailT, p.VoltTailX, p.VoltTailY)
 	}
 }
+
+// The Volt Tackle is a plain press like Pikachu's Iron Tail: dragging the button (the right stick,
+// CastX/CastY) never aims it. With no foe in sight it goes along the walking (left) stick, and with that
+// stick let go, along the last direction it pointed; a foe in sight is locked onto only with the left
+// stick let go, so pushing the left stick still dashes that way (sideways out of a threat).
+func TestVoltTackleAimsLikePikachusIronTail(t *testing.T) {
+	// A foe in sight (to the right) and the left stick let go: locked onto it, the drag ignored.
+	g := voltGame(DefaultConfig())
+	press(g, 0, Input{Skill: true, CastY: 1})
+	if p := g.P[0]; p.DashT == 0 || p.DashX != 1 || p.DashY != 0 {
+		t.Fatalf("foe in sight, stick let go: dash %v heading (%v, %v), want it locked onto the foe (1, 0)", p.DashT, p.DashX, p.DashY)
+	}
+
+	// A foe in sight but the left stick pushed the other way: the dash goes along the left stick.
+	g = voltGame(DefaultConfig())
+	press(g, 0, Input{Skill: true, DX: -1, AimX: -1, CastY: 1})
+	if p := g.P[0]; p.DashT == 0 || p.DashX != -1 || p.DashY != 0 {
+		t.Fatalf("foe in sight, stick pushed: dash %v heading (%v, %v), want along the left stick (-1, 0)", p.DashT, p.DashX, p.DashY)
+	}
+
+	// No foe in sight: along the left stick's exact direction, the drag ignored.
+	g = voltGame(DefaultConfig())
+	g.P[1].Unseen = true
+	press(g, 0, Input{Skill: true, DY: 1, AimY: 1, CastX: 1})
+	if p := g.P[0]; p.DashT == 0 || p.DashX != 0 || p.DashY != 1 {
+		t.Fatalf("no foe in sight: dash %v heading (%v, %v), want along the left stick (0, 1)", p.DashT, p.DashX, p.DashY)
+	}
+
+	// No foe in sight and the left stick let go: the last direction it pointed (AimX/AimY), not the drag.
+	g = voltGame(DefaultConfig())
+	g.P[1].Unseen = true
+	g.P[0].AimX, g.P[0].AimY = 0, -1
+	press(g, 0, Input{Skill: true, CastX: 1})
+	if p := g.P[0]; p.DashT == 0 || p.DashX != 0 || p.DashY != -1 {
+		t.Fatalf("stick let go: dash %v heading (%v, %v), want the last stick direction (0, -1)", p.DashT, p.DashX, p.DashY)
+	}
+}

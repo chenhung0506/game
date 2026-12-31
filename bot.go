@@ -71,8 +71,6 @@ func (b *Bot) Decide(g *Game, me int) Input {
 	in := b.decide(g, me)
 	if in.Skill && !dragged(in) { // a person aims these with the stick or by dragging; the computer says where
 		switch g.P[me].Kind {
-		case pichu: // the way it pushes the stick is the way of the Volt Tackle, at a hidden foe too
-			in.CastX, in.CastY = float64(in.DX), float64(in.DY)
 		case gyarados: // the Surf no longer turns to the foe on its own
 			if in.DX == 0 && in.DY == 0 {
 				if dx, dy, ok := g.seenAim(me, Input{}); ok {
@@ -1083,6 +1081,7 @@ func (b *Bot) pichu(c *bctx) Input {
 			in := c.stay()
 			in.Skill = true
 			in.DX, in.DY = dir8(th.ax, th.ay)
+			in.AimX, in.AimY = th.ax, th.ay // the dash goes along the stick: push it the way out
 			return in
 		}
 		return c.move(th.ax, th.ay)
