@@ -441,7 +441,7 @@
   },
   "golem": {
     "select_slot": 13,
-    "hp_percent": 1.35,
+    "hp_percent": 1.3,
     "walk_speed": 90,
     "radius": 30,
     "roll": {
@@ -657,7 +657,7 @@
       "slashes": 6,
       "slash_interval": 0.25,
       "slash_step": 75,
-      "slash_radius": 220,
+      "slash_radius": 200,
       "leaf_scale": 3.5,
       "damage": 7,
       "cooldown": 5
@@ -667,8 +667,8 @@
       "max_height": 100,
       "count": 35,
       "scatter_radius": 150,
-      "min_delay": 0.2,
-      "max_delay": 1.7,
+      "min_delay": 0.1,
+      "max_delay": 1.8,
       "leaf_hp": 1,
       "speed": 700,
       "radius": 8,
@@ -680,8 +680,8 @@
     "vine_whip": {
       "min_height": 0,
       "max_height": 60,
-      "charge_duration": 0.23,
-      "recharge_duration": 0.1,
+      "charge_duration": 0.25,
+      "recharge_duration": 0.12,
       "length": 260,
       "width": 24,
       "sweep_angle": 70,
