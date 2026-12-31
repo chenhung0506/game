@@ -51,6 +51,16 @@ func TestGrassHidesNobodyInTheAir(t *testing.T) {
 	}
 }
 
+func TestGrassHidesTheDummy(t *testing.T) {
+	g := grassDuel()
+	g.P[1].Kind, g.P[1].X = dummy, 200
+	g.P[0].X = 800
+	g.hideInGrass()
+	if !g.P[1].Unseen {
+		t.Fatal("the dummy stayed in sight")
+	}
+}
+
 func TestStepHidesInGrass(t *testing.T) {
 	g := grassDuel()
 	g.Step(1.0 / tickRate)

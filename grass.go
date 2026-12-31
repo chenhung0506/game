@@ -30,7 +30,7 @@ func (g *Game) hideInGrass() {
 	for i := range g.P {
 		p := &g.P[i]
 		k := -1
-		if p.HP > 0 && p.Kind != dummy && !p.Held && groundReach.hits(p) {
+		if p.HP > 0 && !p.Held && groundReach.hits(p) {
 			k = g.grassAt(p.X, p.Y)
 		}
 		p.Grass, p.Unseen = k >= 0, k >= 0

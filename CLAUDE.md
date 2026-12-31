@@ -409,7 +409,7 @@ PORT=8099 go run .                      # 本機啟動，開 http://localhost:80
 和岩漿、水池同一套地形（鏡射成對、橢圓、避開出生點，彼此不重疊；最後才鋪，沒位置就略過）。角色中心站在草上、高度 `groundZ` 內＝`Player.Grass`（快照 `gr`）；同一塊草裡、且距離（中心到中心）在 `terrain.grass.sight_distance`（預設 150，0＝永遠看不到）內沒有任何活著的敵人（不論高度）＝`Unseen`（`un`），`Step` 結束時算（`hideInGrass`）。
 **草裡出招現形** `terrain.grass.reveal_duration` 秒（預設 1，0＝不現形）：只要有招式鍵送到角色身上就算（`usesSkill`，按冷卻中的鍵也算），按住就一直現形；被打到不現形。
 **隱身在伺服器做**：看不到的那一方收到自己的一份快照（`g.viewFor(side)`，`room.views`／`squad.views`），該角色只剩 `k`、`hp`、`gmt`、最後被看到的位置與 `gone`；頁面 `fallen()` 把 `gone` 當成不畫。電腦也只看 `viewFor` 的結果。觀戰看得到全部。
-**還沒擋的**：伺服器的自動瞄準（`nearestFoe`、追蹤型招式）仍然照打草裡的人；木樁、被抓住（`Held`）、飛在空中的不會隱身（木木梟、夢幻一直在飛）。測試 `grass_test.go`。
+木樁在草裡一樣會隱身。**還沒擋的**：伺服器的自動瞄準（`nearestFoe`、追蹤型招式）仍然照打草裡的人；被抓住（`Held`）、飛在空中的不會隱身（木木梟、夢幻一直在飛）。測試 `grass_test.go`。
 
 ## 打雷的指定落點
 
