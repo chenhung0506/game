@@ -280,10 +280,10 @@
   "eevee": {
     "ultimate": {"max": 100, "gain_taken": 0.4, "gain_dealt": 0.6, "gain_ultimate_dealt": 0.4, "gain_per_second": 1},
     "gigantamax": {
-      "ring_duration": 1.2, "hp_percent": 1.5, "walk_speed": 160, "radius": 100, "duration": 15,
+      "ring_duration": 1.2, "hp_percent": 1.6, "walk_speed": 160, "radius": 100, "duration": 15,
       "embrace": {"min_height": 0, "max_height": 120, "cooldown": 8, "summon_duration": 0.5, "speed": 350, "distance": 1800, "width": 350, "damage": 5, "lift_height": 50, "carry_interval": 0.5, "carry_damage": 2, "landing_damage": 10, "fur_slow": 0.5, "fur_duration": 8, "silence_duration": 3.5},
-      "sand": {"min_height": 0, "max_height": 60, "cooldown": 5, "count": 5, "interval": 0.6, "channeling_duration": 3, "angle": 70, "speed": 1200, "length": 700, "width": 120, "damage": 3, "knockback": 60},
-      "stars": {"aim_range": 700, "min_height": 0, "max_height": 100, "cooldown": 7, "count": 5, "interval": 1, "channeling_duration": 4, "fall_duration": 1.6, "radius": 200, "damage": 8, "knockback": 85, "warning_radius": 160, "scale": 2}
+      "sand": {"min_height": 0, "max_height": 60, "cooldown": 5, "count": 5, "interval": 0.6, "channeling_duration": 3, "angle": 70, "speed": 1200, "length": 700, "width": 120, "damage": 5, "knockback": 60},
+      "stars": {"aim_range": 700, "min_height": 0, "max_height": 100, "cooldown": 7, "count": 5, "interval": 1, "channeling_duration": 4, "fall_duration": 1.6, "radius": 200, "damage": 10, "knockback": 85, "warning_radius": 160, "scale": 2}
     },
     "select_slot": 2,
     "hp_percent": 1,
