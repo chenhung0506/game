@@ -217,7 +217,7 @@
     "jump": {
       "height": 100,
       "duration": 1.2,
-      "cooldown": 4,
+      "cooldown": 5,
       "air_speed_first_half": 260,
       "air_speed_second_half": 260
     },
@@ -235,7 +235,7 @@
         "rehit_interval": 0.1
       },
       "air": {
-        "cooldown": 2,
+        "cooldown": 3,
         "min_height": 0,
         "max_height": 200,
         "hop_height": 100,
