@@ -447,6 +447,7 @@ type GhostFireCfg struct {
 	RehitInterval    float64 `json:"rehit_interval"` // 0: a flame hurts the opponent once; above 0: again every that many seconds it still overlaps
 	HP               int     `json:"hp"`             // a flame is a projectile: the opponent's balls and skills wear it down
 	Mass             float64 `json:"mass"`           // what a beam or a fist has to beat to push it
+	BurstScale       float64 `json:"burst_scale"`    // how big the flash and sparks are where a flame lands on the foe, against `radius`; 0: no burst
 }
 
 // GmaxGhostFireCfg is the Gigantamax Gengar's Ghost Fire (J): the whole set of GhostFireCfg numbers, its own and apart from gengar.ghost_fire's, and `angle`, the width in degrees of the fan the flames
@@ -1787,7 +1788,7 @@ func DefaultConfig() Config {
 	gf := &g.GhostFire
 	gf.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	gf.Cooldown, gf.RingRadius, gf.SpreadSpeed, gf.ConvergenceSpeed, gf.Damage, gf.Count, gf.Radius = 7, 260, 300, 200, 4, 12, 22
-	gf.HP, gf.Mass = 10, 20
+	gf.HP, gf.Mass, gf.BurstScale = 10, 20, 1
 	sb := &g.ShadowBall
 	sb.Reach = Reach{MinHeight: 0, MaxHeight: 60}
 	sb.BallScale, sb.Damage, sb.Cooldown, sb.SlamRadius, sb.Speed = 1, 25, 6, 110, 500
