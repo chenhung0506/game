@@ -2174,6 +2174,15 @@ func (g *Game) stepBalls(dt float64) []Event {
 						g.ultNow = b.Ult // a Gigantamax Gengar's flames are its ultimate's
 						g.hit(foe, gf.Damage)
 						g.ultNow = false
+						if gf.BurstScale > 0 { // the burst where the flame lands, and the foe left burning; a pile of flames landing together shows it once
+							slot, shown := g.slotOf(foe), false
+							for _, e := range events {
+								shown = shown || (e.T == "ghostburst" && e.S == slot)
+							}
+							if !shown {
+								events = append(events, Event{T: "ghostburst", S: slot, X: foe.X, Y: foe.Y, Z: foe.Z, R: gf.Radius * gf.BurstScale})
+							}
+						}
 					}
 				}
 				kept = append(kept, b)

@@ -928,7 +928,8 @@
       "radius": 25,
       "rehit_interval": 1,
       "hp": 5,
-      "mass": 20
+      "mass": 20,
+      "burst_scale": 1
     },
     "shadow_ball": {
       "min_height": 0,
@@ -965,6 +966,7 @@
         "rehit_interval": 1.5,
         "hp": 10,
         "mass": 20,
+        "burst_scale": 1,
         "angle": 90
       },
       "lick": {
