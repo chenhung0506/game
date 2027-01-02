@@ -589,6 +589,10 @@ type Config struct {
 	HP int `json:"hp"`
 	// HPNoUltimate takes HP's place while a room plays without ultimates (the choice screen's box).
 	HPNoUltimate int `json:"hp_no_ultimate"`
+	// HPGrass takes HP's place on any of the grass grounds (the choice screen's ground), and HPGrassNoUltimate
+	// HPNoUltimate's there while the room also plays without ultimates.
+	HPGrass           int `json:"hp_grass"`
+	HPGrassNoUltimate int `json:"hp_grass_no_ultimate"`
 	// NoUltimate is that box, set by a room on its own copy of the config (Game.setNoUltimate), never by the file.
 	NoUltimate bool `json:"-"`
 	// ManualAim is the choice screen's 禁用自動攻擊 box, set by a room on its own copy of the config
@@ -1385,6 +1389,7 @@ func DefaultConfig() Config {
 	c.GravityScale = 1
 	c.HP = 100
 	c.HPNoUltimate = 200
+	c.HPGrass, c.HPGrassNoUltimate = 200, 150
 	c.Paralyze.RecoveryTime = 2
 	c.RingInterruptLoss = 1
 	c.Terrain = defaultTerrain()
@@ -1936,6 +1941,12 @@ func (c Config) validate() error {
 	}
 	if c.HPNoUltimate < 1 {
 		return fmt.Errorf("hp_no_ultimate must be at least 1, got %d", c.HPNoUltimate)
+	}
+	if c.HPGrass < 1 {
+		return fmt.Errorf("hp_grass must be at least 1, got %d", c.HPGrass)
+	}
+	if c.HPGrassNoUltimate < 1 {
+		return fmt.Errorf("hp_grass_no_ultimate must be at least 1, got %d", c.HPGrassNoUltimate)
 	}
 	if !(c.GravityScale >= 0.1 && c.GravityScale <= 4) {
 		return fmt.Errorf("gravity_scale must be between 0.1 and 4, got %v", c.GravityScale)
@@ -3219,7 +3230,12 @@ func (c *Config) hpFields() []struct {
 		pct       *float64
 	}
 	hp := &c.HP
-	if c.NoUltimate {
+	if isGrassScene(c.Scene) {
+		hp = &c.HPGrass
+		if c.NoUltimate {
+			hp = &c.HPGrassNoUltimate
+		}
+	} else if c.NoUltimate {
 		hp = &c.HPNoUltimate
 	}
 	return []f{

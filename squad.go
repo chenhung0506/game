@@ -157,12 +157,21 @@ func (s *squad) choose(slot, kind int) bool {
 	return true
 }
 
-// setScene changes the ground between matches, letting go of a pick the new ground rules out. Must be called with s.mu held.
+// setScene changes the ground between matches, letting go of a pick the new ground rules out. The pages get a new
+// greeting, since the grass grounds carry their own base HP. Must be called with s.mu held.
 func (s *squad) setScene(scene string) {
 	if s.playing() {
 		return
 	}
 	s.g.setScene(scene)
+	for slot, c := range s.c {
+		if c != nil {
+			select {
+			case c.send <- hiMessage(s.g.cfg, s.mode, s.g.court, slot):
+			default:
+			}
+		}
+	}
 	for slot, k := range s.pick {
 		if s.g.bans(k) {
 			s.pick[slot] = -1
