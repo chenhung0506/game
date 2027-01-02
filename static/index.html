@@ -4801,7 +4801,7 @@ function drawBall(b) {
   if (b.k === 6) { drawStone(b); return; }
   if (b.k === 20) { drawRock(b); return; }
   if (b.k === 7) { drawCometFist(b); return; }
-  if (b.k === 8) { drawGhostFlame(b.x, b.y, b.ug ? ggmaxCfg.fire : gengarCfg.fire); return; } // a Gigantamax Gengar's flame has its own size
+  if (b.k === 8) { drawGhostFlame(b); return; }
   if (b.k === 9) { drawShadowOrb(b); return; }
   if (b.k === 11) { drawVoltBolt(b); return; }
   if (b.k === 12) { drawGiantHead(b); return; }
@@ -7746,18 +7746,38 @@ const seeded = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - M
 // Frost Field: patches of ice on the ground. Cyan rim for the viewer's own frost (it speeds them up), violet for the other's (it slows).
 // A patch grows in over a quarter of a second and fades out over its last second and a half.
 // ---- Gengar ----
-// A purple flame (the same teardrop as the fire balls, in ghost colours) of radius r at (x, y).
-function drawGhostFlame(x, y, r, a = 1) {
-  const f = 0.85 + 0.3 * Math.random();
-  const gl = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4);
-  gl.addColorStop(0, `rgba(190,110,255,${0.45 * a})`); gl.addColorStop(1, 'rgba(90,30,170,0)');
-  ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, 7); ctx.fill();
-  upright(x, y, () => {
-    const w = r * 1.15, up = r * 2.5 * f, down = r;
-    ctx.lineJoin = 'round'; ctx.globalAlpha = a;
-    flameDrawing(w, up, down); ctx.fillStyle = 'rgba(150,70,225,0.95)'; ctx.fill(); ctx.strokeStyle = 'rgba(70,20,130,0.9)'; ctx.lineWidth = 1.5; ctx.stroke();
-    flameDrawing(w * 0.55, up * 0.62, down * 0.6); ctx.fillStyle = 'rgba(235,200,255,0.95)'; ctx.fill();
-  });
+// A Ghost Fire flame, drawn the way Charizard's Flamethrower balls are -- one billowing puff that changes with how
+// far it has flown: a white-hot core leaving Gengar, then lavender, purple, and a big deep-violet billow that
+// burns out into dark smoke on the way back -- in Gengar's purples instead of oranges.
+const GHOST_FLAME_STAGES = [ // until what share of the flight out, how big (x the flame's radius), the puff
+  [0.2, 0.8, 'gcore', [[0, '#ffffff'], [0.45, '#f6ecff'], [0.7, 'rgba(220,180,255,0.8)'], [1, 'rgba(190,130,255,0)']]],
+  [0.45, 1.0, 'glavender', [[0, '#f0dcff'], [0.45, '#c99aff'], [0.72, 'rgba(150,80,235,0.85)'], [1, 'rgba(120,50,210,0)']]],
+  [0.65, 1.15, 'gpurple', [[0, '#d9a8ff'], [0.5, '#9b4dff'], [0.76, 'rgba(110,35,195,0.9)'], [1, 'rgba(85,20,160,0)']]],
+  [1.01, 1.3, 'gviolet', [[0, '#b678f2'], [0.4, '#7b2fbf'], [0.74, 'rgba(74,20,140,0.92)'], [1, 'rgba(50,10,100,0)']]],
+];
+function drawGhostFlame(b) {
+  const r = b.ug ? ggmaxCfg.fire : gengarCfg.fire, ring = (b.ug ? ggmaxCfg.ring : gengarCfg.ring) || 500;
+  const u = b.bk ? 0.9 : Math.min(1, Math.max(0, 1 - (b.lt || 0) / ring)); // coming back it is the burnt-out billow
+  const seed = Math.abs((b.dx || 0) * 977 + (b.dy || 0) * 613) % 1, t = performance.now() / 1000; // one flame keeps its direction, so its own wobble
+  const [, grow, name, stops] = GHOST_FLAME_STAGES.find((st) => u < st[0]);
+  const size = r * grow * (1 + 0.12 * Math.sin(t * 22 + seed * 40)) * (0.85 + 0.3 * seed);
+  const side = (seed - 0.5) * r * 0.8 * u, x = b.x - (b.dy || 0) * side, y = b.y + (b.dx || 0) * side; // the ring spreads as it goes
+  if (u > 0.72) { // dark smoke curling off the burnt end
+    const smoke = flamePuff('gsmoke', [[0, 'rgba(35,20,55,0.75)'], [0.6, 'rgba(45,30,70,0.45)'], [1, 'rgba(50,35,80,0)']]);
+    const s = size * (0.8 + (u - 0.72) * 3);
+    ctx.drawImage(smoke, x + (seed - 0.5) * r * 3 - s, y - (u - 0.72) * r * 9 - s, s * 2, s * 2);
+  }
+  ctx.drawImage(flamePuff(name, stops), x - size, y - size, size * 2, size * 2);
+  if (u >= 0.45) { // a billow: two smaller lumps on the big one, so its edge is not a plain circle
+    for (const k of [0, 1]) {
+      const a = seed * 6.283 + k * 2.6 + t * 3, d = size * 0.55, s = size * 0.6;
+      ctx.drawImage(flamePuff(name, stops), x + Math.cos(a) * d - s, y + Math.sin(a) * d - s, s * 2, s * 2);
+    }
+  } else if (seed > 0.6) { // sparks flying off the hot part
+    ctx.fillStyle = '#ecd9ff';
+    const a = seed * 40 + t * 9;
+    ctx.beginPath(); ctx.arc(x + Math.cos(a) * size, y + Math.sin(a) * size, 1.8, 0, 7); ctx.fill();
+  }
 }
 // A Ghost Fire flame landing on the foe, drawn the way Charizard's Flamethrower is -- billowing puffs with lumps on
 // them, then tongues of fire licking up the foe's body -- in Gengar's purples instead of oranges. One burn per foe:
