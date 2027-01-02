@@ -34,6 +34,7 @@ func (g *Game) setScene(scene string) {
 		scene = ""
 	}
 	g.cfg.Scene = scene
+	g.cfg.applyHPPercents() // the grass grounds have their own base HP (`hp_grass`, `hp_grass_no_ultimate`)
 }
 
 // bans is whether the ground chosen rules a character out: Ash and Machamp do not play on the grass field.

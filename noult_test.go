@@ -69,3 +69,36 @@ func TestNoUltimateIsRefusedDuringAMatch(t *testing.T) {
 		t.Fatal("changed while a match is on")
 	}
 }
+
+func TestGrassGroundsUseTheirOwnHP(t *testing.T) {
+	cfg, err := LoadConfig("config.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	g := NewGameFor(cfg, modeWeb)
+	want := func(base int) int { return int(math.Round(float64(base) * cfg.Pichu.HPPercent)) }
+
+	for _, scene := range []string{sceneGrass, sceneGrass2, sceneGrass3} {
+		g.setScene(scene)
+		g.setNoUltimate(false)
+		g.Reset()
+		if got := g.P[0].HP; got != want(cfg.HPGrass) {
+			t.Fatalf("%s HP with ultimates = %d, want %d", scene, got, want(cfg.HPGrass))
+		}
+		g.setNoUltimate(true)
+		g.Reset()
+		if got := g.P[0].HP; got != want(cfg.HPGrassNoUltimate) {
+			t.Fatalf("%s HP without ultimates = %d, want %d", scene, got, want(cfg.HPGrassNoUltimate))
+		}
+	}
+	g.setScene("")
+	g.Reset()
+	if got := g.P[0].HP; got != want(cfg.HPNoUltimate) {
+		t.Fatalf("usual ground HP without ultimates = %d, want %d", got, want(cfg.HPNoUltimate))
+	}
+	g.setNoUltimate(false)
+	g.Reset()
+	if got := g.P[0].HP; got != want(cfg.HP) {
+		t.Fatalf("usual ground HP with ultimates back = %d, want %d", got, want(cfg.HP))
+	}
+}

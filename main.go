@@ -603,12 +603,21 @@ func (r *room) drawBots() {
 }
 
 // setScene changes the ground between matches. A character the new ground rules out is let go of: the pick and the team
-// order of a person are cleared, and a computer that was playing it takes another. Must be called with r.mu held.
+// order of a person are cleared, and a computer that was playing it takes another. The pages get a new greeting, since
+// the grass grounds carry their own base HP. Must be called with r.mu held.
 func (r *room) setScene(scene string) {
 	if r.playing() {
 		return
 	}
 	r.g.setScene(scene)
+	for i, c := range r.c {
+		if c != nil {
+			select {
+			case c.send <- hiMessage(r.g.cfg, r.mode, r.g.court, i):
+			default:
+			}
+		}
+	}
 	for i := range r.pick {
 		if b := r.bot[i]; b != nil && r.g.bans(b.kind) {
 			kind := r.g.botKind()
