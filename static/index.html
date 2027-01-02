@@ -209,6 +209,7 @@ const isGmax = (p) => (p.k === 8 || p.k === 2 || p.k === 9 || p.k === 13 || p.k 
 const gmaxOf = (k) => (k === 14 ? pgmaxCfg : k === 2 ? cgmaxCfg : k === 9 ? ggmaxCfg : k === 13 ? egmaxCfg : gmaxCfg);
 const bodyR = (p) => (isGmax(p) ? gmaxOf(p.k).radius : radius[p.k]); // how big p's body is now
 const dummyHit = { n: 0, at: 0, hp: null }; // the last blow the dummy took: how much, and when
+const dmgNums = []; // damage numbers floating over everybody's head: {i: slot, n: total, at: when it last grew, jx: sideways jitter}; hits landing close together add into the one number instead of stacking
 const DUMMY = 17; // the practice dummy (only the computer's)
 const PLAY = (() => { const p = new URLSearchParams(location.search).get('play'); return p === 'player' || p === 'dummy' || p === 'squad' || p === 'squad3' || p === 'vs2' || p === 'watch' ? p : 'computer'; })(); // the way to play: against the computer (the default), a person, or the practice dummy
 const GROUP = PLAY === 'player' || PLAY === 'squad' || PLAY === 'squad3' ? 'online' : 'solo'; // the pick screen has two groups: alone (against computers or the dummy) and online (against people)
@@ -381,6 +382,12 @@ ws.onmessage = (e) => {
       if (!(st > 0) && prevSt > 0 && beamLook[i].ang !== null) beamLook[i].tail = { x: disp[i].x, y: disp[i].y - 6, ang: beamLook[i].ang, age: 0, bc: beamCfgOf(m.p[i].k) };
     }
     for (const i of slotsOf(DUMMY)) { const hp = m.p[i].hp; if (dummyHit.hp !== null && hp < dummyHit.hp) { dummyHit.n = dummyHit.hp - hp; dummyHit.at = performance.now(); } dummyHit.hp = hp; }
+    if (old && old.p) m.p.forEach((q, i) => { // everybody else: HP lost since the last snapshot pops over their head (the dummy has its own)
+      const o = old.p[i];
+      if (!o || q.k === DUMMY || q.gone || o.k !== q.k || isGmax(o) !== isGmax(q) || !(q.hp < o.hp)) return; // a form change rescales HP, that is not a blow
+      const now = performance.now(), ex = dmgNums.find((d) => d.i === i && now - d.at < 350);
+      if (ex) { ex.n += o.hp - q.hp; ex.at = now; } else dmgNums.push({ i, n: o.hp - q.hp, at: now, jx: (Math.random() - 0.5) * 24 });
+    });
     if (old) for (const i of slotsOf(7)) { const o = old.p[i].mgt, n = m.p[i].mgt, half = megaCfg.charge - megaCfg.ring; if (o > half && n <= half && n > 0) shake = Math.max(shake, 12); } // the thunder of the charge
     for (const ev of m.e || []) {
       if (ev.t === 'ghostburst') { const ex = fx.find((f) => f.t === 'ghostburst' && f.s === ev.s); if (ex) { ex.age = 0; ex.x = ev.x; ex.y = ev.y; ex.z = ev.z; ex.r = ev.r; continue; } } // already burning: refresh the one burn, never stack another
@@ -7746,38 +7753,19 @@ const seeded = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - M
 // Frost Field: patches of ice on the ground. Cyan rim for the viewer's own frost (it speeds them up), violet for the other's (it slows).
 // A patch grows in over a quarter of a second and fades out over its last second and a half.
 // ---- Gengar ----
-// A Ghost Fire flame, drawn the way Charizard's Flamethrower balls are -- one billowing puff that changes with how
-// far it has flown: a white-hot core leaving Gengar, then lavender, purple, and a big deep-violet billow that
-// burns out into dark smoke on the way back -- in Gengar's purples instead of oranges.
-const GHOST_FLAME_STAGES = [ // until what share of the flight out, how big (x the flame's radius), the puff
-  [0.2, 0.8, 'gcore', [[0, '#ffffff'], [0.45, '#f6ecff'], [0.7, 'rgba(220,180,255,0.8)'], [1, 'rgba(190,130,255,0)']]],
-  [0.45, 1.0, 'glavender', [[0, '#f0dcff'], [0.45, '#c99aff'], [0.72, 'rgba(150,80,235,0.85)'], [1, 'rgba(120,50,210,0)']]],
-  [0.65, 1.15, 'gpurple', [[0, '#d9a8ff'], [0.5, '#9b4dff'], [0.76, 'rgba(110,35,195,0.9)'], [1, 'rgba(85,20,160,0)']]],
-  [1.01, 1.3, 'gviolet', [[0, '#b678f2'], [0.4, '#7b2fbf'], [0.74, 'rgba(74,20,140,0.92)'], [1, 'rgba(50,10,100,0)']]],
-];
+// A Ghost Fire flame: three big flickering tongues in Gengar's purples, growing as it flies out.
 function drawGhostFlame(b) {
   const r = b.ug ? ggmaxCfg.fire : gengarCfg.fire, ring = (b.ug ? ggmaxCfg.ring : gengarCfg.ring) || 500;
-  const u = b.bk ? 0.9 : Math.min(1, Math.max(0, 1 - (b.lt || 0) / ring)); // coming back it is the burnt-out billow
+  const u = b.bk ? 0.9 : Math.min(1, Math.max(0, 1 - (b.lt || 0) / ring)); // coming back it is at its biggest
   const seed = Math.abs((b.dx || 0) * 977 + (b.dy || 0) * 613) % 1, t = performance.now() / 1000; // one flame keeps its direction, so its own wobble
-  const [, grow, name, stops] = GHOST_FLAME_STAGES.find((st) => u < st[0]);
-  const size = r * grow * (1 + 0.12 * Math.sin(t * 22 + seed * 40)) * (0.85 + 0.3 * seed);
+  const size = r * (0.8 + 0.5 * u) * (1 + 0.12 * Math.sin(t * 22 + seed * 40)) * (0.85 + 0.3 * seed); // grows as it flies out, like the Flamethrower balls
   const side = (seed - 0.5) * r * 0.8 * u, x = b.x - (b.dy || 0) * side, y = b.y + (b.dx || 0) * side; // the ring spreads as it goes
-  if (u > 0.72) { // dark smoke curling off the burnt end
-    const smoke = flamePuff('gsmoke', [[0, 'rgba(35,20,55,0.75)'], [0.6, 'rgba(45,30,70,0.45)'], [1, 'rgba(50,35,80,0)']]);
-    const s = size * (0.8 + (u - 0.72) * 3);
-    ctx.drawImage(smoke, x + (seed - 0.5) * r * 3 - s, y - (u - 0.72) * r * 9 - s, s * 2, s * 2);
-  }
-  ctx.drawImage(flamePuff(name, stops), x - size, y - size, size * 2, size * 2);
-  if (u >= 0.45) { // a billow: two smaller lumps on the big one, so its edge is not a plain circle
-    for (const k of [0, 1]) {
-      const a = seed * 6.283 + k * 2.6 + t * 3, d = size * 0.55, s = size * 0.6;
-      ctx.drawImage(flamePuff(name, stops), x + Math.cos(a) * d - s, y + Math.sin(a) * d - s, s * 2, s * 2);
-    }
-  } else if (seed > 0.6) { // sparks flying off the hot part
-    ctx.fillStyle = '#ecd9ff';
-    const a = seed * 40 + t * 9;
-    ctx.beginPath(); ctx.arc(x + Math.cos(a) * size, y + Math.sin(a) * size, 1.8, 0, 7); ctx.fill();
-  }
+  // three flickering tongues, like the top of a 🔥: one tall in the middle, a shorter one each side, kept close together
+  fireTongues(ctx, [
+    [x, y + size * 1.15, -Math.PI / 2, size * 2.85, size * 0.68, seed * 9],
+    [x - size * 0.12, y + size * 1.05, -Math.PI / 2 - 0.57, size * 1.9, size * 0.48, seed * 9 + 2],
+    [x + size * 0.12, y + size * 1.05, -Math.PI / 2 + 0.57, size * 1.9, size * 0.48, seed * 9 + 4],
+  ], t, GHOST_PAL);
 }
 // A Ghost Fire flame landing on the foe, drawn the way Charizard's Flamethrower is -- billowing puffs with lumps on
 // them, then tongues of fire licking up the foe's body -- in Gengar's purples instead of oranges. One burn per foe:
@@ -9510,6 +9498,12 @@ function drawPlayer(i, p) {
     if (i === you) { ctx.fillStyle = '#fff'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('▼ 你', 0, hudTop - 40 * bs); }
     else if (snap.p.length > 2 && sideOf(i) === sideOf(you)) { ctx.fillStyle = '#9ff0b8'; ctx.font = '12px system-ui'; ctx.textAlign = 'center'; ctx.fillText('▼ 隊友', 0, hudTop - 40 * bs); }
     if (p.k === DUMMY) { const took = maxHp[DUMMY] - p.hp; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#fff'; ctx.strokeText(`已承受 ${took} 傷害`, 0, hudTop - 56 * bs); ctx.fillStyle = '#c1121f'; ctx.fillText(`已承受 ${took} 傷害`, 0, hudTop - 56 * bs); if (dummyHit.at > performance.now() - 900) { ctx.fillStyle = '#ff7a5c'; ctx.font = `bold ${20 + Math.min(dummyHit.n, 40) * 0.4}px system-ui`; ctx.fillText(`-${dummyHit.n}`, 0, hudTop - 74 * bs - (performance.now() - dummyHit.at) / 25); } }
+    for (let di = dmgNums.length - 1; di >= 0; di--) { const d = dmgNums[di]; if (d.i !== i) continue; const age = performance.now() - d.at; if (age > 900) { dmgNums.splice(di, 1); continue; }
+      ctx.globalAlpha = age < 600 ? 1 : 1 - (age - 600) / 300;
+      ctx.font = `bold ${18 + Math.min(d.n, 50) * 0.45}px system-ui`; ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(60,10,0,0.85)';
+      const dy = hudTop - 52 * bs - age / 22;
+      ctx.strokeText(`-${d.n}`, d.jx, dy); ctx.fillStyle = i === you ? '#ff4d4d' : (snap.p.length > 2 && sideOf(i) === sideOf(you) ? '#ff8a7a' : '#ffb03a'); ctx.fillText(`-${d.n}`, d.jx, dy);
+      ctx.globalAlpha = 1; }
     // HP bar follows the body.
     ctx.fillStyle = '#000a'; ctx.fillRect(-20, hudTop - 36 * bs, 40, 6);
     const full = (snap.mx && snap.mx[i]) || (isGmax(p) ? gmaxOf(p.k).hp : maxHp[p.k]); // a 1v2's person may have extra HP

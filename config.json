@@ -928,7 +928,7 @@
       "damage": 6,
       "count": 16,
       "radius": 25,
-      "rehit_interval": 1,
+      "rehit_interval": 0.7,
       "hp": 5,
       "mass": 20,
       "burst_scale": 1
@@ -965,7 +965,7 @@
         "damage": 3,
         "count": 10,
         "radius": 50,
-        "rehit_interval": 1.5,
+        "rehit_interval": 0.7,
         "hp": 10,
         "mass": 20,
         "burst_scale": 1,
